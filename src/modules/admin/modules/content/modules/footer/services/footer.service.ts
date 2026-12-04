@@ -10,8 +10,13 @@ class FooterService {
     return resp.data ?? FooterAdapter.one(null);
   }
 
-  async update(form: FooterBodyDTO, columns: FooterColumnDTO[]): Promise<Footer> {
-    const resp = await footerRepository.update(FooterAdapter.toBody(form, columns));
+  async update(
+    form: FooterBodyDTO,
+    columns: FooterColumnDTO[],
+  ): Promise<Footer> {
+    const resp = await footerRepository.update(
+      FooterAdapter.toBody(form, columns),
+    );
     return resp.data ?? FooterAdapter.one(null);
   }
 }

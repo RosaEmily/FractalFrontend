@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 import { InputText, Select } from "primevue";
 import LabelCore from "../../label/index.vue";
 import MessageCore from "../../message/index.vue";
@@ -10,6 +10,11 @@ const props = withDefaults(defineProps<InputPhoneCoreProps>(), {
   countries: () => PHONE_COUNTRIES,
   placeholder: "987 654 321",
 });
+
+// id del input nacional: el del padre, el name o uno generado.
+const uid = useId();
+const controlId = computed(() => props.id ?? props.name ?? uid);
+const errorId = computed(() => `${controlId.value}-error`);
 
 /** Número en formato E.164 (+51987654321) o null si está vacío. */
 const model = defineModel<string | null>({ default: null });
@@ -87,7 +92,7 @@ function onCountry() {
     <LabelCore
       v-if="label"
       :text="label"
-      :html-for="name"
+      :html-for="controlId"
       :required="required"
       :hint="hintLabel"
     />
@@ -121,7 +126,9 @@ function onCountry() {
         </template>
       </Select>
       <InputText
-        :id="name"
+        :id="controlId"
+        :aria-invalid="invalid || !!messageError || undefined"
+        :aria-describedby="messageError ? errorId : undefined"
         ref="input"
         :name="name"
         :model-value="national"
@@ -138,6 +145,7 @@ function onCountry() {
     </div>
     <MessageCore
       v-if="messageError"
+      :id="errorId"
       :text="messageError"
       severity="error"
       variant="simple"

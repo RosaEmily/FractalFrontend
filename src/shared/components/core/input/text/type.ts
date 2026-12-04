@@ -2,6 +2,8 @@ import type { InputTextProps } from "primevue/inputtext";
 
 export interface InputTextCoreProps {
   label?: string;
+  /** id del input; si no viene se genera uno. */
+  id?: string;
   defaultValue?: InputTextProps["defaultValue"];
   name?: InputTextProps["name"];
   placeholder?: InputTextProps["placeholder"];

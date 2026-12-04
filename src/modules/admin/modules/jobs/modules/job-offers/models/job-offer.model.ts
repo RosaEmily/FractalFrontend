@@ -12,6 +12,8 @@ export interface JobOffer {
   salary: string | null;
   employmentType: string | null;
   postedAt: string | null;
+  /** Fecha cruda YYYY-MM-DD, la que espera el DatePicker del formulario. */
+  postedAtRaw: string | null;
   /** true cuando el último scraping falló: el diseño lo marca en rojo. */
   scrapeFailed: boolean;
   status: number;

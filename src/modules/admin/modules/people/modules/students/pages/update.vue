@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { phoneSchema } from "@/modules/admin/utils/document-schema";
-import { onMounted, ref } from "vue";
+import {
+  documentNumberSchema,
+  phoneSchema,
+  withDialCode,
+} from "@/modules/admin/utils/document-schema";
+import { getDocumentRule } from "@/modules/admin/constants/documents";
+import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -13,8 +18,6 @@ import {
   isValidBirthDate,
 } from "@/modules/admin/constants/age-limits";
 import PersonPhotoField from "@/modules/admin/components/ui/person-photo-field.vue";
-import { withRefinements } from "@/shared/utils/zod/withRefinements";
-import { numbersOnly } from "@/shared/utils/zod/shortcuts";
 import {
   InputPhoneCore,
   InputTextCore,
@@ -55,15 +58,16 @@ const initialValues = ref<StudentBodyDTO>({
   is_favorite: false,
 });
 
-const formSchema = z.object({
+/*
+ * Tipo de documento elegido: de él dependen la longitud válida, el tope de
+ * caracteres, el filtro de teclas y el texto de ayuda del número.
+ */
+const documentType = ref<string | null>(null);
+const documentRule = computed(() => getDocumentRule(documentType.value));
+
+const formSchema = computed(() => z.object({
   document_type: z.string({ message: "El tipo de documento es obligatorio" }),
-  document_number: withRefinements(
-    z
-      .string({ message: "El número de documento es obligatorio" })
-      .min(6, { message: "Debe tener al menos 6 caracteres" })
-      .max(50, { message: "No puede tener más de 50 caracteres" }),
-    numbersOnly,
-  ),
+  document_number: documentNumberSchema(documentType.value),
   education_level: z.string({ message: "El nivel educativo es obligatorio" }),
   career: z.string({ message: "La carrera es obligatoria" }),
   other_career: z.string().max(100).nullable().optional(),
@@ -80,7 +84,7 @@ const formSchema = z.object({
     .max(255, { message: "No puede tener más de 255 caracteres" }),
   phone: phoneSchema().nullable().optional(),
   is_favorite: z.boolean().optional(),
-});
+}));
 
 const loadingData = ref<boolean>(true);
 
@@ -92,6 +96,8 @@ onMounted(async () => {
   userId.value = resp.user_id ?? null;
   photoUrl.value = resp.photo_url ?? null;
   fullName.value = resp.full_name ?? "";
+  // Para que hint, maxlength y regla apliquen desde la carga.
+  documentType.value = resp.document_type ?? null;
 
   initialValues.value = {
     document_type: resp.document_type,
@@ -101,7 +107,7 @@ onMounted(async () => {
     other_career: resp.other_career,
     birth_date: resp.birth_date,
     address: resp.address,
-    phone: resp.phone,
+    phone: withDialCode(resp.phone),
     // La API lo devuelve como 0/1; el toggle trabaja con boolean.
     is_favorite: Number(resp.is_favorite) === 1,
   };
@@ -141,13 +147,16 @@ onMounted(async () => {
           placeholder="Selecciona un tipo"
           :invalid="!!errors.document_type"
           :message-error="errors.document_type"
+          @update:model-value="documentType = ($event as string) ?? null"
         />
         <InputTextCore
           v-model="fields.document_number.value"
           label="Número de documento"
+          :hint-label="documentRule.hint"
+          :maxlength="documentRule.length ?? documentRule.max"
           :invalid="!!errors.document_number"
           :message-error="errors.document_number"
-          v-keyfilter.numbersOnly
+          v-keyfilter="documentRule.numericOnly ? /^\d+$/ : /^[A-Za-z0-9]+$/"
         />
       </div>
 

@@ -1,23 +1,20 @@
 <script setup lang="ts">
 /**
- * Pie de página del sitio público.
+ * Pie de página del sitio público, editado sobre la vista previa.
  *
- * Registro único (`GET`/`PUT landing/footer`). Los textos de marca y de la
- * página de Contacto van en el formulario; las columnas de enlaces, que son una
- * lista anidada, en su propio editor (`CrudForm` no valida shapes anidados, así
- * que esa validación vive acá y se dispara al guardar).
+ * Registro único (`GET`/`PUT landing/footer`). Se ve la landing tal como se
+ * publica; al pulsar una parte (o su botón) se abren sus campos debajo, y lo que
+ * se escribe se refleja en el lienzo. Las columnas de enlaces, que son una lista
+ * anidada, viven en un `ref` de la página (`CrudForm` no valida shapes anidados,
+ * así que esa validación se hace aquí y se dispara al guardar).
  */
-import { onMounted, ref } from "vue";
-import { Tabs, TabList, Tab, TabPanels, TabPanel } from "primevue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { InputTextCore, TextAreaCore } from "@/shared/components";
-import FieldPreview from "../../../components/field-preview.vue";
-import FooterColumnsField from "../components/footer-columns-field.vue";
-import FooterSection from "../components/footer-section.vue";
-import FooterPreview from "../../../components/footer-preview.vue";
-import ContactIntroPreview from "../../../components/contact-intro-preview.vue";
 import ContactFormNotePreview from "../components/contact-form-note-preview.vue";
+import ContactIntroPreview from "../../../components/contact-intro-preview.vue";
+import FooterPreview from "../../../components/footer-preview.vue";
+import FooterZonePanel from "../components/footer-zone-panel.vue";
 import { useLoadingStore } from "@/shared/stores/useLoadingStore";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import footerService from "../services/footer.service";
@@ -27,50 +24,117 @@ import { emptyForm, formSchema, validateColumns } from "../utils/footer-form";
 
 const toast = useToastStore();
 
-const TABS = [
-  {
-    id: "marca",
-    label: "Marca",
-    fields: [
-      "brand_text",
-      "legal_name",
-      "location_text",
-      "ruc",
-      "legal_address",
-    ],
-  },
-  { id: "enlaces", label: "Enlaces", fields: [] },
-  {
-    id: "contacto-textos",
-    label: "Contacto",
-    fields: [
-      "cp_eyebrow",
-      "cp_title",
-      "cp_title_accent",
-      "cp_description",
-      "cp_email_note",
-      "cp_phone_note",
-      "cp_address_note",
-      "cp_whatsapp_note",
-    ],
-  },
-  { id: "contacto-formulario", label: "Formulario", fields: ["cp_form_note"] },
-];
-const activeTab = ref("marca");
+type ViewId = "footer" | "contact" | "form";
+interface Zone {
+  id: string;
+  label: string;
+  view: ViewId;
+  /** Campos del formulario que edita, para marcar errores. */
+  fields: string[];
+}
 
-/** Una pestaña oculta con un error de validación debe avisarlo. */
-const tabHasError = (
-  tab: (typeof TABS)[number],
-  errors: Record<string, string | undefined>,
-) =>
-  tab.id === "enlaces"
-    ? Object.keys(columnErrors.value).length > 0
-    : tab.fields.some((f) => !!errors[f]);
+const VIEWS: { id: ViewId; label: string }[] = [
+  { id: "footer", label: "Pie de página" },
+  { id: "contact", label: "Página de Contacto" },
+  { id: "form", label: "Formulario de contacto" },
+];
+
+const ZONES: Zone[] = [
+  { id: "brand", label: "Marca", view: "footer", fields: ["brand_text"] },
+  { id: "columns", label: "Columnas de enlaces", view: "footer", fields: [] },
+  { id: "contact", label: "Contacto", view: "footer", fields: [] },
+  { id: "social", label: "Redes", view: "footer", fields: [] },
+  {
+    id: "legal",
+    label: "Datos legales",
+    view: "footer",
+    fields: ["legal_name", "location_text", "ruc", "legal_address"],
+  },
+  {
+    id: "intro",
+    label: "Encabezado",
+    view: "contact",
+    fields: ["cp_eyebrow", "cp_title", "cp_title_accent", "cp_description"],
+  },
+  {
+    id: "note-mail",
+    label: "Nota del correo",
+    view: "contact",
+    fields: ["cp_email_note"],
+  },
+  {
+    id: "note-phone",
+    label: "Nota del teléfono",
+    view: "contact",
+    fields: ["cp_phone_note"],
+  },
+  {
+    id: "note-pin",
+    label: "Nota de la dirección",
+    view: "contact",
+    fields: ["cp_address_note"],
+  },
+  {
+    id: "note-whatsapp",
+    label: "Nota del WhatsApp",
+    view: "contact",
+    fields: ["cp_whatsapp_note"],
+  },
+  {
+    id: "note",
+    label: "Nota del formulario",
+    view: "form",
+    fields: ["cp_form_note"],
+  },
+];
+
+const view = ref<ViewId>("footer");
+const zone = ref<string | null>(null);
+
+const zonesOfView = computed(() => ZONES.filter((z) => z.view === view.value));
+const zoneLabel = computed(() => {
+  if (zone.value?.startsWith("col-")) {
+    const column = columns.value[Number(zone.value.slice(4))];
+    return `Columna: ${column?.title || "sin título"}`;
+  }
+  return ZONES.find((z) => z.id === zone.value)?.label ?? "";
+});
 
 const initialValues = ref<FooterBodyDTO>(emptyForm());
 const columns = ref<FooterColumnDTO[]>([]);
 const pageOptions = ref<{ slug: string; title: string }[]>([]);
 const columnErrors = ref<Record<string, string>>({});
+
+const select = async (id: string, target?: ViewId) => {
+  if (target) view.value = target;
+  zone.value = id;
+  await nextTick();
+  document
+    .getElementById("zone-panel")
+    ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+/** Las zonas de columna (`col-0`…) solo existen en el lienzo del pie. */
+const onCanvasZone = (id: string) => select(id);
+const changeView = (id: ViewId) => {
+  view.value = id;
+  zone.value = null;
+};
+
+/* Si se quita la columna abierta, el panel no puede seguir apuntando a ella. */
+watch(
+  () => columns.value.length,
+  (count) => {
+    if (zone.value?.startsWith("col-") && Number(zone.value.slice(4)) >= count)
+      zone.value = "columns";
+  },
+);
+
+const hasError = (z: Zone, errors: Record<string, string | undefined>) =>
+  z.id === "columns"
+    ? Object.keys(columnErrors.value).length > 0
+    : z.fields.some((f) => !!errors[f]);
+const viewHasError = (id: ViewId, errors: Record<string, string | undefined>) =>
+  ZONES.some((z) => z.view === id && hasError(z, errors));
 
 const save = async (form: FooterBodyDTO) => {
   columnErrors.value = validateColumns(columns.value);
@@ -87,11 +151,15 @@ const save = async (form: FooterBodyDTO) => {
 onMounted(async () => {
   const loading = useLoadingStore();
   loading.start();
-  const [footer, pages] = await Promise.all([
-    footerService.show(),
-    pageService.all(),
-  ]);
-  loading.finish();
+  let footer, pages;
+  try {
+    [footer, pages] = await Promise.all([
+      footerService.show(),
+      pageService.all(),
+    ]);
+  } finally {
+    loading.finish();
+  }
 
   initialValues.value = footer.form;
   columns.value = footer.columns;
@@ -112,209 +180,173 @@ onMounted(async () => {
     submit-label="Guardar"
   >
     <template #default="{ fields, errors }">
-      <Tabs v-model:value="activeTab" scrollable>
-        <TabList>
-          <Tab v-for="tab in TABS" :key="tab.id" :value="tab.id">
-            <span class="inline-flex items-center gap-2">
-              {{ tab.label }}
-              <span
-                v-if="tabHasError(tab, errors)"
-                class="size-2 rounded-full bg-red-500"
-                title="Hay campos por revisar"
-              />
-            </span>
-          </Tab>
-        </TabList>
-        <TabPanels>
-          <TabPanel value="marca">
-            <FooterSection
-              id="marca"
-              :step="1"
-              title="Marca y datos legales"
-              description="Lo que aparece junto al logo y en la franja de derechos al pie, y los datos legales del Libro de reclamaciones."
-            >
-              <TextAreaCore
-                v-model="fields.brand_text.value"
-                label="Descripción de la marca"
-                :rows="3"
-                placeholder="Centro Autodesk Authorized Training Center en Perú..."
-                :invalid="!!errors.brand_text"
-                :message-error="errors.brand_text"
-              />
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <InputTextCore
-                  v-model="fields.legal_name.value"
-                  label="Razón social"
-                  placeholder="FRACTAL STUDIO S.A.C."
-                  :invalid="!!errors.legal_name"
-                  :message-error="errors.legal_name"
-                />
-                <InputTextCore
-                  v-model="fields.location_text.value"
-                  label="Texto de ubicación"
-                  placeholder="HECHO EN LIMA · PERÚ"
-                  :invalid="!!errors.location_text"
-                  :message-error="errors.location_text"
-                />
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-4">
-                <InputTextCore
-                  v-model="fields.ruc.value"
-                  label="RUC"
-                  hint-label="Libro de reclamaciones"
-                  placeholder="20123456789"
-                  :max-length="11"
-                  inputmode="numeric"
-                  :invalid="!!errors.ruc"
-                  :message-error="errors.ruc"
-                />
-                <InputTextCore
-                  v-model="fields.legal_address.value"
-                  label="Domicilio legal"
-                  hint-label="Libro de reclamaciones"
-                  placeholder="Av. Ejemplo 123, Lima, Perú"
-                  :invalid="!!errors.legal_address"
-                  :message-error="errors.legal_address"
-                />
-              </div>
-              <FieldPreview v-if="activeTab === 'marca'" hint="así se ve al pie de la web">
-                <FooterPreview
-                  :brand-text="fields.brand_text.value"
-                  :legal-name="fields.legal_name.value"
-                  :location-text="fields.location_text.value"
-                />
-              </FieldPreview>
-            </FooterSection>
-          </TabPanel>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-adm-base text-secondary-500">
+          Así se ve en la web.
+          <strong class="font-semibold text-secondary-900"
+            >Pulsa una parte</strong
+          >
+          para editarla.
+        </p>
+        <div
+          class="inline-flex p-1 rounded-full bg-secondary-100 border border-line"
+          role="tablist"
+          aria-label="Pantallas"
+        >
+          <button
+            v-for="v in VIEWS"
+            :key="v.id"
+            type="button"
+            role="tab"
+            :aria-selected="view === v.id"
+            class="px-4 py-1.5 rounded-full text-adm-sm font-medium cursor-pointer transition-colors inline-flex items-center gap-2"
+            :class="
+              view === v.id
+                ? 'bg-white text-secondary-900 shadow-sm'
+                : 'text-secondary-500 hover:text-secondary-900'
+            "
+            @click="changeView(v.id)"
+          >
+            {{ v.label }}
+            <span
+              v-if="viewHasError(v.id, errors)"
+              class="size-2 rounded-full bg-red-500"
+              title="Hay campos por revisar"
+            />
+          </button>
+        </div>
+      </div>
 
-          <TabPanel value="enlaces">
-            <FooterSection
-              id="enlaces"
-              :step="2"
-              title="Columnas de enlaces"
-              description="Los enlaces a páginas informativas, preguntas frecuentes o sitios externos."
-            >
-              <FooterColumnsField
-                v-model="columns"
-                :page-options="pageOptions"
-                :errors="columnErrors"
-              />
-              <FieldPreview v-if="activeTab === 'enlaces'" hint="así se ve al pie de la web">
-                <FooterPreview
-                  :brand-text="fields.brand_text.value"
-                  :legal-name="fields.legal_name.value"
-                  :location-text="fields.location_text.value"
-                  :columns="columns"
-                />
-              </FieldPreview>
-            </FooterSection>
-          </TabPanel>
+      <!-- Marco tipo navegador: deja claro que lo de adentro es la web publicada. -->
+      <div
+        class="rounded-adm-md border border-line bg-white shadow-sm overflow-hidden"
+      >
+        <div
+          class="flex items-center gap-3 px-4 py-2.5 border-b border-line bg-secondary-50"
+        >
+          <span class="flex gap-1.5" aria-hidden="true">
+            <span class="size-2.5 rounded-full bg-secondary-300" />
+            <span class="size-2.5 rounded-full bg-secondary-300" />
+            <span class="size-2.5 rounded-full bg-secondary-300" />
+          </span>
+          <span
+            class="flex-1 max-w-xs truncate rounded-full bg-white border border-line px-3 py-0.5 text-adm-xs text-secondary-500"
+          >
+            {{
+              view === "footer"
+                ? "Todas las páginas · pie"
+                : view === "contact"
+                  ? "/contact"
+                  : "/contact · formulario"
+            }}
+          </span>
+          <span class="ml-auto text-adm-xs text-secondary-400 hidden sm:inline"
+            >Vista previa en vivo</span
+          >
+        </div>
+        <div class="p-3 bg-secondary-50/60">
+          <div v-if="view === 'footer'">
+            <FooterPreview
+              editable
+              :active="zone"
+              :brand-text="fields.brand_text.value"
+              :legal-name="fields.legal_name.value"
+              :location-text="fields.location_text.value"
+              :columns="columns"
+              @zone="onCanvasZone"
+            />
+          </div>
+          <ContactIntroPreview
+            v-else-if="view === 'contact'"
+            editable
+            :active="zone"
+            :eyebrow="fields.cp_eyebrow.value"
+            :title="fields.cp_title.value"
+            :title-accent="fields.cp_title_accent.value"
+            :description="fields.cp_description.value"
+            :email-note="fields.cp_email_note.value"
+            :phone-note="fields.cp_phone_note.value"
+            :address-note="fields.cp_address_note.value"
+            :whatsapp-note="fields.cp_whatsapp_note.value"
+            @zone="onCanvasZone"
+          />
+          <ContactFormNotePreview
+            v-else
+            editable
+            :active="zone"
+            :note="fields.cp_form_note.value"
+            @zone="onCanvasZone"
+          />
+        </div>
+      </div>
 
-          <TabPanel value="contacto-textos">
-            <FooterSection
-              id="contacto-textos"
-              :step="3"
-              title="Contacto"
-              description="Encabezado y notas de la página de Contacto. El correo, el teléfono y la dirección salen de Sitio web → Contactos."
-            >
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <InputTextCore
-                  v-model="fields.cp_eyebrow.value"
-                  label="Texto superior"
-                  placeholder="CONTACTO · LIMA · PERÚ"
-                  :invalid="!!errors.cp_eyebrow"
-                  :message-error="errors.cp_eyebrow"
-                />
-                <div class="hidden sm:block" />
-                <InputTextCore
-                  v-model="fields.cp_title.value"
-                  label="Título"
-                  placeholder="Conversa con un"
-                  :invalid="!!errors.cp_title"
-                  :message-error="errors.cp_title"
-                />
-                <InputTextCore
-                  v-model="fields.cp_title_accent.value"
-                  label="Título resaltado (naranja)"
-                  placeholder="asesor académico"
-                  :invalid="!!errors.cp_title_accent"
-                  :message-error="errors.cp_title_accent"
-                />
-              </div>
-              <TextAreaCore
-                v-model="fields.cp_description.value"
-                label="Descripción"
-                :rows="3"
-                :invalid="!!errors.cp_description"
-                :message-error="errors.cp_description"
-              />
-              <h3 class="text-adm-md font-semibold text-secondary-900 pt-2">Notas de las tarjetas de contacto</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <InputTextCore
-                  v-model="fields.cp_email_note.value"
-                  label="Nota bajo el correo"
-                  placeholder="Respondemos en menos de 24h"
-                  :invalid="!!errors.cp_email_note"
-                  :message-error="errors.cp_email_note"
-                />
-                <InputTextCore
-                  v-model="fields.cp_phone_note.value"
-                  label="Nota bajo el teléfono"
-                  placeholder="Lun a Vie · 9am – 7pm"
-                  :invalid="!!errors.cp_phone_note"
-                  :message-error="errors.cp_phone_note"
-                />
-                <InputTextCore
-                  v-model="fields.cp_address_note.value"
-                  label="Nota bajo la dirección"
-                  placeholder="Ver en el mapa"
-                  :invalid="!!errors.cp_address_note"
-                  :message-error="errors.cp_address_note"
-                />
-                <InputTextCore
-                  v-model="fields.cp_whatsapp_note.value"
-                  label="Nota bajo el WhatsApp"
-                  placeholder="Atención 24/7"
-                  :invalid="!!errors.cp_whatsapp_note"
-                  :message-error="errors.cp_whatsapp_note"
-                />
-              </div>
-              <FieldPreview v-if="activeTab === 'contacto-textos'" hint="así se ve en la página de Contacto">
-                <ContactIntroPreview
-                  :eyebrow="fields.cp_eyebrow.value"
-                  :title="fields.cp_title.value"
-                  :title-accent="fields.cp_title_accent.value"
-                  :description="fields.cp_description.value"
-                  :email-note="fields.cp_email_note.value"
-                  :phone-note="fields.cp_phone_note.value"
-                  :address-note="fields.cp_address_note.value"
-                  :whatsapp-note="fields.cp_whatsapp_note.value"
-                />
-              </FieldPreview>
-            </FooterSection>
-          </TabPanel>
+      <!-- Atajos a las mismas zonas, para teclado y para las que el lienzo no muestra. -->
+      <div
+        class="flex flex-wrap items-center gap-2"
+        aria-label="Partes editables"
+      >
+        <span
+          class="text-adm-xs font-semibold uppercase tracking-wide text-secondary-400 mr-1"
+          >Partes</span
+        >
+        <button
+          v-for="z in zonesOfView"
+          :key="z.id"
+          type="button"
+          class="px-3 py-1 rounded-full border text-adm-sm cursor-pointer transition-colors inline-flex items-center gap-2"
+          :class="
+            zone === z.id
+              ? 'border-primary-500 text-primary-500 bg-primary-500/10'
+              : 'border-line bg-white text-secondary-600 hover:border-primary-500'
+          "
+          @click="select(z.id)"
+        >
+          {{ z.label }}
+          <span
+            v-if="hasError(z, errors)"
+            class="size-2 rounded-full bg-red-500"
+          />
+        </button>
+      </div>
 
-          <TabPanel value="contacto-formulario">
-            <FooterSection
-              id="contacto-formulario"
-              :step="4"
-              title="Contacto · formulario"
-              description="Texto al pie del formulario de mensajes."
+      <section
+        id="zone-panel"
+        class="scroll-mt-24 border border-line border-l-4 border-l-primary-500 rounded-adm-md bg-white p-5 space-y-4 shadow-sm"
+        aria-live="polite"
+      >
+        <template v-if="zone">
+          <header class="flex items-center justify-between gap-3">
+            <div>
+              <p
+                class="text-adm-xs font-semibold uppercase tracking-wide text-primary-500"
+              >
+                Editando
+              </p>
+              <h2 class="text-adm-md font-semibold text-secondary-900">
+                {{ zoneLabel }}
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="text-adm-sm text-secondary-400 hover:text-secondary-900 cursor-pointer"
+              @click="zone = null"
             >
-              <InputTextCore
-                v-model="fields.cp_form_note.value"
-                label="Nota al pie del formulario"
-                placeholder="Te responderemos en menos de 24 horas hábiles."
-                :invalid="!!errors.cp_form_note"
-                :message-error="errors.cp_form_note"
-              />
-              <FieldPreview v-if="activeTab === 'contacto-formulario'" hint="así se ve bajo el botón de enviar">
-                <ContactFormNotePreview :note="fields.cp_form_note.value" />
-              </FieldPreview>
-            </FooterSection>
-          </TabPanel>
-        </TabPanels>
-      </Tabs>
+              Cerrar
+            </button>
+          </header>
+          <FooterZonePanel
+            v-model:columns="columns"
+            :zone="zone"
+            :fields="fields as never"
+            :errors="errors"
+            :page-options="pageOptions"
+            :column-errors="columnErrors"
+          />
+        </template>
+        <p v-else class="text-adm-base text-secondary-400">
+          Elige una parte del lienzo para editar sus textos.
+        </p>
+      </section>
     </template>
   </CrudForm>
 </template>

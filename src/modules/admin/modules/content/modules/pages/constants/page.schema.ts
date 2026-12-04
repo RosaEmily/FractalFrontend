@@ -9,7 +9,8 @@ export const PAGE_SCHEMA = z.object({
     .string({ message: "La dirección es obligatoria" })
     .max(80, { message: "No puede tener más de 80 caracteres" })
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
-      message: "Solo minúsculas, números y guiones (ej. politica-de-privacidad)",
+      message:
+        "Solo minúsculas, números y guiones (ej. politica-de-privacidad)",
     }),
   content: z
     .string({ message: "El contenido es obligatorio" })

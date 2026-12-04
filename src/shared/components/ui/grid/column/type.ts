@@ -60,6 +60,11 @@ export interface GridUiColumnProps<T> {
   unstyled?: ColumnProps["unstyled"];
 
   field: keyof T | "updated_at" | "status" | "actions";
+  /**
+   * Clave que se manda a la API al filtrar, si difiere de `field` (columnas
+   * virtuales: `roles` → `roles.id`). El orden sigue usando `sortField`/`field`.
+   */
+  filterKey?: string;
   type?: "currency" | "number" | "date" | "image" | "url" | "custom" | "state";
 
   /** --- CUSTOM RENDER --- */
@@ -134,6 +139,8 @@ export interface FilterConfig {
 export interface Action {
   type: "redirect" | "button" | "delete" | "state" | "edit";
   icon?: string;
+  /** Texto del tooltip y del `aria-label`; por defecto sale del tipo. */
+  label?: string;
   redirect?: string;
   params?: string | string[];
   handler?: (ids: (number | string)[], state?: 0 | 1) => unknown;

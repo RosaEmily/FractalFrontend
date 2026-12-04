@@ -16,7 +16,11 @@ const columns: GridUiColumnProps<JobOffer>[] = [
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     type: "custom",
     render: (row: JobOffer) =>
-      h("span", { class: "text-adm-base font-bold text-secondary-900" }, row.title),
+      h(
+        "span",
+        { class: "text-adm-base font-bold text-secondary-900" },
+        row.title,
+      ),
   },
   {
     field: "company",

@@ -24,7 +24,7 @@ const initialValues = ref<PageBodyDTO>({
     :service="(body) => pageService.create(body)"
   >
     <template #default="{ fields, errors }">
-      <PageFields :fields="fields" :errors="errors" />
+      <PageFields :fields="fields" :errors="errors" auto-slug />
     </template>
   </CrudForm>
 </template>

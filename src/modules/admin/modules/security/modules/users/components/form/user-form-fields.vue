@@ -4,7 +4,6 @@ import type { Ref } from "vue";
 import {
   InputPhoneCore,
   InputTextCore,
-  InputPasswordCore,
   InputNumberCore,
   SelectCore,
   DatePicketCore,
@@ -26,6 +25,15 @@ import {
 import { EXPERIENCE_YEARS_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import type { DocumentRule } from "@/modules/admin/constants/documents";
 
+import FormSection from "@/modules/admin/modules/people/shared/form/form-section.vue";
+import PasswordField from "@/modules/admin/modules/people/shared/form/password-field.vue";
+import FieldGroup from "@/modules/admin/components/ui/field-group.vue";
+import { useDuplicateCheck } from "@/modules/admin/modules/people/shared/form/useDuplicateCheck";
+import {
+  findStudentByDocument,
+  findTeacherByDocument,
+  findUserByEmail,
+} from "@/modules/admin/modules/people/shared/form/duplicate-finders";
 import ImageField from "@/modules/admin/components/ui/image-field.vue";
 import RoleChips from "@/modules/admin/components/ui/role-chips.vue";
 
@@ -37,7 +45,7 @@ import type { Role } from "../../../roles/models/role.model";
  * los `fields`/`errors` del slot de `CrudForm` y notifica los cambios por
  * eventos; no muta ninguna prop.
  */
-defineProps<{
+const props = defineProps<{
   fields: { [K in keyof UserBodyDTO]: Ref<UserBodyDTO[K]> };
   errors: Partial<Record<string, string | undefined>>;
   roles: Role[];
@@ -48,6 +56,10 @@ defineProps<{
   photoHint: string;
   currentPhoto?: string | null;
   passwordPlaceholder?: string;
+  /** Correo guardado al editar: no se avisa como duplicado de sí mismo. */
+  originalEmail?: string | null;
+  /** Al editar, el documento no llega en el usuario y no se puede comparar con el original. */
+  skipDocumentCheck?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -56,65 +68,64 @@ const emit = defineEmits<{
   (e: "roles-change", value: unknown): void;
   (e: "document-type-change", value: string | null): void;
 }>();
+
+const {
+  duplicates,
+  check: checkDuplicate,
+  clear: clearDuplicate,
+} = useDuplicateCheck();
+
+/** El documento vive en la ficha de docente o de alumno, según los roles elegidos. */
+const checkDocument = async (value: string | null | undefined) => {
+  if (props.skipDocumentCheck) return;
+  await checkDuplicate(
+    "document_number",
+    value,
+    async (doc) =>
+      (props.isTeacher ? await findTeacherByDocument(doc) : null) ??
+      (props.isStudent ? await findStudentByDocument(doc) : null),
+  );
+};
 </script>
 
 <template>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <InputTextCore
-      v-model="fields.first_name.value"
-      label="Nombres"
-      :invalid="!!errors.first_name"
-      :message-error="errors.first_name"
-      v-keyfilter.lettersSpaces
-    />
-    <InputTextCore
-      v-model="fields.last_name.value"
-      label="Apellidos"
-      :invalid="!!errors.last_name"
-      :message-error="errors.last_name"
-      v-keyfilter.lettersSpaces
-    />
-  </div>
+  <FormSection title="Acceso">
+    <FieldGroup>
+      <InputTextCore
+        v-model="fields.email.value"
+        label="Correo"
+        :invalid="!!errors.email || !!duplicates.email"
+        :message-error="errors.email || duplicates.email || undefined"
+        @update:model-value="clearDuplicate('email')"
+        @focusout="
+          checkDuplicate(
+            'email',
+            fields.email.value,
+            findUserByEmail,
+            originalEmail,
+          )
+        "
+      />
+      <PasswordField
+        v-model="fields.password.value"
+        label="Contraseña"
+        :placeholder="passwordPlaceholder"
+        :invalid="!!errors.password"
+        :message-error="errors.password"
+      />
+    </FieldGroup>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <InputTextCore
-      v-model="fields.email.value"
-      label="Correo"
-      :invalid="!!errors.email"
-      :message-error="errors.email"
+    <!-- Los roles van a ancho completo: son chips en fila, no un campo. -->
+    <RoleChips
+      v-model="fields.roles.value"
+      label="Roles de acceso"
+      :options="roles"
+      hint="Un usuario puede tener varios roles. TEACHER y STUDENT piden datos adicionales más abajo."
+      :invalid="!!errors.roles"
+      :message-error="errors.roles"
+      @update:model-value="emit('roles-change', $event)"
     />
-    <InputPasswordCore
-      v-model="fields.password.value"
-      label="Contraseña"
-      :placeholder="passwordPlaceholder"
-      :invalid="!!errors.password"
-      :message-error="errors.password"
-    />
-  </div>
 
-  <ImageField
-    label="Foto de perfil"
-    variant="avatar"
-    :current="currentPhoto"
-    :fallback-text="initials"
-    :max-kb="500"
-    accept="image/jpeg,image/png"
-    :hint="photoHint"
-    @select="emit('select-photo', $event)"
-    @clear="emit('clear-photo')"
-  />
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <SelectCore
-      v-model="fields.gender.value"
-      label="Género"
-      :options="GENDER_OPTIONS"
-      option-label="label"
-      option-value="value"
-      placeholder="Selecciona un género"
-      :invalid="!!errors.gender"
-      :message-error="errors.gender"
-    />
     <!--
       Select y no input numérico: el rango es 1-4 y el usuario elige un
       dispositivo, no teclea un número. Mismo control que en el perfil.
@@ -129,22 +140,51 @@ const emit = defineEmits<{
       :invalid="!!errors.max_sessions"
       :message-error="errors.max_sessions"
     />
-  </div>
+  </FormSection>
 
-  <!-- Los roles van a ancho completo: son chips en fila, no un campo. -->
-  <RoleChips
-    v-model="fields.roles.value"
-    label="Roles · define qué datos adicionales se piden"
-    :options="roles"
-    hint="Un usuario puede tener más de un rol. TEACHER y STUDENT abren campos adicionales abajo."
-    :invalid="!!errors.roles"
-    :message-error="errors.roles"
-    @update:model-value="emit('roles-change', $event)"
-  />
+  <FormSection title="Datos personales">
+    <FieldGroup>
+      <InputTextCore
+        v-model="fields.first_name.value"
+        label="Nombres"
+        :invalid="!!errors.first_name"
+        :message-error="errors.first_name"
+        v-keyfilter.lettersSpaces
+      />
+      <InputTextCore
+        v-model="fields.last_name.value"
+        label="Apellidos"
+        :invalid="!!errors.last_name"
+        :message-error="errors.last_name"
+        v-keyfilter.lettersSpaces
+      />
+    </FieldGroup>
 
-  <!-- Datos comunes a las fichas de docente y alumno -->
-  <template v-if="isTeacher || isStudent">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <ImageField
+      label="Foto de perfil"
+      variant="avatar"
+      :current="currentPhoto"
+      :fallback-text="initials"
+      :max-kb="500"
+      accept="image/jpeg,image/png"
+      :hint="photoHint"
+      @select="emit('select-photo', $event)"
+      @clear="emit('clear-photo')"
+    />
+
+    <SelectCore
+      v-model="fields.gender.value"
+      label="Género"
+      :options="GENDER_OPTIONS"
+      option-label="label"
+      option-value="value"
+      placeholder="Selecciona un género"
+      :invalid="!!errors.gender"
+      :message-error="errors.gender"
+    />
+
+    <!-- Datos comunes a las fichas de docente y alumno -->
+    <FieldGroup v-if="isTeacher || isStudent" :cols="3">
       <SelectCore
         v-model="fields.document_type.value"
         label="Tipo de documento"
@@ -154,16 +194,22 @@ const emit = defineEmits<{
         placeholder="Selecciona un tipo"
         :invalid="!!errors.document_type"
         :message-error="errors.document_type"
-        @update:model-value="emit('document-type-change', ($event as string) ?? null)"
+        @update:model-value="
+          emit('document-type-change', ($event as string) ?? null)
+        "
       />
       <InputTextCore
         v-model="fields.document_number.value"
         label="Número de documento"
         :hint-label="documentRule.hint"
         :maxlength="documentRule.length ?? documentRule.max"
-        :invalid="!!errors.document_number"
-        :message-error="errors.document_number"
+        :invalid="!!errors.document_number || !!duplicates.document_number"
+        :message-error="
+          errors.document_number || duplicates.document_number || undefined
+        "
         v-keyfilter="documentRule.numericOnly ? /^\d+$/ : /^[A-Za-z0-9]+$/"
+        @update:model-value="clearDuplicate('document_number')"
+        @focusout="checkDocument(fields.document_number.value)"
       />
       <InputPhoneCore
         v-model="fields.phone.value"
@@ -172,12 +218,12 @@ const emit = defineEmits<{
         :invalid="!!errors.phone"
         :message-error="errors.phone"
       />
-    </div>
-  </template>
+    </FieldGroup>
+  </FormSection>
 
   <!-- Ficha de docente -->
-  <template v-if="isTeacher">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <FormSection v-if="isTeacher" title="Perfil de docente">
+    <FieldGroup>
       <InputTextCore
         v-model="fields.specialty.value"
         label="Especialidad"
@@ -192,7 +238,7 @@ const emit = defineEmits<{
         :invalid="!!errors.experience_years"
         :message-error="errors.experience_years"
       />
-    </div>
+    </FieldGroup>
     <SelectCore
       v-model="fields.academic_degree.value"
       label="Título académico"
@@ -217,11 +263,11 @@ const emit = defineEmits<{
       :invalid="!!errors.description"
       :message-error="errors.description"
     />
-  </template>
+  </FormSection>
 
   <!-- Ficha de alumno -->
-  <template v-if="isStudent">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <FormSection v-if="isStudent" title="Perfil de alumno">
+    <FieldGroup>
       <SelectCore
         v-model="fields.education_level.value"
         label="Nivel educativo"
@@ -242,7 +288,7 @@ const emit = defineEmits<{
         :invalid="!!errors.career"
         :message-error="errors.career"
       />
-    </div>
+    </FieldGroup>
     <InputTextCore
       v-if="fields.career.value === 'other'"
       v-model="fields.other_career.value"
@@ -250,7 +296,7 @@ const emit = defineEmits<{
       :invalid="!!errors.other_career"
       :message-error="errors.other_career"
     />
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <FieldGroup>
       <DatePicketCore
         v-model="fields.birth_date.value"
         label="Fecha de nacimiento"
@@ -267,6 +313,6 @@ const emit = defineEmits<{
         :invalid="!!errors.address"
         :message-error="errors.address"
       />
-    </div>
-  </template>
+    </FieldGroup>
+  </FormSection>
 </template>

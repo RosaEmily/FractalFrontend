@@ -34,12 +34,12 @@ const gridColumns = computed(() => `1.5fr repeat(${props.columns.length}, minmax
     >
       <!-- Branding -->
       <div>
-        <img src="@/assets/fractal.png" alt="Fractal Studio" class="h-10 w-auto" />
-        <p class="font-body text-[0.875rem] leading-relaxed text-secondary-500 mt-6 mb-6 max-w-xs">
+        <img src="@/assets/fractal.png" alt="Fractal Studio" class="h-10 w-auto" data-zone="brand" />
+        <p data-zone="brand" class="font-body text-[0.875rem] leading-relaxed text-secondary-500 mt-6 mb-6 max-w-xs">
           {{ brandText }}
         </p>
-        <p v-if="socialLinks.length" class="font-mono text-[0.625rem] text-secondary-400 tracking-widest uppercase mb-3">Síguenos</p>
-        <div class="flex gap-2">
+        <p v-if="socialLinks.length" data-zone="social" class="font-mono text-[0.625rem] text-secondary-400 tracking-widest uppercase mb-3">Síguenos</p>
+        <div class="flex gap-2" data-zone="social">
           <a v-for="s in socialLinks" :key="s.name" :href="s.href" target="_blank" rel="noopener"
             class="w-9 h-9 rounded-full bg-surface-paper border border-line text-secondary-900 inline-flex items-center justify-center hover:-translate-y-0.5 transition-transform duration-200">
             <!-- Facebook -->
@@ -65,7 +65,7 @@ const gridColumns = computed(() => `1.5fr repeat(${props.columns.length}, minmax
       </div>
 
       <!-- Columnas -->
-      <div v-for="col in columns" :key="col.title">
+      <div v-for="(col, colIndex) in columns" :key="col.title" :data-zone="colIndex === 0 ? 'contact' : `col-${colIndex - 1}`">
         <p class="font-mono text-[0.625rem] text-secondary-400 tracking-widest uppercase mb-4">{{ col.title }}</p>
         <ul class="flex flex-col gap-2.5">
           <li v-for="item in col.items" :key="item.label">
@@ -90,9 +90,9 @@ const gridColumns = computed(() => `1.5fr repeat(${props.columns.length}, minmax
 
     <!-- Copyright -->
     <div class="mx-6 md:mx-16 py-5 border-t border-line flex flex-col sm:flex-row justify-between items-center gap-3 font-mono text-[0.6875rem] text-secondary-400 tracking-[0.04em]">
-      <span>© {{ new Date().getFullYear() }} {{ legalName }} · TODOS LOS DERECHOS RESERVADOS</span>
+      <span data-zone="legal">© {{ new Date().getFullYear() }} {{ legalName }} · TODOS LOS DERECHOS RESERVADOS</span>
       <span class="flex items-center gap-4">
-        <span>{{ locationText }}</span>
+        <span data-zone="legal">{{ locationText }}</span>
         <span class="text-primary-500 flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse-dot" />
           OPERATIVO

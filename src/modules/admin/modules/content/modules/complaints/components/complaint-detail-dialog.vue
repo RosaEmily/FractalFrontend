@@ -12,6 +12,7 @@ import { useUserStore } from "@/modules/admin/stores/useUserStore";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
+import { useConfirmStore } from "@/shared/stores/useConfirmStore";
 import complaintService from "../services/complaint.service";
 import { COMPLAINT_STATE_LABEL, COMPLAINT_STATE_TONE } from "../constants/complaint.constant";
 import type { Complaint } from "../models/complaint.model";
@@ -21,6 +22,8 @@ const emit = defineEmits<{ saved: [] }>();
 const visible = defineModel<boolean>({ default: false });
 
 const toast = useToastStore();
+const confirmStore = useConfirmStore();
+const RESPONSE_MAX = 5000;
 const response = ref("");
 // Responder es un permiso aparte de ver las hojas.
 const canRespond = useUserStore().can("COMPLAINTS_RESPOND");
@@ -66,9 +69,23 @@ const send = async (state: "in_progress" | "answered") => {
   }
 
   error.value = null;
+  // La respuesta se envía por correo y no se puede deshacer: pide confirmar.
+  if (state === "answered") {
+    confirmStore.confirmAction(
+      "La respuesta se enviará por correo al consumidor y la hoja quedará cerrada. Esta acción no se puede deshacer. ¿Enviar?",
+      () => submit(c.id, state, text),
+      "Enviar respuesta",
+    );
+    return;
+  }
+  await submit(c.id, state, text);
+};
+
+const submit = async (id: number, state: "in_progress" | "answered", text: string) => {
+  if (saving.value) return;
   saving.value = true;
   const { error: apiError } = await safeRequest(() =>
-    complaintService.respond(c.id, state === "answered" ? { state, response: text } : { state }),
+    complaintService.respond(id, state === "answered" ? { state, response: text } : { state }),
   );
   saving.value = false;
   if (apiError) return;
@@ -86,7 +103,6 @@ const send = async (state: "in_progress" | "answered") => {
     v-model="visible"
     header="Hoja de reclamación"
     modal
-    dismissable-mask
     :style="{ width: '44rem', maxWidth: '95vw' }"
   >
     <p v-if="loading" class="text-adm-sm text-secondary-400">Cargando…</p>
@@ -133,6 +149,8 @@ const send = async (state: "in_progress" | "answered") => {
           v-model="response"
           label="Respuesta al consumidor"
           :rows="5"
+          :maxlength="RESPONSE_MAX"
+          :messages-info="`${response.length}/${RESPONSE_MAX}`"
           placeholder="Se envía por correo al consumidor y la hoja queda cerrada."
           :invalid="!!error"
           :message-error="error ?? undefined"

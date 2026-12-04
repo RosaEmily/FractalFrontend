@@ -288,7 +288,7 @@ onMounted(async () => {
     description="¿Estás seguro de que deseas cerrar tu sesión? Tendrás que volver a iniciar sesión para continuar."
     description-class="text-center"
     :button-cancel="{ label: 'No' }"
-    :button-confirm="{ label: 'Si', loading: logoutLoading }"
+    :button-confirm="{ label: 'Sí', loading: logoutLoading }"
     @cancel="logoutEnable = false"
     @confirm="logout"
   />

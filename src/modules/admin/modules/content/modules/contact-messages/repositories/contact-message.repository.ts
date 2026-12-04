@@ -12,7 +12,10 @@ class ContactMessageRepository extends BaseRepository<ContactMessageRepositoryTy
   }
 
   /** Marca uno o varios mensajes como atendidos (1) o pendientes (0). */
-  async attended(ids: (number | string)[], isAttended: 0 | 1): Promise<ApiResponse<null>> {
+  async attended(
+    ids: (number | string)[],
+    isAttended: 0 | 1,
+  ): Promise<ApiResponse<null>> {
     return apiFractal.patch(`${ROUTE}/actions/attended`, {
       ids,
       is_attended: isAttended,

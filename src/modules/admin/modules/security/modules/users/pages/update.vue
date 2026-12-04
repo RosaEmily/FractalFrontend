@@ -31,6 +31,8 @@ const {
  * previa; si no se elige otra, no se envía nada y el servidor la conserva.
  */
 const currentPhoto = ref<string | null>(null);
+/** Correo guardado: no se avisa como duplicado de sí mismo. */
+const originalEmail = ref<string | null>(null);
 
 const onSubmit = (body: Record<string, unknown>) =>
   userService.update(identifier.value, {
@@ -41,7 +43,10 @@ const onSubmit = (body: Record<string, unknown>) =>
 const loadingData = ref<boolean>(true);
 
 onMounted(async () => {
-  const [resp] = await Promise.all([userService.edit(identifier.value), loadRoles()]);
+  const [resp] = await Promise.all([
+    userService.edit(identifier.value),
+    loadRoles(),
+  ]);
   loadingData.value = false;
   if (!resp) return;
 
@@ -57,6 +62,7 @@ onMounted(async () => {
 
   selectedRoles.value = roleIds;
   currentPhoto.value = resp.photo_url ?? null;
+  originalEmail.value = resp.email;
   initialValues.value = {
     ...initialValues.value,
     first_name: resp.first_name,
@@ -103,6 +109,8 @@ const formSchema = useUserFormSchema({
         :document-rule="documentRule"
         :initials="initials"
         :current-photo="currentPhoto"
+        :original-email="originalEmail"
+        skip-document-check
         password-placeholder="Déjala vacía para no cambiarla"
         photo-hint="JPG o PNG, hasta 500 KB. Si no eliges una, se conserva la actual."
         @select-photo="photo = $event"

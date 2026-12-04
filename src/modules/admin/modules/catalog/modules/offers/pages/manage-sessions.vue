@@ -36,6 +36,7 @@ const {
   schedules,
   loading,
   saving,
+  incomplete,
   groups,
   missingTotal,
   submitLabel,
@@ -70,7 +71,7 @@ const {
       :submit-label="submitLabel"
       redirect="offers.list"
       :loading="saving"
-      :disabled="!rows.length"
+      :disabled="!rows.length || incomplete"
       @submit="onSubmit"
     >
       <!--

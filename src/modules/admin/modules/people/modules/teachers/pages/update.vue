@@ -18,12 +18,11 @@ import {
   DOCUMENT_TYPE_OPTIONS,
 } from "@/modules/admin/constants/options";
 import { EXPERIENCE_YEARS_LIMIT } from "@/modules/admin/constants/numeric-limits";
-import {
-  getDocumentRule,
-} from "@/modules/admin/constants/documents";
+import { getDocumentRule } from "@/modules/admin/constants/documents";
 import {
   documentNumberSchema,
   phoneSchema,
+  withDialCode,
 } from "@/modules/admin/utils/document-schema";
 
 import teacherService from "../services/teacher.service";
@@ -59,7 +58,7 @@ const initialValues = ref<TeacherBodyDTO>({
 const documentType = ref<string | null>(null);
 const documentRule = computed(() => getDocumentRule(documentType.value));
 
-const formSchema = z.object({
+const formSchema = computed(() => z.object({
   document_type: z.string({ message: "El tipo de documento es obligatorio" }),
   document_number: documentNumberSchema(documentType.value),
 
@@ -79,8 +78,10 @@ const formSchema = z.object({
     .string({ message: "La biografía es obligatoria" })
     .min(3, { message: "Debe tener al menos 3 caracteres" })
     .max(1000, { message: "No puede tener más de 1000 caracteres" }),
+  academic_degree: z.string({ message: "El título académico es obligatorio" }),
+  other_academic_degree: z.string().max(100).nullable().optional(),
   is_favorite: z.boolean().optional(),
-});
+}));
 
 const loadingData = ref<boolean>(true);
 
@@ -92,6 +93,8 @@ onMounted(async () => {
   userId.value = resp.user_id ?? null;
   photoUrl.value = resp.photo_url ?? null;
   fullName.value = resp.full_name ?? "";
+  // Para que hint, maxlength y regla apliquen desde la carga.
+  documentType.value = resp.document_type ?? null;
 
   initialValues.value = {
     document_type: resp.document_type,
@@ -101,7 +104,7 @@ onMounted(async () => {
     description: resp.description,
     academic_degree: resp.academic_degree,
     other_academic_degree: resp.other_academic_degree,
-    phone: resp.phone,
+    phone: withDialCode(resp.phone),
     // La API lo devuelve como 0/1; el toggle trabaja con boolean.
     is_favorite: Number(resp.is_favorite) === 1,
   };

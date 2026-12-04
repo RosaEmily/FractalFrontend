@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { z } from "zod";
-import {
-  InputTextCore,
-  TextAreaCore,
-  MultiselectCore,
-} from "@/shared/components";
+import { InputTextCore, TextAreaCore } from "@/shared/components";
+import PermissionPicker from "../components/permission-picker.vue";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import { FilterMatchMode } from "@primevue/core";
 
@@ -74,14 +71,11 @@ const formSchema = z.object({
         :message-error="errors.description"
         v-keyfilter.lettersSpaces
       />
-      <MultiselectCore
+      <PermissionPicker
         v-model="fields.permissions.value"
         label="Permisos"
-        filter
-        optionLabel="description"
-        optionValue="id"
-        placeholder="Seleccione los permisos"
-        autoLoad
+        :invalid="!!errors.permissions"
+        :message-error="errors.permissions"
         :service="
           () =>
             permissionService.all({

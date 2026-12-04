@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { FilterMatchMode } from "@primevue/core";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
@@ -15,6 +16,9 @@ import EnrollmentCourseSelect from "@/modules/admin/components/ui/enrollment-cou
 import { SCORE_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import studentEvaluationService from "../services/student-evaluation.service";
 import courseEvaluationService from "../../course-evaluations/services/course-evaluation.service";
+import enrollmentService from "@/modules/admin/modules/enrollments/modules/enrollments/services/enrollment.service";
+import { todayIso } from "@/shared/utils/catalog-ux";
+import type { CourseEvaluation } from "../../course-evaluations/models/course-evaluation.model";
 import type { StudentEvaluationBodyDTO } from "../dto/student-evaluation.dto";
 
 const initialValues = ref<StudentEvaluationBodyDTO>({
@@ -22,8 +26,62 @@ const initialValues = ref<StudentEvaluationBodyDTO>({
   course_evaluation_id: null,
   score: null,
   feedback: null,
-  evaluated_at: null,
+  evaluated_at: todayIso(),
 });
+
+/** Evaluaciones del curso de la matrícula elegida (vacío hasta elegirla). */
+const evaluations = ref<CourseEvaluation[]>([]);
+const loadingEvaluations = ref(false);
+/** Nota máxima de la evaluación elegida; limita y rotula el campo de nota. */
+const maxScore = ref<number | null>(null);
+
+const scoreMax = computed(() => maxScore.value ?? SCORE_LIMIT.max);
+
+/** Curso del programa de un curso de matrícula: solo viaja dentro de las matrículas. */
+const offerCourseOf = async (
+  enrollmentCourseId: number,
+): Promise<number | null> => {
+  const enrollments = await enrollmentService.all();
+  for (const enrollment of enrollments) {
+    const course = enrollment.courses.find((c) => c.id === enrollmentCourseId);
+    if (course) return course.offerCourseId;
+  }
+  return null;
+};
+
+const onEnrollmentCourseChange = async (
+  enrollmentCourseId: number | null,
+  evaluation: { value: number | null },
+) => {
+  evaluations.value = [];
+  maxScore.value = null;
+  evaluation.value = null;
+  if (!enrollmentCourseId) return;
+
+  loadingEvaluations.value = true;
+  try {
+    const offerCourseId = await offerCourseOf(enrollmentCourseId);
+    if (offerCourseId) {
+      evaluations.value = await courseEvaluationService.all({
+        filters: {
+          offer_course_id: {
+            value: offerCourseId,
+            matchMode: FilterMatchMode.EQUALS,
+          },
+        },
+      });
+    }
+  } catch {
+    evaluations.value = [];
+  } finally {
+    loadingEvaluations.value = false;
+  }
+};
+
+const onEvaluationChange = (evaluationId: number | null) => {
+  maxScore.value =
+    evaluations.value.find((e) => e.id === evaluationId)?.maxScore ?? null;
+};
 
 /* Individual / Masivo comparten la ruta `create`: son formularios distintos. */
 const MODE_OPTIONS = [
@@ -71,6 +129,9 @@ const formSchema = z.object({
         v-model="fields.enrollment_course_id.value"
         :invalid="!!errors.enrollment_course_id"
         :message-error="errors.enrollment_course_id"
+        @update:model-value="
+          onEnrollmentCourseChange($event, fields.course_evaluation_id)
+        "
       />
 
       <SelectCore
@@ -80,9 +141,14 @@ const formSchema = z.object({
         filter
         option-label="name"
         option-value="id"
-        placeholder="Selecciona una evaluación"
-        :service="() => courseEvaluationService.all()"
-        auto-load
+        :placeholder="
+          fields.enrollment_course_id.value
+            ? 'Selecciona una evaluación'
+            : 'Elige el curso de la matrícula primero'
+        "
+        :options="evaluations"
+        :loading="loadingEvaluations"
+        @update:model-value="onEvaluationChange($event as number | null)"
         :invalid="!!errors.course_evaluation_id"
         :message-error="errors.course_evaluation_id"
       />
@@ -92,7 +158,8 @@ const formSchema = z.object({
           v-model="fields.score.value"
           label="Nota"
           :min="SCORE_LIMIT.min"
-          :max="SCORE_LIMIT.max"
+          :max="scoreMax"
+          :suffix="maxScore !== null ? ` / ${maxScore}` : undefined"
           :min-fraction-digits="0"
           :max-fraction-digits="2"
           :invalid="!!errors.score"

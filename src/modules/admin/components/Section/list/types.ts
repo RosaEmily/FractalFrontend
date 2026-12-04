@@ -39,6 +39,11 @@ export interface SectionListProps<T> {
    */
   showEdit?: boolean;
   /**
+   * Agrega la acción "Duplicar": abre `create?from={id}`. La página de creación
+   * debe leer `from` y precargar el formulario con ese registro.
+   */
+  duplicable?: boolean;
+  /**
    * Filas bloqueadas (p. ej. los roles del sistema): no ofrecen editar, cambiar
    * el estado ni eliminar. La API también las rechaza; esto evita el botón inútil.
    */

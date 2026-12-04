@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import {
   InputTextCore,
   InputNumberCore,
@@ -18,14 +18,41 @@ import learningPathService, {
 } from "../services/learning-path.service";
 import courseService from "../../courses/services/course.service";
 import currencyService from "../../currencies/services/currency.service";
+import type { LearningPathBodyDTO } from "../dto/learning-path.dto";
+import type { Currency } from "../../currencies/models/currency.model";
 
-const initialValues = {
+/** El formulario guarda solo los ids de los cursos; el orden se arma al enviar. */
+type FormValues = Omit<LearningPathBodyDTO, "courses"> & { courses: number[] };
+
+const initialValues = ref<FormValues>({
   name: null,
   description: null,
   price: null,
   currency_id: null,
   courses: [],
-};
+});
+
+/*
+ * Las monedas se piden ANTES de pintar el formulario: así la moneda por defecto
+ * entra en los valores iniciales (no cuenta como cambio sin guardar y
+ * "Guardar y crear otro" la conserva).
+ */
+const currencies = ref<Currency[]>([]);
+const ready = ref(false);
+
+onMounted(async () => {
+  try {
+    currencies.value = await currencyService.all(activeOnly);
+  } catch {
+    currencies.value = [];
+  }
+  // Una sola activa, o la primera: casi siempre es la moneda del negocio.
+  initialValues.value = {
+    ...initialValues.value,
+    currency_id: currencies.value[0]?.id ?? null,
+  };
+  ready.value = true;
+});
 
 const activeOnly = {
   filters: {
@@ -52,21 +79,23 @@ const formSchema = z.object({
     .min(1, { message: "Debe seleccionar al menos un curso" }),
 });
 
+
 /*
  * La imagen viaja como `File`: `BaseRepository` detecta el archivo y arma el
  * multipart solo.
  */
 const image = ref<File | null>(null);
 
-const onSubmit = (body: Record<string, unknown>) =>
+const onSubmit = (body: FormValues) =>
   learningPathService.create({
     ...body,
     image_url: image.value,
-    courses: toCourseItems(body.courses as number[]),
+    courses: toCourseItems(body.courses),
   } as never);
 </script>
 <template>
   <CrudForm
+    v-if="ready"
     title="Crear Línea de Carrera"
     :schema="formSchema"
     :initialValues="initialValues"
@@ -115,8 +144,7 @@ const onSubmit = (body: Record<string, unknown>) =>
         placeholder="Seleccione la moneda"
         :invalid="!!errors.currency_id"
         :message-error="errors.currency_id"
-        autoLoad
-        :service="() => currencyService.all(activeOnly)"
+        :options="currencies"
       />
       <MultiselectCore
         v-model="fields.courses.value"

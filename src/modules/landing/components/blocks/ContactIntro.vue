@@ -24,11 +24,11 @@ defineProps<{
 
 <template>
   <div>
-          <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">{{ eyebrow }}</p>
-          <h1 class="font-display font-bold text-[clamp(48px,6vw,72px)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
+          <p data-zone="intro" class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">{{ eyebrow }}</p>
+          <h1 data-zone="intro" class="font-display font-bold text-[clamp(48px,6vw,72px)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
             {{ title }}<br><span class="text-primary-500">{{ accent }}</span>.
           </h1>
-          <p class="font-body text-[1.0625rem] text-secondary-500 leading-relaxed mt-3 mb-9 max-w-lg text-pretty">
+          <p data-zone="intro" class="font-body text-[1.0625rem] text-secondary-500 leading-relaxed mt-3 mb-9 max-w-lg text-pretty">
             {{ description }}
           </p>
 
@@ -60,7 +60,7 @@ defineProps<{
                 </div>
               </div>
               <div class="font-display text-[1rem] font-bold text-secondary-900 leading-tight mb-1 break-anywhere">{{ c.value }}</div>
-              <div class="font-body text-[0.75rem] text-secondary-400">{{ c.sub }}</div>
+              <div :data-zone="`note-${c.icon}`" class="font-body text-[0.75rem] text-secondary-400">{{ c.sub }}</div>
             </a>
           </div>
   </div>

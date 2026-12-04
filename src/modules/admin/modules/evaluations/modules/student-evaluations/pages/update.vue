@@ -6,14 +6,12 @@ import { useRoute } from "vue-router";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import {
   InputNumberCore,
-  SelectCore,
+  InputTextCore,
   TextAreaCore,
   DatePicketCore,
 } from "@/shared/components";
-import EnrollmentCourseSelect from "@/modules/admin/components/ui/enrollment-course-select.vue";
 import { SCORE_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import studentEvaluationService from "../services/student-evaluation.service";
-import courseEvaluationService from "../../course-evaluations/services/course-evaluation.service";
 import type { StudentEvaluationBodyDTO } from "../dto/student-evaluation.dto";
 
 const route = useRoute();
@@ -46,12 +44,24 @@ const formSchema = z.object({
   evaluated_at: z.string().nullable().optional(),
 });
 
+/*
+ * Matrícula y evaluación no se pueden cambiar: la API los descarta en el
+ * update. Se muestran como texto de solo lectura.
+ */
+const enrollmentLabel = ref<string>("—");
+const evaluationLabel = ref<string>("—");
+
 const loadingData = ref<boolean>(true);
 
 onMounted(async () => {
   const resp = await studentEvaluationService.edit(identifier.value);
   loadingData.value = false;
   if (!resp) return;
+
+  enrollmentLabel.value =
+    [resp.studentName, resp.courseName].filter(Boolean).join(" · ") || "—";
+  evaluationLabel.value =
+    [resp.evaluationName, resp.offerName].filter(Boolean).join(" · ") || "—";
 
   initialValues.value = {
     enrollment_course_id: resp.enrollmentCourseId,
@@ -76,25 +86,19 @@ onMounted(async () => {
     submit-label="Actualizar"
   >
     <template #default="{ fields, errors }">
-      <EnrollmentCourseSelect
-        v-model="fields.enrollment_course_id.value"
-        :invalid="!!errors.enrollment_course_id"
-        :message-error="errors.enrollment_course_id"
-      />
-
-      <SelectCore
-        v-model="fields.course_evaluation_id.value"
-        label="Evaluación"
-        required
-        filter
-        option-label="name"
-        option-value="id"
-        placeholder="Selecciona una evaluación"
-        :service="() => courseEvaluationService.all()"
-        auto-load
-        :invalid="!!errors.course_evaluation_id"
-        :message-error="errors.course_evaluation_id"
-      />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <InputTextCore
+          :model-value="enrollmentLabel"
+          label="Estudiante y curso"
+          disabled
+        />
+        <InputTextCore
+          :model-value="evaluationLabel"
+          label="Evaluación"
+          disabled
+          hint-label="No se pueden cambiar una vez registrada la nota."
+        />
+      </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <InputNumberCore

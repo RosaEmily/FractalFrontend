@@ -69,7 +69,7 @@ const ACTION_LABELS: Record<string, string> = {
   redirect: "Abrir",
 };
 const actionLabel = (action: Action) =>
-  ACTION_LABELS[action.type] ?? "Acción";
+  action.label ?? ACTION_LABELS[action.type] ?? "Acción";
 
 const getRedirectHref = (action: Action) => {
   const { redirect = "", params = null } = action;

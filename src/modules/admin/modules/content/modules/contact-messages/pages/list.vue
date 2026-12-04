@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { h } from "vue";
+import { h, ref } from "vue";
+import { ModalCore } from "@/shared/components";
 import SectionList from "@/modules/admin/components/Section/list.vue";
+import { FilterMatchMode } from "@primevue/core";
 import AttendedCell from "../components/attended-cell.vue";
 import contactMessageService from "../services/contact-message.service";
 import type { ContactMessage } from "../models/contact-message.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
+
+// Mensaje abierto en el diálogo (texto completo)
+const selected = ref<ContactMessage | null>(null);
+const visible = ref(false);
+const openMessage = (row: ContactMessage) => {
+  selected.value = row;
+  visible.value = true;
+};
 
 const columns: GridUiColumnProps<ContactMessage>[] = [
   {
@@ -21,9 +31,19 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     type: "custom",
     render: (row: ContactMessage) =>
       h("div", { class: "min-w-48" }, [
-        h("p", { class: "text-adm-base font-semibold text-secondary-900" }, row.fullName),
-        h("p", { class: "text-adm-sm text-secondary-500 break-all" }, row.email),
-        row.phone ? h("p", { class: "text-adm-sm text-secondary-500" }, row.phone) : null,
+        h(
+          "p",
+          { class: "text-adm-base font-semibold text-secondary-900" },
+          row.fullName,
+        ),
+        h(
+          "p",
+          { class: "text-adm-sm text-secondary-500 break-all" },
+          row.email,
+        ),
+        row.phone
+          ? h("p", { class: "text-adm-sm text-secondary-500" }, row.phone)
+          : null,
       ]),
   },
   {
@@ -35,7 +55,9 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
       h(
         "p",
         { class: "min-w-40 text-adm-base text-secondary-500" },
-        [row.program ?? "—", row.profession ? ` · ${row.profession}` : ""].join(""),
+        [row.program ?? "—", row.profession ? ` · ${row.profession}` : ""].join(
+          "",
+        ),
       ),
   },
   {
@@ -43,21 +65,40 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     header: "Mensaje",
     showFilterMenu: false,
     type: "custom",
-    // Recortado: el texto completo sale al pasar el mouse.
+    // Recortado: al hacer clic se abre el texto completo.
     render: (row: ContactMessage) =>
       h(
-        "p",
+        "button",
         {
-          class: "min-w-64 line-clamp-3 text-adm-base text-secondary-500",
-          title: row.message,
+          type: "button",
+          class: "min-w-64 text-left cursor-pointer",
+          title: "Ver mensaje completo",
+          "aria-label": "Ver mensaje completo",
+          onClick: () => openMessage(row),
         },
-        row.message,
+        h("p", { class: "line-clamp-3 text-adm-base text-secondary-500" }, row.message),
       ),
   },
   {
+    // El filtro viaja con el nombre de la columna de la API.
     field: "isAttended",
+    filterKey: "is_attended",
     header: "Estado",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        optionLabel: "label",
+        optionValue: "value",
+        placeholder: "Selecciona un estado",
+        options: [
+          { label: "Pendiente", value: 0 },
+          { label: "Atendido", value: 1 },
+        ],
+      },
+    },
     style: "width: 130px",
     type: "custom",
     render: (row: ContactMessage) =>
@@ -82,4 +123,15 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     title="Mensajes de contacto"
     module="content/contact-messages"
   />
+
+  <ModalCore v-model="visible" header="Mensaje de contacto" modal dismissable-mask :style="{ width: '36rem', maxWidth: '95vw' }">
+    <div v-if="selected" class="flex flex-col gap-3">
+      <div>
+        <p class="text-adm-base font-semibold text-secondary-900">{{ selected.fullName }}</p>
+        <p class="text-adm-sm text-secondary-500 break-all">{{ selected.email }}<span v-if="selected.phone"> · {{ selected.phone }}</span></p>
+        <p class="text-adm-sm text-secondary-500">{{ selected.createdAt }}</p>
+      </div>
+      <p class="text-adm-base text-secondary-900 whitespace-pre-line break-words">{{ selected.message }}</p>
+    </div>
+  </ModalCore>
 </template>

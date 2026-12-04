@@ -1,9 +1,11 @@
 import type { GridUiColumnProps } from "@/shared/components/type";
 import type { Action } from "@/shared/components/ui/grid/column/type";
 import { FilterMatchMode } from "@primevue/core";
+import { mdiContentCopy } from "@mdi/js";
 import type { SectionListProps } from "./types";
 
 export interface SectionListFlags {
+  allowCreate?: boolean;
   allowEdit: boolean;
   allowStatus: boolean;
   allowDelete: boolean;
@@ -74,6 +76,18 @@ export const buildRowActions = <T>(
           params: keys.identifier,
           columnKeyId: keys.identifier,
           hideWhen: props.rowLocked,
+        },
+      ] as Action[])
+    : []),
+  ...(flags.allowCreate && props.duplicable
+    ? ([
+        {
+          type: "redirect" as const,
+          label: "Duplicar",
+          icon: mdiContentCopy,
+          redirect: `/admin/${props.module}/create?from={${keys.identifier}}`,
+          params: keys.identifier,
+          columnKeyId: keys.identifier,
         },
       ] as Action[])
     : []),

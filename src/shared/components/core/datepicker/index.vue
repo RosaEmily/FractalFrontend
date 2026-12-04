@@ -3,12 +3,18 @@ import { DatePicker } from "primevue";
 import type { DatePickerCoreProps } from "./type";
 import LabelCore from "../label/index.vue";
 import MessageCore from "../message/index.vue";
-import { computed, ref } from "vue";
+import { computed, ref, useId } from "vue";
+import { omitProps, WRAPPER_PROPS } from "../omit-props";
 import { dayjsToPrime, parseDate, serializeDate } from "./utils";
 
 const propsInit = withDefaults(defineProps<DatePickerCoreProps>(), {
   size: "small",
 });
+
+// id del control: el del padre o uno generado, para enlazar label y mensaje de error.
+const uid = useId();
+const controlId = computed(() => propsInit.id ?? propsInit.inputId ?? uid);
+const errorId = computed(() => `${controlId.value}-error`);
 
 const model = defineModel<string | (string | null)[] | null>({
   default: null,
@@ -36,6 +42,8 @@ const props = computed(() => {
     showSeconds: propsInit.showSeconds ?? /s/.test(dayjsFormatValue),
   };
 });
+
+const controlProps = computed(() => omitProps(props.value, [...WRAPPER_PROPS, "id"]));
 
 const internalModel = computed<Date | (Date | null)[] | null>({
   get() {
@@ -94,13 +102,21 @@ const pt = computed(() => ({
     <LabelCore
       v-if="props.label"
       :text="props.label"
-      :html-for="props.name || props.inputId"
+      :html-for="controlId"
       :required="props.required"
       :hint="props.hintLabel"
     />
-    <DatePicker ref="picker" class="w-full" v-bind="props" :pt="pt" v-model="internalModel" />
+    <DatePicker
+      ref="picker"
+      class="w-full"
+      v-bind="controlProps"
+      :input-id="controlId"
+      :pt="pt"
+      v-model="internalModel"
+    />
     <MessageCore
       v-if="props.messageError"
+      :id="errorId"
       :text="props.messageError"
       severity="error"
       variant="simple"

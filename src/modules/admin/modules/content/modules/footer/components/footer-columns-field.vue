@@ -9,8 +9,15 @@
 import { mdiPlus } from "@mdi/js";
 import { ButtonCore, InputTextCore, SelectCore } from "@/shared/components";
 import FooterIcon from "@/shared/components/footer-icon.vue";
-import { FOOTER_ICON_OPTIONS, defaultFooterIcon } from "@/shared/utils/footer-icons";
-import type { FooterColumnDTO, FooterLinkDTO, FooterLinkType } from "../dto/footer.dto";
+import {
+  FOOTER_ICON_OPTIONS,
+  defaultFooterIcon,
+} from "@/shared/utils/footer-icons";
+import type {
+  FooterColumnDTO,
+  FooterLinkDTO,
+  FooterLinkType,
+} from "../dto/footer.dto";
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 10;
@@ -23,6 +30,8 @@ defineProps<{
   pageOptions: { slug: string; title: string }[];
   /** Mensaje de la última validación, por `columna-enlace` o `columna`. */
   errors: Record<string, string>;
+  /** Muestra solo esa columna (clic en el lienzo); sin valor, todas. */
+  focus?: number | null;
 }>();
 
 const TYPE_OPTIONS: { value: FooterLinkType; label: string }[] = [
@@ -40,7 +49,13 @@ const removeColumn = (index: number) => {
 };
 const addLink = (column: FooterColumnDTO) => {
   if (column.links.length >= MAX_LINKS) return;
-  const link: FooterLinkDTO = { label: "", type: "page", page: null, url: null, icon: null };
+  const link: FooterLinkDTO = {
+    label: "",
+    type: "page",
+    page: null,
+    url: null,
+    icon: null,
+  };
   column.links = [...column.links, link];
 };
 const removeLink = (column: FooterColumnDTO, index: number) => {
@@ -50,14 +65,14 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
 
 <template>
   <div class="space-y-4">
-    <p class="text-adm-sm text-secondary-400">
-      Hasta {{ MAX_COLUMNS }} columnas, de {{ MAX_LINKS }} enlaces cada una. La columna de
-      Contacto se arma sola con Sitio web → Contactos. Si no eliges ícono, se usa uno según el
-      tipo de enlace.
+    <p v-if="focus == null" class="text-adm-sm text-secondary-400">
+      Hasta {{ MAX_COLUMNS }} columnas, de {{ MAX_LINKS }} enlaces cada una. La
+      columna de Contacto se arma sola con Sitio web → Contactos. Si no eliges
+      ícono, se usa uno según el tipo de enlace.
     </p>
 
     <p
-      v-if="!columns.length"
+      v-if="!columns.length && focus == null"
       class="text-adm-base text-secondary-400 border border-dashed border-line rounded-adm-md px-4 py-5"
     >
       Todavía no hay columnas. El pie solo muestra marca, contacto y redes.
@@ -66,6 +81,7 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
     <div
       v-for="(column, columnIndex) in columns"
       :key="columnIndex"
+      v-show="focus == null || focus === columnIndex"
       class="border border-line rounded-adm-md bg-admin-bg p-4 space-y-3"
     >
       <div class="flex items-start gap-3">
@@ -104,7 +120,10 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
             class="size-9 shrink-0 mb-px rounded-adm-md bg-primary-500/10 text-primary-500 flex items-center justify-center"
             title="Así se verá"
           >
-            <FooterIcon :name="link.icon || defaultFooterIcon(link.type)" :size="16" />
+            <FooterIcon
+              :name="link.icon || defaultFooterIcon(link.type)"
+              :size="16"
+            />
           </span>
           <div class="flex-1 min-w-0">
             <SelectCore
@@ -162,13 +181,15 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
         @click="addLink(column)"
       >
         <template #icon>
-          <svg viewBox="0 0 24 24" class="size-4 fill-current"><path :d="mdiPlus" /></svg>
+          <svg viewBox="0 0 24 24" class="size-4 fill-current">
+            <path :d="mdiPlus" />
+          </svg>
         </template>
       </ButtonCore>
     </div>
 
     <ButtonCore
-      v-if="columns.length < MAX_COLUMNS"
+      v-if="columns.length < MAX_COLUMNS && focus == null"
       class="!w-auto"
       severity="secondary"
       outlined

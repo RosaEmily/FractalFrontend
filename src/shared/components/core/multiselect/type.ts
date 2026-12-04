@@ -2,6 +2,9 @@ import type { MultiSelectProps } from "primevue/multiselect";
 
 export interface MultiSelectCoreProps {
   label?: string;
+  /** id del control; si no viene se genera uno. */
+  id?: string;
+  inputId?: MultiSelectProps["inputId"];
   defaultValue?: MultiSelectProps["defaultValue"];
   name?: MultiSelectProps["name"];
   options?: MultiSelectProps["options"];

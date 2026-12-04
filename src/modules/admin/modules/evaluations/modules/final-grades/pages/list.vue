@@ -6,16 +6,31 @@ import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import finalGradeService from "../services/final-grade.service";
 import type { FinalGrade } from "../models/final-grade.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
+import { FilterMatchMode } from "@primevue/core";
+import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 
+/*
+ * Los filtros viajan a la API como `filters[<campo>]`, y ahí el campo es una
+ * columna real o una relación (`a.b.columna`). Como estas columnas se pintan
+ * con `render`, su `field` puede ser esa ruta sin afectar lo que se muestra.
+ */
 /*
  * Antes eran notas sueltas: "16.8 / Aprobado / 12-06" sin decir de quién ni de
  * qué curso.
  */
 const columns: GridUiColumnProps<FinalGrade>[] = [
   {
+    // El nombre no es columna: se filtra por el documento, que sí lo es.
     field: "studentName",
+    filterKey: "enrollmentCourse.enrollment.student_id",
     header: "Estudiante",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Documento del estudiante" },
+    },
     type: "custom",
     render: (row: FinalGrade) =>
       h(StackedCell, {
@@ -25,9 +40,23 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
       }),
   },
   {
-    field: "courseName",
+    field: "offerName",
+    filterKey: "enrollmentCourse.offerCourses.offer_id",
     header: "Curso / Programa",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un programa",
+        service: () => offerService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: FinalGrade) =>
       h(StackedCell, {
@@ -54,7 +83,21 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
   {
     field: "approved",
     header: "Resultado",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        optionLabel: "label",
+        optionValue: "value",
+        placeholder: "Selecciona el resultado",
+        options: [
+          { value: 1, label: "Aprobado" },
+          { value: 0, label: "Reprobado" },
+        ],
+      },
+    },
     type: "custom",
     render: (row: FinalGrade) =>
       h(StatusPill, {

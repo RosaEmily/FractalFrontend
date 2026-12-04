@@ -6,6 +6,8 @@ export const PaymentMethodAdapter = {
     id: dto.id,
     name: dto.name,
     description: dto.description,
+    type: dto.type,
+    sort_order: dto.sort_order ?? 0,
     status: dto.status ?? dto.active,
     updated_at: dto.updated_at,
   }),

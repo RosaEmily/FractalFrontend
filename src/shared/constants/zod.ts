@@ -22,6 +22,14 @@ export const STRING_REGEX = {
 
   // Contacto
   emailSimple: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  // Correo estricto: parte local sin puntos dobles/extremos y dominio con TLD de 2+ letras.
+  emailStrict:
+    /^(?!\.)(?!.*\.\.)[A-Za-z0-9._%+-]{1,64}(?<!\.)@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/,
+  // Teléfonos peruanos, ya sin espacios/guiones: celular 9XXXXXXXX; fijo con código de ciudad.
+  mobilePe: /^(\+51)?9\d{8}$/,
+  landlinePe: /^(\+51)?0?(1\d{7}|[4-8]\d\d{6})$/,
+  // Enlace https con dominio real.
+  urlHttps: /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i,
   phoneSimple: /^[0-9+()\- ]{7,20}$/,
 
   // Seguridad

@@ -4,6 +4,8 @@ import type { InputPasswordCoreProps } from "./type";
 import LabelCore from "../../label/index.vue";
 import MessageCore from "../../message/index.vue";
 import HeroCore from "../../hero/index.vue";
+import { computed, useId } from "vue";
+import { omitProps, WRAPPER_PROPS } from "../../omit-props";
 import { mdiEyeOutline, mdiEyeOffOutline } from "@mdi/js";
 
 const props = withDefaults(defineProps<InputPasswordCoreProps>(), {
@@ -18,6 +20,19 @@ const props = withDefaults(defineProps<InputPasswordCoreProps>(), {
   autocomplete: "new-password",
 });
 
+// id del control: el del padre o uno generado, para enlazar label y mensaje de error.
+const uid = useId();
+const controlId = computed(() => props.inputId ?? uid);
+const errorId = computed(() => `${controlId.value}-error`);
+const hasError = computed(() => !!props.messageError || !!props.invalid);
+const controlProps = computed(() => omitProps(props, WRAPPER_PROPS));
+const inputProps = computed(() => ({
+  autocomplete: props.autocomplete,
+  "aria-invalid": hasError.value || undefined,
+  "aria-describedby": props.messageError ? errorId.value : undefined,
+  ...props.inputProps,
+}));
+
 const model = defineModel<string | null>({
   default: null,
 });
@@ -27,7 +42,7 @@ const model = defineModel<string | null>({
     <LabelCore
       v-if="props.label"
       :text="props.label"
-      :html-for="props.inputId"
+      :html-for="controlId"
       :required="props.required"
       :hint="props.hintLabel"
     />
@@ -46,8 +61,9 @@ const model = defineModel<string | null>({
     -->
     <Password
       v-trim
-      v-bind="props"
-      :input-props="{ autocomplete: props.autocomplete, ...props.inputProps }"
+      v-bind="controlProps"
+      :input-id="controlId"
+      :input-props="inputProps"
       v-model="model"
     >
       <template #maskicon="{ toggleCallback }">
@@ -68,6 +84,7 @@ const model = defineModel<string | null>({
 
     <MessageCore
       v-if="messageError"
+      :id="errorId"
       :text="messageError"
       severity="error"
       variant="simple"

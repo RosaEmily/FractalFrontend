@@ -7,6 +7,15 @@ import enrollmentService from "../services/enrollment.service";
 import type { Enrollment } from "../models/enrollment.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+
+/** Mismos estados que `Payment::STATUS` de la API. */
+const PAYMENT_STATUS_OPTIONS = [
+  { value: "pending", label: "Pendiente" },
+  { value: "paid", label: "Pagado" },
+  { value: "failed", label: "Fallido" },
+  { value: "cancelled", label: "Cancelado" },
+];
 
 const columns: GridUiColumnProps<Enrollment>[] = [
   {
@@ -39,6 +48,8 @@ const columns: GridUiColumnProps<Enrollment>[] = [
      * consulta con "Unknown column". Ordenar por alumno exige un join en la
      * API; hasta entonces, mejor sin cabecera que con una que rompe.
      */
+    // Relaciones enrollment → student → user; `studentName` no es columna.
+    filterKey: "student.user.first_name",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     type: "custom",
@@ -51,13 +62,34 @@ const columns: GridUiColumnProps<Enrollment>[] = [
      * dos matrículas con el mismo curso pueden ser de ofertas distintas, y sin
      * esta columna había que abrir el detalle para saberlo.
      *
-     * No es ordenable ni filtrable: el nombre vive en `offers`, no en
-     * `enrollments`, y el `order` viaja literal a MySQL.
+     * No es ordenable (el `order` viaja literal a MySQL), pero sí filtrable:
+     * `items.offer_id` es la relación de la matrícula con sus programas, y
+     * como la celda usa `render` el `field` no afecta lo que se pinta.
      */
     field: "offerNames",
+    filterKey: "items.offer_id",
     header: "Programa",
-    showFilterMenu: false,
-    maxVisible: 99,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un programa",
+        service: () => offerService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
+    type: "custom",
+    render: (row: Enrollment) =>
+      h(
+        "div",
+        { class: "flex flex-col gap-0.5 text-adm-sm text-secondary-900" },
+        row.offerNames.map((name) => h("span", name)),
+      ),
   },
   {
     field: "courseNames",
@@ -94,8 +126,20 @@ const columns: GridUiColumnProps<Enrollment>[] = [
   },
   {
     field: "paymentStatus",
+    filterKey: "payment_status",
     header: "Pago",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        optionLabel: "label",
+        optionValue: "value",
+        placeholder: "Selecciona el estado de pago",
+        options: PAYMENT_STATUS_OPTIONS,
+      },
+    },
     type: "custom",
     render: (row: Enrollment) => h(PaymentCell, { row }),
   },

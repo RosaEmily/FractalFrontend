@@ -22,7 +22,10 @@ const props = defineProps<{
   contact?: { type: string | null; value: string | null } | null;
   /** Red social en edición: se suma a las publicadas (o reemplaza a la del mismo nombre). */
   social?: { name: string | null; url: string | null } | null;
+  editable?: boolean;
+  active?: string | null;
 }>();
+defineEmits<{ (e: "zone", id: string): void }>();
 
 const site = useSiteSnapshot();
 
@@ -75,7 +78,7 @@ const view = computed(() => {
 </script>
 
 <template>
-  <LandingFrame :width="1280">
+  <LandingFrame :width="1280" :editable="editable" :active="active" @zone="$emit('zone', $event)">
     <FooterBlock
       :brand-text="view.brandText"
       :legal-name="view.legalName"

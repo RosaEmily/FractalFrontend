@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { z } from "zod";
 import { ref } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -9,8 +8,8 @@ import {
   DatePicketCore,
 } from "@/shared/components";
 import jobOfferService from "../services/job-offer.service";
+import { jobOfferSchema } from "../schema";
 import type { JobOfferBodyDTO } from "../dto/job-offer.dto";
-
 
 const initialValues = ref<JobOfferBodyDTO>({
   title: null,
@@ -24,30 +23,7 @@ const initialValues = ref<JobOfferBodyDTO>({
   posted_at: null,
 });
 
-const formSchema = z.object({
-  title: z
-    .string({ message: "El puesto es obligatorio" })
-    .min(3, { message: "Debe tener al menos 3 caracteres" })
-    .max(255, { message: "No puede tener más de 255 caracteres" }),
-  company: z.string().max(255).nullable().optional(),
-  location: z.string().max(255).nullable().optional(),
-  url: z
-    .string()
-    .url({ message: "Debe ser una URL válida" })
-    .max(255)
-    .nullable()
-    .optional(),
-  source: z.string().max(255).nullable().optional(),
-  description: z
-    .string()
-    .max(20000, { message: "No puede tener más de 20 000 caracteres" })
-    .nullable()
-    .optional(),
-  salary: z.string().max(255).nullable().optional(),
-  employment_type: z.string().max(255).nullable().optional(),
-  posted_at: z.string().nullable().optional(),
-});
-
+const formSchema = jobOfferSchema;
 </script>
 
 <template>
@@ -57,7 +33,6 @@ const formSchema = z.object({
     :initialValues="initialValues"
     redirect="jobOffers.list"
     :service="(body) => jobOfferService.create(body)"
-    
   >
     <template #default="{ fields, errors }">
       <InputTextCore
@@ -95,6 +70,7 @@ const formSchema = z.object({
           v-model="fields.posted_at.value"
           label="Publicado"
           dayjs-format-value="YYYY-MM-DD"
+          :max-date="new Date()"
           :invalid="!!errors.posted_at"
           :message-error="errors.posted_at"
         />
@@ -104,6 +80,7 @@ const formSchema = z.object({
         <InputTextCore
           v-model="fields.salary.value"
           label="Salario"
+          hint-label="Texto libre. Ej: S/ 2,500 - 3,500 mensual"
           :invalid="!!errors.salary"
           :message-error="errors.salary"
         />

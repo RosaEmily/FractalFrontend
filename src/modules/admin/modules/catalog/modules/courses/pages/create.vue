@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import {
   InputTextCore,
   InputNumberCore,
@@ -15,15 +16,91 @@ import { FilterMatchMode } from "@primevue/core";
 import courseService from "../services/course.service";
 import currencyService from "../../currencies/services/currency.service";
 import tagService from "../../tags/services/tag.service";
+import type { CourseBodyDTO } from "../dto/course.dto";
+import type { Currency } from "../../currencies/models/currency.model";
+import { formatMoney } from "@/shared/utils/catalog-ux";
 
-const initialValues = {
+const route = useRoute();
+
+const initialValues = ref<CourseBodyDTO & { tags: number[] }>({
   name: null,
   description: null,
   price: null,
   currency_id: null,
   tags: [],
+});
+
+/*
+ * Las monedas se piden ANTES de pintar el formulario: así la moneda por defecto
+ * entra en los valores iniciales (no cuenta como cambio sin guardar y
+ * "Guardar y crear otro" la conserva).
+ */
+const currencies = ref<Currency[]>([]);
+const ready = ref(false);
+
+onMounted(async () => {
+  try {
+    currencies.value = await currencyService.all(activeOnly);
+  } catch {
+    currencies.value = [];
+  }
+  // Una sola activa, o la primera: casi siempre es la moneda del negocio.
+  initialValues.value = {
+    ...initialValues.value,
+    currency_id: currencies.value[0]?.id ?? null,
+  };
+  // "Duplicar": precarga el formulario con el curso de origen (sin imagen).
+  const from = route.query.from;
+  if (typeof from === "string" && from) {
+    try {
+      const source = await courseService.edit(from);
+      if (source) {
+        initialValues.value = {
+          name: `${source.name} (copia)`,
+          description: source.description,
+          price: source.priceRaw,
+          currency_id: source.currencyId,
+          tags: source.tagIds ?? [],
+        };
+      }
+    } catch {
+      /* si el origen no carga, el formulario queda vacío */
+    }
+  }
+  ready.value = true;
+});
+
+const pricePreview = (price: unknown, currencyId: unknown): string => {
+  const currency = currencies.value.find((c) => c.id === currencyId);
+  return formatMoney(
+    typeof price === "number" ? price : null,
+    currency?.symbol,
+    currency?.decimalPlaces ?? 2,
+  );
 };
 
+/** Aviso (no bloquea) si ya hay un curso con ese nombre. */
+const duplicatedName = ref(false);
+const checkDuplicatedName = async (name: unknown) => {
+  duplicatedName.value = false;
+  const value = typeof name === "string" ? name.trim() : "";
+  if (value.length < 4) return;
+  try {
+    const found = await courseService.all({
+      filters: { name: { value, matchMode: FilterMatchMode.EQUALS } },
+    });
+    duplicatedName.value = found.length > 0;
+  } catch {
+    duplicatedName.value = false;
+  }
+};
+const nameInfo = computed(() =>
+  duplicatedName.value
+    ? [
+        "Ya existe un curso con este nombre. Puedes continuar si es intencional.",
+      ]
+    : [],
+);
 
 /*
  * La imagen viaja como `File`: `BaseRepository` detecta el archivo y arma el
@@ -54,9 +131,11 @@ const formSchema = z.object({
   currency_id: z.number({ message: "Debe seleccionar una moneda" }),
   tags: z.array(z.number()).optional(),
 });
+
 </script>
 <template>
   <CrudForm
+    v-if="ready"
     title="Crear Curso"
     :schema="formSchema"
     :initialValues="initialValues"
@@ -72,12 +151,15 @@ const formSchema = z.object({
         @select="(file) => (image = file)"
       />
 
-      <InputTextCore
-        v-model="fields.name.value"
-        label="Nombre del curso"
-        :invalid="!!errors.name"
-        :message-error="errors.name"
-      />
+      <div @focusout="checkDuplicatedName(fields.name.value)">
+        <InputTextCore
+          v-model="fields.name.value"
+          label="Nombre del curso"
+          :invalid="!!errors.name"
+          :message-error="errors.name"
+          :messages-info="nameInfo"
+        />
+      </div>
       <TextAreaCore
         v-model="fields.description.value"
         label="Descripción"
@@ -92,6 +174,11 @@ const formSchema = z.object({
         :message-error="errors.price"
         :messages-info="[
           'Precio de referencia del curso suelto; cada programa puede ofrecerlo con su propio precio de cohorte.',
+          ...(pricePreview(fields.price.value, fields.currency_id.value)
+            ? [
+                `Se mostrará como ${pricePreview(fields.price.value, fields.currency_id.value)}`,
+              ]
+            : []),
         ]"
         :min="0"
         :min-fraction-digits="2"
@@ -106,8 +193,7 @@ const formSchema = z.object({
         placeholder="Seleccione la moneda"
         :invalid="!!errors.currency_id"
         :message-error="errors.currency_id"
-        autoLoad
-        :service="() => currencyService.all(activeOnly)"
+        :options="currencies"
       />
       <MultiselectCore
         v-model="fields.tags.value"

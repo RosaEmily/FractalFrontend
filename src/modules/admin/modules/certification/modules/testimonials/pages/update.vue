@@ -6,6 +6,9 @@ import { useRoute } from "vue-router";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import { TextAreaCore, InputNumberCore } from "@/shared/components";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
+import { useUserStore } from "@/modules/admin/stores/useUserStore";
+import { useToastStore } from "@/shared/stores/useToastStore";
+import { safeRequest } from "@/shared/utils/request";
 import testimonialService from "../services/testimonial.service";
 import type { TestimonialUpdateBodyDTO } from "../dto/testimonial.dto";
 
@@ -15,7 +18,6 @@ const identifier = ref<string>(String(route.params.id));
 const initialValues = ref<TestimonialUpdateBodyDTO>({
   rating: undefined,
   body: undefined,
-  is_featured: undefined,
 });
 
 /** Solo lectura: quién y de qué es, para dar contexto al curar. */
@@ -31,8 +33,35 @@ const formSchema = z.object({
     .string({ message: "Ingresa el texto del testimonio" })
     .min(1, { message: "Ingresa el texto del testimonio" })
     .max(2000, { message: "Máximo 2000 caracteres" }),
-  is_featured: z.boolean().optional(),
 });
+
+/*
+ * Destacar es un permiso aparte de editar y la API lo guarda por su propio
+ * endpoint: no viaja en el payload del formulario. Sin permiso el toggle no
+ * se muestra.
+ */
+const toastStore = useToastStore();
+const canFeature = useUserStore().can("TESTIMONIALS_FEATURE");
+const featured = ref<boolean>(false);
+
+const toggleFeatured = async (value: boolean) => {
+  const { status } = await safeRequest(
+    () => testimonialService.featured([identifier.value], value),
+    { showAlert: false },
+  );
+
+  if (status) {
+    featured.value = value;
+    toastStore.showToastSuccess({
+      summary: "Curación editorial",
+      detail: value
+        ? "Testimonio destacado en la landing."
+        : "Testimonio quitado de la landing.",
+    });
+  } else {
+    toastStore.showToastError({ detail: "No se pudo actualizar el destacado." });
+  }
+};
 
 const loadingData = ref<boolean>(true);
 
@@ -44,9 +73,9 @@ onMounted(async () => {
   initialValues.value = {
     rating: resp.rating,
     body: resp.body,
-    is_featured: resp.isFeatured,
   };
 
+  featured.value = resp.isFeatured;
   studentLabel.value = resp.studentName
     ? `${resp.studentName} · ${resp.studentDocument ?? ""}`
     : "—";
@@ -109,10 +138,11 @@ onMounted(async () => {
       />
 
       <ToggleCheck
-        :on="!!fields.is_featured?.value"
+        v-if="canFeature"
+        :on="featured"
         label="Destacado en la landing"
-        hint="Solo los testimonios destacados aparecen en la web pública."
-        @toggle="fields.is_featured && (fields.is_featured.value = $event)"
+        hint="Solo los testimonios destacados aparecen en la web pública. Se guarda al instante."
+        @toggle="toggleFeatured"
       />
     </template>
   </CrudForm>

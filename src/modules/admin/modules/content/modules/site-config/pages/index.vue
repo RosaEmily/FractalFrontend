@@ -13,12 +13,18 @@ import { z } from "zod";
 import { computed, onMounted, ref } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { InputPhoneCore, InputTextCore, TextAreaCore } from "@/shared/components";
+import { STRING_REGEX } from "@/shared/constants/zod";
+import {
+  InputPhoneCore,
+  InputTextCore,
+  TextAreaCore,
+} from "@/shared/components";
 import { isValidPhone } from "@/shared/components/core/input/phone/countries";
 import FieldPreview from "../../../components/field-preview.vue";
 import LandingFrame from "../../../components/landing-frame.vue";
 import FinalCtaBlock from "@/modules/landing/components/blocks/FinalCtaBlock.vue";
 import { useLoadingStore } from "@/shared/stores/useLoadingStore";
+import { normalizeUrl } from "../../../utils/content-ux";
 import siteConfigService from "../services/site-config.service";
 import type { SiteConfigBodyDTO } from "../dto/site-config.dto";
 
@@ -28,6 +34,33 @@ const SITE_URL = "proyectofractal.com";
 /** Los que Google recorta; el contador avisa antes de pasarse. */
 const META_TITLE_MAX = 60;
 const META_DESCRIPTION_MAX = 160;
+/** Desde este porcentaje del máximo el contador se pone en rojo. */
+const COUNTER_WARN_RATIO = 0.9;
+
+/** Fuera del template: un `//` dentro de un atributo rompe el análisis de vue-tsc. */
+const COMPLAINTS_HINT =
+  "Enlace externo del pie de página. Debe empezar con https://.";
+
+const counterClass = (length: number, max: number) =>
+  length >= max * COUNTER_WARN_RATIO
+    ? "text-danger-DEFAULT font-semibold"
+    : "text-secondary-400";
+
+/** Nombre anterior del sitio: mientras el meta título lo iguale (o esté vacío), lo acompaña. */
+let previousSiteName = "";
+
+const onSiteNameChange = (
+  value: string | null,
+  metaTitle: { value: string | null },
+) => {
+  current.value.site_name = value;
+  const name = value ?? "";
+  if (!metaTitle.value || metaTitle.value === previousSiteName) {
+    metaTitle.value = name.slice(0, META_TITLE_MAX);
+    current.value.meta_title = metaTitle.value;
+  }
+  previousSiteName = name.slice(0, META_TITLE_MAX);
+};
 
 const initialValues = ref<SiteConfigBodyDTO>({
   site_name: null,
@@ -60,11 +93,20 @@ const formSchema = z.object({
     .max(META_DESCRIPTION_MAX, {
       message: `Google recorta a partir de ${META_DESCRIPTION_MAX} caracteres`,
     }),
-  complaints_book: z
-    .string()
-    .url({ message: "Debe ser una URL válida" })
-    .nullable()
-    .optional(),
+  // Vacío = sin enlace; si hay, se completa `https://` y debe ser un enlace https con dominio.
+  complaints_book: z.preprocess(
+    (value) => {
+      const url = normalizeUrl(value);
+      return url === "" ? null : url;
+    },
+    z
+      .string()
+      .regex(STRING_REGEX.urlHttps, {
+        message: "Escribe un enlace completo que empiece con https://",
+      })
+      .nullable()
+      .optional(),
+  ),
 });
 
 const titlePreview = computed(
@@ -92,8 +134,12 @@ const whatsappUrl = computed(() => {
 onMounted(async () => {
   const loadingStore = useLoadingStore();
   loadingStore.start();
-  const resp = await siteConfigService.show();
-  loadingStore.finish();
+  let resp;
+  try {
+    resp = await siteConfigService.show();
+  } finally {
+    loadingStore.finish();
+  }
   if (!resp) return;
 
   initialValues.value = {
@@ -104,6 +150,7 @@ onMounted(async () => {
     complaints_book: resp.complaintsBook,
   };
   current.value = { ...initialValues.value };
+  previousSiteName = (resp.siteName ?? "").slice(0, META_TITLE_MAX);
 });
 </script>
 
@@ -125,7 +172,7 @@ onMounted(async () => {
           :invalid="!!errors.site_name"
           :message-error="errors.site_name"
           :messages-info="['Aparece en la pestaña del navegador.']"
-          @update:model-value="current.site_name = $event"
+          @update:model-value="onSiteNameChange($event, fields.meta_title)"
         />
         <InputPhoneCore
           v-model="fields.whatsapp.value"
@@ -144,10 +191,22 @@ onMounted(async () => {
         required
         :invalid="!!errors.meta_title"
         :message-error="errors.meta_title"
-        :messages-info="[
-          `${(current.meta_title ?? '').length} de ${META_TITLE_MAX} caracteres.`,
-        ]"
         @update:model-value="current.meta_title = $event"
+      />
+      <p
+        class="-mt-2 text-adm-sm"
+        :class="counterClass((current.meta_title ?? '').length, META_TITLE_MAX)"
+      >
+        {{ (current.meta_title || "").length }} de
+        {{ META_TITLE_MAX }} caracteres.
+      </p>
+
+      <InputTextCore
+        v-model="fields.complaints_book.value"
+        label="Libro de reclamaciones"
+        :hint-label="COMPLAINTS_HINT"
+        :invalid="!!errors.complaints_book"
+        :message-error="errors.complaints_book"
       />
 
       <TextAreaCore
@@ -156,22 +215,26 @@ onMounted(async () => {
         required
         :invalid="!!errors.meta_description"
         :message-error="errors.meta_description"
-        :messages-info="[
-          `${(current.meta_description ?? '').length} de ${META_DESCRIPTION_MAX} caracteres.`,
-        ]"
         @update:model-value="current.meta_description = $event"
       />
-
-      <InputTextCore
-        v-model="fields.complaints_book.value"
-        label="Libro de reclamaciones"
-        hint-label="Enlace externo del pie de página."
-        :invalid="!!errors.complaints_book"
-        :message-error="errors.complaints_book"
-      />
+      <p
+        class="-mt-2 text-adm-sm"
+        :class="
+          counterClass(
+            (current.meta_description ?? '').length,
+            META_DESCRIPTION_MAX
+          )
+        "
+      >
+        {{ (current.meta_description || "").length }} de
+        {{ META_DESCRIPTION_MAX }} caracteres.
+      </p>
 
       <!-- Pestaña del navegador -->
-      <FieldPreview label="Pestaña del navegador" hint="así se ve al abrir la web">
+      <FieldPreview
+        label="Pestaña del navegador"
+        hint="así se ve al abrir la web"
+      >
         <div class="w-full max-w-100">
           <div class="flex items-end gap-1">
             <div
@@ -213,7 +276,10 @@ onMounted(async () => {
       </FieldPreview>
 
       <!-- Botón flotante -->
-      <FieldPreview label="Botón de WhatsApp" hint="así se ve en el cierre del home">
+      <FieldPreview
+        label="Botón de WhatsApp"
+        hint="así se ve en el cierre del home"
+      >
         <LandingFrame :width="1280">
           <FinalCtaBlock :phone="whatsappLabel" :whatsapp-href="whatsappUrl" />
         </LandingFrame>

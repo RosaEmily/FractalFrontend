@@ -26,6 +26,12 @@ export function useManageSessions() {
   const offer = ref<Offer | null>(null);
   const loading = ref(true);
   const saving = ref(false);
+  /**
+   * La carga de sesiones pudo ser parcial (falló o hay más de las que caben en
+   * una página). Con datos incompletos no se regeneran fechas ni se guarda:
+   * se duplicaría o pisaría lo que no llegó.
+   */
+  const incomplete = ref(false);
 
   const {
     rows,
@@ -72,13 +78,23 @@ export function useManageSessions() {
     const [{ data: detail }, { data: list }] = await Promise.all([
       safeRequest(() => offerService.edit(offerId), { showAlert: false }),
       safeRequest(
-        () => classSessionService.list({ offer_id: offerId, take: 200 }),
+        () => classSessionService.list({ offer_id: offerId, limit: 200 }),
         { showAlert: false },
       ),
     ]);
 
     offer.value = (detail as Offer | null) ?? null;
     schedules.value = collectSchedules(offer.value?.courseItems ?? []);
+
+    const loaded = (list?.items ?? []).length;
+    incomplete.value = !list || (list.meta?.total ?? loaded) > loaded;
+    if (incomplete.value) {
+      toastStore.showToastError({
+        summary: "Sesiones incompletas",
+        detail:
+          "No se pudieron cargar todas las sesiones del programa. Recarga la página; mientras tanto no se puede guardar.",
+      });
+    }
 
     resetKeys();
     rows.value = ((list?.items ?? []) as ClassSession[])
@@ -112,7 +128,7 @@ export function useManageSessions() {
      * Solo agrega lo que falta, así que un programa ya completo entra igual que
      * antes. No se rellena tras GUARDAR: ahí la recarga solo refleja lo guardado.
      */
-    if (prefill) {
+    if (prefill && !incomplete.value) {
       for (const schedule of schedules.value) fillSchedule(schedule);
     }
 
@@ -122,7 +138,7 @@ export function useManageSessions() {
   onMounted(() => load(true));
 
   const onSubmit = async () => {
-    if (!rows.value.length || saving.value) return;
+    if (!rows.value.length || saving.value || incomplete.value) return;
 
     saving.value = true;
     const { data, error } = await safeRequest(() =>
@@ -177,6 +193,7 @@ export function useManageSessions() {
     schedules,
     loading,
     saving,
+    incomplete,
     groups,
     missingTotal,
     submitLabel,

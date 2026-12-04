@@ -20,7 +20,10 @@ const props = defineProps<{
   whatsappNote?: string | null;
   /** Contacto en edición: reemplaza el del mismo tipo publicado. */
   contact?: { type: string | null; value: string | null } | null;
+  editable?: boolean;
+  active?: string | null;
 }>();
+defineEmits<{ (e: "zone", id: string): void }>();
 
 const site = useSiteSnapshot();
 
@@ -53,7 +56,7 @@ const cards = computed<ContactCard[]>(() => {
 </script>
 
 <template>
-  <LandingFrame :width="760">
+  <LandingFrame :width="760" :editable="editable" :active="active" @zone="$emit('zone', $event)">
     <div class="bg-surface-page px-10 py-12">
       <ContactIntro
         :eyebrow="eyebrow || 'CONTACTO · LIMA · PERÚ'"

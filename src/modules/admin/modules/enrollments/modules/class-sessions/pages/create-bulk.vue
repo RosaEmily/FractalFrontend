@@ -15,6 +15,12 @@ import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/model
 import { DAY_OF_WEEK_OPTIONS } from "@/modules/admin/modules/catalog/modules/offers/constants/offer.constant";
 import classSessionService from "../services/class-session.service";
 import { nextDateForDay } from "../utils/class-session-form";
+import {
+  isDuplicateDate,
+  nextSessionDate,
+  nextSessionName,
+} from "@/shared/utils/catalog-ux";
+import { FilterMatchMode } from "@primevue/core";
 
 /** Nombre del día en español; si llega uno desconocido, se muestra tal cual. */
 const dayLabel = (value: string): string =>
@@ -41,6 +47,8 @@ interface BulkRow {
   name: string;
   topic: string;
   meetLink: string;
+  /** Fechas de las clases que el horario ya tiene guardadas. */
+  existingDates: (string | null)[];
 }
 
 /** El modo lo controla la página `create`: acá solo se emite para volver. */
@@ -86,6 +94,40 @@ const onOfferChange = async () => {
   const excludedHere = excluded.value[offerId.value] ?? new Set<number>();
   const already = new Set(rows.value.map((r) => r.scheduleId));
 
+  /*
+   * Clases ya guardadas por horario, para seguir la numeración ("Sesión N+1") y
+   * la fecha (una semana después de la última). Una sola petición para todo el
+   * programa; si falla, las tarjetas salen con los valores por defecto.
+   */
+  const scheduleIds = (data?.courseItems ?? []).flatMap((item) =>
+    (item.schedules ?? []).map((s) => s.id).filter((id): id is number => !!id),
+  );
+  const existing = new Map<
+    number,
+    { names: string[]; dates: (string | null)[] }
+  >();
+  if (scheduleIds.length) {
+    try {
+      const sessions = await classSessionService.all({
+        filters: {
+          schedule_id: { value: scheduleIds, matchMode: FilterMatchMode.IN },
+        },
+      });
+      for (const session of sessions) {
+        if (!session.scheduleId) continue;
+        const entry = existing.get(session.scheduleId) ?? {
+          names: [],
+          dates: [],
+        };
+        entry.names.push(session.name);
+        entry.dates.push(session.sessionDateRaw);
+        existing.set(session.scheduleId, entry);
+      }
+    } catch {
+      existing.clear();
+    }
+  }
+
   const nuevas: BulkRow[] = [];
   for (const item of data?.courseItems ?? []) {
     // Una clase cuelga del HORARIO, no del curso: un curso con dos horarios
@@ -101,12 +143,16 @@ const onOfferChange = async () => {
         // El día va TRADUCIDO: `schedules.day_of_week` guarda la clave en
         // inglés (`monday`) y en pantalla salía así.
         scheduleLabel: `${dayLabel(schedule.dayOfWeek)} ${shortTime(schedule.startTime)}–${shortTime(schedule.endTime)}`,
-        sessionDate: nextDateForDay(schedule.dayOfWeek),
+        sessionDate: nextSessionDate(
+          existing.get(scheduleId)?.dates ?? [],
+          nextDateForDay(schedule.dayOfWeek),
+        ),
         startTime: schedule.startTime,
         endTime: schedule.endTime,
-        name: "Sesión 1",
+        name: nextSessionName(existing.get(scheduleId)?.names ?? []),
         topic: "",
         meetLink: item.meetLink ?? "",
+        existingDates: existing.get(scheduleId)?.dates ?? [],
       });
     }
   }
@@ -243,6 +289,13 @@ const onSubmit = async () => {
             placeholder="Enlace (Meet/Zoom)"
           />
         </div>
+        <p
+          v-if="isDuplicateDate(row.sessionDate, row.existingDates)"
+          class="mt-2 text-xs text-amber-deep"
+        >
+          Este horario ya tiene una clase el {{ row.sessionDate }}: se
+          actualizará con estos datos.
+        </p>
       </BulkCourseCard>
     </div>
   </BulkFormShell>

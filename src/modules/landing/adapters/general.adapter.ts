@@ -79,6 +79,7 @@ export const GeneralAdapter = {
       desktop: b.desktop,
       mobile: b.mobile,
       image_alt: b.alt_desktop || `Banner número ${i + 1}`,
+      image_alt_mobile: b.alt_mobile || null,
       tag: b.tag,
       kicker: b.kicker,
       title: b.title,

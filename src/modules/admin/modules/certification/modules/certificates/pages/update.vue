@@ -4,28 +4,34 @@ import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { SelectCore, DatePicketCore } from "@/shared/components";
-import EnrollmentCourseSelect from "@/modules/admin/components/ui/enrollment-course-select.vue";
+import { InputTextCore, SelectCore, DatePicketCore } from "@/shared/components";
 import certificateService from "../services/certificate.service";
 import templateService from "../../templates/services/template.service";
 import type { CertificateBodyDTO } from "../dto/certificate.dto";
 
+/** Lo único editable: la API descarta alumno, curso y código. */
+type CertificateUpdateValues = Omit<CertificateBodyDTO, "enrollment_course_id">;
+
 const route = useRoute();
 const identifier = ref<string>(String(route.params.id));
 
-const initialValues = ref<CertificateBodyDTO>({
-  enrollment_course_id: null,
+const initialValues = ref<CertificateUpdateValues>({
   certificate_template_id: null,
   issued_date: null,
 });
 
 const formSchema = z.object({
-  enrollment_course_id: z.number({
-    message: "Selecciona el curso de la matrícula",
-  }),
   certificate_template_id: z.number({ message: "Selecciona la plantilla" }),
   issued_date: z.string().nullable().optional(),
 });
+
+/*
+ * Alumno, curso y código son de solo lectura. Un diploma de línea no tiene
+ * `enrollment_course_id`, así que el formulario no lo exige ni lo envía.
+ */
+const studentLabel = ref<string>("—");
+const subjectLabel = ref<string>("—");
+const code = ref<string>("—");
 
 const loadingData = ref<boolean>(true);
 
@@ -34,8 +40,12 @@ onMounted(async () => {
   loadingData.value = false;
   if (!resp) return;
 
+  studentLabel.value =
+    [resp.studentName, resp.studentDocument].filter(Boolean).join(" · ") || "—";
+  subjectLabel.value = resp.subjectName ?? "—";
+  code.value = resp.code || "—";
+
   initialValues.value = {
-    enrollment_course_id: resp.enrollmentCourseId,
     certificate_template_id: resp.certificateTemplateId,
     issued_date: resp.issuedDate,
   };
@@ -48,16 +58,26 @@ onMounted(async () => {
     :schema="formSchema"
     :initialValues="initialValues"
     redirect="certificates.list"
-    :service="(body) => certificateService.update(identifier, body)"
+    :service="(body) => certificateService.update(identifier, body as never)"
     :loading-data="loadingData"
     :skeleton-fields="4"
     submit-label="Actualizar"
   >
     <template #default="{ fields, errors }">
-      <EnrollmentCourseSelect
-        v-model="fields.enrollment_course_id.value"
-        :invalid="!!errors.enrollment_course_id"
-        :message-error="errors.enrollment_course_id"
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <InputTextCore :model-value="studentLabel" label="Alumno" disabled />
+        <InputTextCore
+          :model-value="subjectLabel"
+          :label="'Curso o línea de carrera'"
+          disabled
+        />
+      </div>
+
+      <InputTextCore
+        :model-value="code"
+        label="Código"
+        disabled
+        hint-label="Identifica públicamente al certificado: no se puede cambiar."
       />
 
       <SelectCore
@@ -73,10 +93,6 @@ onMounted(async () => {
         :message-error="errors.certificate_template_id"
       />
 
-      <!--
-        El código es de SOLO LECTURA: identifica públicamente al certificado y
-        cambiarlo invalidaría los ya entregados. La API descarta el campo.
-      -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <DatePicketCore
           v-model="fields.issued_date.value"

@@ -4,14 +4,12 @@ import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { InputTextCore, InputNumberCore, SelectCore } from "@/shared/components";
-import OfferCourseSelect from "@/modules/admin/components/ui/offer-course-select.vue";
+import { InputTextCore, InputNumberCore } from "@/shared/components";
 import {
   WEIGHT_LIMIT,
   SCORE_LIMIT,
 } from "@/modules/admin/constants/numeric-limits";
 import courseEvaluationService from "../services/course-evaluation.service";
-import evaluationTypeService from "../../evaluation-types/services/evaluation-type.service";
 import type { CourseEvaluationBodyDTO } from "../dto/course-evaluation.dto";
 
 const route = useRoute();
@@ -42,12 +40,23 @@ const formSchema = z.object({
     .max(SCORE_LIMIT.max, { message: "Valor demasiado alto" }),
 });
 
+/*
+ * Curso y tipo de evaluación no se pueden cambiar: la API los descarta en el
+ * update. Se muestran como texto de solo lectura.
+ */
+const courseLabel = ref<string>("—");
+const typeLabel = ref<string>("—");
+
 const loadingData = ref<boolean>(true);
 
 onMounted(async () => {
   const resp = await courseEvaluationService.edit(identifier.value);
   loadingData.value = false;
   if (!resp) return;
+
+  courseLabel.value =
+    [resp.courseName, resp.offerName].filter(Boolean).join(" · ") || "—";
+  typeLabel.value = resp.evaluationTypeName ?? "—";
 
   initialValues.value = {
     offer_course_id: resp.offerCourseId,
@@ -71,10 +80,11 @@ onMounted(async () => {
     submit-label="Actualizar"
   >
     <template #default="{ fields, errors }">
-      <OfferCourseSelect
-        v-model="fields.offer_course_id.value"
-        :invalid="!!errors.offer_course_id"
-        :message-error="errors.offer_course_id"
+      <InputTextCore
+        :model-value="courseLabel"
+        label="Curso del programa"
+        disabled
+        hint-label="No se puede cambiar una vez creada la evaluación."
       />
 
       <InputTextCore
@@ -86,17 +96,11 @@ onMounted(async () => {
         :message-error="errors.name"
       />
 
-      <SelectCore
-        v-model="fields.evaluation_type_id.value"
+      <InputTextCore
+        :model-value="typeLabel"
         label="Tipo de evaluación"
-        required
-        option-label="name"
-        option-value="id"
-        placeholder="Selecciona un tipo"
-        :service="() => evaluationTypeService.all()"
-        auto-load
-        :invalid="!!errors.evaluation_type_id"
-        :message-error="errors.evaluation_type_id"
+        disabled
+        hint-label="No se puede cambiar una vez creada la evaluación."
       />
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

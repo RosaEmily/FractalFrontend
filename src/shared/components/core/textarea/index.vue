@@ -3,7 +3,9 @@ import { Textarea } from "primevue";
 import type { TextareaCoreProps } from "./type";
 import LabelCore from "../label/index.vue";
 import MessageCore from "../message/index.vue";
-import { computed } from "vue";
+import { computed, useId } from "vue";
+import { omitProps, WRAPPER_PROPS } from "../omit-props";
+
 
 const props = withDefaults(defineProps<TextareaCoreProps>(), {
   size: "small",
@@ -12,6 +14,13 @@ const props = withDefaults(defineProps<TextareaCoreProps>(), {
 const model = defineModel<string | null>({
   default: null,
 });
+
+// id del control: el del padre o uno generado, para enlazar label y mensaje de error.
+const uid = useId();
+const controlId = computed(() => props.id ?? uid);
+const errorId = computed(() => `${controlId.value}-error`);
+const hasError = computed(() => !!props.messageError || !!props.invalid);
+const controlProps = computed(() => omitProps(props, WRAPPER_PROPS));
 
 const messages = computed(() => {
   if (!props.messagesInfo) return [];
@@ -25,11 +34,19 @@ const messages = computed(() => {
     <LabelCore
       v-if="props.label"
       :text="props.label"
-      :html-for="props.name"
+      :html-for="controlId"
       :required="props.required"
       :hint="props.hintLabel"
     />
-    <Textarea v-trim class="w-full" v-bind="props" v-model="model" />
+    <Textarea
+      v-trim
+      class="w-full"
+      v-bind="controlProps"
+      :id="controlId"
+      :aria-invalid="hasError || undefined"
+      :aria-describedby="props.messageError ? errorId : undefined"
+      v-model="model"
+    />
     <MessageCore
       v-for="(msg, index) in messages"
       :key="index"
@@ -44,6 +61,7 @@ const messages = computed(() => {
     />
     <MessageCore
       v-if="messageError"
+      :id="errorId"
       :text="messageError"
       severity="error"
       variant="simple"

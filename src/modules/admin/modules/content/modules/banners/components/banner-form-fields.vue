@@ -37,6 +37,14 @@ const emit = defineEmits<{
   (e: "select-mobile", file: File): void;
 }>();
 
+/*
+ * La landing muestra la imagen de escritorio a un máximo de 420 px de ancho
+ * (BannerSection) sin fijar proporción; el doble de ese ancho cubre pantallas
+ * retina. La móvil no se pinta hoy en la landing, se recomienda un formato vertical.
+ */
+const DESKTOP_MIN_WIDTH = 840;
+const MOBILE_MIN_WIDTH = 640;
+
 const loadOffers = async (): Promise<Offer[]> =>
   await offerService.all({ status: 1 });
 </script>
@@ -56,7 +64,9 @@ const loadOffers = async (): Promise<Offer[]> =>
       auto-load
       :invalid="!!errors.offer_id"
       :message-error="errors.offer_id"
-      @update:model-value="(value: string | number | null) => emit('offer-change', value)"
+      @update:model-value="
+        (value: string | number | null) => emit('offer-change', value)
+      "
     />
     <InputNumberCore
       v-model="fields.order.value"
@@ -71,7 +81,9 @@ const loadOffers = async (): Promise<Offer[]> =>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <ImageField
       label="Imagen de escritorio"
-      :hint="imageHint"
+      :hint="`${imageHint} Recomendado: 1920×1080 px (16:9), mínimo ${DESKTOP_MIN_WIDTH} px de ancho.`"
+      :min-width="DESKTOP_MIN_WIDTH"
+      :ratio="16 / 9"
       accept="image/jpeg,image/png,image/webp"
       :current="desktopSuggestedUrl"
       :invalid="!!desktopError"
@@ -80,7 +92,9 @@ const loadOffers = async (): Promise<Offer[]> =>
     />
     <ImageField
       label="Imagen móvil"
-      :hint="imageHint"
+      :hint="`${imageHint} Recomendado: 750×1000 px (3:4), mínimo ${MOBILE_MIN_WIDTH} px de ancho.`"
+      :min-width="MOBILE_MIN_WIDTH"
+      :ratio="3 / 4"
       accept="image/jpeg,image/png,image/webp"
       :current="mobileSuggestedUrl"
       :invalid="!!mobileError"
@@ -160,25 +174,41 @@ const loadOffers = async (): Promise<Offer[]> =>
     class="bg-surface-page border border-line rounded-adm-md px-4 py-3.5 grid grid-cols-2 md:grid-cols-4 gap-3.5"
   >
     <div>
-      <p class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide">Vigente desde</p>
+      <p
+        class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide"
+      >
+        Vigente desde
+      </p>
       <p class="font-display text-adm-base font-bold text-secondary-900 mt-0.5">
         {{ selectedOfferValidity.from }}
       </p>
     </div>
     <div>
-      <p class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide">Vigente hasta</p>
+      <p
+        class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide"
+      >
+        Vigente hasta
+      </p>
       <p class="font-display text-adm-base font-bold text-secondary-900 mt-0.5">
         {{ selectedOfferValidity.to }}
       </p>
     </div>
     <div>
-      <p class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide">Cupos</p>
+      <p
+        class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide"
+      >
+        Cupos
+      </p>
       <p class="font-display text-adm-base font-bold text-secondary-900 mt-0.5">
         {{ selectedOffer.seats }}
       </p>
     </div>
     <div>
-      <p class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide">Precio</p>
+      <p
+        class="font-mono text-adm-xs text-secondary-400 uppercase tracking-wide"
+      >
+        Precio
+      </p>
       <p class="font-display text-adm-base font-bold text-secondary-900 mt-0.5">
         {{ selectedOffer.price ?? "—" }}
       </p>

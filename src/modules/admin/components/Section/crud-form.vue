@@ -1,16 +1,19 @@
 <script setup lang="ts" generic="T extends GenericObject">
-import { ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import type { GenericObject, Path } from "vee-validate";
 import type { PartialDeep } from "type-fest";
 import { ZodSchema } from "zod";
 import { useFormFields } from "@/shared/composables/useFormFields";
 import { useToastStore } from "@/shared/stores/useToastStore";
+import { useConfirmStore } from "@/shared/stores/useConfirmStore";
 import { safeRequest } from "@/shared/utils/request";
 import { CardCore, ButtonCore } from "@/shared/components";
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 
 const router = useRouter();
+const route = useRoute();
+const confirmStore = useConfirmStore();
 
 interface Props<T> {
   title: string;
@@ -37,6 +40,10 @@ interface Props<T> {
    * El slot recibe `submit` y `loading` para eso.
    */
   bare?: boolean;
+  /** Texto del aviso al guardar; por defecto depende de si se crea o se edita. */
+  successMessage?: string;
+  /** Ofrece "Guardar y crear otro" al crear (no aplica con `bare`). */
+  allowCreateAnother?: boolean;
 }
 
 const props = withDefaults(defineProps<Props<T>>(), {
@@ -46,10 +53,17 @@ const props = withDefaults(defineProps<Props<T>>(), {
   skeletonFields: 2,
   skeletonTextarea: false,
   bare: false,
+  allowCreateAnother: true,
 });
 const loading = ref<boolean>(false);
+/** Crear = la ruta termina en `/create`; así el comportamiento vale para todos los módulos. */
+const isCreating = computed(() => route.path.endsWith("/create"));
+/** Tras guardar con éxito ya no hay nada que perder al salir. */
+const saved = ref(false);
+const keepCreating = ref(false);
+const initialSnapshot = JSON.parse(JSON.stringify(props.initialValues ?? {}));
 
-const { fields, handleSubmit, errors, setValues, setFieldError } =
+const { fields, handleSubmit, errors, setFieldError, resetForm, meta } =
   useFormFields<T>({
     initialValues: props.initialValues as PartialDeep<T>,
     schema: props.schema,
@@ -67,8 +81,19 @@ const onSubmit = handleSubmit(async (values: T) => {
   loading.value = false;
   if (status && !error) {
     toastStore.showToastSuccess({
-      detail: "Registro creado o actualizado correctamente",
+      detail:
+        props.successMessage ??
+        (isCreating.value
+          ? "Registro creado correctamente"
+          : "Cambios guardados correctamente"),
     });
+    if (keepCreating.value) {
+      keepCreating.value = false;
+      resetForm({ values: JSON.parse(JSON.stringify(initialSnapshot)) });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    saved.value = true;
     router.replace({ name: props.redirectOnSuccess ?? props.redirect });
   } else if (error?.details && !Array.isArray(error.details)) {
     Object.entries(error.details).forEach(([key, messages]) => {
@@ -80,18 +105,53 @@ const onSubmit = handleSubmit(async (values: T) => {
   }
 });
 
+/** Guarda y deja el formulario limpio para el siguiente registro. */
+const submitAndCreateAnother = () => {
+  keepCreating.value = true;
+  return onSubmit();
+};
+
 watch(
   () => props.initialValues,
   (newValues) => {
     if (!newValues) return;
-    setValues(newValues as Parameters<typeof setValues>[0]);
+    // Los datos que llegan del servidor son el punto de partida: no cuentan como cambios.
+    resetForm({
+      values: newValues as NonNullable<
+        Parameters<typeof resetForm>[0]
+      >["values"],
+    });
   },
   { deep: true },
+);
+
+/** Avisa antes de salir si hay cambios sin guardar (no al cancelar tras guardar). */
+onBeforeRouteLeave(() => {
+  if (saved.value || !meta.value.dirty) return true;
+  return new Promise<boolean>((resolve) => {
+    confirmStore.showConfirm({
+      header: "Cambios sin guardar",
+      message: "Si sales ahora se perderá lo que escribiste. ¿Quieres salir?",
+      acceptLabel: "Salir sin guardar",
+      rejectLabel: "Seguir editando",
+      accept: () => resolve(true),
+      reject: () => resolve(false),
+      onHide: () => resolve(false),
+    });
+  });
+});
+
+const onBeforeUnload = (event: BeforeUnloadEvent) => {
+  if (!saved.value && meta.value.dirty) event.preventDefault();
+};
+onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
+onBeforeUnmount(() =>
+  window.removeEventListener("beforeunload", onBeforeUnload),
 );
 </script>
 
 <template>
-  <form v-if="props.bare" @submit.prevent="onSubmit">
+  <form v-if="props.bare" novalidate @submit.prevent="onSubmit">
     <slot
       :fields="fields"
       :errors="errors"
@@ -108,7 +168,7 @@ watch(
       </span>
     </template>
 
-    <form @submit.prevent="onSubmit">
+    <form novalidate @submit.prevent="onSubmit">
       <!-- FORM CONTENT -->
       <div class="space-y-4">
         <!--
@@ -131,7 +191,7 @@ watch(
 
       <!-- ACTIONS -->
       <div
-        class="flex gap-2.5 justify-end items-center mt-7 -mx-5 -mb-5 px-7 py-4.5 border-t border-line-soft bg-admin-bg rounded-b-adm-lg"
+        class="sticky bottom-0 z-10 flex flex-wrap gap-2.5 justify-end items-center mt-7 -mx-5 -mb-5 px-4 sm:px-7 py-4.5 border-t border-line-soft bg-admin-bg rounded-b-adm-lg"
       >
         <ButtonCore
           as="RouterLink"
@@ -140,6 +200,17 @@ watch(
           severity="secondary"
           outlined
           :label="cancelLabel"
+        />
+        <ButtonCore
+          v-if="isCreating && allowCreateAnother"
+          class="!w-auto"
+          type="button"
+          severity="secondary"
+          outlined
+          label="Guardar y crear otro"
+          :loading="loading"
+          :disabled="props.loadingData"
+          @click="submitAndCreateAnother"
         />
         <ButtonCore
           class="!w-auto"

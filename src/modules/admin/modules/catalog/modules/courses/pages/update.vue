@@ -70,12 +70,24 @@ onMounted(async () => {
   const resp = await courseService.edit(identifier.value);
   loadingData.value = false;
   if (!resp) return;
+
+  /*
+   * La API rechaza (422) tags desactivados y el selector solo ofrece los
+   * activos: se descartan los inactivos para que guardar no falle por un
+   * tag que el usuario ni ve.
+   */
+  const activeTags = await tagService.all(activeOnly).catch(() => null);
+  const activeIds = activeTags ? new Set(activeTags.map((tag) => tag.id)) : null;
+  const tagIds = (resp.tagIds ?? []).filter(
+    (id) => !activeIds || activeIds.has(id),
+  );
+
   initialValues.value = {
     name: resp.name,
     description: resp.description,
     price: resp.priceRaw,
     currency_id: resp.currencyId,
-    tags: resp.tagIds ?? [],
+    tags: tagIds,
   };
   currentImage.value = resp.imageUrl;
 });
