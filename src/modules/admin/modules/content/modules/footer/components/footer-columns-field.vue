@@ -14,6 +14,8 @@ import type { FooterColumnDTO, FooterLinkDTO, FooterLinkType } from "../dto/foot
 
 const MAX_COLUMNS = 3;
 const MAX_LINKS = 10;
+/** Fuera del template: vue-tsc pierde el alcance del v-for con `//` en un atributo. */
+const URL_PLACEHOLDER = "https://...";
 
 const columns = defineModel<FooterColumnDTO[]>({ required: true });
 
@@ -136,7 +138,7 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
           v-else-if="link.type === 'url'"
           v-model="link.url"
           label="Dirección"
-          placeholder="https://..."
+          :placeholder="URL_PLACEHOLDER"
         />
         <p v-else class="text-adm-sm text-secondary-400 md:mt-8">
           Baja hasta las preguntas de la página de Contacto.

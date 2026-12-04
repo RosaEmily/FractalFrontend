@@ -70,7 +70,7 @@ const ACCENT_INDEX = 1
           <KpiCard
             v-for="(kpi, i) in animatedKpis"
             :key="kpi.id"
-            :value="kpi.currentValue"
+            :value="kpi.currentValue.value"
             :prefix="kpi.prefix"
             :suffix="kpi.suffix"
             :label="kpi.label"

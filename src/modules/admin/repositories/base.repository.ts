@@ -59,7 +59,7 @@ export abstract class BaseRepository<T extends RepositoryTypes> {
           ? UpdateAdapter<T>
           : never {
     return (this.adapters[key as keyof typeof this.adapters] ??
-      this.baseAdapter) as any;
+      this.baseAdapter) as never;
   }
 
   async list(

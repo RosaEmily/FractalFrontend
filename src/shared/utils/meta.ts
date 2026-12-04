@@ -38,11 +38,11 @@ export const applyPageMeta = (meta: PageMeta = {}) => {
   }
 };
 
-const applyNamedMeta = (meta: Record<string, any>) => {
+const applyNamedMeta = (meta: object) => {
   Object.entries(meta).forEach(([name, content]) => {
     if (!content) return;
 
-    let tag =
+    const tag =
       document.querySelector(`meta[name="${name}"]`) ||
       document.createElement("meta");
 
@@ -53,7 +53,7 @@ const applyNamedMeta = (meta: Record<string, any>) => {
   });
 };
 
-const applyPropertyMeta = (prefix: string, meta?: Record<string, any>) => {
+const applyPropertyMeta = (prefix: string, meta?: object) => {
   if (!meta) return;
 
   Object.entries(meta).forEach(([key, value]) => {
@@ -61,7 +61,7 @@ const applyPropertyMeta = (prefix: string, meta?: Record<string, any>) => {
 
     const property = `${prefix}:${key}`;
 
-    let tag =
+    const tag =
       document.querySelector(`meta[property="${property}"]`) ||
       document.createElement("meta");
 
@@ -73,7 +73,7 @@ const applyPropertyMeta = (prefix: string, meta?: Record<string, any>) => {
 };
 
 const setFavicon = (icon: string) => {
-  let link =
+  const link =
     document.querySelector("link[rel='icon']") ||
     document.createElement("link");
 

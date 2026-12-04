@@ -61,7 +61,8 @@ const openGroups = ref<Set<string | number>>(new Set());
 
 const toggleGroup = (id: string | number) => {
   const next = new Set(openGroups.value);
-  next.has(id) ? next.delete(id) : next.add(id);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
   openGroups.value = next;
 };
 

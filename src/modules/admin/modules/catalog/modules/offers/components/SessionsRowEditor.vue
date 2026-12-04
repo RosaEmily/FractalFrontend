@@ -14,29 +14,46 @@ defineProps<{
   block: ScheduleBlockView;
   takenDates: Date[];
 }>();
-defineEmits<{ remove: [] }>();
+const emit = defineEmits<{
+  remove: [];
+  patch: [patch: Partial<SessionRow>];
+}>();
 </script>
 
 <template>
   <div
     class="grid grid-cols-1 items-start gap-2 sm:grid-cols-[7rem_8.5rem_1fr_1.2fr_7rem_2rem]"
   >
-    <InputTextCore v-model="row.name" placeholder="Sesión 1" />
+    <InputTextCore
+      :model-value="row.name"
+      placeholder="Sesión 1"
+      @update:model-value="emit('patch', { name: String($event ?? '') })"
+    />
     <!--
       El calendario solo ofrece fechas VÁLIDAS para este horario:
       dentro del rango del curso, en su día de la semana y sin
       pisar otra sesión.
     -->
     <DatePicketCore
-      v-model="row.sessionDate"
+      
+      :model-value="row.sessionDate"
+      @update:model-value="emit('patch', { sessionDate: String($event ?? '') })"
       dayjs-format-value="YYYY-MM-DD"
       :min-date="block.limits.min"
       :max-date="block.limits.max"
       :disabled-days="block.disabledDays"
       :disabled-dates="takenDates"
     />
-    <InputTextCore v-model="row.topic" placeholder="Tema" />
-    <InputTextCore v-model="row.meetLink" placeholder="Enlace (Meet/Zoom)" />
+    <InputTextCore
+      :model-value="row.topic"
+      placeholder="Tema"
+      @update:model-value="emit('patch', { topic: String($event ?? '') })"
+    />
+    <InputTextCore
+      :model-value="row.meetLink"
+      placeholder="Enlace (Meet/Zoom)"
+      @update:model-value="emit('patch', { meetLink: String($event ?? '') })"
+    />
 
     <!--
       Qué le va a pasar a la fila al guardar. Una tabla donde

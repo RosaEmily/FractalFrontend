@@ -122,10 +122,10 @@ const columns: GridUiColumnProps<SystemSession>[] = [
   ...(canRevoke
     ? [
     {
-      field: "actions",
+      field: "actions" as const,
       header: "Acciones",
       showFilterMenu: false,
-      type: "custom",
+      type: "custom" as const,
       render: (row: SystemSession) =>
         h(ButtonCore, {
           class: "!w-auto",

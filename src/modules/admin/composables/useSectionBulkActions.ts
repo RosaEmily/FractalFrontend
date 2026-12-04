@@ -33,10 +33,15 @@ export function useSectionBulkActions<T>({
   const toastStore = useToastStore();
   const confirmStore = useConfirmStore();
 
-  const rowsSelect = computed<T[]>(() => gripUiRefs.value?.rowsSelected ?? []);
+  const rowsSelect = computed<T[]>(() => (gripUiRefs.value?.rowsSelected as T[] | undefined) ?? []);
 
   const getSelectedIds = () =>
-    rowsSelect.value.map((item) => item[keys.value.identifier]);
+    rowsSelect.value.map(
+      (item) =>
+        (item as Record<string, number | string>)[keys.value.identifier] as
+          | number
+          | string,
+    );
 
   const validateSelection = (ids: (number | string)[]) => {
     if (ids.length === 0) {

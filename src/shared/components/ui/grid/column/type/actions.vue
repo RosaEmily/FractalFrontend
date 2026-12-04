@@ -21,9 +21,11 @@ const toastStore = useToastStore();
 const confirmStore = useConfirmStore();
 
 const props = withDefaults(
-  defineProps<{ col: GridUiColumnProps<T>; data: any }>(),
+  defineProps<{ col: GridUiColumnProps<T>; data: Record<string, number | string> }>(),
   {},
 );
+
+const emit = defineEmits<{ stateChange: [key: string, value: string] }>();
 
 const normalizeAction = (action: Action): Action => {
   /*
@@ -81,7 +83,7 @@ const onChangeState = async (action: Action, state?: string | boolean) => {
 
   gridKey?.setLoading(true);
 
-  const ids = [props.data[columnKeyId]];
+  const ids = [props.data[columnKeyId]] as (number | string)[];
   const normalizedState = state === "1" || state === true ? 1 : 0;
 
   const { status, error } = await safeRequest(() => {
@@ -92,16 +94,18 @@ const onChangeState = async (action: Action, state?: string | boolean) => {
   });
 
   if (status && !error) {
-    props.data[columnKey] = String(normalizedState);
-    normalizedState === 1
-      ? toastStore.showToastSuccess({
-          summary: "Actualización de estado",
-          detail: "El registro fue habilitado correctamente.",
-        })
-      : toastStore.showToastError({
-          summary: "Actualización de estado",
-          detail: "El registro fue deshabilitado.",
-        });
+    emit("stateChange", columnKey, String(normalizedState));
+    if (normalizedState === 1) {
+      toastStore.showToastSuccess({
+        summary: "Actualización de estado",
+        detail: "El registro fue habilitado correctamente.",
+      });
+    } else {
+      toastStore.showToastError({
+        summary: "Actualización de estado",
+        detail: "El registro fue deshabilitado.",
+      });
+    }
   }
 
   gridKey?.setLoading(false);
@@ -109,7 +113,7 @@ const onChangeState = async (action: Action, state?: string | boolean) => {
 
 const onClick = async (action: Action) => {
   const { columnKeyId = "id" } = action;
-  const ids = [props.data[columnKeyId]];
+  const ids = [props.data[columnKeyId]] as (number | string)[];
   if (action.type == "delete") {
     confirmStore.confirmDelete({
       accept: async () => {
@@ -162,7 +166,7 @@ const onClick = async (action: Action) => {
         :aria-label="actionLabel(normalizeAction(rawAction))"
         v-tooltip.top="actionLabel(normalizeAction(rawAction))"
         :to="getRedirectHref(normalizeAction(rawAction))"
-        as="RouterLink"
+        :as="RouterLink"
         class="!p-1"
       >
         <template #icon v-if="normalizeAction(rawAction).icon">

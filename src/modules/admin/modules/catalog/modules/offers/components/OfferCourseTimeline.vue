@@ -21,7 +21,7 @@ import {
 } from "@/shared/components";
 import { mdiAlertOutline, mdiArrowDown, mdiArrowUp, mdiPlus } from "@mdi/js";
 import ScheduleRow from "./ScheduleRow.vue";
-import type { OfferCourseItem } from "../models/offer.model";
+import type { OfferCourseItem, OfferSchedule } from "../models/offer.model";
 import type { Teacher } from "../../teachers/models/teacher.model";
 import {
   copyScheduleToNextDay,
@@ -34,6 +34,9 @@ const model = defineModel<OfferCourseItem[]>({ default: () => [] });
 
 defineProps<{ teachers: Teacher[] }>();
 const emit = defineEmits<{ recalc: [] }>();
+
+/** Fuera del template: vue-tsc pierde el alcance del v-for con `//` en un atributo. */
+const MEET_PLACEHOLDER = "https://meet.google.com/…";
 
 const DURATION_UNITS = [
   { label: "semanas", value: "weeks" },
@@ -68,6 +71,11 @@ const move = (index: number, delta: -1 | 1) => {
 
 const addSchedule = (item: OfferCourseItem) => {
   item.schedules.push(newScheduleFor(item.schedules));
+  emit("recalc");
+};
+
+const setScheduleDay = (schedule: OfferSchedule, day: string) => {
+  schedule.dayOfWeek = day;
   emit("recalc");
 };
 
@@ -190,9 +198,7 @@ const copyLinkToAll = (source: OfferCourseItem) => {
                 :model-value="item.durationValue ?? null"
                 :min="1"
                 :max="52"
-                @update:model-value="
-                  setDuration(item, { durationValue: ($event as number | null) ?? null })
-                "
+                @update:model-value="(value) => setDuration(item, { durationValue: (value as number | null) ?? null })"
               />
               <SelectCore
                 class="w-36"
@@ -200,9 +206,7 @@ const copyLinkToAll = (source: OfferCourseItem) => {
                 optionLabel="label"
                 optionValue="value"
                 :options="DURATION_UNITS"
-                @update:model-value="
-                  setDuration(item, { durationUnit: $event as 'weeks' | 'months' })
-                "
+                @update:model-value="(value) => setDuration(item, { durationUnit: value as 'weeks' | 'months' })"
               />
             </div>
           </div>
@@ -229,6 +233,7 @@ const copyLinkToAll = (source: OfferCourseItem) => {
                 v-for="(schedule, sIndex) in item.schedules"
                 :key="sIndex"
                 :schedule="schedule"
+                @day="setScheduleDay(schedule, $event)"
                 :removable="item.schedules.length > 1"
                 @change="emit('recalc')"
                 @copy="copySchedule(item, sIndex)"
@@ -256,7 +261,7 @@ const copyLinkToAll = (source: OfferCourseItem) => {
               <InputTextCore
                 class="flex-1"
                 v-model="item.meetLink"
-                placeholder="https://meet.google.com/…"
+                :placeholder="MEET_PLACEHOLDER"
               />
               <ButtonCore
                 v-if="index === 0 && model.length > 1"

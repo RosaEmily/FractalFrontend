@@ -108,7 +108,7 @@ export const GridKey: InjectionKey<GridUiTableProvider> = Symbol("Grid");
 export interface GridUiTableExpose {
   /** `force` salta el guard que solo compara orden y filtros. */
   refreshData: (init?: boolean, force?: boolean) => Promise<void>;
-  rowsSelected: NoInfer<any>[] | NoInfer<any>;
+  rowsSelected: unknown;
   /** Limpia la selección sin recargar. */
   clearSelection: () => void;
 }

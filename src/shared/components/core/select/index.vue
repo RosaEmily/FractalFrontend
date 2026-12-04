@@ -17,7 +17,7 @@ const model = defineModel<string | number | null>({
 
 /** Solo se usa cuando el componente carga las opciones por su cuenta. */
 const serviceOptions = ref<unknown[]>([]);
-const loading = ref<boolean>(false);
+const serviceLoading = ref<boolean>(false);
 
 const usesService = computed(
   () => Boolean(propsInit.autoLoad && propsInit.service),
@@ -35,21 +35,21 @@ const optionsData = computed<unknown[]>(() =>
 const props = computed(() => ({
   ...propsInit,
   options: optionsData.value,
-  loading: loading.value,
+  loading: serviceLoading.value || !!propsInit.loading,
   size: "small",
 }));
 
 onMounted(async () => {
   if (!usesService.value) return;
 
-  loading.value = true;
+  serviceLoading.value = true;
   serviceOptions.value = [];
   try {
     serviceOptions.value = (await propsInit.service!()) ?? [];
   } catch (error) {
     console.error("Error cargando opciones del servicio:", error);
   } finally {
-    loading.value = false;
+    serviceLoading.value = false;
   }
 });
 </script>

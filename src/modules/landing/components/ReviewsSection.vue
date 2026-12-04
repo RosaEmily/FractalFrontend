@@ -21,6 +21,11 @@ const AVATAR_COLORS = [
   { bg: '#D4EDDA', text: '#1B6B3A' },
 ]
 
+/** Color de avatar rotativo; el módulo garantiza que siempre hay uno. */
+function avatarColor(i: number) {
+  return AVATAR_COLORS[i % AVATAR_COLORS.length]!
+}
+
 function initials(name: string) {
   return name.split(' ').slice(0, 2).map(n => n[0]).join('')
 }
@@ -64,7 +69,7 @@ function initials(name: string) {
             <!-- Avatar: initials in tinted circle -->
             <div
               class="w-12 h-12 rounded-full flex items-center justify-center font-display font-bold text-[1rem] shrink-0"
-              :style="{ background: AVATAR_COLORS[i % 3].bg, color: AVATAR_COLORS[i % 3].text }"
+              :style="{ background: avatarColor(i).bg, color: avatarColor(i).text }"
             >
               {{ initials(review.name) }}
             </div>

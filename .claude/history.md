@@ -3,6 +3,22 @@
 Bitácora de lo hecho y decidido por tanda (sep–oct 2026). **No se carga sola**: léelo cuando
 preguntes por qué algo está como está o qué se hizo antes.
 
+**4-dic-2026 (2ª) — revisión de bugs y validación como QA.**
+`vue-tsc` 58 → 0, `eslint src tests` en 0 (salvo 6 `no-deprecated-filter` de
+`banner-form-fields.vue`), `vitest` 80/80, build OK. Bugs reales: `usePrograms`
+leía `totalCount` en vez de `meta.total`; `KpisSection` sin `.value`;
+`ProgramInstructorSection` con `firstCourse` nulo; layout admin con cookie
+corrupta (ahora consulta `me()`); ids de ruta sin `String()` en permisos/roles;
+placeholders con `//` rompían el alcance del `v-for`; `bodyCell.color` mal
+ubicado (color de texto de tablas); el cast `as number | null` en un template se
+leía como filtro; el `ref loading` chocaba con la prop `loading` en `select` y
+`multiselect` (ahora `serviceLoading`); `actions.vue`, `ScheduleRow` y
+`SessionsRowEditor` mutaban props (ahora emiten `stateChange`/`day`/`patch`).
+`course-detail` reintenta una vez cuando `ApiRequest` cancela por dedupe
+(`REQUEST_CANCELLED`): salía "Curso no encontrado" aunque la API respondía 200.
+Verificado en navegador: interruptor de estado, cambio de día de un horario,
+formularios de oferta y curso sin avisos en consola.
+
 **4-dic-2026 — división de componentes y arreglos (PR).**
 Todos los `.vue` quedaron bajo 300 líneas (≈36 archivos; los 3 composables más
 largos también: `useEvaluationsBoard`, `useManageSessions`, `useGrading`), con el

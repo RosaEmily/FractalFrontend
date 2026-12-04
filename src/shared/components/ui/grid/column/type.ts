@@ -1,4 +1,3 @@
-import type { ApiResponse } from "@/shared/interface/api-response";
 import type { ColumnProps } from "primevue/column";
 import type { Component } from "vue";
 import type { ButtonCoreProps } from "@/shared/components/core/buttons/type";
@@ -137,14 +136,10 @@ export interface Action {
   icon?: string;
   redirect?: string;
   params?: string | string[];
-  handler?:
-    | ((data?: any) => void)
-    | ((data?: any) => Promise<ApiResponse<unknown>>)
-    | ((ids: (number | string)[]) => Promise<null>)
-    | ((ids: (number | string)[], state?: 0 | 1) => Promise<null>);
+  handler?: (ids: (number | string)[], state?: 0 | 1) => unknown;
   columnKey?: string;
   columnKeyId?: string;
   buttonProps?: ButtonCoreProps;
   /** Oculta la acción en las filas donde devuelve true (p. ej. un registro bloqueado). */
-  hideWhen?: (row: any) => boolean;
+  hideWhen?: (row: Record<string, number | string>) => boolean;
 }

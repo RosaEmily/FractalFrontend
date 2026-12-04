@@ -24,7 +24,7 @@ const initialValues = ref<Pick<PermissionCreateBodyDTO, "description">>({
   description: null,
 });
 
-const identifier = ref<string>(route.params.id);
+const identifier = ref<string>(String(route.params.id));
 
 const formSchema = z.object({
   description: withRefinements(
@@ -56,7 +56,7 @@ onMounted(async () => {
     :schema="formSchema"
     :initialValues="initialValues"
     redirect="permissions.list"
-    :service="(body) => permissionService.update(identifier, body)"
+    :service="(body) => permissionService.update(identifier, { description: body.description ?? undefined })"
     submit-label="Actualizar"
     :loading-data="loadingData"
     :skeleton-fields="1"

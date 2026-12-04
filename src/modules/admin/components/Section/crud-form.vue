@@ -1,6 +1,8 @@
-<script setup lang="ts" generic="T">
+<script setup lang="ts" generic="T extends GenericObject">
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import type { GenericObject, Path } from "vee-validate";
+import type { PartialDeep } from "type-fest";
 import { ZodSchema } from "zod";
 import { useFormFields } from "@/shared/composables/useFormFields";
 import { useToastStore } from "@/shared/stores/useToastStore";
@@ -14,7 +16,7 @@ interface Props<T> {
   title: string;
   schema: ZodSchema;
   initialValues: T;
-  service: (payload: T) => Promise<any>;
+  service: (payload: T) => Promise<unknown>;
   redirect: string;
   redirectOnCancel?: string;
   redirectOnSuccess?: string;
@@ -49,7 +51,7 @@ const loading = ref<boolean>(false);
 
 const { fields, handleSubmit, errors, setValues, setFieldError } =
   useFormFields<T>({
-    initialValues: props.initialValues,
+    initialValues: props.initialValues as PartialDeep<T>,
     schema: props.schema,
   });
 
@@ -69,8 +71,8 @@ const onSubmit = handleSubmit(async (values: T) => {
     });
     router.replace({ name: props.redirectOnSuccess ?? props.redirect });
   } else if (error?.details && !Array.isArray(error.details)) {
-    (Object.keys(error.details) as (keyof T)[]).forEach((key) => {
-      setFieldError(key, error.details[key][0]);
+    Object.entries(error.details).forEach(([key, messages]) => {
+      setFieldError(key as Path<T>, messages[0]);
     });
     toastStore.showToastError({
       detail: error.message,
@@ -82,7 +84,7 @@ watch(
   () => props.initialValues,
   (newValues) => {
     if (!newValues) return;
-    setValues(newValues);
+    setValues(newValues as Parameters<typeof setValues>[0]);
   },
   { deep: true },
 );

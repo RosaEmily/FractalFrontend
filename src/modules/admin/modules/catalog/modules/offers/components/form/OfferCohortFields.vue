@@ -71,7 +71,7 @@ const emit = defineEmits<{
       @update:model-value="emit('field', 'price', $event)"
     />
     <SelectCore
-      :model-value="fields.currency_id!.value as number | null"
+      :model-value="fields.currency_id!.value as number"
       label="Moneda"
       required
       optionLabel="name"

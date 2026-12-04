@@ -81,17 +81,18 @@ export const permissionForRoute = (name: unknown): string | undefined => {
   if (typeof name !== "string") return undefined;
   if (EXACT[name]) return EXACT[name];
 
-  const [first, ...rest] = name.split(".");
+  const [first = "", ...rest] = name.split(".");
+  const last = rest[rest.length - 1];
 
   // Reportes: `reports.revenue` → REPORTS_REVENUE_VIEW.
-  if (first === "reports" && rest.length === 1) {
-    return `REPORTS_${rest[0].toUpperCase()}_VIEW`;
+  if (first === "reports" && last !== undefined && rest.length === 1) {
+    return `REPORTS_${last.toUpperCase()}_VIEW`;
   }
 
   const resource = RESOURCE_BY_ROUTE[first];
   if (!resource) return undefined;
 
-  const action = rest.length ? ACTION_BY_SUFFIX[rest[rest.length - 1]] : "VIEW";
+  const action = last !== undefined ? ACTION_BY_SUFFIX[last] : "VIEW";
 
   return action ? `${resource}_${action}` : undefined;
 };
@@ -101,7 +102,7 @@ export const permissionForRoute = (name: unknown): string | undefined => {
  * los botones de un listado: crear, editar, cambiar estado y eliminar.
  */
 export const resourceForRoute = (name: unknown): string | undefined =>
-  typeof name === "string" ? RESOURCE_BY_ROUTE[name.split(".")[0]] : undefined;
+  typeof name === "string" ? RESOURCE_BY_ROUTE[name.split(".")[0] ?? ""] : undefined;
 
 /**
  * Asigna `meta.permission` a cada pantalla del árbol según su nombre. No pisa

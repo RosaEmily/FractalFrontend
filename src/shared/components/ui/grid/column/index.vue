@@ -62,7 +62,11 @@ const col = computed(() => ({
       >
         <slot name="cell" :row="data" :col="col" :value="data[col.field]">
           <template v-if="col.field == 'actions' && col.actions?.length">
-            <ColumnActions :col="col" :data="data" />
+            <ColumnActions
+              :col="col"
+              :data="data"
+              @state-change="(key, value) => (data[key] = value)"
+            />
           </template>
           <template v-else>
             <!-- Imagen -->

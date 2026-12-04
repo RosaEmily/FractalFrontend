@@ -17,13 +17,14 @@ export const strongPassword = (requiredMessage = "La contraseña es obligatoria"
 export function generatePassword(length = 12): string {
   const letters = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
   const digits = "23456789";
-  const pick = (set: string) => set[crypto.getRandomValues(new Uint32Array(1))[0] % set.length];
+  const randomInt = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+  const pick = (set: string) => set.charAt(randomInt() % set.length);
   const chars = [pick(letters), pick(digits)];
   while (chars.length < length) chars.push(pick(letters + digits));
   // Mezcla para que letra y número no queden siempre al inicio.
   for (let i = chars.length - 1; i > 0; i--) {
-    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
-    [chars[i], chars[j]] = [chars[j], chars[i]];
+    const j = randomInt() % (i + 1);
+    [chars[i], chars[j]] = [chars[j] as string, chars[i] as string];
   }
   return chars.join("");
 }

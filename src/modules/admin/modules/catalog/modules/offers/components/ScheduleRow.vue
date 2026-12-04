@@ -25,7 +25,7 @@ import {
 } from "../utils/offer-form";
 
 const props = defineProps<{ schedule: OfferSchedule; removable: boolean }>();
-const emit = defineEmits<{ copy: []; remove: []; change: [] }>();
+const emit = defineEmits<{ copy: []; remove: []; change: []; day: [value: string] }>();
 
 /* "Otra" abre el campo en minutos; queda abierto si la duración no es rápida. */
 const customOpen = ref(false);
@@ -41,8 +41,7 @@ const pick = (minutes: number) => {
 };
 
 const setDay = (day: unknown) => {
-  props.schedule.dayOfWeek = String(day ?? "");
-  emit("change");
+  emit("day", String(day ?? ""));
 };
 </script>
 

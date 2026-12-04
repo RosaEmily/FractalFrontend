@@ -6,7 +6,6 @@ import {
   MultiselectCore,
 } from "@/shared/components";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { FilterMatchMode } from "@primevue/core";
 
 import { withRefinements } from "@/shared/utils/zod/withRefinements";
 import { lettersSpaces } from "@/shared/utils/zod/shortcuts";
@@ -19,13 +18,13 @@ import { useRoute } from "vue-router";
 
 const route = useRoute();
 
-const initialValues = ref<RoleBodyDTO>({
+const initialValues = ref<Required<RoleBodyDTO>>({
   name: null,
   description: null,
   permissions: [],
 });
 
-const identifier = ref<string>(route.params.id);
+const identifier = ref<string>(String(route.params.id));
 
 const formSchema = z.object({
   name: withRefinements(
