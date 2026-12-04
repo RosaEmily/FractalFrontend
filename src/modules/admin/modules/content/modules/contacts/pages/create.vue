@@ -10,9 +10,7 @@ import {
   ToggleCore,
   LabelCore,
 } from "@/shared/components";
-import FieldPreview from "../../../components/field-preview.vue";
-import FooterPreview from "../../../components/footer-preview.vue";
-import ContactIntroPreview from "../../../components/contact-intro-preview.vue";
+import ContactPreviews from "../../../components/contact-previews.vue";
 import contactService from "../services/contact.service";
 import { CONTACT_TYPE_OPTIONS } from "../constants/contact.constant";
 import type { ContactBodyDTO } from "../dto/contact.dto";
@@ -89,12 +87,7 @@ const formSchema = z.object({
         />
       </div>
 
-      <FieldPreview label="Pie de página" hint="así se ve al pie de la web">
-        <FooterPreview :contact="{ type: fields.type.value as string | null, value: fields.value.value as string | null }" />
-      </FieldPreview>
-      <FieldPreview label="Página de Contacto" hint="así se ve en las tarjetas de contacto">
-        <ContactIntroPreview :contact="{ type: fields.type.value as string | null, value: fields.value.value as string | null }" />
-      </FieldPreview>
+      <ContactPreviews :contact="{ type: fields.type.value as string | null, value: fields.value.value as string | null }" />
 
       <div>
         <LabelCore

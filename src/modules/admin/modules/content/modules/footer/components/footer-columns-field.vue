@@ -26,8 +26,8 @@ defineProps<{
 }>();
 
 const TYPE_OPTIONS: { value: FooterLinkType; label: string }[] = [
-  { value: "page", label: "Una página del sitio" },
-  { value: "url", label: "Una dirección externa" },
+  { value: "page", label: "Página del sitio" },
+  { value: "url", label: "Enlace externo" },
   { value: "faqs", label: "Preguntas frecuentes" },
 ];
 
@@ -90,7 +90,7 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
       <div
         v-for="(link, linkIndex) in column.links"
         :key="linkIndex"
-        class="grid grid-cols-1 md:grid-cols-[1.2fr_1fr_1fr_1fr_auto] gap-3 items-start border-t border-line pt-3"
+        class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-3 gap-y-3 items-start bg-white border border-line rounded-adm-md p-3"
       >
         <InputTextCore
           v-model="link.label"
@@ -118,6 +118,13 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
             />
           </div>
         </div>
+        <ButtonCore
+          class="!w-auto md:mt-6 justify-self-end"
+          severity="danger"
+          text
+          label="Quitar"
+          @click="removeLink(column, linkIndex)"
+        />
         <SelectCore
           v-model="link.type"
           label="Lleva a"
@@ -143,13 +150,6 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
         <p v-else class="text-adm-sm text-secondary-400 md:mt-8">
           Baja hasta las preguntas de la página de Contacto.
         </p>
-        <ButtonCore
-          class="!w-auto md:mt-6"
-          severity="danger"
-          text
-          label="Quitar"
-          @click="removeLink(column, linkIndex)"
-        />
       </div>
 
       <ButtonCore
