@@ -53,16 +53,7 @@ const openAdvisor = () =>
   window.open(advisorHref("Hola, quiero información sobre los programas de Fractal"), "_blank", "noopener");
 </script>
 
-<style scoped>
-.cart-empty-dots {
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--color-primary-500) 13%, transparent) 1.5px,
-    transparent 1.5px
-  );
-  background-size: 16px 16px;
-  mask: radial-gradient(circle, black 40%, transparent 72%);
-}
-</style>
+<style scoped src="./cart.css"></style>
 
 <template>
   <CheckoutLayout

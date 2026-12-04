@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onBeforeUnmount, provide } from "vue";
+import { ref, reactive, computed, onMounted, provide } from "vue";
 import DataTable, { type DataTableFilterMeta } from "primevue/datatable";
 import Column from "primevue/column";
 import GridUiColumn from "./column/index.vue";
@@ -9,6 +9,7 @@ import AdmPagination from "@/modules/admin/components/ui/adm-pagination.vue";
 
 import { type GridUiTableExpose, type GridUiTableProps, GridKey } from "./type";
 import { buildFiltersFromColumns, primeToApiFilters } from "./utils/format";
+import { useScrollHint } from "./composables/use-scroll-hint";
 import { hasChanged } from "@/shared/utils/valid";
 import { safeJsonStringify } from "@/shared/utils/safe-json";
 
@@ -179,47 +180,19 @@ const resetPageAndRefresh = async () => {
   await refreshData(false);
 };
 
-// Pista de scroll horizontal: marca el contenedor mientras queda contenido
-// oculto a cada lado (la sombra la pinta `.fractal-basic-table` en style.css).
 const tableRef = ref<{ $el: HTMLElement } | null>(null);
-let scroller: HTMLElement | null = null;
-let resizeObs: ResizeObserver | null = null;
-
-const updateScrollHint = () => {
-  const root = tableRef.value?.$el;
-  if (!root || !scroller) return;
-  const max = scroller.scrollWidth - scroller.clientWidth;
-  root.toggleAttribute("data-more-left", scroller.scrollLeft > 1);
-  root.toggleAttribute("data-more-right", max - scroller.scrollLeft > 1);
-};
+const { setupScrollHint, updateScrollHint } = useScrollHint(tableRef);
 
 onMounted(async () => {
-  scroller =
-    tableRef.value?.$el.querySelector<HTMLElement>(
-      ".p-datatable-table-container",
-    ) ?? null;
-  if (scroller) {
-    scroller.addEventListener("scroll", updateScrollHint, { passive: true });
-    resizeObs = new ResizeObserver(updateScrollHint);
-    resizeObs.observe(scroller);
-    const table = scroller.querySelector("table");
-    if (table) resizeObs.observe(table);
-  }
+  setupScrollHint();
   await refreshData(true);
   updateScrollHint();
-});
-
-onBeforeUnmount(() => {
-  scroller?.removeEventListener("scroll", updateScrollHint);
-  resizeObs?.disconnect();
 });
 
 const setLoading = (value: boolean) => {
   isLoading.value = value;
 };
-
 // -------------------- PROVIDE --------------------
-
 provide(GridKey, {
   setLoading,
   refreshData,
@@ -323,40 +296,4 @@ defineExpose<GridUiTableExpose>({
   />
 </template>
 
-<style lang="css">
-.fractal-basic-table {
-  /*
-   * Las cabeceras van a la IZQUIERDA (`AdmTable`), salvo Acciones, que se
-   * centra sobre sus botones (pedido de Sandro, sep 2026 — el diseño la
-   * alineaba a la derecha).
-   *
-   * ⚠️ Antes había un `justify-content: center` para TODAS las cabeceras, que
-   * pisaba la alineación de Acciones: el título no coincidía con los botones.
-   * La cabecera y la celda se alinean IGUAL o vuelven a descuadrarse.
-   */
-  .p-datatable-column-header-content {
-    justify-content: flex-start;
-  }
-
-  th.\!text-center .p-datatable-column-header-content {
-    justify-content: center;
-  }
-
-  /* Cabecera en mono/uppercase — ver AdmTable en admin/components.jsx */
-  .p-datatable-column-title {
-    font-family: var(--font-mono);
-    font-size: var(--text-adm-label);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .p-datatable-tbody > tr {
-    transition: background 0.15s;
-  }
-
-  .p-datatable-tbody > tr:hover {
-    background: var(--color-admin-row-hover);
-  }
-}
-</style>
+<style src="./grid.css"></style>

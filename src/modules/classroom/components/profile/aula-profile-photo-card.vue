@@ -1,0 +1,182 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { mdiTrayArrowUp } from "@mdi/js";
+import { ButtonCore, HeroCore } from "@/shared/components";
+import type { Profile } from "@/modules/admin/modules/profile/models/profile.model";
+import { AulaAvatar, AulaCard, AulaSpinner } from "../ui";
+import { useAulaProfilePhoto } from "../../composables/useAulaProfilePhoto";
+import { formatDate } from "../../utils/format";
+
+/** Tarjeta de foto de perfil, con su propio modo edición. */
+const props = defineProps<{ profile: Profile | null }>();
+const emit = defineEmits<{ updated: [Profile] }>();
+
+const photoInput = ref<HTMLInputElement | null>(null);
+
+const {
+  uploading,
+  photoFailed,
+  editingPhoto,
+  pendingPhoto,
+  photoError,
+  photoPreview,
+  pickPhoto,
+  draggingPhoto,
+  onPhotoDrop,
+  onPhotoChange,
+  savePhoto,
+  cancelPhoto,
+} = useAulaProfilePhoto(
+  () => props.profile,
+  (profile) => emit("updated", profile),
+  photoInput,
+);
+
+/** "Alumna desde 10 ago 2025" — el género decide la palabra. */
+const memberSince = computed(() => {
+  const p = props.profile;
+  if (!p) return "";
+
+  const noun =
+    p.profile?.kind === "teacher"
+      ? p.gender === "f"
+        ? "Docente"
+        : "Docente"
+      : p.gender === "f"
+        ? "Alumna"
+        : "Alumno";
+
+  return `${noun} desde ${formatDate(p.created_at, true)}`;
+});
+</script>
+
+<template>
+    <!--
+      ⚠️ `@dragover/@drop.prevent` en TODA la tarjeta: sin esto, soltar la
+      imagen un pixel fuera del avatar hace que el navegador la ABRA y saque
+      al usuario de la página con el formulario a medio editar.
+    -->
+    <AulaCard
+      pad="lg"
+      class="text-center"
+      @dragover.prevent
+      @drop.prevent="onPhotoDrop"
+    >
+      <!--
+        Toda la zona del avatar acepta ARRASTRAR una imagen, no solo el botón:
+        es el gesto que la gente intenta primero al ver una foto de perfil.
+        El anillo de acento confirma que soltará ahí.
+      -->
+      <div
+        class="relative inline-flex rounded-full ring-offset-4 ring-offset-surface-paper transition-shadow"
+        :class="draggingPhoto ? 'ring-2 ring-primary-500' : ''"
+        @dragover.prevent="editingPhoto && (draggingPhoto = true)"
+        @dragleave.prevent="draggingPhoto = false"
+        @drop.prevent="onPhotoDrop"
+      >
+        <!--
+          La foto real si existe; si no —o si la URL falla—, las iniciales.
+          Mismo criterio que `AvatarCell`: un icono de imagen rota se ve peor
+          que no tener foto.
+        -->
+        <img
+          v-if="photoPreview && !photoFailed"
+          :src="photoPreview"
+          alt=""
+          class="size-23 shrink-0 rounded-full object-cover"
+          @error="photoFailed = true"
+        />
+        <AulaAvatar
+          v-else
+          :name="`${profile?.first_name} ${profile?.last_name}`"
+          :size="92"
+        />
+
+        <!--
+          El botón de subir aparece SOLO en modo edición, como el resto del
+          perfil (`photoEdit`, teacher.jsx:932). Fuera de ese modo la tarjeta
+          es de lectura y el icono flotando invitaba a un cambio accidental.
+        -->
+        <button
+          v-if="editingPhoto"
+          type="button"
+          class="absolute -right-1 -bottom-1 inline-flex size-8 cursor-pointer items-center justify-center rounded-pill border border-line bg-surface-paper shadow-sm disabled:cursor-wait"
+          :title="uploading ? 'Subiendo…' : 'Cambiar foto'"
+          :disabled="uploading"
+          @click="pickPhoto"
+        >
+          <AulaSpinner v-if="uploading" :size="14" />
+          <HeroCore
+            v-else
+            :path="mdiTrayArrowUp"
+            class="size-4 text-secondary-500"
+          />
+        </button>
+
+        <!--
+          El `input file` va oculto: es el disparador del diálogo del SO, no
+          un control visible (la excepción conocida a la regla PrimeVue).
+        -->
+        <input
+          ref="photoInput"
+          type="file"
+          accept="image/jpeg,image/png"
+          class="hidden"
+          @change="onPhotoChange"
+        />
+      </div>
+
+      <p
+        class="mt-3.5 font-display text-adm-xl font-bold text-secondary-900 tracking-tight"
+      >
+        {{ profile?.first_name }} {{ profile?.last_name }}
+      </p>
+      <p class="mt-1 text-adm-base text-secondary-500">{{ memberSince }}</p>
+      <!--
+        El motivo del rechazo OCUPA EL LUGAR del texto de ayuda: repetir las
+        reglas debajo del error las vuelve ruido, y el error ya las nombra.
+        Se limpia al elegir otro archivo.
+      -->
+      <p
+        v-if="photoError"
+        class="mt-3 text-adm-sm leading-relaxed text-danger-DEFAULT"
+      >
+        {{ photoError }}
+      </p>
+      <p v-else class="mt-3 text-adm-sm text-secondary-400">
+        JPG o PNG, hasta 900 KB · mínimo 200×200px
+      </p>
+
+      <!--
+        La foto tiene su PROPIO modo edición (teacher.jsx:941), separado del
+        de los datos: son dos guardados distintos contra el mismo endpoint y
+        mezclarlos obligaría a subir una imagen para corregir un teléfono.
+      -->
+      <div class="mt-4 flex justify-center gap-2">
+        <template v-if="editingPhoto">
+          <ButtonCore
+            label="Guardar"
+            size="small"
+            class="!w-auto"
+            :loading="uploading"
+            :disabled="!pendingPhoto"
+            @click="savePhoto"
+          />
+          <ButtonCore
+            label="Cancelar"
+            size="small"
+            text
+            class="!w-auto"
+            @click="cancelPhoto"
+          />
+        </template>
+        <ButtonCore
+          v-else
+          label="Editar"
+          size="small"
+          class="!w-auto v3-btn-soft"
+          @click="editingPhoto = true"
+        />
+      </div>
+    </AulaCard>
+</template>

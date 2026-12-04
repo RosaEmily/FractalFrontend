@@ -1,3 +1,4 @@
+import "@/shared/utils/dayjs-date-only";
 import { createApp } from "vue";
 import App from "./App.vue";
 import { createPinia } from "pinia";

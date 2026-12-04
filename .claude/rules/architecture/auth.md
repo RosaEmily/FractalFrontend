@@ -49,7 +49,7 @@ El 401 llama a `handleSessionExpired`: limpia cookies visibles de la zona y redi
 
 ## Matriz pendiente de alinear
 
-El backend admite en el panel los roles base ADMIN/COORDINATOR/MANAGER y cualquier rol propio de zona `admin`; en el aula STUDENT/TEACHER. El aula contiene pantallas para COORDINATOR, cuyo rol por sí solo no pasa su login. No describir esas vistas como accesibles de punta a punta hasta alinear `AuthZone`, variantes, guards y rutas API. La aceptación de múltiples roles en un componente no anula la restricción del alta TEACHER+STUDENT.
+El backend admite en el panel los roles base ADMIN/COORDINATOR/MANAGER y cualquier rol propio de zona `admin`; en el aula STUDENT/TEACHER/COORDINATOR (dic-2026: `AuthZone::ROLES` y la variante `classroom` de `login.ts` admiten COORDINATOR; su fila en `roles` sigue con `zone = admin` para conservar sus permisos del panel). Un coordinador entra por `/aula/login` a `/aula/coordinacion`, que consume `dashboard` y `reports` (`anyZone`). Si un usuario del aula abre una pantalla de otro de sus roles, el guard lo lleva a su inicio sin cerrar la sesión; solo se descarta la sesión cuando ningún rol es del aula. La aceptación de múltiples roles en un componente no anula la restricción del alta TEACHER+STUDENT.
 
 ## Permisos del panel
 

@@ -34,8 +34,8 @@ Vue 3/TypeScript, Vite 7, Tailwind 4, PrimeVue 4, Pinia, Vue Router, Axios, vee-
 
 Usar primero lectura del código y checks acotados. No borrar sesiones, limpiar datos, reiniciar contenedores ni cambiar contraseñas para facilitar una prueba. Para pruebas de navegador usar el dominio del proyecto y cuentas/fixtures aislados; no asumir que un fallo anterior del login sigue vigente.
 
-Cuando esté autorizada la ejecución, `npm run test`, `npm run build` y el lint sin escritura sirven a alcances distintos. `npm run lint` lleva `--fix`. Última verificación de esta sesión: Vite compila y quedan 63 errores TypeScript previos; no declarar el build completo aprobado ni una baseline fija para futuras sesiones. No usar stash/reset/checkout para fabricar comparaciones.
+Cuando esté autorizada la ejecución, `npm run test`, `npm run build` y el lint sin escritura sirven a alcances distintos. `npm run lint` lleva `--fix`. Última verificación de esta sesión: Vite compila y quedan 58 errores TypeScript previos; no declarar el build completo aprobado ni una baseline fija para futuras sesiones. No usar stash/reset/checkout para fabricar comparaciones.
 
 ## Límites conocidos
 
-Consultar los pendientes del README: CI necesita alinear variable API y lockfile; el acceso de MANAGER/COORDINATOR no coincide completamente entre login, home, aula y API. El dominio permitido de Vite no demuestra privacidad del proxy.
+Consultar los pendientes del README: CI necesita alinear variable API y lockfile; el acceso de MANAGER no coincide completamente entre login, home, aula y API (COORDINATOR ya entra por el aula desde dic-2026). El dominio permitido de Vite no demuestra privacidad del proxy.

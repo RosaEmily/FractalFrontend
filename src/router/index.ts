@@ -262,6 +262,19 @@ router.beforeEach(async (to, _, next) => {
       }
     }
 
+    if (!hasAccess && zone === "classroom") {
+      /*
+       * Sesión válida del aula, pantalla de otro rol (un alumno que abre una URL
+       * de docente): no es un perfil ajeno, así que no se cierra la sesión; se lo
+       * lleva a su propio inicio.
+       */
+      const { CLASSROOM_ROLE_PRIORITY, classroomHomeFor } = await import("@/modules/classroom/constants/menu");
+
+      if (userRoles.some((role) => CLASSROOM_ROLE_PRIORITY.includes(role))) {
+        return next({ name: classroomHomeFor(userRoles, getActiveRole()) });
+      }
+    }
+
     if (!hasAccess) {
       /*
        * El perfil no sirve para esta zona: al descartarlo hay que permitir un

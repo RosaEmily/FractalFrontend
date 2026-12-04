@@ -84,7 +84,7 @@ export const LOGIN_VARIANTS: Record<LoginVariantKey, LoginVariant> = {
     formTitle: "Bienvenido de vuelta.",
     formIntro: "Usa el correo con el que te matriculaste.",
     redirectTo: "classroom-home",
-    roles: ["STUDENT", "TEACHER"],
+    roles: ["STUDENT", "TEACHER", "COORDINATOR"],
     wrongDoorMessage:
       "Esta cuenta es del personal de Fractal Studio. Ingresa por el panel administrativo.",
     wrongDoorLink: { label: "Ir al panel administrativo", to: "login" },
