@@ -81,7 +81,11 @@ self.onmessage = async (
         total: selected.length,
         rows: selected
           .slice(command.offset, command.offset + IMPORT_LIMITS.pageSize)
-          .map(({ values: _values, ...row }) => row),
+          .map((entry) => {
+            const row = { ...entry } as Partial<typeof entry>;
+            delete row.values;
+            return row;
+          }),
       };
     } else if (command.type === "batch") {
       const batch = [];

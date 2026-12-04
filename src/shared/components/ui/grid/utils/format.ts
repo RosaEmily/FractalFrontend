@@ -11,8 +11,12 @@ import type {
 } from "primevue/datatable";
 dayjs.locale("es");
 
+/** `field` puede ser una clave de T o una columna virtual (updated_at, status, actions). */
+const cellValue = <T>(col: GridUiColumnProps<T>, row: T): unknown =>
+  (row as Record<PropertyKey, unknown>)[col.field];
+
 export const formatValue = <T>(col: GridUiColumnProps<T>, row: T) => {
-  const value = row[col.field];
+  const value = cellValue(col, row);
   switch (col.type) {
     case "currency":
       return formatCurrency(col, row);
@@ -36,7 +40,7 @@ export const formatValue = <T>(col: GridUiColumnProps<T>, row: T) => {
 
 export const formatCurrency = <T>(col: GridUiColumnProps<T>, row: T) => {
   const cfg = col.currency ?? {};
-  const value = row[col.field];
+  const value = cellValue(col, row);
   const symbol = (cfg.key ? row[cfg.key] : cfg.symbol) ?? "S/";
   const formatted =
     typeof value === "number" || typeof value === "string"
@@ -49,7 +53,7 @@ export const formatCurrency = <T>(col: GridUiColumnProps<T>, row: T) => {
 
 export const formatUrlValue = <T>(col: GridUiColumnProps<T>, row: T) => {
   const cfg = col.url ?? {};
-  const value = row[col.field];
+  const value = cellValue(col, row);
   const href = cfg.hrefKey ? row[cfg.hrefKey] : value;
   const text = cfg.textKey
     ? (row[cfg.textKey] ?? cfg.fallbackText ?? href)
@@ -62,7 +66,7 @@ export const buildFiltersFromColumns = <T>(
 ): DataTableFilterMeta => {
   return columns.reduce<DataTableFilterMeta>((acc, column) => {
     if (!column.field || !column.filter) return acc;
-    acc[column.field] = column.filter as DataTableOperatorFilterMetaData;
+    acc[String(column.field)] = column.filter as DataTableOperatorFilterMetaData;
     return acc;
   }, {});
 };

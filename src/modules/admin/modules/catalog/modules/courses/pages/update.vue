@@ -21,7 +21,7 @@ import type { CourseBodyDTO } from "../dto/course.dto";
 
 const route = useRoute();
 
-const initialValues = ref<CourseBodyDTO>({
+const initialValues = ref<Required<Omit<CourseBodyDTO, "image_url">>>({
   name: null,
   description: null,
   price: null,

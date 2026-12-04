@@ -14,6 +14,9 @@ import { hasChanged } from "@/shared/utils/valid";
 import { safeJsonStringify } from "@/shared/utils/safe-json";
 
 // -------------------- PROPS --------------------
+// Los tipos genéricos de PrimeVue (`dataKey`, `columns`) colapsan a `any`; con
+// un tipo concreto el contrato de las listas genéricas (Section/list.vue) no compila.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const props = withDefaults(defineProps<GridUiTableProps<any>>(), {
   data: () => [],
   paginator: false,
@@ -32,7 +35,7 @@ const props = withDefaults(defineProps<GridUiTableProps<any>>(), {
 });
 
 // -------------------- ESTADO --------------------
-const rowsSelected = ref<NoInfer<any>[] | NoInfer<any>>([]);
+const rowsSelected = ref<unknown>([]);
 const data = ref(props.data ?? []);
 const isLoading = ref(false);
 /*

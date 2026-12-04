@@ -34,7 +34,7 @@ export const convertTo24Hour = (timeStr: string): string | null => {
   const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return null;
 
-  let [, hourStr, minuteStr, meridian] = match;
+  const [, hourStr, minuteStr, meridian] = match;
 
   let hours = Number(hourStr);
   const minutes = Number(minuteStr);

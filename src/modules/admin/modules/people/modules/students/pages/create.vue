@@ -58,6 +58,8 @@ const initialValues = ref<UserBodyDTO>({
   email: null,
   password: null,
   gender: null,
+  // Como el alta de docente: la API aplica el default si no se expone.
+  max_sessions: 1,
   document_type: null,
   document_number: null,
   phone: null,

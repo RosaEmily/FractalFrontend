@@ -29,7 +29,7 @@ export const STRING_REGEX = {
 
   // Latin1
   latin1safe:
-    /^[A-Za-z0-9áéíóúÁÉÍÓÚüÜñÑçÇåÅäÄöÖß¿¡?!@#$%&*+\-=_~^()\[\]{}<>\/|:;,.'" ]*$/,
+    /^[A-Za-z0-9áéíóúÁÉÍÓÚüÜñÑçÇåÅäÄöÖß¿¡?!@#$%&*+\-=_~^()[\]{}<>/|:;,.'" ]*$/,
 
   // Emojis
   noeEmojis: /^[^\p{Emoji_Presentation}\p{Extended_Pictographic}]*$/u,

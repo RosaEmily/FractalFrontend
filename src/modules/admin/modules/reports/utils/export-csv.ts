@@ -48,7 +48,7 @@ export const exportCsv = <T>(
    * como caracteres rotos, y con `,` parte mal las columnas en la
    * configuración regional es-PE.
    */
-  const csv = `﻿${[header, ...body].join("\r\n")}`;
+  const csv = `\uFEFF${[header, ...body].join("\r\n")}`;
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
 
   const url = URL.createObjectURL(blob);

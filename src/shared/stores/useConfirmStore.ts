@@ -2,7 +2,6 @@ import { defineStore } from "pinia";
 import type { ConfirmationOptions } from "primevue/confirmationoptions";
 import { useConfirm } from "primevue/useconfirm";
 import { ref } from "vue";
-import { string } from "zod";
 
 export const useConfirmStore = defineStore("confirm-store", () => {
   const confirm = useConfirm();

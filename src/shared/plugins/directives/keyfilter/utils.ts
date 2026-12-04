@@ -2,9 +2,7 @@ import type { DirectiveBinding } from "vue";
 import { STRING_REGEX } from "@/shared/constants/zod";
 import type { KeyFilterPreset } from "./type";
 
-export function getField(
-  el: HTMLElement,
-): HTMLInputElement | HTMLTextAreaElement | null {
+export function getField(el: HTMLElement): HTMLElement | null {
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
     return el;
   }

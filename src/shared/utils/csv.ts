@@ -38,7 +38,7 @@ export function parseDelimited(
     maxCellLength?: number;
   } = {},
 ): string[][] {
-  const clean = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const delimiter = detectDelimiter(clean.split("\n", 1)[0] ?? "");
   const rows: string[][] = [];
   let row: string[] = [];

@@ -27,7 +27,9 @@ export const isValidObject = (value: object): boolean => {
   });
 };
 
-export const isValidSingleValue = (value: ComplexValue): boolean => {
+export const isValidSingleValue = (
+  value: ComplexValue | undefined,
+): boolean => {
   if (value === null || value === undefined) return false;
 
   if (typeof value === "string") return isValidString(value);

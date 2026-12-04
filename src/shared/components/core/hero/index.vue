@@ -5,5 +5,5 @@ import type { HeroCoreProps } from "../hero/type";
 withDefaults(defineProps<HeroCoreProps>(), {});
 </script>
 <template>
-  <SvgIcon type="mdi" :path="path" />
+  <SvgIcon type="mdi" :path="path ?? ''" />
 </template>

@@ -14,6 +14,9 @@ defineProps<{
   range: string;
   takenDatesFor: (scheduleId: number, exceptKey: string) => Date[];
 }>();
+const patchRow = (row: SessionRow, patch: Partial<SessionRow>) =>
+  Object.assign(row, patch);
+
 defineEmits<{ fill: []; add: []; remove: [row: SessionRow] }>();
 </script>
 
@@ -96,6 +99,7 @@ defineEmits<{ fill: []; add: []; remove: [row: SessionRow] }>();
         v-for="row in block.rows"
         :key="row.key"
         :row="row"
+        @patch="patchRow(row, $event)"
         :block="block"
         :taken-dates="takenDatesFor(row.scheduleId, row.key)"
         @remove="$emit('remove', row)"

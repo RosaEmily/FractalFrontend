@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { Avatar } from "primevue";
 import type { AvatarCoreProps } from "./type";
 

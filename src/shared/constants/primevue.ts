@@ -70,8 +70,10 @@ const FractalPreset = definePreset(Aura, {
       },
       // El diseño usa el ink oscuro en el cuerpo de la tabla; sin esto
       // PrimeVue aplica su gris por defecto y el texto se ve deslavado.
-      bodyCell: {
+      row: {
         color: "var(--color-secondary-900)",
+      },
+      bodyCell: {
         borderColor: "var(--color-line-soft)",
       },
     },

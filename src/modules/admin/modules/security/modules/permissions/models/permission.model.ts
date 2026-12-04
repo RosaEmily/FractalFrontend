@@ -2,6 +2,7 @@ import type { RepositoryBase } from "@/modules/admin/interface/base-repository";
 import type {
   PermissionCreateBodyDTO,
   PermissionDTO,
+  PermissionUpdateBodyDTO,
 } from "../dto/permission.dto";
 
 export interface Permission {
@@ -21,6 +22,6 @@ export interface PermissionRepositoryTypes {
     body: PermissionCreateBodyDTO;
   };
   update: {
-    body: PermissionCreateBodyDTO;
+    body: PermissionUpdateBodyDTO;
   };
 }

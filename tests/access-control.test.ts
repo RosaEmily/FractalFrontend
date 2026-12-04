@@ -191,7 +191,8 @@ describe("permisos en la sesión del navegador", () => {
 
   it("reescribir el perfil sin el campo conserva los permisos guardados", () => {
     setSessionUser("admin", JSON.stringify(user), new Date(Date.now() + 3600_000));
-    const { permissions: _omit, ...withoutPermissions } = user;
+    const withoutPermissions: Partial<typeof user> = { ...user };
+    delete withoutPermissions.permissions;
     setSessionUser("admin", JSON.stringify(withoutPermissions), new Date(Date.now() + 3600_000));
 
     expect(getSessionPermissions("admin")).toEqual(["COURSES_VIEW", "TAGS_VIEW"]);

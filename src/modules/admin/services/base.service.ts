@@ -13,7 +13,7 @@ import type { BaseRepository } from "../repositories/base.repository";
 
 export abstract class BaseService<
   TRepo extends BaseRepository<T>,
-  T extends RepositoryTypes = any,
+  T extends RepositoryTypes = RepositoryTypes,
 > {
   protected repository: TRepo;
 

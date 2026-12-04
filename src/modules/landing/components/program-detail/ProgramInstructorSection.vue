@@ -6,7 +6,8 @@ import type { Offer } from "../../models/offer.model";
 const props = defineProps<{ offer: Offer }>();
 
 /** Docente del primer curso, con los datos que guarda `teachers`. */
-const teacher = computed(() => props.offer.courses[0]?.teacher_detail ?? null);
+const firstCourse = computed(() => props.offer.courses[0] ?? null);
+const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
 </script>
 
 <template>
@@ -57,7 +58,7 @@ const teacher = computed(() => props.offer.courses[0]?.teacher_detail ?? null);
       <span
         class="relative font-display text-[8.75rem] font-extrabold text-primary-500 leading-none tracking-tight"
       >
-        {{ teacherInitials(offer.courses[0]) }}
+        {{ firstCourse ? teacherInitials(firstCourse) : "" }}
       </span>
     </div>
 

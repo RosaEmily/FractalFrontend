@@ -162,7 +162,7 @@ export function usePrograms() {
   }
 
   const programs   = computed(() => offerStore.data?.offers    ?? [])
-  const totalCount = computed(() => offerStore.data?.meta?.totalCount ?? programs.value.length)
+  const totalCount = computed(() => offerStore.data?.meta?.total ?? programs.value.length)
   const totalPages = computed(() => offerStore.data?.meta?.pageCount  ?? 1)
 
   /** Cuenta sobre lo APLICADO (lo que realmente filtra), no sobre el borrador. */

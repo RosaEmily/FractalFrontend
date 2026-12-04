@@ -76,8 +76,20 @@ const goToSession = (sessionId: number) => {
 };
 
 onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.course(props.id));
-  course.value = data;
+  let result = await safeRequest(() => studentService.course(props.id));
+
+  /*
+   * La búsqueda del layout pide el detalle de cada curso al montar y `ApiRequest`
+   * deduplica por endpoint: esa petición puede cancelar la de esta página, que
+   * llega como `data: null` y se vería como "Curso no encontrado". Una petición
+   * cancelada no es un curso inexistente: se reintenta una vez.
+   */
+  if (result.error?.code === "REQUEST_CANCELLED") {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    result = await safeRequest(() => studentService.course(props.id));
+  }
+
+  course.value = result.data;
   loading.value = false;
 });
 </script>

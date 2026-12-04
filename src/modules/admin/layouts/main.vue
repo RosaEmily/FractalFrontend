@@ -86,7 +86,11 @@ onMounted(async () => {
    * bajo `/admin`, y una sesión de aula no debe darle nada por válido.
    */
   if (hasSession("admin")) {
-    let user = safeJsonParse<MeResponse>(getSessionUserRaw("admin"));
+    const parsedUser = safeJsonParse<MeResponse>(getSessionUserRaw("admin"));
+    // `safeJsonParse` devuelve el texto crudo si la cookie está corrupta: no es
+    // un perfil válido, hay que pedirlo de nuevo.
+    let user: MeResponse | null =
+      parsedUser !== null && typeof parsedUser === "object" ? parsedUser : null;
     // Los permisos no van en la cookie de perfil: si faltan (almacenamiento
     // borrado, sesión abierta antes de que existieran) se piden de nuevo.
     let permissions = getSessionPermissions("admin");
