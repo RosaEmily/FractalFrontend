@@ -89,14 +89,16 @@ const onRedirect = (item: MenuItem) => {
     <!-- Tarjeta de usuario: colapsada muestra solo el avatar -->
     <div
       class="mb-4.5 bg-surface-paper rounded-adm-md border border-line flex items-center gap-3"
-      :class="isCollapsed ? 'mx-3 p-2 justify-center' : 'mx-4 p-3'"
+      :class="isCollapsed ? 'mx-auto p-1 justify-center' : 'mx-4 p-3'"
     >
-      <AvatarCore
-        size="large"
-        :text="avatar"
-        :fallback-text="avatarFallback || fullName"
-        shape="circle"
-      />
+      <div class="shrink-0">
+        <AvatarCore
+          size="large"
+          :text="avatar"
+          :fallback-text="avatarFallback || fullName"
+          shape="circle"
+        />
+      </div>
       <div v-if="!isCollapsed" class="min-w-0 flex-1">
         <div
           class="font-display text-adm-base font-bold text-secondary-900 tracking-tight truncate"

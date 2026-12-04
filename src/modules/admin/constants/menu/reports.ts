@@ -7,7 +7,7 @@ import {
   mdiSchoolOutline,
   mdiCertificateOutline,
   mdiCheckboxMarkedCircleOutline,
-  mdiViewDashboardOutline,
+  mdiSpeedometer,
   mdiClockAlertOutline,
   mdiMessageAlertOutline,
   mdiAccountMinusOutline,
@@ -30,7 +30,7 @@ export const MENU_REPORTS: MenuItem[] = [
       {
         id: "reports.executive",
         label: "Resumen ejecutivo",
-        icon: mdiViewDashboardOutline,
+        icon: mdiSpeedometer,
         route: { name: "reports.executive" },
         module: "reports.executive",
       },
