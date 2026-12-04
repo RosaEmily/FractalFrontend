@@ -1,0 +1,191 @@
+import { onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
+
+import { safeRequest } from "@/shared/utils/request";
+import { useToastStore } from "@/shared/stores/useToastStore";
+import offerService from "../services/offer.service";
+import type { Offer } from "../models/offer.model";
+import classSessionService from "@/modules/admin/modules/enrollments/modules/class-sessions/services/class-session.service";
+import type { ClassSession } from "@/modules/admin/modules/enrollments/modules/class-sessions/models/class-session.model";
+import {
+  collectSchedules,
+  type ScheduleInfo,
+} from "../utils/sessions-schedule";
+import { useSessionRows } from "./useSessionRows";
+import { useSessionGroups } from "./useSessionGroups";
+
+/**
+ * Estado y lógica de `manage-sessions.vue` (ver el comentario de esa página
+ * para el contexto: upsert por `schedule_id` + `session_date`, nunca borra).
+ */
+export function useManageSessions() {
+  const route = useRoute();
+  const toastStore = useToastStore();
+
+  const offerId = Number(route.params.id);
+  const offer = ref<Offer | null>(null);
+  const loading = ref(true);
+  const saving = ref(false);
+
+  const {
+    rows,
+    schedules,
+    nextKey,
+    resetKeys,
+    missingDatesFor,
+    fillSchedule,
+    fillCourse,
+    takenDatesFor,
+    addRow,
+    removeRow,
+    submitLabel,
+  } = useSessionRows();
+
+  const { groups, missingTotal } = useSessionGroups(
+    rows,
+    schedules,
+    missingDatesFor,
+  );
+
+  /** Rellena el programa entero. */
+  const fillAll = () => {
+    const added = schedules.value.reduce((t, s) => t + fillSchedule(s), 0);
+
+    toastStore.showToastSuccess({
+      summary: "Cronograma generado",
+      detail: `Se agregaron ${added} sesión(es). Revisa los temas antes de guardar.`,
+    });
+  };
+
+  const onFillCourse = (name: string, courseSchedules: ScheduleInfo[]) => {
+    const added = fillCourse(courseSchedules);
+
+    toastStore.showToastSuccess({
+      summary: `Sesiones de ${name}`,
+      detail: `Se agregaron ${added} sesión(es).`,
+    });
+  };
+
+  const load = async (prefill = false) => {
+    loading.value = true;
+
+    const [{ data: detail }, { data: list }] = await Promise.all([
+      safeRequest(() => offerService.edit(offerId), { showAlert: false }),
+      safeRequest(
+        () => classSessionService.list({ offer_id: offerId, take: 200 }),
+        { showAlert: false },
+      ),
+    ]);
+
+    offer.value = (detail as Offer | null) ?? null;
+    schedules.value = collectSchedules(offer.value?.courseItems ?? []);
+
+    resetKeys();
+    rows.value = ((list?.items ?? []) as ClassSession[])
+      .filter((s) => s.scheduleId !== null)
+      // ⚠️ Ordenar por la CRUDA: `sessionDate` viene `DD/MM/YYYY`, y comparar
+      // eso como texto ordena por día del mes.
+      .sort((a, b) =>
+        (a.sessionDateRaw ?? "").localeCompare(b.sessionDateRaw ?? ""),
+      )
+      .map((session) => ({
+        key: nextKey(),
+        scheduleId: session.scheduleId as number,
+        courseName: session.courseName ?? "—",
+        // ⚠️ `sessionDate` llega FORMATEADA (`DD/MM/YYYY`) para la tabla; el
+        // formulario necesita la cruda, que es la que acepta la API.
+        sessionDate: session.sessionDateRaw ?? "",
+        startTime: session.startTime,
+        endTime: session.endTime,
+        name: session.name ?? "",
+        topic: session.topic ?? "",
+        meetLink: session.meetLink ?? "",
+        existing: true,
+        status: session.status,
+      }));
+
+    /*
+     * Al ENTRAR se rellena el cronograma completo: lo que se viene a hacer acá es
+     * programar las clases del ciclo, y agregarlas de a una cuando las fechas ya
+     * las determina el horario es trabajo mecánico.
+     *
+     * Solo agrega lo que falta, así que un programa ya completo entra igual que
+     * antes. No se rellena tras GUARDAR: ahí la recarga solo refleja lo guardado.
+     */
+    if (prefill) {
+      for (const schedule of schedules.value) fillSchedule(schedule);
+    }
+
+    loading.value = false;
+  };
+
+  onMounted(() => load(true));
+
+  const onSubmit = async () => {
+    if (!rows.value.length || saving.value) return;
+
+    saving.value = true;
+    const { data, error } = await safeRequest(() =>
+      classSessionService.bulkStore({
+        sessions: rows.value.map((r) => ({
+          schedule_id: r.scheduleId,
+          session_date: r.sessionDate,
+          start_time: r.startTime,
+          end_time: r.endTime,
+          name: r.name,
+          topic: r.topic || null,
+          meet_link: r.meetLink || null,
+        })),
+      }),
+    );
+    saving.value = false;
+
+    if (error || !data) return;
+
+    const done = [
+      data.created ? `${data.created} creada(s)` : "",
+      data.updated ? `${data.updated} actualizada(s)` : "",
+    ]
+      .filter(Boolean)
+      .join(" y ");
+
+    /*
+     * El servidor responde 200 aunque omita filas. Con el upsert el único motivo
+     * es que dos tarjetas compartan horario y fecha; hay que decirlo, o el
+     * usuario cree que se guardaron todas.
+     */
+    if (data.skipped.length) {
+      toastStore.showToastError({
+        summary: "Algunas sesiones no se guardaron",
+        detail: `${done || "Ninguna guardada"}. ${data.skipped.length} repetida(s): mismo horario y fecha.`,
+      });
+    } else {
+      toastStore.showToastSuccess({
+        summary: "Sesiones guardadas",
+        detail: `${done || "Sin cambios"}.`,
+      });
+    }
+
+    // Se recarga en vez de salir: tras guardar, lo creado pasa a "existente" y
+    // la pantalla queda lista para seguir trabajando sin volver a entrar.
+    await load();
+  };
+
+  return {
+    offer,
+    rows,
+    schedules,
+    loading,
+    saving,
+    groups,
+    missingTotal,
+    submitLabel,
+    fillSchedule,
+    fillAll,
+    onFillCourse,
+    addRow,
+    removeRow,
+    takenDatesFor,
+    onSubmit,
+  };
+}

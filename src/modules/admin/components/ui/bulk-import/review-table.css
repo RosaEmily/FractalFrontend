@@ -1,0 +1,159 @@
+.import-mode,
+.import-filters {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--color-admin-bg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  margin-bottom: 18px;
+}
+.import-mode button,
+.import-filters button {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-secondary-400);
+  cursor: pointer;
+}
+.import-mode .selected,
+.import-filters .selected {
+  background: var(--color-surface-paper);
+  color: var(--color-secondary-900);
+  box-shadow: var(--shadow-sm);
+}
+.import-table-panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-adm-md);
+  overflow: hidden;
+  min-width: 0;
+}
+.import-table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-line-soft);
+}
+.import-table-toolbar h3 {
+  font: 700 16px var(--font-display);
+}
+.import-filters {
+  margin: 0;
+}
+.import-filters button {
+  font-size: 11px;
+  padding: 6px 12px;
+}
+.import-table-scroll {
+  overflow-x: auto;
+}
+.import-table-scroll table {
+  width: 100%;
+  min-width: 780px;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.import-table-scroll th {
+  background: var(--color-admin-bg);
+  font: 10px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--color-secondary-500);
+  padding: 13px 16px;
+  white-space: nowrap;
+}
+.import-table-scroll td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--color-line-soft);
+  vertical-align: top;
+  color: var(--color-secondary-500);
+}
+.import-table-scroll td b {
+  font-weight: 600;
+  color: var(--color-secondary-900);
+}
+.import-table-scroll tbody tr:hover {
+  background: var(--color-admin-row-hover);
+}
+.import-detail {
+  min-width: 250px;
+  max-width: 400px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.import-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--color-info-soft);
+  color: var(--color-info-deep);
+}
+.import-badge > span {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.import-badge.ok {
+  background: var(--color-success-soft);
+  color: var(--color-success-deep);
+}
+.import-badge.invalid,
+.import-badge.failed {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-DEFAULT);
+}
+.import-empty {
+  text-align: center;
+  padding: 30px !important;
+}
+.import-pagination {
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--color-line-soft);
+  font-size: 12px;
+  color: var(--color-secondary-400);
+}
+.import-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.import-pagination button {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line-soft);
+  border-radius: var(--radius-adm-sm);
+  background: var(--color-admin-bg);
+  color: var(--color-secondary-500);
+  cursor: pointer;
+}
+.import-pagination button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.import-panel button:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .import-table-toolbar {
+    gap: 12px;
+  }
+}

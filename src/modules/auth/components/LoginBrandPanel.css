@@ -1,0 +1,14 @@
+/* Retícula del panel de marca: patrón puntual, no reutilizable como token. */
+.login-grid {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--color-secondary-900) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-secondary-900) 5%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 2rem 2rem;
+}

@@ -3,6 +3,19 @@
 Bitácora de lo hecho y decidido por tanda (sep–oct 2026). **No se carga sola**: léelo cuando
 preguntes por qué algo está como está o qué se hizo antes.
 
+**4-dic-2026 — división de componentes y arreglos (PR).**
+Todos los `.vue` quedaron bajo 300 líneas (≈36 archivos; los 3 composables más
+largos también: `useEvaluationsBoard`, `useManageSessions`, `useGrading`), con el
+CSS en archivos `.css`. El refactor dejó 2 componentes sin importar
+(`AulaPill`, `ReportBar`) que ni `vue-tsc` ni el build detectan; se corrigieron y
+`tests/vue-component-imports.test.ts` lo vigila (además salió un `AulaSkeleton`
+sin importar en `courses.vue`, anterior al refactor). COORDINATOR ya entra por
+`/aula/login` (ver `auth.md`). El guard ya no cierra la sesión de un usuario del
+aula que abre la URL de otro rol. El selector de matrícula de certificados muestra
+"alumno · programa". ESLint carga de nuevo (`rules` estaba fuera de un objeto).
+`vue-tsc`: 58 errores (antes 68). Sin probar en navegador: importación masiva
+(pasos 2–3), reportes con datos y guardado real de varios formularios.
+
 **16-nov-2026 — revisión de landing, admin y aula con navegador (sin commitear).**
 Recorrido de las 3 zonas con Playwright (extensión) y datos sembrados para que
 se vean llenas. Patrón de diseño confirmado: V3 cálido/editorial (crema
@@ -22,8 +35,8 @@ desbordes en móvil (390px).
 - **Aula docente**: "Tu próxima clase" y "Próximas clases que dictas" ya no
   arrancan con clases de fecha pasada que siguen pendientes; esas salen en
   Pendientes como "sin marcar".
-- **Rol COORDINATOR no entra por la puerta del aula** (la API solo admite
-  STUDENT/TEACHER ahí; COORDINATOR entra por el panel). Las 4 pantallas de
+- **Rol COORDINATOR no entraba por la puerta del aula** (resuelto el 4-dic-2026: la API y el login ya lo admiten; texto original: la API solo admitía
+  STUDENT/TEACHER ahí; COORDINATOR entraba por el panel). Las 4 pantallas de
   `/aula/coordinacion` solo se alcanzan con un usuario multirol
   (`profesor@fractal.com` quedó TEACHER + COORDINATOR). Decisión de acceso
   pendiente de Sandro.

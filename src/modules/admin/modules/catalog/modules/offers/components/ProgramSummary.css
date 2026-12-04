@@ -1,0 +1,17 @@
+.summary-stat {
+  border-radius: var(--radius-adm-sm);
+  background: rgb(255 255 255 / 0.06);
+  padding: 0.625rem 0.75rem;
+}
+.summary-stat__label {
+  font-family: var(--font-mono);
+  font-size: 0.563rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+.summary-stat__value {
+  margin-top: 0.1875rem;
+  font-size: 0.938rem;
+  font-weight: 700;
+}

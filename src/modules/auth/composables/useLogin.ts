@@ -1,0 +1,295 @@
+import { useFormFields } from "@/shared/composables/useFormFields";
+import authService from "../services/auth.service";
+import { useToastStore } from "@/shared/stores/useToastStore";
+import { safeRequest } from "@/shared/utils/request";
+import {
+  clearSession,
+  roleNames,
+  setActiveRole,
+  setSessionUser,
+} from "@/shared/utils/session";
+import { ErrorCode } from "@/shared/constants/error-code";
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { safeJsonStringify } from "@/shared/utils/safe-json";
+import meService from "@/modules/admin/services/auth.service";
+import {
+  CLASSROOM_ROLE_PRIORITY,
+  classroomHomeFor,
+} from "@/modules/classroom/constants/menu";
+import {
+  syncActiveRole,
+  syncClassroomUser,
+} from "@/modules/classroom/composables/useClassroomRole";
+import { loginSchema } from "../constants/loginSchema";
+import { LOGIN_VARIANTS, type LoginVariantKey } from "../constants/login";
+
+export const useLogin = () => {
+  const toastStore = useToastStore();
+  const route = useRoute();
+  const router = useRouter();
+
+  const loading = ref<boolean>(false);
+  const messageError = ref<string | null>(null);
+
+  /**
+   * Qué puerta es esta. La ruta lo declara en `meta.loginVariant`; sin el dato
+   * se asume el panel, que es la ruta histórica.
+   */
+  const variant = computed(
+    () =>
+      LOGIN_VARIANTS[(route.meta.loginVariant as LoginVariantKey) ?? "admin"],
+  );
+
+  /*
+   * Al llegar al login no debe quedar rastro de la sesión anterior DE ESTA ZONA:
+   * si se entró por un token vencido, la cookie de perfil podría sobrevivir y el
+   * layout la tomaría como válida sin volver a consultar `auth/me`.
+   *
+   * Se limpia solo la de esta puerta: quien abre el login del panel puede tener
+   * el aula abierta en otra pestaña, y borrársela lo dejaría fuera de una sesión
+   * que el backend mantiene perfectamente viva.
+   */
+  onMounted(() => {
+    clearSession(variant.value.zone);
+  });
+
+  const isClassroom = computed(() => variant.value.stats !== undefined);
+
+  /** Rol que entró por la puerta equivocada; corta el acceso y ofrece la otra. */
+  const wrongDoor = ref(false);
+
+  /**
+   * Roles del aula entre los que el usuario tiene que elegir. Mientras tenga
+   * contenido se muestra "¿Cómo quieres entrar?" en vez del formulario: la sesión
+   * YA está abierta, solo falta saber con qué vista entrar.
+   */
+  const pendingRoles = ref<string[]>([]);
+
+  /** Los roles del usuario que el aula sabe dibujar, en el orden en que se ofrecen. */
+  const classroomRolesOf = (roles: string[]): string[] =>
+    CLASSROOM_ROLE_PRIORITY.filter((role) => roles.includes(role));
+
+  /**
+   * Entra al aula (o al panel) ya con la sesión creada. `chosen` es el rol que el
+   * usuario eligió, cuando hubo que preguntárselo.
+   */
+  const enterClassroom = (
+    userRoles: string[],
+    redirect?: string,
+    chosen?: string,
+  ) => {
+    /*
+     * La cookie de perfil acaba de escribirse, pero el ref del composable se
+     * sembró al cargar el módulo: sin releerla, un segundo login en la misma
+     * carga de página (logout y entrada de otro usuario) mostraría el nombre y
+     * la foto del anterior.
+     */
+    syncClassroomUser();
+
+    if (chosen) {
+      setActiveRole(chosen);
+      // El ref del composable se siembra al cargar el módulo: sin sincronizarlo,
+      // el shell se dibujaría con la vista de la sesión anterior.
+      syncActiveRole();
+    }
+
+    if (redirect) {
+      router.replace(redirect);
+      return;
+    }
+
+    router.replace({
+      name:
+        variant.value.zone === "classroom"
+          ? classroomHomeFor(userRoles, chosen)
+          : variant.value.redirectTo,
+    });
+  };
+
+  /** El usuario eligió vista en "¿Cómo quieres entrar?". */
+  const chooseRole = (role: string) => {
+    enterClassroom(pendingRoles.value, undefined, role);
+    pendingRoles.value = [];
+  };
+
+  const { fields, handleSubmit, errors } = useFormFields<{
+    email: string;
+    password: string;
+  }>({
+    initialValues: {
+      email: "",
+      password: "",
+    },
+    schema: loginSchema,
+  });
+
+  /**
+   * Descarta una sesión que se creó pero no se pudo completar.
+   *
+   * ⚠️ `clearSession()` solo borra las cookies VISIBLES; la de sesión es HttpOnly
+   * y la controla el backend. Si el login autentica pero falla después (no llega
+   * el perfil, el rol no corresponde), borrar solo las visibles deja un token
+   * vivo que el guard no puede ver: el usuario queda con media sesión y rebota al
+   * login una y otra vez sin entender por qué.
+   *
+   * El logout lo cierra de verdad. Si esa llamada falla, al menos las visibles se
+   * limpian igual.
+   */
+  const discardSession = async () => {
+    await safeRequest(() => meService.logout(), { showAlert: false });
+    clearSession(variant.value.zone);
+  };
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      loading.value = true;
+      messageError.value = null;
+      wrongDoor.value = false;
+      /*
+       * La zona decide qué cookie emite el backend y qué roles admite. El rechazo
+       * por puerta equivocada lo resuelve la API con un 403: acá ya no se
+       * comprueba el rol después de tener sesión abierta.
+       */
+      const { data, status, error } = await safeRequest(
+        () => authService.login({ ...values, zone: variant.value.zone }),
+        { showAlert: false },
+      );
+
+      if (!status && error) {
+        /*
+         * ⚠️ Dos errores distintos viajan como 403, y tratarlos igual confundía:
+         * quedarse sin cupo de sesiones mostraba el cartel de "puerta
+         * equivocada", que le dice al usuario que entre por la otra zona —
+         * justo lo que NO resuelve su problema.
+         */
+        if (error.code === ErrorCode.INSUFFICIENT_PERMISSIONS) {
+          wrongDoor.value = true;
+          return;
+        }
+
+        /*
+         * El cupo de sesiones es lo único que el usuario puede resolver por su
+         * cuenta, así que el mensaje dice cómo: el propio backend lo explica, y
+         * acá se agrega dónde hacerlo dentro de la app.
+         */
+        if (error.code === ErrorCode.MAX_SESSIONS_EXCEEDED) {
+          messageError.value = `${error.message} También puedes cerrarlas desde Mi cuenta → Sesiones activas.`;
+          return;
+        }
+
+        messageError.value = error.message;
+        return;
+      }
+
+      if (data) {
+        const { expires_at } = data;
+
+        /*
+         * El perfil se carga acá, antes de navegar: el guard del router lee los
+         * roles de esta cookie, así que si se dejara para el layout de destino
+         * la primera navegación correría sin roles y caería en 403.
+         */
+        const { data: user } = await safeRequest(() => meService.me(), {
+          showAlert: false,
+        });
+
+        /*
+         * Sin perfil no se puede decidir el destino ni comprobar el rol, así que
+         * la sesión se descarta: dejar el token puesto llevaría al usuario a una
+         * zona donde cada petición respondería 401.
+         */
+        if (!user) {
+          await discardSession();
+          messageError.value =
+            "No pudimos cargar tu perfil. Vuelve a intentarlo en unos segundos.";
+          return;
+        }
+
+        /*
+         * El perfil que llega tiene que corresponder a ESTA puerta. La API ya
+         * rechaza la zona equivocada al autenticar, así que esto solo se cumple
+         * si `auth/me` resolvió una sesión distinta de la recién creada.
+         *
+         * Pasó de verdad: mientras el backend elegía mal entre las dos cookies
+         * (ver `X-Fractal-Zone`), entrar al aula guardaba el perfil del ADMIN
+         * bajo la cookie del aula, y el guard rebotaba cada pantalla del alumno.
+         *
+         * Guardar un perfil ajeno deja al usuario encerrado, así que se descarta
+         * la sesión en vez de persistirla.
+         */
+        const userRoles = roleNames(user.roles);
+
+        /*
+         * Al panel entra quien tenga alguno de los roles del panel O permisos
+         * concedidos: un rol propio (p. ej. «OPERADOR») no está en la lista de
+         * nombres, pero sus permisos lo acreditan.
+         */
+        const belongsHere =
+          userRoles.some((role) => variant.value.roles.includes(role)) ||
+          (variant.value.zone === "admin" &&
+            (user.permissions ?? []).length > 0);
+
+        if (!belongsHere) {
+          await discardSession();
+          messageError.value =
+            "No pudimos confirmar tu acceso a esta zona. Vuelve a intentarlo.";
+          return;
+        }
+
+        /*
+         * El TOKEN no se guarda: viaja en una cookie HttpOnly que puso el
+         * backend y que este código no puede leer. Acá solo van el perfil y la
+         * caducidad, bajo el nombre de ESTA zona — así el panel y el aula pueden
+         * estar abiertos a la vez sin pisarse el perfil, igual que ya ocurre con
+         * las dos cookies de sesión del backend.
+         */
+        setSessionUser(variant.value.zone, safeJsonStringify(user), expires_at);
+
+        toastStore.showToastSuccess({
+          detail: "Se ha iniciado sesión correctamente.",
+        });
+
+        /*
+         * Con más de un rol del aula se pregunta con cuál entrar, en vez de
+         * decidirlo por precedencia: el menú y la home cambian por completo según
+         * el rol, y quien es alumno y docente a la vez no tiene por qué caer
+         * siempre en el mismo lado (`aula/login.jsx`).
+         *
+         * Un `redirect` pendiente gana: si venía de una pantalla concreta, ahí es
+         * donde quiere volver, y el guard ya ajusta la vista al rol de esa ruta.
+         */
+        const redirect = route.query.redirect as string | undefined;
+        const mine = classroomRolesOf(userRoles);
+
+        if (
+          variant.value.zone === "classroom" &&
+          mine.length > 1 &&
+          !redirect
+        ) {
+          pendingRoles.value = mine;
+          return;
+        }
+
+        enterClassroom(userRoles, redirect);
+      }
+    } catch (error) {
+      console.log("error", error);
+    } finally {
+      loading.value = false;
+    }
+  });
+
+  return {
+    fields,
+    errors,
+    loading,
+    messageError,
+    variant,
+    isClassroom,
+    wrongDoor,
+    pendingRoles,
+    chooseRole,
+    onSubmit,
+  };
+};

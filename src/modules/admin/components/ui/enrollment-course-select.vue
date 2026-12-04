@@ -27,15 +27,23 @@ interface CourseOption {
   name: string;
 }
 
-const enrollments = ref<Enrollment[]>([]);
+/** Matrícula con una etiqueta que distingue al mismo alumno en varios programas. */
+type EnrollmentOption = Enrollment & { label: string };
+
+const enrollments = ref<EnrollmentOption[]>([]);
 const selectedEnrollment = ref<number | null>(null);
 const courses = ref<CourseOption[]>([]);
 
-const loadEnrollments = async (): Promise<Enrollment[]> => {
+const loadEnrollments = async (): Promise<EnrollmentOption[]> => {
   const { data } = await safeRequest(() => enrollmentService.all(), {
     showAlert: false,
   });
-  enrollments.value = data ?? [];
+  enrollments.value = (data ?? []).map((item) => ({
+    ...item,
+    label: item.offerNames.length
+      ? `${item.studentName} · ${item.offerNames.join(", ")}`
+      : item.studentName,
+  }));
   return enrollments.value;
 };
 
@@ -61,7 +69,7 @@ const onEnrollmentChange = () => {
       required
       hint-label="Primero elige la matrícula del alumno."
       filter
-      option-label="studentName"
+      option-label="label"
       option-value="id"
       placeholder="Selecciona una matrícula"
       :service="loadEnrollments"

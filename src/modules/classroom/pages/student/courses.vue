@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../../services/student.service";
 import type { StudentCourse } from "../../models/classroom.model";
-import { AulaEmpty, AulaPageHeader } from "../../components/ui";
+import { AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
 import CourseCard from "../../components/course-card.vue";
 
 const courses = ref<StudentCourse[]>([]);

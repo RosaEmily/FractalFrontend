@@ -1,0 +1,35 @@
+.fractal-basic-table {
+  /*
+   * Las cabeceras van a la IZQUIERDA (`AdmTable`), salvo Acciones, que se
+   * centra sobre sus botones (pedido de Sandro, sep 2026 — el diseño la
+   * alineaba a la derecha).
+   *
+   * ⚠️ Antes había un `justify-content: center` para TODAS las cabeceras, que
+   * pisaba la alineación de Acciones: el título no coincidía con los botones.
+   * La cabecera y la celda se alinean IGUAL o vuelven a descuadrarse.
+   */
+  .p-datatable-column-header-content {
+    justify-content: flex-start;
+  }
+
+  th.\!text-center .p-datatable-column-header-content {
+    justify-content: center;
+  }
+
+  /* Cabecera en mono/uppercase — ver AdmTable en admin/components.jsx */
+  .p-datatable-column-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-adm-label);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .p-datatable-tbody > tr {
+    transition: background 0.15s;
+  }
+
+  .p-datatable-tbody > tr:hover {
+    background: var(--color-admin-row-hover);
+  }
+}

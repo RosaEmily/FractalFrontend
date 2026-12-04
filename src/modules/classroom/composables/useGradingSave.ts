@@ -1,0 +1,124 @@
+import { computed, type Ref } from "vue";
+import { safeRequest } from "@/shared/utils/request";
+import { useToastStore } from "@/shared/stores/useToastStore";
+import teacherService from "../services/teacher.service";
+import type { GradebookDTO } from "../dto/teacher.dto";
+
+interface SaveState {
+  data: Ref<GradebookDTO | null>;
+  selectedCourse: Ref<number | null>;
+  saving: Ref<boolean>;
+  edits: Ref<Record<string, number | null>>;
+  feedbackEdits: Ref<Record<string, string>>;
+  editing: Ref<string | "ALL" | null>;
+  selectedRows: Ref<string[]>;
+}
+
+/** Guardado de las notas y comentarios tocados. */
+export function useGradingSave({
+  data,
+  selectedCourse,
+  saving,
+  edits,
+  feedbackEdits,
+  editing,
+  selectedRows,
+}: SaveState) {
+  const toastStore = useToastStore();
+
+  const hasChanges = computed(
+    () =>
+      Object.keys(edits.value).length > 0 ||
+      Object.keys(feedbackEdits.value).length > 0,
+  );
+
+  /**
+   * Guarda las notas tocadas.
+   *
+   * `onlyStudents` acota a unos alumnos concretos —el lápiz de una fila o la
+   * selección múltiple—: sin él, guardar a uno arrastraría los cambios a medias
+   * de las demás filas que el docente dejó abiertas.
+   */
+  const save = async (onlyStudents?: number[]) => {
+    if (!selectedCourse.value || !hasChanges.value) return;
+
+    saving.value = true;
+    const { data: saved } = await safeRequest(() =>
+      teacherService.saveGrades(
+        selectedCourse.value as number,
+        /*
+         * Se envía la unión de celdas con nota tocada y celdas con comentario
+         * tocado: cualquiera de las dos cosas es un cambio que guardar.
+         */
+        [
+          ...new Set([
+            ...Object.keys(edits.value),
+            ...Object.keys(feedbackEdits.value),
+          ]),
+        ]
+          .filter((key) =>
+            onlyStudents
+              ? onlyStudents.includes(Number(key.split(":")[0]))
+              : true,
+          )
+          .map((key) => {
+            const [studentId, evaluationId] = key.split(":").map(Number);
+            const current = data.value?.students
+              .find((s) => s.enrollment_course_id === studentId)
+              ?.scores.find((x) => x.course_evaluation_id === evaluationId);
+
+            return {
+              enrollment_course_id: studentId as number,
+              course_evaluation_id: evaluationId as number,
+              // Si solo se tocó el comentario, se conserva la nota guardada.
+              score:
+                key in edits.value
+                  ? (edits.value[key] ?? null)
+                  : (current?.score ?? null),
+              feedback: feedbackEdits.value[key]?.trim() || null,
+            };
+          }),
+      ),
+    );
+    saving.value = false;
+
+    if (saved) {
+      /*
+       * El POST devuelve el gradebook recalculado, así que se pinta con eso en
+       * vez de volver a pedirlo: eran dos peticiones seguidas al mismo endpoint.
+       */
+      data.value = saved;
+      edits.value = {};
+      feedbackEdits.value = {};
+      toastStore.showToastSuccess({ detail: "Notas guardadas." });
+    }
+  };
+
+  /** El `enrollment_course_id` de un alumno: las notas se guardan por ese id. */
+  const studentIdOf = (document: string): number | null =>
+    data.value?.students.find((s) => s.document_number === document)
+      ?.enrollment_course_id ?? null;
+
+  /** Guarda lo editado y sale del modo edición (icono ✓ de fila o cabecera). */
+  const saveEditing = async (document?: string) => {
+    const ids = document
+      ? [studentIdOf(document)].filter((id): id is number => id !== null)
+      : undefined;
+
+    await save(ids);
+    editing.value = null;
+  };
+
+  /** Guarda solo las filas marcadas con el checkbox. */
+  const saveSelected = async () => {
+    const ids = selectedRows.value
+      .map(studentIdOf)
+      .filter((id): id is number => id !== null);
+
+    await save(ids);
+    selectedRows.value = [];
+    editing.value = null;
+  };
+
+  return { saveEditing, saveSelected };
+}

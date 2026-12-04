@@ -2,6 +2,7 @@ import { safeHref } from "@/shared/utils/safe-url";
 import type { GridUiColumnProps } from "../column/type";
 import { formatNumber } from "@/shared/utils/format";
 import dayjs from "dayjs";
+import "@/shared/utils/dayjs-date-only";
 import "dayjs/locale/es";
 import type {
   DataTableFilterMeta,

@@ -150,6 +150,8 @@ Cada ítem de menú en `constants/menu/` tiene:
 
 ## Reglas adicionales
 
+- Un `.vue` no pasa de ~300 líneas: se parte en subcomponentes (carpeta con el nombre de la página) y composables `useX.ts`; el CSS va en `<style scoped src="./x.css">`. Los composables también se mantienen bajo 300.
+- Un componente usado en un template debe importarse: ni `vue-tsc` ni el build lo detectan (Vue solo avisa en consola y pinta una etiqueta vacía). `tests/vue-component-imports.test.ts` lo vigila.
 - No usar PrimeVue DataTable directo en páginas admin — usar `GripUi` o `SectionList`
 - No declarar columnas `updated_at`, `status`, `actions` en `SectionList` — se agregan automáticamente
 - No importar desde `primevue/` directo en páginas — usar los componentes del design system (`shared/components/core/`)

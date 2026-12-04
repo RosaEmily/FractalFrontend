@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import "./dayjs-date-only";
 import "dayjs/locale/es";
 import type { NormalizeUrlOptions } from "../interface/format";
 dayjs.locale("es");

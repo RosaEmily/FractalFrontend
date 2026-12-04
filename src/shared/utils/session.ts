@@ -339,8 +339,14 @@ export const handleSessionExpired = () => {
   expiring = true;
   clearSession(zone);
 
-  const current = window.location.pathname + window.location.search;
-  redirectToLogin?.(current);
+  /*
+   * ⚠️ El `redirect` es una ruta del ROUTER: `window.location.pathname` trae el
+   * base (`/FractalFrontend/aula`) y, al volver tras el login, `router.push`
+   * lo anteponía otra vez (`/FractalFrontend/FractalFrontend/aula` → 404).
+   */
+  const { pathname, search } = window.location;
+  const routerPath = pathname.startsWith(ROUTER_BASE) ? pathname.slice(ROUTER_BASE.length) || "/" : pathname;
+  redirectToLogin?.(routerPath + search);
 
   // Se libera en el siguiente tick: para entonces la navegación ya ocurrió y
   // las peticiones en vuelo que fallen después no vuelven a redirigir.

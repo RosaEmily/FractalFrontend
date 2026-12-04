@@ -65,4 +65,4 @@ Checkout usa la sesión del aula y compra para el STUDENT autenticado. La API vu
 
 ## Acceso pendiente de alinear
 
-El padre del panel admite ADMIN/COORDINATOR/MANAGER, pero home pide ADMIN y muchos endpoints son ADMIN. Las rutas de coordinación están bajo `/aula`, aunque el login de esa zona solo admite STUDENT/TEACHER. No presentar la matriz del diseño como autorización implementada ni ampliar roles por inferencia.
+El padre del panel admite ADMIN/COORDINATOR/MANAGER, pero home pide ADMIN y muchos endpoints son ADMIN. Las rutas de coordinación están bajo `/aula` y, desde dic-2026, el login de esa zona también admite COORDINATOR. No presentar la matriz del diseño como autorización implementada ni ampliar roles por inferencia.

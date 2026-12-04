@@ -1,0 +1,17 @@
+/*
+ * `fade-scale` se usa en el admin pero nunca se definió, así que ahí la
+ * transición no anima. Se declara acá para que el menú de usuario abra con el
+ * gesto del diseño.
+ */
+.fade-scale-enter-active,
+.fade-scale-leave-active {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s cubic-bezier(0.2, 0.7, 0.3, 1);
+  transform-origin: top right;
+}
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
+}
