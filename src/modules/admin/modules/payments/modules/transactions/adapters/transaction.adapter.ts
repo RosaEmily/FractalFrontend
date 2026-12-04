@@ -11,6 +11,7 @@ export const TransactionAdapter = {
     createdAtLabel: dto.created_at
       ? dayjs(dto.created_at).format("DD/MM/YYYY HH:mm")
       : "—",
+    amount: Number(dto.amount),
     amountFormat: dto.amount_format,
     gatewayId: dto.gateway_transaction_id,
     status: dto.status,

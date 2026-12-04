@@ -15,6 +15,8 @@ const columns: GridUiColumnProps<User>[] = [
     sortable: true,
     // `full_name` se compone en el Resource; la columna real es `first_name`.
     sortField: "first_name",
+    // El filtro viaja a la API como columna real (`full_name` no existe en BD).
+    filterKey: "first_name",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     // El diseño usa una sola celda: avatar de iniciales + nombre + correo.
@@ -29,6 +31,8 @@ const columns: GridUiColumnProps<User>[] = [
   {
     field: "roles",
     header: "Rol",
+    // `roles.id` sería ambiguo con el pivote user_roles: se califica por tabla.
+    filterKey: "roles.roles.id",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.IN },

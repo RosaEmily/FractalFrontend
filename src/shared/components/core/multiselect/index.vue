@@ -3,7 +3,8 @@ import MultiSelect from "primevue/multiselect";
 import type { MultiSelectCoreProps } from "./type";
 import LabelCore from "../label/index.vue";
 import MessageCore from "../message/index.vue";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, useId } from "vue";
+import { omitProps, WRAPPER_PROPS } from "../omit-props";
 
 const propsInit = withDefaults(defineProps<MultiSelectCoreProps>(), {
   size: "small",
@@ -29,12 +30,19 @@ const optionsData = computed<unknown[]>(() =>
   usesService.value ? serviceOptions.value : (propsInit.options ?? []),
 );
 
+// id del control: el del padre o uno generado, para enlazar label y mensaje de error.
+const uid = useId();
+const controlId = computed(() => propsInit.id ?? propsInit.inputId ?? uid);
+const errorId = computed(() => `${controlId.value}-error`);
+
 const props = computed(() => ({
   ...propsInit,
   options: optionsData.value,
   loading: serviceLoading.value || !!propsInit.loading,
   size: "small",
 }));
+
+const controlProps = computed(() => omitProps(props.value, [...WRAPPER_PROPS, "id"]));
 
 onMounted(async () => {
   if (usesService.value) {
@@ -56,13 +64,19 @@ onMounted(async () => {
     <LabelCore
       v-if="props.label"
       :text="props.label"
-      :html-for="props.name"
+      :html-for="controlId"
       :required="props.required"
       :hint="props.hintLabel"
     />
-    <MultiSelect class="w-full" v-bind="props" v-model="model" />
+    <MultiSelect
+      class="w-full"
+      v-bind="controlProps"
+      :input-id="controlId"
+      v-model="model"
+    />
     <MessageCore
       v-if="messageError"
+      :id="errorId"
       :text="messageError"
       severity="error"
       variant="simple"

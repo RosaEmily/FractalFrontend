@@ -16,7 +16,11 @@ const columns: GridUiColumnProps<Page>[] = [
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     type: "custom",
     render: (row: Page) =>
-      h("span", { class: "text-adm-base font-semibold text-secondary-900" }, row.title),
+      h(
+        "span",
+        { class: "text-adm-base font-semibold text-secondary-900" },
+        row.title,
+      ),
   },
   {
     field: "slug",
@@ -24,7 +28,27 @@ const columns: GridUiColumnProps<Page>[] = [
     showFilterMenu: false,
     type: "custom",
     render: (row: Page) =>
-      h("span", { class: "font-mono text-adm-sm text-secondary-500" }, `/info/${row.slug}`),
+      h("div", { class: "flex flex-col" }, [
+        h(
+          "span",
+          { class: "font-mono text-adm-sm text-secondary-500" },
+          `/info/${row.slug}`,
+        ),
+        // Un borrador no se ve en la web: no se ofrece el enlace.
+        row.published
+          ? h(
+              "a",
+              {
+                href: `/info/${encodeURIComponent(row.slug)}`,
+                target: "_blank",
+                rel: "noopener",
+                class:
+                  "text-adm-sm font-semibold text-primary-600 underline w-fit",
+              },
+              "Ver en la web",
+            )
+          : null,
+      ]),
   },
   {
     field: "published",

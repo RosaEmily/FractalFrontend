@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import BannerFormFields from "../components/banner-form-fields.vue";
 import bannerService from "../services/banner.service";
 import { useBannerForm } from "../composables/useBannerForm";
 import { bannerFormSchema as formSchema } from "../utils/banner-form.schema";
+import { nextOrder } from "../../../utils/content-ux";
 import type { BannerBodyDTO } from "../dto/banner.dto";
 
 const initialValues = ref<BannerBodyDTO>({
@@ -22,6 +23,19 @@ const initialValues = ref<BannerBodyDTO>({
   dark: false,
   order: null,
   offer_id: null,
+});
+
+// "Orden" arranca en el último + 1; si la consulta falla se deja vacío.
+onMounted(async () => {
+  try {
+    const banners = await bannerService.all();
+    initialValues.value = {
+      ...initialValues.value,
+      order: nextOrder(banners.map((b) => b.order)),
+    };
+  } catch {
+    /* sin sugerencia de orden */
+  }
 });
 
 const form = useBannerForm({

@@ -2,6 +2,8 @@ import type { DatePickerProps } from "primevue/datepicker";
 
 export interface DatePickerCoreProps {
   label?: string;
+  /** id del control; si no viene se genera uno. */
+  id?: string;
 
   defaultValue?: DatePickerProps["defaultValue"];
   name?: DatePickerProps["name"];

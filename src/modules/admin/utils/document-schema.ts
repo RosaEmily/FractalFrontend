@@ -63,3 +63,11 @@ export const phoneSchema = () =>
       (value) => value.startsWith("+51") && isValidPhone(value),
       { message: "Ingresa un móvil peruano válido (9 dígitos que empiece en 9)" },
     );
+
+/**
+ * Los teléfonos guardados antes del selector de país son 9 dígitos sin prefijo.
+ * El campo con bandera los emite como `+51…`; si el formulario no parte ya de
+ * ese formato, queda "con cambios" sin que nadie haya tocado nada.
+ */
+export const withDialCode = (phone: string | null | undefined) =>
+  phone && /^\d{9}$/.test(phone) ? `+51${phone}` : (phone ?? null);

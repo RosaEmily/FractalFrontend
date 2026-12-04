@@ -116,6 +116,7 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "isFeatured",
     header: "Destacado",
+    filterKey: "is_featured",
     style: "width: 110px",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },

@@ -28,11 +28,14 @@ class SiteConfigRepository {
    * `multipart/form-data` en peticiones PUT y el body llegaría vacío.
    * `buildRequestBody` detecta el `File` y arma el multipart solo.
    */
-  async update(body: SiteConfigBodyDTO): Promise<ApiResponse<SiteConfig | null>> {
-    const { data: payload, config, spoofed } = buildRequestBody(
-      body as unknown as Record<string, unknown>,
-      "PUT",
-    );
+  async update(
+    body: SiteConfigBodyDTO,
+  ): Promise<ApiResponse<SiteConfig | null>> {
+    const {
+      data: payload,
+      config,
+      spoofed,
+    } = buildRequestBody(body as unknown as Record<string, unknown>, "PUT");
 
     const response = spoofed
       ? await apiFractal.post<SiteConfigDTO>(this.route, payload, config)

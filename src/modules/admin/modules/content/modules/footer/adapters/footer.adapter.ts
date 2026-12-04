@@ -1,5 +1,9 @@
 import type { Footer } from "../models/footer.model";
-import type { FooterBodyDTO, FooterColumnDTO, FooterDTO } from "../dto/footer.dto";
+import type {
+  FooterBodyDTO,
+  FooterColumnDTO,
+  FooterDTO,
+} from "../dto/footer.dto";
 
 const text = (value: string | null | undefined): string | null => value ?? null;
 

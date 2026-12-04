@@ -9,6 +9,10 @@ class BannerService extends BaseService<
   constructor() {
     super(BannerRepository);
   }
+
+  async reorder(ids: (number | string)[]): Promise<void> {
+    await BannerRepository.reorder(ids);
+  }
 }
 
 export default new BannerService();

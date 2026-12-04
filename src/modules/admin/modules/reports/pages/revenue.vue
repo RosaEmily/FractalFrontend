@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { RouterLink } from "vue-router";
 import { SelectCore } from "@/shared/components";
 import reportService from "../services/report.service";
 import { useReport } from "../composables/useReport";
@@ -172,9 +173,12 @@ const onExport = () =>
           class="adm-row border-t border-line-soft"
         >
           <td class="px-5.5 py-3">
-            <div class="text-adm-base font-semibold text-secondary-900">
+            <RouterLink
+              :to="{ name: 'offers.update', params: { id: row.offer_id } }"
+              class="block text-adm-base font-semibold text-secondary-900 hover:text-primary-500 hover:underline"
+            >
               {{ row.offer_name }}
-            </div>
+            </RouterLink>
             <div class="font-mono text-adm-sm text-secondary-400">
               <template v-if="row.offer_prefix">{{ row.offer_prefix }} · </template>{{ row.symbol }}
             </div>

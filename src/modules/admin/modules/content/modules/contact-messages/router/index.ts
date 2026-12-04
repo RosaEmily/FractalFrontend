@@ -11,7 +11,9 @@ export const routesContactMessages: RouteRecordRaw[] = [
         path: "",
         name: "contactMessages.list",
         component: ListPage,
-        meta: { page: { base: { title: "Contenido | Mensajes de contacto | Lista" } } },
+        meta: {
+          page: { base: { title: "Contenido | Mensajes de contacto | Lista" } },
+        },
       },
     ],
   },

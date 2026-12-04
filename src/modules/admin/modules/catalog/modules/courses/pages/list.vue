@@ -28,7 +28,9 @@ const columns: GridUiColumnProps<Course>[] = [
   {
     field: "tags",
     header: "Etiquetas",
-    showFilterMenu: false,
+    // `tags.id` sería ambiguo con el pivote course_tags: se califica por tabla.
+    filterKey: "tags.tags.id",
+    showFilterMenu: true,
     showFilterMatchModes: false,
     // El diseño usa chip neutro para etiquetas y muestra todas.
     chipTone: "neutral",
@@ -71,6 +73,7 @@ const columns: GridUiColumnProps<Course>[] = [
       delete: (ids: (number | string)[]) => courseService.delete(ids),
     }"
     :show-updated-at="false"
+    duplicable
     title="Lista de cursos"
     module="catalog/courses"
   />

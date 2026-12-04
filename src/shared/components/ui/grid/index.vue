@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, provide } from "vue";
+import { useRoute } from "vue-router";
 import DataTable, { type DataTableFilterMeta } from "primevue/datatable";
 import Column from "primevue/column";
 import GridUiColumn from "./column/index.vue";
@@ -8,7 +9,13 @@ import EmptyStateUi from "../empty-state/index.vue";
 import AdmPagination from "@/modules/admin/components/ui/adm-pagination.vue";
 
 import { type GridUiTableExpose, type GridUiTableProps, GridKey } from "./type";
-import { buildFiltersFromColumns, primeToApiFilters } from "./utils/format";
+import ButtonCore from "@/shared/components/core/buttons/index.vue";
+import { useToastStore } from "@/shared/stores/useToastStore";
+import {
+  buildFiltersFromColumns,
+  buildFilterKeyMap,
+  primeToApiFilters,
+} from "./utils/format";
 import { useScrollHint } from "./composables/use-scroll-hint";
 import { hasChanged } from "@/shared/utils/valid";
 import { safeJsonStringify } from "@/shared/utils/safe-json";
@@ -38,6 +45,10 @@ const props = withDefaults(defineProps<GridUiTableProps<any>>(), {
 const rowsSelected = ref<unknown>([]);
 const data = ref(props.data ?? []);
 const isLoading = ref(false);
+// La última carga falló (no cuenta la cancelación por una petición nueva).
+const error = ref(false);
+const toastStore = useToastStore();
+const route = useRoute() as ReturnType<typeof useRoute> | undefined;
 /*
  * El orden arranca con lo que declare el listado (`sortField`/`sortOrder`), no
  * en `undefined`: estos props existían en el tipo pero se ignoraban, así que
@@ -80,6 +91,98 @@ const skeletonColumns = computed<string[]>(() => [
   ),
 ]);
 
+const filterKeyMap = computed(() => buildFilterKeyMap(props.columns));
+
+// -------------------- PERSISTENCIA --------------------
+// Se guarda por ruta para conservar página, límite, orden y filtros al volver de editar.
+const initialOrder = { ...order.value };
+
+const storageKey = (): string | null =>
+  props.reload && route?.name
+    ? `${props.stateKey}:${String(route.name)}`
+    : null;
+
+const getStorage = (): Storage | null => {
+  try {
+    return props.stateStorage === "local" ? localStorage : sessionStorage;
+  } catch {
+    return null;
+  }
+};
+
+// Las fechas se serializan a ISO: se recuperan como Date para el datepicker.
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+const reviveDates = (_key: string, value: unknown) =>
+  typeof value === "string" && ISO_DATE.test(value) ? new Date(value) : value;
+
+const saveState = () => {
+  const key = storageKey();
+  if (!key) return;
+  try {
+    getStorage()?.setItem(
+      key,
+      JSON.stringify({
+        page: pagination.page,
+        limit: pagination.limit,
+        sortField: order.value.sortField,
+        sortOrder: order.value.sortOrder,
+        filters: filters.value,
+      }),
+    );
+  } catch {
+    // almacenamiento lleno o bloqueado: no es crítico
+  }
+};
+
+const clearState = () => {
+  const key = storageKey();
+  if (key) getStorage()?.removeItem(key);
+};
+
+/** Restaura el estado guardado; devuelve true si había algo que restaurar. */
+const restoreState = (): boolean => {
+  const key = storageKey();
+  if (!key) return false;
+  try {
+    const raw = getStorage()?.getItem(key);
+    if (!raw) return false;
+    const saved = JSON.parse(raw, reviveDates);
+    if (typeof saved !== "object" || saved === null) return false;
+    if (Number.isInteger(saved.page) && saved.page > 0)
+      pagination.page = saved.page;
+    if (Number.isInteger(saved.limit) && saved.limit > 0)
+      pagination.limit = saved.limit;
+    if (typeof saved.sortField === "string")
+      order.value = {
+        sortField: saved.sortField,
+        sortOrder: saved.sortOrder === -1 ? -1 : 1,
+      };
+    // Solo filtros de columnas que siguen existiendo
+    const current = filters.value ?? {};
+    for (const field in saved.filters ?? {}) {
+      if (field in current) current[field] = saved.filters[field];
+    }
+    filters.value = { ...current };
+    return true;
+  } catch {
+    clearState();
+    return false;
+  }
+};
+
+/** Vuelve a orden, página y filtros de fábrica (estado restaurado inválido). */
+const resetToDefaults = () => {
+  clearState();
+  pagination.page = 1;
+  pagination.limit = props.rows;
+  order.value = { ...initialOrder };
+  filters.value = buildFiltersFromColumns(props.columns);
+  prevState.value = {
+    order: { ...order.value },
+    filters: safeJsonStringify(filters.value),
+  };
+};
+
 const prevState = ref({
   order: { ...order.value },
   filters: safeJsonStringify(filters.value),
@@ -94,9 +197,13 @@ const prevState = ref({
  * para él, devolvía `false` y la petición no salía nunca. Paginar es siempre
  * un cambio real, así que pide los datos sin preguntar.
  */
+let requestSeq = 0;
+let restored = false;
 const refreshData = async (init: boolean = false, force: boolean = false) => {
   if (!props.reload || (!init && !force && !shouldRefresh())) return;
+  const requestId = ++requestSeq;
   isLoading.value = true;
+  error.value = false;
   try {
     const params: unknown[] = [
       { limit: pagination.limit, page: pagination.page },
@@ -108,11 +215,13 @@ const refreshData = async (init: boolean = false, force: boolean = false) => {
     }
     if (filters.value) {
       params.push({
-        filters: primeToApiFilters(filters.value),
+        filters: primeToApiFilters(filters.value, filterKeyMap.value),
       });
     }
     if (props.argsFunction?.length) params.push(...props.argsFunction);
     const response = await props.reload(Object.assign({}, ...params));
+    // Respuesta de una petición ya superada por otra más reciente
+    if (requestId !== requestSeq) return;
     data.value = response.items;
     pagination.total = response.meta.total;
     rowsSelected.value = [];
@@ -123,19 +232,41 @@ const refreshData = async (init: boolean = false, force: boolean = false) => {
      * una lista vacía con `total > 0`: tabla en blanco y paginador diciendo
      * que hay registros. Se retrocede a la última página real y se repite.
      */
-    const lastPage = Math.max(1, Math.ceil(pagination.total / pagination.limit));
+    const lastPage = Math.max(
+      1,
+      Math.ceil(pagination.total / pagination.limit),
+    );
     if (pagination.page > lastPage) {
       pagination.page = lastPage;
       // El `finally` de esta llamada apaga el loading; la recursiva lo vuelve
       // a encender de inmediato, así que no hay parpadeo.
       await refreshData(false, true);
     }
-  } catch (error) {
-    console.error(error);
+    restored = false;
+    saveState();
+  } catch (e) {
+    // `null` = ApiRequest abortó esta petición por una nueva: no es un error.
+    if (e === null) return;
+    console.error(e);
+    error.value = true;
+    data.value = [];
+    // Un estado restaurado puede ser el causante (filtro inválido): se descarta.
+    if (restored) {
+      restored = false;
+      resetToDefaults();
+    }
+    toastStore.showToastError({
+      summary: "No pudimos cargar los datos",
+      detail: "Revisa tu conexión e inténtalo de nuevo.",
+    });
   } finally {
-    isLoading.value = false;
+    // Solo la petición más reciente apaga el loading.
+    if (requestId === requestSeq) isLoading.value = false;
   }
 };
+
+/** Reintenta la carga tras un error. */
+const retry = () => refreshData(true);
 
 const shouldRefresh = (): boolean => {
   const changed = hasChanged(prevState.value, {
@@ -188,6 +319,13 @@ const { setupScrollHint, updateScrollHint } = useScrollHint(tableRef);
 
 onMounted(async () => {
   setupScrollHint();
+  restored = restoreState();
+  if (restored) {
+    prevState.value = {
+      order: { ...order.value },
+      filters: safeJsonStringify(filters.value),
+    };
+  }
   await refreshData(true);
   updateScrollHint();
 });
@@ -277,10 +415,19 @@ defineExpose<GridUiTableExpose>({
     <template #empty>
       <TableSkeleton v-if="isLoading" :columns="skeletonColumns" />
       <EmptyStateUi
+        v-else-if="error"
+        title="No pudimos cargar los datos"
+        description="Ocurrió un problema al obtener los registros."
+      >
+        <ButtonCore label="Reintentar" class="!w-auto" @click="retry" />
+      </EmptyStateUi>
+      <EmptyStateUi
         v-else
         title="No se encontraron registros"
         description="Prueba con otra búsqueda o ajusta los filtros."
-      />
+      >
+        <slot name="empty-action" />
+      </EmptyStateUi>
     </template>
   </DataTable>
 

@@ -18,6 +18,8 @@ const initialValues = ref<FaqBodyDTO>({
   answer: null,
 });
 
+const ANSWER_MAX = 2000;
+
 const formSchema = z.object({
   question: z
     .string({ message: "La pregunta es obligatoria" })
@@ -25,7 +27,10 @@ const formSchema = z.object({
     .max(255, { message: "No puede tener más de 255 caracteres" }),
   answer: z
     .string({ message: "La respuesta es obligatoria" })
-    .min(6, { message: "Debe tener al menos 6 caracteres" }),
+    .min(6, { message: "Debe tener al menos 6 caracteres" })
+    .max(ANSWER_MAX, {
+      message: `No puede tener más de ${ANSWER_MAX} caracteres`,
+    }),
 });
 
 const loadingData = ref<boolean>(true);
@@ -65,12 +70,18 @@ onMounted(async () => {
         v-model="fields.answer.value"
         label="Respuesta"
         :rows="5"
+        :messages-info="[
+          `${String(fields.answer.value ?? '').length} de ${ANSWER_MAX} caracteres.`,
+        ]"
         :invalid="!!errors.answer"
         :message-error="errors.answer"
       />
 
       <FieldPreview hint="así se ve en Contacto → Preguntas frecuentes">
-        <FaqPreview :question="fields.question.value" :answer="fields.answer.value" />
+        <FaqPreview
+          :question="fields.question.value"
+          :answer="fields.answer.value"
+        />
       </FieldPreview>
     </template>
   </CrudForm>

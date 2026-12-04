@@ -140,7 +140,6 @@ const onSubmit = async () => {
       course_evaluation_id: row.courseEvaluationId,
       score: row.score,
       feedback: row.feedback.trim() || null,
-      evaluated_at: null,
     })),
   );
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { FilterMatchMode } from "@primevue/core";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
@@ -9,6 +10,11 @@ import ScheduleSelect from "@/modules/admin/components/ui/schedule-select.vue";
 import classSessionService from "../services/class-session.service";
 import { classSessionSchema } from "../utils/class-session-form";
 import type { ClassSessionBodyDTO } from "../dto/class-session.dto";
+import {
+  isDuplicateDate,
+  nextSessionDate,
+  nextSessionName,
+} from "@/shared/utils/catalog-ux";
 
 const initialValues = ref<ClassSessionBodyDTO>({
   schedule_id: null,
@@ -33,6 +39,44 @@ const MODE_OPTIONS = [
 ];
 
 const mode = ref<string>("individual");
+
+/** Clases ya cargadas del horario elegido: base del nombre y la fecha propuestos. */
+const existingNames = ref<string[]>([]);
+const existingDates = ref<(string | null)[]>([]);
+
+/*
+ * Al elegir el horario se propone "Sesión N+1" y, si ya tiene clases, la fecha
+ * una semana después de la última. Solo se rellena lo que sigue vacío.
+ *
+ * ⚠️ Sin clases previas no se propone fecha: `ScheduleSelect` emite solo el id
+ * del horario y el día de la semana (`nextDateForDay`) no llega hasta acá.
+ */
+const onScheduleChange = async (
+  scheduleId: number | null,
+  name: { value: string | null },
+  date: { value: string | null },
+) => {
+  existingNames.value = [];
+  existingDates.value = [];
+  if (!scheduleId) return;
+
+  try {
+    const sessions = await classSessionService.all({
+      filters: {
+        schedule_id: { value: scheduleId, matchMode: FilterMatchMode.EQUALS },
+      },
+    });
+    existingNames.value = sessions.map((s) => s.name);
+    existingDates.value = sessions.map((s) => s.sessionDateRaw);
+  } catch {
+    return;
+  }
+
+  if (!name.value) name.value = nextSessionName(existingNames.value);
+  if (!date.value && existingDates.value.some(Boolean)) {
+    date.value = nextSessionDate(existingDates.value, "");
+  }
+};
 </script>
 
 <template>
@@ -53,6 +97,9 @@ const mode = ref<string>("individual");
         v-model="fields.schedule_id.value"
         :invalid="!!errors.schedule_id"
         :message-error="errors.schedule_id"
+        @update:model-value="
+          onScheduleChange($event, fields.name, fields.session_date)
+        "
       />
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -64,14 +111,23 @@ const mode = ref<string>("individual");
           :invalid="!!errors.name"
           :message-error="errors.name"
         />
-        <DatePicketCore
-          v-model="fields.session_date.value"
-          label="Fecha"
-          required
-          dayjs-format-value="YYYY-MM-DD"
-          :invalid="!!errors.session_date"
-          :message-error="errors.session_date"
-        />
+        <div>
+          <DatePicketCore
+            v-model="fields.session_date.value"
+            label="Fecha"
+            required
+            dayjs-format-value="YYYY-MM-DD"
+            :invalid="!!errors.session_date"
+            :message-error="errors.session_date"
+          />
+          <p
+            v-if="isDuplicateDate(fields.session_date.value, existingDates)"
+            class="mt-1 text-xs text-amber-deep"
+          >
+            Este horario ya tiene una clase ese día. Puedes continuar si es
+            intencional.
+          </p>
+        </div>
       </div>
 
       <!--

@@ -9,6 +9,29 @@ import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { mdiCalendarClockOutline, mdiCalendarEditOutline } from "@mdi/js";
 import { OFFER_TYPE_OPTIONS } from "../constants/offer.constant";
+import { OFFER_PHASE_LABEL, offerPhase } from "@/shared/utils/catalog-ux";
+import type { OfferPhase } from "@/shared/utils/catalog-ux";
+
+/** Tono de la píldora del estado calculado. */
+const PHASE_TONE: Record<
+  OfferPhase,
+  "success" | "info" | "warning" | "neutral"
+> = {
+  open: "success",
+  running: "info",
+  upcoming: "warning",
+  closed: "neutral",
+  finished: "neutral",
+};
+
+/** El estado se calcula con las fechas de hoy; no existe como columna en la API. */
+const phaseOf = (row: Offer): OfferPhase =>
+  offerPhase({
+    enrollmentStartDate: row.enrollmentStartDate,
+    enrollmentEndDate: row.enrollmentEndDate,
+    courseStarts: row.courseItems.map((c) => c.startDate),
+    courseEnds: row.courseItems.map((c) => c.endDate),
+  });
 
 const columns: GridUiColumnProps<Offer>[] = [
   {
@@ -49,6 +72,9 @@ const columns: GridUiColumnProps<Offer>[] = [
   {
     field: "enrollmentRange",
     header: "Matrícula",
+    // Ordena por el inicio de la matrícula, la fecha de inicio que sí es columna.
+    sortable: true,
+    sortField: "enrollment_start_date",
     showFilterMenu: false,
     type: "custom",
     render: (row: Offer) =>
@@ -59,12 +85,32 @@ const columns: GridUiColumnProps<Offer>[] = [
       ),
   },
   {
+    /*
+     * Solo informativo: es un cálculo de fechas, no una columna, así que la API
+     * no puede filtrarlo ni ordenarlo.
+     */
+    // Columna virtual: no existe en el modelo.
+    field: "phase" as never,
+    header: "Fase",
+    showFilterMenu: false,
+    type: "custom",
+    render: (row: Offer) =>
+      h(StatusPill, {
+        label: OFFER_PHASE_LABEL[phaseOf(row)],
+        tone: PHASE_TONE[phaseOf(row)],
+      }),
+  },
+  {
     field: "seats",
     header: "Cupo",
     showFilterMenu: false,
     type: "custom",
     render: (row: Offer) =>
-      h("span", { class: "font-mono text-adm-sm text-secondary-900" }, row.seats),
+      h(
+        "span",
+        { class: "font-mono text-adm-sm text-secondary-900" },
+        row.seats,
+      ),
   },
   {
     field: "price",

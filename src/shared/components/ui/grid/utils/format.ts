@@ -81,18 +81,29 @@ const isOperatorFilter = (
 ): filter is DataTableOperatorFilterMetaData =>
   typeof filter === "object" && filter !== null && "constraints" in filter;
 
+/** Mapa `field` → `filterKey` de las columnas que filtran con otra clave. */
+export const buildFilterKeyMap = <T>(
+  columns: GridUiColumnProps<T>[],
+): Record<string, string> =>
+  columns.reduce<Record<string, string>>((acc, column) => {
+    if (column.filterKey) acc[String(column.field)] = column.filterKey;
+    return acc;
+  }, {});
+
 export const primeToApiFilters = (
   filters: DataTableFilterMeta,
+  keyMap: Record<string, string> = {},
 ): Record<string, DataTableFilterMetaData> => {
   const result: Record<string, DataTableFilterMetaData> = {};
 
   for (const field in filters) {
     const filter = filters[field];
+    const apiField = keyMap[field] ?? field;
 
     // 🟢 filtro simple
     if (isSimpleFilter(filter)) {
       if (filter.value !== null && filter.value !== "") {
-        result[field] = filter;
+        result[apiField] = filter;
       }
       continue;
     }
@@ -104,7 +115,7 @@ export const primeToApiFilters = (
         .find((c) => c.value !== null && c.value !== "");
 
       if (lastValid) {
-        result[field] = lastValid;
+        result[apiField] = lastValid;
       }
     }
   }

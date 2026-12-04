@@ -31,4 +31,10 @@ export interface StudentEvaluationBodyDTO {
  * ⚠️ `score` viaja nullable a propósito: una celda vacía guarda `null` (no tiene
  * nota), mientras que un 0 significa que el alumno rindió y sacó cero.
  */
-export type StudentEvaluationBulkBodyDTO = StudentEvaluationBodyDTO[];
+export type StudentEvaluationBulkBodyDTO = (Omit<
+  StudentEvaluationBodyDTO,
+  "evaluated_at"
+> & {
+  /** Se omite si no hay valor: mandar `null` pisaría una fecha ya guardada. */
+  evaluated_at?: string;
+})[];

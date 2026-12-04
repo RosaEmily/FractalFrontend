@@ -14,6 +14,7 @@ import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
 import { WEIGHT_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import { safeRequest } from "@/shared/utils/request";
+import { splitEvenly } from "@/shared/utils/catalog-ux";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
@@ -111,9 +112,43 @@ const sumToneOf = (card: CourseCard): string => {
   return "text-secondary-400";
 };
 
-/** Solo cuentan las filas con nombre: una fila en blanco no es una evaluación. */
+/*
+ * Una fila cuenta si tiene nombre o peso: una fila en blanco no es una
+ * evaluación. Sin nombre escrito se usa el del tipo ("Examen", "Tarea"…).
+ */
 const filledRows = (card: CourseCard) =>
-  card.rows.filter((r) => r.include && r.name.trim());
+  card.rows.filter(
+    (r) => r.include && (r.name.trim() || (Number(r.weight) || 0) > 0),
+  );
+
+const nameOf = (row: TypeRow): string => row.name.trim() || row.typeName;
+
+/** Reparte 100 % en partes iguales entre las filas incluidas de la tarjeta. */
+const splitCard = (card: CourseCard) => {
+  const included = card.rows.filter((r) => r.include);
+  const parts = splitEvenly(included.length);
+  included.forEach((row, index) => (row.weight = parts[index] ?? null));
+};
+
+/** Copia nombres, pesos e inclusión de esta tarjeta a las demás (por tipo). */
+const copyToOthers = (source: CourseCard) => {
+  for (const card of cards.value) {
+    if (card === source) continue;
+    for (const row of card.rows) {
+      const from = source.rows.find(
+        (r) => r.evaluationTypeId === row.evaluationTypeId,
+      );
+      if (!from) continue;
+      row.include = from.include;
+      row.name = from.name;
+      row.weight = from.weight;
+    }
+  }
+  toastStore.showToastSuccess({
+    summary: "Copiado",
+    detail: `Se aplicó el cuadro de ${source.courseName} a los demás cursos.`,
+  });
+};
 
 const total = computed(() =>
   cards.value.reduce((acc, card) => acc + filledRows(card).length, 0),
@@ -149,7 +184,7 @@ const onSubmit = async () => {
     filledRows(card).map((row) => ({
       offer_course_id: card.offerCourseId,
       evaluation_type_id: row.evaluationTypeId,
-      name: row.name.trim(),
+      name: nameOf(row),
       weight: Number(row.weight) || 0,
       max_score: MAX_SCORE,
     })),
@@ -214,6 +249,21 @@ const onSubmit = async () => {
         :title="card.courseName"
       >
         <template #action>
+          <button
+            type="button"
+            class="text-[0.6875rem] font-semibold text-primary-600 hover:underline"
+            @click="splitCard(card)"
+          >
+            Repartir 100 % en partes iguales
+          </button>
+          <button
+            v-if="cards.length > 1"
+            type="button"
+            class="text-[0.6875rem] font-semibold text-primary-600 hover:underline"
+            @click="copyToOthers(card)"
+          >
+            Copiar a los demás cursos
+          </button>
           <span
             class="font-mono text-[0.6875rem] font-bold"
             :class="sumToneOf(card)"
@@ -237,7 +287,7 @@ const onSubmit = async () => {
             <InputTextCore
               v-model="row.name"
               :disabled="!row.include"
-              :placeholder="`Nombre, ej: ${row.typeName} Final`"
+              :placeholder="`Nombre (si se deja vacío: ${row.typeName})`"
             />
             <InputNumberCore
               v-model="row.weight"

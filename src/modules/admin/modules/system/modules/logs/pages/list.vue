@@ -48,16 +48,16 @@ const openDetail = async (ids: (number | string)[]) => {
  * de "filtrado"), así que el filtro nunca llegaría. De ahí el centinela.
  *
  * Se traduce acá y no en `primeToApiFilters` porque ese helper es el contrato
- * de los 31 listados.
+ * de los 31 listados. La clave ya llega como `entity_type` (`filterKey` de la columna).
  */
 const listWithEntityFilter = (params: unknown) => {
   const p = params as { filters?: Record<string, { value: unknown }> };
-  const entity = p?.filters?.entityType;
+  const entity = p?.filters?.entity_type;
 
   if (entity && entity.value === LOG_ENTITY_NONE) {
     return logService.list({
       ...p,
-      filters: { ...p.filters, entityType: { ...entity, value: null } },
+      filters: { ...p.filters, entity_type: { ...entity, value: null } },
     });
   }
 
@@ -132,6 +132,7 @@ const columns: GridUiColumnProps<Log>[] = [
     field: "entityType",
     header: "Entidad",
     sortField: "entity_type",
+    filterKey: "entity_type",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },

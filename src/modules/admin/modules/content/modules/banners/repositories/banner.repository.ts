@@ -26,7 +26,10 @@ class BannerRepository extends BaseRepository<BannerRepositoryTypes> {
     // Siempre se manda: "" es la señal explícita de "sin oferta asociada"
     // (FormData no puede llevar `null`, y omitir el campo dejaría la oferta
     // guardada sin poder quitarla desde el formulario).
-    payload.append("offer_id", body.offer_id != null ? String(body.offer_id) : "");
+    payload.append(
+      "offer_id",
+      body.offer_id != null ? String(body.offer_id) : "",
+    );
     if (body.order != null) payload.append("order", String(body.order));
     // `string` = URL sugerida de la oferta (viaja tal cual); `File` = subida
     // real del admin. Ambos casos se mandan, solo `null` se omite (edición
@@ -40,6 +43,13 @@ class BannerRepository extends BaseRepository<BannerRepositoryTypes> {
 
   private get multipartConfig() {
     return { headers: { "Content-Type": "multipart/form-data" } };
+  }
+
+  /** Guarda el orden de aparición: el primer id queda en la posición 1. */
+  async reorder(ids: (number | string)[]): Promise<ApiResponse<null>> {
+    return apiFractal.put<null>(`${this.route}/reorder`, {
+      ids: ids.map(Number),
+    });
   }
 
   async create(body: BannerBodyDTO): Promise<ApiResponse<Banner | null>> {

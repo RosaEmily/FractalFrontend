@@ -14,6 +14,14 @@ const slide = computed(() => props.banner[idx.value] ?? null)
 const titleParts = computed(() => parseBannerTitle(slide.value?.title))
 const hasPhoto = computed(() => !!slide.value?.desktop)
 
+// Alt de la imagen móvil cuando el viewport usa ese <source> (<768px)
+const isMobile = ref(typeof window !== 'undefined' && window.matchMedia?.('(max-width:767px)').matches)
+const imgAlt = computed(() => (isMobile.value && slide.value?.mobile && slide.value.image_alt_mobile) || slide.value?.image_alt || '')
+let mq: MediaQueryList | null = null
+const onMq = (e: MediaQueryListEvent) => { isMobile.value = e.matches }
+onMounted(() => { mq = window.matchMedia?.('(max-width:767px)') ?? null; mq?.addEventListener('change', onMq) })
+onUnmounted(() => mq?.removeEventListener('change', onMq))
+
 const metaEntries = computed<[string, string][]>(() => {
   const meta = slide.value?.meta
   if (!meta) return []
@@ -117,7 +125,11 @@ onUnmounted(() => clearInterval(timer))
           v-if="!props.skeleton && slide && hasPhoto"
           class="relative z-10 w-11/12 max-w-105 overflow-hidden shadow-md bg-black"
         >
-          <img :src="slide.desktop" :alt="slide.image_alt" class="block w-full h-auto" fetchpriority="high" decoding="async" />
+          <picture>
+            <!-- Imagen móvil solo bajo 768px (si existe); el escritorio queda como <img> base -->
+            <source v-if="slide.mobile" media="(max-width:767px)" :srcset="slide.mobile" />
+            <img :src="slide.desktop" :alt="imgAlt" class="block w-full h-auto" fetchpriority="high" decoding="async" />
+          </picture>
         </div>
         <div
           v-else-if="!props.skeleton && slide"

@@ -2,6 +2,8 @@ import type { TextareaProps } from "primevue/textarea";
 
 export interface TextareaCoreProps {
   label?: string;
+  /** id del textarea; si no viene se genera uno. */
+  id?: string;
   defaultValue?: TextareaProps["defaultValue"];
   name?: TextareaProps["name"];
   size?: TextareaProps["size"];

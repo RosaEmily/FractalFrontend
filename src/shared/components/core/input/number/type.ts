@@ -2,6 +2,9 @@ import type { InputNumberProps } from "primevue/inputnumber";
 
 export interface InputNumberCoreProps {
   label?: string;
+  /** id del input; si no viene se genera uno. */
+  id?: string;
+  inputId?: InputNumberProps["inputId"];
   name?: InputNumberProps["name"];
   size?: InputNumberProps["size"];
   invalid?: InputNumberProps["invalid"];

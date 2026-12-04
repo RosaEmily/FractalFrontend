@@ -55,7 +55,9 @@ export function useUserFormSchema({
       password: passwordOptional
         ? strongPassword().nullable().optional()
         : strongPassword(),
-      gender: z.enum(["m", "f", "o"], { message: "Debes seleccionar un género" }),
+      gender: z.enum(["m", "f", "o"], {
+        message: "Debes seleccionar un género",
+      }),
       max_sessions: z
         .number({ message: "Debes indicar cuántas sesiones se permiten" })
         .int()
@@ -120,4 +122,5 @@ export function useUserFormSchema({
     }
 
     return z.object(base).passthrough();
-  });}
+  });
+}

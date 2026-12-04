@@ -1,5 +1,9 @@
 import type { RepositoryBase } from "@/modules/admin/interface/base-repository";
-import type { ContactDTO, ContactBodyDTO, ContactType } from "../dto/contact.dto";
+import type {
+  ContactDTO,
+  ContactBodyDTO,
+  ContactType,
+} from "../dto/contact.dto";
 
 export interface Contact {
   id: string;

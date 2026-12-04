@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { h } from "vue";
+import { useUserStore } from "@/modules/admin/stores/useUserStore";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import AvatarCell from "@/modules/admin/components/ui/avatar-cell.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
@@ -14,6 +15,8 @@ const columns: GridUiColumnProps<Student>[] = [
   {
     field: "full_name",
     header: "Nombre",
+    // Columna virtual: el nombre vive en `users`; filtra por nombres.
+    filterKey: "user.first_name",
     /*
      * Sin `sortable`: el nombre vive en `users`, no en esta tabla, y el
      * `order` que enviaba la cabecera ("full_name") hacía fallar la
@@ -28,6 +31,7 @@ const columns: GridUiColumnProps<Student>[] = [
   {
     field: "documentLabel",
     header: "Documento",
+    filterKey: "document_number",
     sortable: true,
     sortField: "document_number",
     showFilterMenu: true,
@@ -43,6 +47,7 @@ const columns: GridUiColumnProps<Student>[] = [
   {
     field: "career_name",
     header: "Carrera",
+    filterKey: "career",
     sortable: true,
     sortField: "career",
     showFilterMenu: true,
@@ -51,7 +56,7 @@ const columns: GridUiColumnProps<Student>[] = [
       component: "select",
       selectProps: {
         optionLabel: "label",
-        optionValue: "label",
+        optionValue: "value",
         placeholder: "Selecciona una carrera",
         options: CAREER_OPTIONS,
       },
@@ -60,6 +65,7 @@ const columns: GridUiColumnProps<Student>[] = [
   {
     field: "email",
     header: "Contacto",
+    filterKey: "user.email",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     // Correo y teléfono juntos, como en el diseño.
@@ -79,6 +85,9 @@ const columns: GridUiColumnProps<Student>[] = [
     render: (row: Student) => h(FavoriteCell, { favorite: row.is_favorite }),
   },
 ];
+
+// El alta crea un usuario: sin USERS_CREATE la API respondería 403.
+const canCreateUser = useUserStore().can("USERS_CREATE");
 </script>
 <template>
   <!--
@@ -95,6 +104,7 @@ const columns: GridUiColumnProps<Student>[] = [
       delete: (ids: (number | string)[]) => studentService.delete(ids),
     }"
     :show-updated-at="false"
+    :show-create="canCreateUser"
     import-route="students.import"
     title="Lista de estudiantes"
     module="people/students"

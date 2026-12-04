@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { z } from "zod";
 import { ref } from "vue";
+import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
@@ -23,7 +24,9 @@ const MODE_OPTIONS = [
   { value: "bulk", label: "Varios estudiantes" },
 ];
 
-const mode = ref<string>("individual");
+// `?mode=bulk` abre directo la emisión masiva (p. ej. desde el panel de inicio).
+const route = useRoute();
+const mode = ref<string>(route.query.mode === "bulk" ? "bulk" : "individual");
 
 const formSchema = z.object({
   enrollment_course_id: z.number({

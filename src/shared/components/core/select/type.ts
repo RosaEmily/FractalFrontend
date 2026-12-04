@@ -2,6 +2,8 @@ import type { SelectProps } from "primevue/select";
 
 export interface SelectCoreProps {
   label?: string;
+  /** id del control; si no viene se genera uno. */
+  id?: string;
   defaultValue?: SelectProps["defaultValue"];
   name?: SelectProps["name"];
 

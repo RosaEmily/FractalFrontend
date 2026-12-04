@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { z } from "zod";
-import { STRING_REGEX } from "@/shared/constants/zod";
+import { withDialCode } from "@/modules/admin/utils/document-schema";
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import {
+  InputPhoneCore,
   InputTextCore,
   SelectCore,
   ToggleCore,
@@ -13,7 +13,11 @@ import {
 } from "@/shared/components";
 import ContactPreviews from "../../../components/contact-previews.vue";
 import contactService from "../services/contact.service";
-import { CONTACT_TYPE_OPTIONS } from "../constants/contact.constant";
+import {
+  CONTACT_TYPE_OPTIONS,
+  CONTACT_VALUE_PLACEHOLDER,
+} from "../constants/contact.constant";
+import { contactSchema } from "../utils/contact-schema";
 import type { ContactBodyDTO } from "../dto/contact.dto";
 
 const route = useRoute();
@@ -26,30 +30,7 @@ const initialValues = ref<ContactBodyDTO>({
   isFavorite: false,
 });
 
-const formSchema = z.object({
-  description: z
-    .string({ message: "La descripción es obligatoria" })
-    .min(3, { message: "Debe tener al menos 3 caracteres" })
-    .max(255, { message: "No puede tener más de 255 caracteres" }),
-  type: z.enum(["email", "mobile", "phone", "address", "other"], {
-    message: "Debes seleccionar un tipo",
-  }),
-  value: z
-    .string({ message: "El valor es obligatorio" })
-    .min(3, { message: "Debe tener al menos 3 caracteres" })
-    .max(255, { message: "No puede tener más de 255 caracteres" }),
-  isFavorite: z.boolean(),
-}).superRefine((data, ctx) => {
-  if (data.type === "email" && !STRING_REGEX.emailSimple.test(data.value)) {
-    ctx.addIssue({ code: "custom", path: ["value"], message: "Debe ser un correo válido" });
-  }
-  if (
-    (data.type === "mobile" || data.type === "phone") &&
-    !STRING_REGEX.phoneSimple.test(data.value)
-  ) {
-    ctx.addIssue({ code: "custom", path: ["value"], message: "Debe ser un teléfono válido" });
-  }
-});
+const formSchema = contactSchema;
 
 const loadingData = ref<boolean>(true);
 
@@ -61,7 +42,10 @@ onMounted(async () => {
   initialValues.value = {
     description: resp.description,
     type: resp.type,
-    value: resp.value,
+    value:
+      resp.type === "mobile" || resp.type === "phone"
+        ? withDialCode(resp.value)
+        : resp.value,
     isFavorite: resp.isFavorite,
   };
 });
@@ -100,21 +84,40 @@ onMounted(async () => {
           :invalid="!!errors.type"
           :message-error="errors.type"
         />
+        <InputPhoneCore
+          v-if="fields.type.value === 'mobile' || fields.type.value === 'phone'"
+          v-model="fields.value.value"
+          name="value"
+          label="Valor"
+          required
+          :placeholder="CONTACT_VALUE_PLACEHOLDER[fields.type.value as string]"
+          :invalid="!!errors.value"
+          :message-error="errors.value"
+        />
         <InputTextCore
+          v-else
           v-model="fields.value.value"
           label="Valor"
           required
+          :placeholder="
+            CONTACT_VALUE_PLACEHOLDER[fields.type.value as string] ?? ''
+          "
           :invalid="!!errors.value"
           :message-error="errors.value"
         />
       </div>
 
-      <ContactPreviews :contact="{ type: fields.type.value as string | null, value: fields.value.value as string | null }" />
+      <ContactPreviews
+        :contact="{
+          type: fields.type.value as string | null,
+          value: fields.value.value as string | null,
+        }"
+      />
 
       <div>
         <LabelCore
           text="Destacado"
-          hint="Aparece primero en el pie de página."
+          hint="Aparece primero en el pie de página. En la web solo se muestra el primer contacto destacado de cada tipo."
         />
         <ToggleCore v-model="fields.isFavorite.value" />
       </div>

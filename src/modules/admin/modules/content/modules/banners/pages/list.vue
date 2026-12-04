@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { h } from "vue";
+import { h, useTemplateRef } from "vue";
+import BannerReorder from "../components/banner-reorder.vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -14,6 +15,8 @@ const plainTitle = (title: string | null): string =>
 
 const formatShortDate = (date: string | null): string =>
   date ? dayjs(date).format("DD MMM").toUpperCase() : "—";
+
+const listRef = useTemplateRef<{ refresh: () => void }>("listRef");
 
 const columns: GridUiColumnProps<Banner>[] = [
   {
@@ -91,7 +94,13 @@ const columns: GridUiColumnProps<Banner>[] = [
 ];
 </script>
 <template>
+  <div class="mb-3 flex justify-end">
+    <BannerReorder @saved="listRef?.refresh()" />
+  </div>
   <SectionList
+    ref="listRef"
+    sort-field="order"
+    :sort-order="1"
     :columns="columns"
     :services="{
       list: (params: unknown) => bannerService.list(params),

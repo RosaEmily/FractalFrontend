@@ -67,9 +67,12 @@ onMounted(async () => {
   // no solo el snapshot `meta`: se carga de entrada si el banner ya tiene una
   // asociada, sin esperar a que el admin toque el select.
   if (resp.offerId) {
-    const { data } = await safeRequest(() => offerService.edit(resp.offerId as number), {
-      showAlert: false,
-    });
+    const { data } = await safeRequest(
+      () => offerService.edit(resp.offerId as number),
+      {
+        showAlert: false,
+      },
+    );
     selectedOffer.value = data;
   }
 });

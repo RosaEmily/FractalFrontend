@@ -26,6 +26,10 @@ interface Props {
    */
   invalid?: boolean;
   messageError?: string | null;
+  /** Ancho recomendado en px: por debajo se avisa (no se bloquea). */
+  minWidth?: number;
+  /** Proporción recomendada (ancho / alto, p. ej. 16 / 9): si difiere se avisa (no se bloquea). */
+  ratio?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -46,12 +50,45 @@ const isAvatar = computed(() => props.variant === "avatar");
 /** Quita la selección para volver a la imagen guardada (o al hueco vacío). */
 const onClear = () => {
   preview.value = null;
+  warning.value = null;
   emit("clear");
 };
 
 const fileInput = ref<HTMLInputElement | null>(null);
 const preview = ref<string | null>(null);
 const dragging = ref<boolean>(false);
+/** Aviso de medidas; la imagen se acepta igual. */
+const warning = ref<string | null>(null);
+
+/** Diferencia relativa de proporción que se tolera antes de avisar. */
+const RATIO_TOLERANCE = 0.1;
+
+const checkDimensions = (url: string) => {
+  warning.value = null;
+  if (!props.minWidth && !props.ratio) return;
+  const img = new Image();
+  img.onload = () => {
+    const { naturalWidth: w, naturalHeight: h } = img;
+    if (!w || !h) return;
+    const notes: string[] = [];
+    if (props.minWidth && w < props.minWidth) {
+      notes.push(
+        `mide ${w} px de ancho y se recomiendan al menos ${props.minWidth} px`,
+      );
+    }
+    if (
+      props.ratio &&
+      Math.abs(w / h - props.ratio) / props.ratio > RATIO_TOLERANCE
+    ) {
+      notes.push(
+        `su proporción (${w}×${h}) se aleja de la recomendada y podría verse recortada o con bordes`,
+      );
+    }
+    if (notes.length)
+      warning.value = `La imagen ${notes.join(" y ")}. Puedes usarla igual.`;
+  };
+  img.src = url;
+};
 
 const validateAndEmit = (file: File | undefined) => {
   if (!file) return;
@@ -69,6 +106,7 @@ const validateAndEmit = (file: File | undefined) => {
   }
 
   preview.value = URL.createObjectURL(file);
+  checkDimensions(preview.value);
   emit("select", file);
 };
 
@@ -91,7 +129,13 @@ const onDrop = (event: DragEvent) => {
 
     <div
       class="border-2 border-dashed rounded-adm-md px-6 py-5 flex flex-col items-center gap-2.5 bg-admin-bg transition-colors"
-      :class="dragging ? 'border-primary-500' : props.invalid ? 'border-danger-DEFAULT' : 'border-line'"
+      :class="
+        dragging
+          ? 'border-primary-500'
+          : props.invalid
+            ? 'border-danger-DEFAULT'
+            : 'border-line'
+      "
       @dragover.prevent="dragging = true"
       @dragleave.prevent="dragging = false"
       @drop.prevent="onDrop"
@@ -165,6 +209,14 @@ const onDrop = (event: DragEvent) => {
       class="hidden"
       @change="onChange"
     />
+
+    <p
+      v-if="warning"
+      class="mt-1.5 text-adm-sm text-amber-DEFAULT"
+      role="status"
+    >
+      {{ warning }}
+    </p>
 
     <MessageCore
       v-if="props.invalid && props.messageError"

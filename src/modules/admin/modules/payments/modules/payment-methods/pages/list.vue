@@ -2,6 +2,7 @@
 import { h } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import paymentMethodService from "../services/payment-method.service";
+import { PAYMENT_METHOD_TYPE_LABEL } from "../constants/payment-method.constant";
 import type { PaymentMethod } from "../models/payment-method.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
@@ -25,6 +26,20 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
     field: "description",
     header: "Descripción",
     showFilterMenu: false,
+  },
+  {
+    field: "type",
+    header: "Tipo",
+    showFilterMenu: false,
+    type: "custom",
+    render: (row: PaymentMethod) => h("span", PAYMENT_METHOD_TYPE_LABEL[row.type] ?? row.type),
+  },
+  {
+    field: "sort_order",
+    header: "Orden",
+    sortable: true,
+    showFilterMenu: false,
+    style: "width: 100px",
   },
 ];
 </script>

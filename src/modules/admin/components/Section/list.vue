@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T">
 import {
+  ButtonCore,
   CardCore,
   GripUi,
   SplitButtonCore,
@@ -55,16 +56,22 @@ const keys = computed(() => {
   };
 });
 
-const rowActions = buildRowActions(
-  props,
-  {
-    allowEdit: allowEdit.value,
-    allowStatus: allowStatus.value,
-    allowDelete: allowDelete.value,
-  },
-  keys.value,
+// Computed: los permisos pueden cargarse o cambiar después del montaje.
+const rowActions = computed(() =>
+  buildRowActions(
+    props,
+    {
+      allowCreate: allowCreate.value,
+      allowEdit: allowEdit.value,
+      allowStatus: allowStatus.value,
+      allowDelete: allowDelete.value,
+    },
+    keys.value,
+  ),
 );
-const newColumns = buildSectionColumns(props, rowActions);
+const newColumns = computed(() =>
+  buildSectionColumns(props, rowActions.value),
+);
 
 /**
  * Permite a la página recargar el listado tras una acción propia (por
@@ -102,6 +109,14 @@ const {
       :selection-mode="hasBulkActions ? 'multiple' : undefined"
       lazy
     >
+      <template #empty-action>
+        <ButtonCore
+          v-if="allowCreate"
+          class="!w-auto"
+          label="Crear"
+          @click="router.push(`/admin/${props.module}/create`)"
+        />
+      </template>
       <template #header>
         <ToolbarCore class="!p-0 !border-0">
           <template #start>
@@ -117,7 +132,7 @@ const {
               v-if="allowCreate"
               label="Crear"
               severity="contrast"
-              @click="router.replace(`/admin/${props.module}/create`)"
+              @click="router.push(`/admin/${props.module}/create`)"
               :model="actionsMassive"
               auto-z-index
             >

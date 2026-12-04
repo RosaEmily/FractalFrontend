@@ -63,7 +63,7 @@ onMounted(async () => {
   const [{ data: detail }, { data: list }] = await Promise.all([
     safeRequest(() => offerService.edit(offerId), { showAlert: false }),
     safeRequest(
-      () => classSessionService.list({ offer_id: offerId, take: 200 }),
+      () => classSessionService.list({ offer_id: offerId, limit: 200 }),
       { showAlert: false },
     ),
   ]);

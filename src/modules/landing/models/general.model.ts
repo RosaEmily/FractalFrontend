@@ -12,6 +12,7 @@ export interface Banner {
   desktop: string;
   mobile: string;
   image_alt: string;
+  image_alt_mobile?: string | null;
   tag: string | null;
   kicker: string | null;
   title: string | null;

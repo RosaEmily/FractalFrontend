@@ -30,8 +30,10 @@ const imageClass = computed(() => {
   return `${fit} rounded ${size}`;
 });
 
+// `filterKey` es solo del grid: no se reenvía a PrimeVue.
 const col = computed(() => ({
   ...props.col,
+  filterKey: undefined,
   showAddButton: false,
   showFilterOperator: false,
 }));

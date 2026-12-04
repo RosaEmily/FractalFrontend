@@ -7,6 +7,7 @@ import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import ComplaintDetailDialog from "../components/complaint-detail-dialog.vue";
 import complaintService from "../services/complaint.service";
 import { safeRequest } from "@/shared/utils/request";
+import { useToastStore } from "@/shared/stores/useToastStore";
 import {
   COMPLAINT_STATE_LABEL,
   COMPLAINT_STATE_OPTIONS,
@@ -20,6 +21,7 @@ const detailVisible = ref(false);
 const detailLoading = ref(false);
 const detail = ref<Complaint | null>(null);
 const list = ref<{ refresh: () => void } | null>(null);
+const toast = useToastStore();
 
 /** El diálogo se abre de inmediato, con su estado de carga, para que el clic tenga efecto. */
 const openDetail = async (ids: (number | string)[]) => {
@@ -33,13 +35,21 @@ const openDetail = async (ids: (number | string)[]) => {
   const { data } = await safeRequest(() => complaintService.edit(id), { showAlert: false });
   detail.value = data ?? null;
   detailLoading.value = false;
+
+  // Sin detalle no hay nada que mostrar: se cierra y se avisa.
+  if (!data) {
+    detailVisible.value = false;
+    toast.showToastError({ detail: "No se pudo cargar la hoja de reclamación. Inténtalo de nuevo." });
+  }
 };
 
 const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "code",
     header: "Código",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     style: "width: 150px",
     type: "custom",
     render: (row: Complaint) =>
@@ -48,14 +58,26 @@ const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "fullName",
     header: "Consumidor",
-    showFilterMenu: false,
-    type: "custom",
+    // Filtra por número de documento (el nombre se guarda en dos columnas).
+    filterKey: "document_number",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+        type: "custom",
     render: (row: Complaint) =>
       h("div", { class: "min-w-48" }, [
         h("p", { class: "text-adm-base font-semibold text-secondary-900" }, row.fullName),
         h("p", { class: "text-adm-sm text-secondary-500" }, `${row.documentType} ${row.documentNumber}`),
-        h("p", { class: "text-adm-sm text-secondary-500 break-all" }, row.email),
       ]),
+  },
+  {
+    field: "email",
+    header: "Correo",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    type: "custom",
+    render: (row: Complaint) => h("span", { class: "text-adm-sm text-secondary-500 break-all" }, row.email),
   },
   {
     field: "type",

@@ -8,6 +8,13 @@ import type { Transaction } from "../models/transaction.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 
+const STATUS_OPTIONS = [
+  { label: "Pagado", value: "paid" },
+  { label: "Pendiente", value: "pending" },
+  { label: "Fallido", value: "failed" },
+  { label: "Reembolsado", value: "refunded" },
+];
+
 const columns: GridUiColumnProps<Transaction>[] = [
   {
     field: "enrollmentId",
@@ -27,13 +34,26 @@ const columns: GridUiColumnProps<Transaction>[] = [
   {
     field: "paymentMethodName",
     header: "Método",
+    // Relación `paymentMethod` del modelo Transaction.
+    filterKey: "paymentMethod.name",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
   },
   {
-    field: "amountFormat",
+    // La clave del filtro viaja a la API tal cual: debe ser la columna real.
+    field: "amount",
     header: "Monto",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    // Monto mínimo: es lo que se busca al revisar pagos grandes.
+    filter: {
+      value: null,
+      matchMode: FilterMatchMode.GREATER_THAN_OR_EQUAL_TO,
+    },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Monto mínimo, ej. 100" },
+    },
     type: "custom",
     render: (row: Transaction) =>
       h(
@@ -55,12 +75,23 @@ const columns: GridUiColumnProps<Transaction>[] = [
       ),
   },
   {
-    field: "createdAtLabel",
+    field: "created_at",
     header: "Fecha",
     sortable: true,
-    // El `order` viaja literal a MySQL: la columna real es `created_at`.
     sortField: "created_at",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.BETWEEN },
+    filterConfig: {
+      component: "datepicker",
+      datepickerProps: {
+        maxDate: new Date(),
+        selectionMode: "range",
+        dayjsFormatValue: "YYYY-MM-DD HH:mm:ss",
+        dateUtc: true,
+        hourFormat: "12",
+      },
+    },
     type: "custom",
     render: (row: Transaction) =>
       h(
@@ -72,7 +103,18 @@ const columns: GridUiColumnProps<Transaction>[] = [
   {
     field: "status",
     header: "Estado",
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        options: STATUS_OPTIONS,
+        optionLabel: "label",
+        optionValue: "value",
+        placeholder: "Selecciona un estado",
+      },
+    },
     type: "custom",
     render: (row: Transaction) => h(StatusCell, { row }),
   },
