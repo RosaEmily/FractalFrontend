@@ -93,7 +93,7 @@ const totalCards = computed(() => {
           </td>
           <td class="px-3 py-3">
             <!-- Abandono: más bajo es mejor, así que la barra se pinta al revés (100 − %) -->
-            <ReportBar :percent="row.dropout_percent === null ? null : 100 - row.dropout_percent" :threshold="85" empty-label="Sin matrículas" />
+            <ReportBar :percent="row.retained_percent" :threshold="85" empty-label="Sin matrículas" />
           </td>
           <td class="px-3 py-3 text-right font-mono text-adm-sm text-secondary-500">{{ row.in_progress }}</td>
           <td class="px-3 py-3 text-right font-mono text-adm-sm text-secondary-500">{{ row.completed }}</td>

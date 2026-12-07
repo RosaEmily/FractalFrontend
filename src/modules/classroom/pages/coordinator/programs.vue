@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import coordinatorService, {
   SEVERITY_TONE,
@@ -19,17 +19,15 @@ const loading = ref(true);
 
 /**
  * Los avisos que se resuelven sobre un programa: clases sin generar y pesos que
- * no suman 100%. El listado completo de programas vive en el panel
- * administrativo; acá solo se vigila lo que está mal.
+ * no suman 100%. La API ya los filtra con `scope=programs`. El listado completo
+ * de programas vive en el panel administrativo.
  */
-const items = computed(() =>
-  attention.value.filter((a) =>
-    ["offers_without_sessions", "evaluation_weights"].includes(a.key),
-  ),
-);
+const items = attention;
 
 onMounted(async () => {
-  const { data } = await safeRequest(() => coordinatorService.attention());
+  const { data } = await safeRequest(() =>
+    coordinatorService.attention("programs"),
+  );
   attention.value = data ?? [];
   loading.value = false;
 });

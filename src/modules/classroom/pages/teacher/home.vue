@@ -27,14 +27,12 @@ const {
   today,
   activeCourses,
   students,
-  courseOf,
   groupCount,
   upcoming,
   nextSession,
-  nextCourse,
   nextLabel,
   pending,
-  weekSessions,
+  weekCount,
   weekDaysLabel,
   attendancePercent,
   goToNext,
@@ -46,7 +44,7 @@ const {
     <AulaPageHeader
       :eyebrow="`${weekdayLabel(today)} ${formatDate(today, true)}`"
       :title="`Hola, ${user?.first_name ?? ''}`"
-      :sub="`${activeCourses.length} cursos activos en ${groupCount} grupos · ${students} alumnos a tu cargo.`"
+      :sub="`${activeCourses} cursos activos en ${groupCount} grupos · ${students} alumnos a tu cargo.`"
     />
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
@@ -60,7 +58,6 @@ const {
         <NextClassCard
           v-if="nextSession"
           :session="nextSession"
-          :course="nextCourse"
           :label="nextLabel"
           @go="goToNext"
         />
@@ -94,7 +91,7 @@ const {
         />
         <AulaStat
           label="Clases esta semana"
-          :value="weekSessions.length || '—'"
+          :value="weekCount || '—'"
           :delta="weekDaysLabel"
           :icon="mdiCalendarBlankOutline"
           tone="success"
@@ -110,11 +107,7 @@ const {
 
       <!-- Próximas clases -->
       <template v-if="upcoming.length">
-        <UpcomingTable
-          :sessions="upcoming"
-          :today="today"
-          :course-of="courseOf"
-        />
+        <UpcomingTable :sessions="upcoming" />
       </template>
 
       <AulaEmpty

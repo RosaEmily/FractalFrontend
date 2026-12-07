@@ -1,29 +1,15 @@
 import dayjs from "dayjs";
 
 /**
- * Lógica pura de las mejoras de UX del admin (catálogo, matrículas y
- * evaluaciones). Vive acá para poder probarla sin montar componentes.
+ * Helpers de SUGERENCIA de UI del admin (nombre/fecha de la siguiente clase,
+ * reparto parejo de pesos). No deciden nada de negocio: estados, sumas de pesos
+ * y aprobación los calcula el backend y llegan en los recursos.
  */
 
 /** Los pesos de un curso deben sumar esto; la API lo impone. */
 export const TARGET_WEIGHT = 100;
 
-/**
- * Nota mínima para aprobar. Espeja `Classroom::PASSING_SCORE` de la API: es el
- * valor por defecto de `courses.passing_score`; un curso o cohorte puede definir
- * el suyo, y esa nota la resuelve el cierre de acta, no este formulario.
- */
-export const DEFAULT_PASSING_SCORE = 13;
-
 const round2 = (value: number): number => Math.round(value * 100) / 100;
-
-/** Suma de pesos ya asignados, sin arrastrar errores de coma flotante. */
-export const sumWeights = (weights: (number | string | null | undefined)[]) =>
-  round2(weights.reduce<number>((acc, w) => acc + (Number(w) || 0), 0));
-
-/** Lo que falta para llegar a 100; nunca negativo. */
-export const remainingWeight = (assigned: number): number =>
-  Math.max(0, round2(TARGET_WEIGHT - assigned));
 
 /**
  * Reparte `total` en `count` partes iguales con 2 decimales. El resto de los
@@ -72,12 +58,6 @@ export const isDuplicateDate = (
   !!date &&
   existingDates.some((d) => !!d && dayjs(d).format("YYYY-MM-DD") === date);
 
-/** ¿Aprueba con esa nota? Sin nota no se deduce nada. */
-export const isApprovedScore = (
-  score: number | null | undefined,
-  passingScore = DEFAULT_PASSING_SCORE,
-): boolean => score !== null && score !== undefined && score >= passingScore;
-
 /** Hoy en `YYYY-MM-DD`, el formato de los pickers de fecha del admin. */
 export const todayIso = (): string => dayjs().format("YYYY-MM-DD");
 
@@ -95,51 +75,4 @@ export const formatMoney = (
     maximumFractionDigits: decimals,
   });
   return symbol ? `${symbol} ${number}` : number;
-};
-
-export type OfferPhase =
-  "upcoming" | "open" | "closed" | "running" | "finished";
-
-export const OFFER_PHASE_LABEL: Record<OfferPhase, string> = {
-  upcoming: "Próxima",
-  open: "Matrícula abierta",
-  closed: "Matrícula cerrada",
-  running: "En curso",
-  finished: "Finalizada",
-};
-
-const day = (value?: string | null) => (value ? dayjs(value) : null);
-
-/**
- * Estado calculado de un programa a partir de sus fechas.
- *
- * Clases terminadas → finalizada; clases en marcha → en curso; antes de
- * empezar, depende de la ventana de matrícula (abierta / cerrada / próxima).
- */
-export const offerPhase = (
-  offer: {
-    enrollmentStartDate?: string | null;
-    enrollmentEndDate?: string | null;
-    courseStarts?: (string | null | undefined)[];
-    courseEnds?: (string | null | undefined)[];
-  },
-  today: dayjs.Dayjs = dayjs(),
-): OfferPhase => {
-  const starts = (offer.courseStarts ?? []).map(day).filter((d) => !!d);
-  const ends = (offer.courseEnds ?? []).map(day).filter((d) => !!d);
-  const firstStart = starts.length
-    ? starts.reduce((a, b) => (b!.isBefore(a!) ? b : a))
-    : null;
-  const lastEnd = ends.length
-    ? ends.reduce((a, b) => (b!.isAfter(a!) ? b : a))
-    : null;
-
-  if (lastEnd && today.isAfter(lastEnd, "day")) return "finished";
-  if (firstStart && !today.isBefore(firstStart, "day")) return "running";
-
-  const enrollStart = day(offer.enrollmentStartDate);
-  const enrollEnd = day(offer.enrollmentEndDate);
-  if (enrollStart && today.isBefore(enrollStart, "day")) return "upcoming";
-  if (enrollEnd && today.isAfter(enrollEnd, "day")) return "closed";
-  return "open";
 };

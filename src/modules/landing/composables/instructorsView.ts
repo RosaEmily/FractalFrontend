@@ -26,7 +26,9 @@ export function useInstructorsView() {
   const stats = ref<{ teachers: number | string; specialties: number | string; avgYears: number | string }>({ teachers: '—', specialties: '—', avgYears: '—' })
   const SPECIALTY_FILTERS = ref<string[]>(['Todos'])
   const totalRecords = ref(0)
-  const totalPages = computed(() => Math.max(1, Math.ceil(totalRecords.value / PAGE_SIZE)))
+  const pageCount = ref(1)
+  // El total de páginas lo calcula el backend (`meta.pageCount`).
+  const totalPages = computed(() => Math.max(1, pageCount.value))
   const paginated = computed(() => teachers.value)
   let searchTimer: ReturnType<typeof setTimeout> | undefined
   let requestVersion = 0
@@ -43,11 +45,13 @@ export function useInstructorsView() {
     if (status && data) {
       teachers.value = data.teachers
       totalRecords.value = data.meta?.total ?? data.teachers.length
+      pageCount.value = data.meta?.pageCount ?? 1
       if (data.stats) stats.value = { ...data.stats, avgYears: data.stats.avgYears ?? '—' }
       SPECIALTY_FILTERS.value = ['Todos', ...(data.specialties ?? [])]
     } else {
       teachers.value = []
       totalRecords.value = 0
+      pageCount.value = 1
     }
     loading.value = false
   }

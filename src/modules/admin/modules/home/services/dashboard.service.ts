@@ -1,6 +1,6 @@
 import dashboardRepository from "../repositories/dashboard.repository";
 import type {
-  AttentionItem,
+  AttentionSummary,
   ClassToday,
   Quota,
   Stats,
@@ -13,9 +13,9 @@ class DashboardService {
     return resp.data;
   }
 
-  async attention(): Promise<AttentionItem[]> {
+  async attention(): Promise<AttentionSummary | null> {
     const resp = await dashboardRepository.attention();
-    return resp.data ?? [];
+    return resp.data;
   }
 
   async classesToday(date?: string): Promise<ClassToday[]> {

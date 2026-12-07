@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { useFileDownload } from "@/shared/composables/useFileDownload";
@@ -15,7 +15,7 @@ import {
 import studentService from "../../services/student.service";
 import type {
   StudentCertificate,
-  StudentCourse,
+  StudentCertificates,
 } from "../../models/classroom.model";
 import type { StudentTestimonial } from "../../models/testimonial.model";
 import {
@@ -43,14 +43,10 @@ const downloadAll = () =>
   download("classroom/me/certificates/zip", "mis-certificados.zip");
 
 const certificates = ref<StudentCertificate[]>([]);
-const courses = ref<StudentCourse[]>([]);
+/** Promedio, aprobados y cola de emisión: los calcula la API. */
+const summary = ref<StudentCertificates["summary"] | null>(null);
 
-/**
- * Testimonio propio por `enrollment_course_id`. Se resuelve uno por
- * certificado al cargar la pantalla (mismo patrón que `student2.jsx`, que
- * hoy lo simula con `localStorage['aula_testimonios']`), acá contra el
- * endpoint real.
- */
+/** Testimonio propio por `enrollment_course_id`, resuelto al cargar la pantalla. */
 const testimonials = ref<Record<number, StudentTestimonial | null>>({});
 const testimonialOffer = ref<{
   enrollmentCourseId: number;
@@ -92,33 +88,11 @@ function onTestimonialSaved(testimonial: StudentTestimonial) {
 }
 const loading = ref(true);
 
-const approved = computed(
-  () => courses.value.filter((c) => c.finalGrade?.approved).length,
-);
-
-/** Aprobado pero sin certificado emitido: está en cola de emisión. */
-const pending = computed(() =>
-  courses.value.filter((c) => c.finalGrade?.approved && !c.certificate),
-);
-
-/** Promedio de los cursos cerrados. Null si ninguno tiene nota final. */
-const average = computed(() => {
-  const scores = courses.value
-    .map((c) => c.finalGrade?.score)
-    .filter((s): s is number => s !== null && s !== undefined);
-
-  if (!scores.length) return null;
-  return scores.reduce((a, b) => a + b, 0) / scores.length;
-});
-
 onMounted(async () => {
-  const [certs, list] = await Promise.all([
-    safeRequest(() => studentService.certificates()),
-    safeRequest(() => studentService.courses()),
-  ]);
+  const { data } = await safeRequest(() => studentService.certificates());
 
-  certificates.value = certs.data ?? [];
-  courses.value = list.data ?? [];
+  certificates.value = data?.items ?? [];
+  summary.value = data?.summary ?? null;
   loading.value = false;
 
   await loadTestimonials(certificates.value);
@@ -145,21 +119,21 @@ onMounted(async () => {
         />
         <AulaStat
           label="Cursos aprobados"
-          :value="approved || '—'"
+          :value="summary?.approved || '—'"
           :icon="mdiCheckCircleOutline"
           tone="success"
         />
         <AulaStat
           label="Promedio general"
-          :value="formatScore(average)"
-          :delta="average === null ? 'Sin cursos cerrados' : 'de tus notas finales'"
+          :value="formatScore(summary?.average)"
+          :delta="summary?.average == null ? 'Sin cursos cerrados' : 'de tus notas finales'"
           tone="info"
         />
       </div>
 
-      <AulaNotice v-if="pending.length" tone="info" class="mb-5">
-        {{ pending.length }}
-        {{ pending.length === 1 ? "curso aprobado está" : "cursos aprobados están" }}
+      <AulaNotice v-if="summary?.pendingCertificates" tone="info" class="mb-5">
+        {{ summary.pendingCertificates }}
+        {{ summary.pendingCertificates === 1 ? "curso aprobado está" : "cursos aprobados están" }}
         en cola de emisión. El certificado aparece acá cuando coordinación lo
         emite.
       </AulaNotice>
@@ -273,7 +247,7 @@ onMounted(async () => {
       </template>
 
       <!-- Aprobados sin emitir: se listan aparte para que no parezcan perdidos -->
-      <template v-if="pending.length">
+      <template v-if="summary?.pending.length">
         <h2
           class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight mt-6 mb-3"
         >
@@ -281,19 +255,22 @@ onMounted(async () => {
         </h2>
         <AulaCard pad="sm">
           <button
-            v-for="course in pending"
-            :key="course.id"
+            v-for="course in summary?.pending"
+            :key="course.enrollmentCourseId"
             type="button"
             class="adm-row w-full flex items-center justify-between gap-4 px-2 py-2.5 border-b border-line-soft last:border-0 text-left cursor-pointer"
             @click="
-              router.push({ name: 'classroom-course', params: { id: course.id } })
+              router.push({
+                name: 'classroom-course',
+                params: { id: course.enrollmentCourseId },
+              })
             "
           >
             <div class="min-w-0">
               <p class="text-secondary-900 truncate">{{ course.courseName }}</p>
               <p class="text-adm-sm text-secondary-500 truncate mt-0.5">
                 {{ course.offerName }} · nota
-                {{ formatScore(course.finalGrade?.score) }}
+                {{ formatScore(course.finalScore) }}
               </p>
             </div>
             <AulaPill tone="warning" size="sm">
@@ -305,7 +282,7 @@ onMounted(async () => {
       </template>
 
       <AulaEmpty
-        v-if="!certificates.length && !pending.length"
+        v-if="!certificates.length && !summary?.pending.length"
         title="Aún no tienes certificados"
         sub="Cuando apruebes un curso y el docente cierre el acta, tu certificado aparecerá acá con su código verificable."
       />

@@ -38,7 +38,7 @@ const retry = () =>
  * resuelta o por URL directa. Mostrar «Reintentar — S/ 0.00» sería peor que no
  * mostrar el importe.
  */
-const amount = computed(() => cart.totals?.total ?? cart.localTotal);
+const amount = computed(() => cart.totals?.total ?? 0);
 const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
 </script>
 

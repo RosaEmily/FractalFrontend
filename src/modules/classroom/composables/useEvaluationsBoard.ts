@@ -10,7 +10,8 @@ import { useRoute } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
-import type { EvaluationsDTO, TeacherCourseDTO } from "../dto/teacher.dto";
+import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
+import type { EvaluationsDTO } from "../dto/teacher.dto";
 import { DEFAULT_MAX_SCORE } from "./evaluations-board/constants";
 import { useEvaluationRows } from "./evaluations-board/useEvaluationRows";
 import { usePassingScore } from "./evaluations-board/usePassingScore";
@@ -24,7 +25,7 @@ export function useEvaluationsBoard() {
   const route = useRoute();
   const toastStore = useToastStore();
 
-  const courses = ref<TeacherCourseDTO[]>([]);
+  const { courses, groups, loadCourses } = useTeacherCourseGroups();
   const data = ref<EvaluationsDTO | null>(null);
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
@@ -170,11 +171,10 @@ export function useEvaluationsBoard() {
   });
 
   onMounted(async () => {
-    const [{ data: list }, { data: typeList }] = await Promise.all([
-      safeRequest(() => teacherService.courses()),
+    const [, { data: typeList }] = await Promise.all([
+      loadCourses(),
       safeRequest(() => teacherService.evaluationTypes(), { showAlert: false }),
     ]);
-    courses.value = list ?? [];
     types.value = typeList ?? [];
 
     const fromQuery = Number(route.query.course);
@@ -189,6 +189,7 @@ export function useEvaluationsBoard() {
 
   return {
     courses,
+    groups,
     selectedCourse,
     loading,
     loadingTable,

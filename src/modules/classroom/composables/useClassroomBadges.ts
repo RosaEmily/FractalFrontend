@@ -31,36 +31,13 @@ export function useClassroomBadges() {
     }
 
     if (activeRole.value === "TEACHER") {
-      /*
-       * Notas por registrar: celdas vacías en los cursos en marcha. Solo se
-       * consultan esos — un curso cerrado ya no tiene nada que cargar.
-       */
-      const { data: courses } = await safeRequest(
-        () => teacherService.courses(),
+      // Notas por registrar en los cursos en marcha: la API ya las suma.
+      const { data } = await safeRequest(
+        () => teacherService.coursesOverview(),
         { showAlert: false },
       );
 
-      const active = (courses ?? []).filter((c) => c.state === "in_progress");
-      const books = await Promise.all(
-        active.map((c) =>
-          safeRequest(() => teacherService.gradebook(c.id), {
-            showAlert: false,
-          }),
-        ),
-      );
-
-      badges.value = {
-        grading: books.reduce(
-          (total, { data }) =>
-            total +
-            (data?.students ?? []).reduce(
-              (sum, student) =>
-                sum + student.scores.filter((x) => x.score === null).length,
-              0,
-            ),
-          0,
-        ),
-      };
+      badges.value = { grading: data?.summary.pending_scores ?? 0 };
     }
   };
 

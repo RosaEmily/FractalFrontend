@@ -16,7 +16,9 @@ import { useTeacherSessions } from "../../composables/useTeacherSessions";
 
 const {
   courses,
+  groups,
   sessions,
+  summary,
   roster,
   selectedCourse,
   selectedSession,
@@ -63,14 +65,15 @@ const {
       -->
       <AulaCourseSelect
         v-model="selectedCourse"
-        :courses="courses"
-        :filter="(c) => c.sessions_total > 0"
+        :groups="groups"
+        :filter="(c) => c.has_sessions"
         disabled-hint="Aún sin datos cargados"
       />
 
       <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-[20rem_1fr]">
         <SessionList
           :sessions="sessions"
+          :summary="summary"
           :selected-session="selectedSession"
           @select="selectedSession = $event"
         />
@@ -87,7 +90,6 @@ const {
             v-if="currentCourse"
             :key="currentCourse.id"
             :course="currentCourse"
-            :sessions="sessions"
             :session="currentSession"
             @saved="onMeetLinkSaved"
           />
@@ -115,7 +117,6 @@ const {
             :selected="selected"
             :marks="marks"
             :saving="saving"
-            :start-time="currentSession?.start_time"
             @toggle-all="toggleAll"
             @toggle-one="toggleOne"
             @mark="markOne"

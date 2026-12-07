@@ -36,6 +36,7 @@ export function useManageSessions() {
   const {
     rows,
     schedules,
+    suggested,
     nextKey,
     resetKeys,
     missingDatesFor,
@@ -51,6 +52,7 @@ export function useManageSessions() {
     rows,
     schedules,
     missingDatesFor,
+    suggested,
   );
 
   /** Rellena el programa entero. */
@@ -75,14 +77,20 @@ export function useManageSessions() {
   const load = async (prefill = false) => {
     loading.value = true;
 
-    const [{ data: detail }, { data: list }] = await Promise.all([
+    const [{ data: detail }, { data: list }, { data: plan }] = await Promise.all([
       safeRequest(() => offerService.edit(offerId), { showAlert: false }),
       safeRequest(
         () => classSessionService.list({ offer_id: offerId, limit: 200 }),
         { showAlert: false },
       ),
+      safeRequest(() => offerService.suggestedSessions(offerId), {
+        showAlert: false,
+      }),
     ]);
 
+    suggested.value = Object.fromEntries(
+      (plan ?? []).map((item) => [item.scheduleId, item]),
+    );
     offer.value = (detail as Offer | null) ?? null;
     schedules.value = collectSchedules(offer.value?.courseItems ?? []);
 

@@ -10,7 +10,7 @@ import {
   mdiCalendarBlankOutline,
 } from "@mdi/js";
 import studentService from "../../services/student.service";
-import type { Session, StudentCourse } from "../../models/classroom.model";
+import type { StudentSessionDetail } from "../../models/classroom.model";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import {
   AulaCard,
@@ -32,18 +32,13 @@ const route = useRoute();
 const router = useRouter();
 const toastStore = useToastStore();
 
-const session = ref<Session | null>(null);
-const course = ref<StudentCourse | null>(null);
+/** La clase, su curso y las vecinas del curso: todo lo resuelve la API. */
+const detail = ref<StudentSessionDetail | null>(null);
 const loading = ref(true);
 
-/** Clases del mismo curso alrededor de esta, para saltar entre ellas. */
-const around = computed(() => {
-  if (!course.value || !session.value) return [];
-  const list = course.value.sessions;
-  const index = list.findIndex((s) => s.id === session.value?.id);
-  if (index === -1) return [];
-  return list.slice(Math.max(0, index - 2), index + 3);
-});
+const session = computed(() => detail.value?.session ?? null);
+const course = computed(() => detail.value?.course ?? null);
+const around = computed(() => detail.value?.neighbors ?? []);
 
 const copyLink = async () => {
   if (!session.value?.meetLink) return;
@@ -61,25 +56,11 @@ const goBack = () => {
 };
 
 onMounted(async () => {
-  /*
-   * No hay endpoint de sesión suelta: se busca en la agenda del alumno, que ya
-   * está acotada a lo suyo. Con el `enrollment_course_id` de esa sesión se pide
-   * el curso, que trae el resto de clases para la navegación.
-   */
-  const { data: agenda } = await safeRequest(() => studentService.agenda());
-  const found =
-    (agenda ?? []).find((s) => String(s.id) === String(props.sessionId)) ?? null;
-
-  session.value = found;
-
-  if (found?.enrollmentCourseId) {
-    const { data } = await safeRequest(
-      () => studentService.course(found.enrollmentCourseId as number),
-      { showAlert: false },
-    );
-    course.value = data;
-  }
-
+  const { data } = await safeRequest(
+    () => studentService.session(props.sessionId),
+    { showAlert: false },
+  );
+  detail.value = data;
   loading.value = false;
 });
 </script>

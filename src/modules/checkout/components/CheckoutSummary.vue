@@ -29,9 +29,14 @@ const cart = useCartStore();
 
     <div class="flex items-baseline justify-between gap-4 border-t border-line pt-4">
       <span class="text-base font-bold text-secondary-500">Total a pagar</span>
-      <span class="font-display text-[1.875rem] font-extrabold tracking-[-0.02em] text-secondary-900">
-        {{ formatMoney(cart.totals?.total ?? cart.localTotal) }}
+      <span
+        v-if="cart.totals"
+        class="font-display text-[1.875rem] font-extrabold tracking-[-0.02em] text-secondary-900"
+      >
+        {{ formatMoney(cart.totals.total) }}
       </span>
+      <!-- El importe solo lo da el servidor: sin él, esqueleto en vez de una cifra local. -->
+      <span v-else class="h-9 w-32 animate-pulse rounded-adm-sm bg-surface-cream" aria-label="Calculando total" />
     </div>
 
     <p

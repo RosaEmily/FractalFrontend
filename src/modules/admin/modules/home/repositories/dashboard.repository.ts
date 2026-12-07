@@ -1,19 +1,19 @@
 import apiFractal from "@/shared/helpers/axios/api-fractal";
 import type { ApiResponse } from "@/shared/interface/api-response";
 import type {
-  AttentionItemDTO,
+  AttentionSummaryDTO,
   ClassTodayDTO,
   QuotaDTO,
   StatsDTO,
 } from "../dto/dashboard.dto";
 import {
-  attentionAdapter,
+  attentionSummaryAdapter,
   classTodayAdapter,
   quotaAdapter,
   statsAdapter,
 } from "../adapters/dashboard.adapter";
 import type {
-  AttentionItem,
+  AttentionSummary,
   ClassToday,
   Quota,
   Stats,
@@ -33,11 +33,16 @@ class DashboardRepository {
     return { ...resp, data: resp.data ? statsAdapter.one(resp.data) : null };
   }
 
-  async attention(): Promise<ApiResponse<AttentionItem[]>> {
-    const resp = await apiFractal.get<AttentionItemDTO[]>(
+  async attention(): Promise<ApiResponse<AttentionSummary | null>> {
+    // `meta=1`: la API devuelve además el total y los críticos ya contados.
+    const resp = await apiFractal.get<AttentionSummaryDTO>(
       `${this.route}/attention`,
+      { params: { meta: 1 } },
     );
-    return { ...resp, data: attentionAdapter.many(resp.data ?? []) };
+    return {
+      ...resp,
+      data: resp.data ? attentionSummaryAdapter.one(resp.data) : null,
+    };
   }
 
   async classesToday(date?: string): Promise<ApiResponse<ClassToday[]>> {

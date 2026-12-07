@@ -12,12 +12,9 @@ const props = defineProps<{
 type Row = ExecutiveReportDTO["total"];
 const cell = (row: Row, currency: string | null) => row.cells[currency ?? ""]!;
 
-/** % cobrado sobre lo facturado de una moneda; null si no hay facturación. */
-const collectionRate = (currency: string | null) => {
-  const total = props.report.total.cells[currency ?? ""];
-  if (!total || total.billed <= 0) return null;
-  return Math.min(100, Math.round((total.collected / total.billed) * 100));
-};
+/** % cobrado de una moneda, ya calculado por la API; null si no hay facturación. */
+const collectionRate = (currency: string | null) =>
+  props.report.total.cells[currency ?? ""]?.collection_percent ?? null;
 
 const COLUMNS = [
   { key: "enrollments", label: "Matrículas" },

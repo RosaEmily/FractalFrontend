@@ -47,6 +47,10 @@ export interface RevenueSummaryDTO extends CurrencyDTO {
   enrollments: number;
   average: number;
   pending_percent: number;
+  /** % cobrado sobre lo facturado; null si no hay facturación. */
+  collection_percent: number | null;
+  /** La API ordena por matrículas; la primera es la principal. */
+  is_main: boolean;
   previous_paid: number;
   /** null cuando el periodo anterior no tuvo cobros con qué comparar. */
   change_percent: number | null;
@@ -118,6 +122,10 @@ export interface OccupancyRowDTO {
   closes_at: string | null;
   state: "ok" | "below_min" | "over_max";
   percent: number;
+  /** Ocupación real sobre el máximo (puede pasar de 100). */
+  occupancy_percent: number;
+  /** Posición de la marca del mínimo en la barra. */
+  min_percent: number;
   free: number;
 }
 

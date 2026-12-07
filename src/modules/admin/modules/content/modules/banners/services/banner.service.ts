@@ -1,6 +1,6 @@
 import { BaseService } from "@/modules/admin/services/base.service";
 import BannerRepository from "../repositories/banner.repository";
-import type { BannerRepositoryTypes } from "../models/banner.model";
+import type { BannerMeta, BannerRepositoryTypes } from "../models/banner.model";
 
 class BannerService extends BaseService<
   typeof BannerRepository,
@@ -8,6 +8,10 @@ class BannerService extends BaseService<
 > {
   constructor() {
     super(BannerRepository);
+  }
+
+  metaPreview(offerId: number | string): Promise<BannerMeta | null> {
+    return BannerRepository.metaPreview(offerId);
   }
 
   async reorder(ids: (number | string)[]): Promise<void> {

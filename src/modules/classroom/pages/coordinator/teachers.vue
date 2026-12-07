@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import coordinatorService from "../../services/coordinator.service";
-import type { ClassTodayDTO } from "../../dto/coordinator.dto";
+import type { TeacherLoadDTO } from "../../dto/coordinator.dto";
 import {
   AulaCard,
   AulaEmpty,
@@ -10,35 +10,15 @@ import {
   AulaPageHeader,
   AulaSkeleton,
 } from "../../components/ui";
-import { formatTimeRange, joinMeta } from "../../utils/format";
+import { formatPercent, joinMeta } from "../../utils/format";
 
-const classes = ref<ClassTodayDTO[]>([]);
+/** La carga viene agrupada y ordenada por la API (`dashboard/teachers-load`). */
+const load = ref<TeacherLoadDTO[]>([]);
 const loading = ref(true);
 
-const teacherName = (item: ClassTodayDTO) =>
-  [item.teacher_first_name, item.teacher_last_name].filter(Boolean).join(" ") ||
-  "Sin docente asignado";
-
-/**
- * Carga docente del día, derivada de las clases: cuántas dicta cada uno y en
- * qué cursos. El directorio completo de docentes vive en el panel.
- */
-const load = computed(() => {
-  const map = new Map<string, { name: string; sessions: ClassTodayDTO[] }>();
-
-  classes.value.forEach((item) => {
-    const name = teacherName(item);
-    const entry = map.get(name) ?? { name, sessions: [] };
-    entry.sessions.push(item);
-    map.set(name, entry);
-  });
-
-  return [...map.values()].sort((a, b) => b.sessions.length - a.sessions.length);
-});
-
 onMounted(async () => {
-  const { data } = await safeRequest(() => coordinatorService.classesToday());
-  classes.value = data ?? [];
+  const { data } = await safeRequest(() => coordinatorService.teachersLoad());
+  load.value = data ?? [];
   loading.value = false;
 });
 </script>
@@ -57,7 +37,7 @@ onMounted(async () => {
       <AulaCard v-if="load.length" pad="sm">
         <div
           v-for="entry in load"
-          :key="entry.name"
+          :key="entry.teacher_id"
           class="px-2 py-3 border-b border-line-soft last:border-0"
         >
           <div class="flex items-center justify-between gap-3">
@@ -65,19 +45,25 @@ onMounted(async () => {
               {{ entry.name }}
             </p>
             <span class="font-mono text-adm-xs text-secondary-400 uppercase">
-              {{ entry.sessions.length }}
-              {{ entry.sessions.length === 1 ? "clase" : "clases" }}
+              {{ entry.courses_count }}
+              {{ entry.courses_count === 1 ? "curso" : "cursos" }} ·
+              {{ entry.students }}
+              {{ entry.students === 1 ? "alumno" : "alumnos" }} ·
+              {{ entry.sessions_week }}
+              {{ entry.sessions_week === 1 ? "clase" : "clases" }} esta semana
+              · asistencia {{ formatPercent(entry.attendance_percent) }}
             </span>
           </div>
           <p
-            v-for="session in entry.sessions"
-            :key="session.id"
+            v-for="course in entry.courses"
+            :key="course.offer_course_id"
             class="text-adm-sm text-secondary-500 mt-1"
           >
             {{
               joinMeta(
-                session.course_name,
-                formatTimeRange(session.start_time, session.end_time),
+                course.course,
+                course.offer,
+                `${course.students} ${course.students === 1 ? "alumno" : "alumnos"}`,
               )
             }}
           </p>
@@ -87,7 +73,7 @@ onMounted(async () => {
       <AulaEmpty
         v-else
         title="Sin docentes con carga asignada"
-        sub="Ningún docente tiene clases programadas para el día de hoy."
+        sub="Ningún docente tiene cursos vigentes asignados."
       />
 
       <AulaNotice tone="info" class="mt-4">

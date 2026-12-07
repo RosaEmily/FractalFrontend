@@ -1,18 +1,31 @@
 import type {
+  AgendaDTO,
+  EnrollmentDTO,
   EvaluationDTO,
+  LatestGradeDTO,
+  LearningPathDTO,
   MaterialDTO,
   ScheduleDTO,
   SessionDTO,
   StudentCertificateDTO,
+  StudentCertificatesDTO,
   StudentCourseDTO,
+  StudentCoursesDTO,
+  StudentSessionDetailDTO,
 } from "../dto/classroom.dto";
 import type {
+  EnrollmentDetail,
   Evaluation,
+  LearningPath,
   Material,
   Schedule,
   Session,
+  StudentAgenda,
   StudentCertificate,
+  StudentCertificates,
   StudentCourse,
+  StudentCoursesOverview,
+  StudentSessionDetail,
 } from "../models/classroom.model";
 import {
   ATTENDANCE_LABEL,
@@ -22,9 +35,6 @@ import {
   WEEKDAY_LABEL,
 } from "../constants/labels";
 import { formatBytes } from "../utils/format";
-
-/** Nota aprobatoria institucional. Solo se usa si la BD no trae ninguna. */
-const DEFAULT_PASSING_SCORE = 13;
 
 /** MySQL serializa los decimales como string; el resto del front espera number. */
 const toNumber = (value: string | number | null | undefined): number | null => {
@@ -66,29 +76,20 @@ export const sessionAdapter = (dto: SessionDTO): Session => ({
   offerName: dto.offer_name,
 });
 
-/**
- * La aprobación se compara contra la nota mínima del curso, que puede diferir
- * por cohorte: por eso el adapter la recibe en vez de asumir un 13.
- */
-const evaluationAdapter = (
-  dto: EvaluationDTO,
-  passingScore: number,
-): Evaluation => {
-  const score = toNumber(dto.score);
-
-  return {
-    id: dto.id,
-    name: dto.name,
-    weight: toNumber(dto.weight) ?? 0,
-    maxScore: toNumber(dto.max_score) ?? 20,
-    typeName: dto.evaluation_type_name,
-    score,
-    feedback: dto.feedback,
-    evaluatedAt: dto.evaluated_at,
-    contribution: toNumber(dto.contribution),
-    passed: score === null ? null : score >= passingScore,
-  };
-};
+/** `passed` y la nota mínima los resuelve la API: acá solo se normalizan tipos. */
+const evaluationAdapter = (dto: EvaluationDTO | LatestGradeDTO): Evaluation => ({
+  id: dto.id,
+  name: dto.name,
+  weight: toNumber(dto.weight) ?? 0,
+  maxScore: toNumber(dto.max_score) ?? 20,
+  typeName: dto.evaluation_type_name,
+  score: toNumber(dto.score),
+  feedback: dto.feedback,
+  evaluatedAt: dto.evaluated_at,
+  contribution: toNumber(dto.contribution),
+  passed: dto.passed,
+  courseName: "course_name" in dto ? dto.course_name : null,
+});
 
 export const materialAdapter = (dto: MaterialDTO): Material => ({
   id: dto.id,
@@ -114,16 +115,6 @@ const scheduleText = (schedules: Schedule[]): string =>
 
 export const studentCourseAdapter = {
   one: (dto: StudentCourseDTO): StudentCourse => {
-    /*
-     * Precedencia de la nota mínima: la cohorte pisa al curso, y el curso al
-     * default institucional. Es la misma regla que aplica el backend al cerrar
-     * el acta — acá se replica solo para pintar el color de cada nota.
-     */
-    const passingScore =
-      toNumber(dto.offer_passing_score) ??
-      toNumber(dto.course_passing_score) ??
-      DEFAULT_PASSING_SCORE;
-
     const schedules = (dto.schedules ?? []).map(scheduleAdapter);
 
     return {
@@ -165,8 +156,9 @@ export const studentCourseAdapter = {
       accumulated: toNumber(dto.accumulated) ?? 0,
       equivalentScore: toNumber(dto.equivalent_score),
       weightsOk: dto.weights_ok,
-      passingScore,
+      passingScore: dto.passing_score,
 
+      attendanceMarked: dto.attendance_marked,
       attendancePercent: dto.attendance_percent,
       attendancePresent: dto.attendance_present,
       attendanceLate: dto.attendance_late,
@@ -192,9 +184,7 @@ export const studentCourseAdapter = {
       nextSession: dto.next_session ? sessionAdapter(dto.next_session) : null,
 
       sessions: (dto.sessions ?? []).map(sessionAdapter),
-      evaluations: (dto.evaluations ?? []).map((e) =>
-        evaluationAdapter(e, passingScore),
-      ),
+      evaluations: (dto.evaluations ?? []).map(evaluationAdapter),
       materials: (dto.materials ?? []).map(materialAdapter),
     };
   },
@@ -218,3 +208,107 @@ export const studentCertificateAdapter = {
   many: (dtos: StudentCertificateDTO[]): StudentCertificate[] =>
     dtos.map(studentCertificateAdapter.one),
 };
+
+export const studentCoursesAdapter = (
+  dto: StudentCoursesDTO,
+): StudentCoursesOverview => ({
+  items: studentCourseAdapter.many(dto.items ?? []),
+  counts: dto.counts,
+  summary: {
+    attendance: dto.summary.attendance,
+    average: dto.summary.average,
+    inProgress: dto.summary.in_progress,
+    certificates: dto.summary.certificates,
+    approved: dto.summary.approved,
+    pendingCertificates: dto.summary.pending_certificates,
+    nextSession: dto.summary.next_session
+      ? sessionAdapter(dto.summary.next_session)
+      : null,
+    currentGrade: dto.summary.current_grade
+      ? {
+          courseName: dto.summary.current_grade.course_name,
+          equivalentScore: toNumber(dto.summary.current_grade.equivalent_score),
+          evaluatedWeight: dto.summary.current_grade.evaluated_weight,
+        }
+      : null,
+    latestGrades: dto.summary.latest_grades.map(evaluationAdapter),
+  },
+});
+
+export const learningPathAdapter = (dto: LearningPathDTO): LearningPath => ({
+  offerId: dto.offer_id,
+  offerName: dto.offer_name,
+  offerPrefix: dto.offer_prefix,
+  offerType: dto.offer_type,
+  courses: studentCourseAdapter.many(dto.courses),
+  total: dto.total,
+  done: dto.done,
+  percent: dto.percent,
+  completed: dto.completed,
+  current: dto.current
+    ? { id: dto.current.id, courseName: dto.current.course_name }
+    : null,
+  average: dto.average,
+  certificates: dto.certificates,
+});
+
+export const enrollmentAdapter = (dto: EnrollmentDTO): EnrollmentDetail => ({
+  enrollmentId: dto.enrollment_id,
+  items: studentCourseAdapter.many(dto.items),
+  summary: {
+    courses: dto.summary.courses,
+    completed: dto.summary.completed,
+    offers: dto.summary.offers.map((o) => ({
+      offerId: o.offer_id,
+      name: o.name,
+      prefix: o.prefix,
+      count: o.count,
+    })),
+  },
+});
+
+export const agendaAdapter = (dto: AgendaDTO): StudentAgenda => ({
+  items: dto.items.map(sessionAdapter),
+  byDay: Object.fromEntries(
+    Object.entries(dto.by_day ?? {}).map(([day, list]) => [
+      day,
+      list.map(sessionAdapter),
+    ]),
+  ),
+  upcomingByMonth: (dto.upcoming_by_month ?? []).map((group) => ({
+    month: group.month,
+    sessions: group.sessions.map(sessionAdapter),
+  })),
+});
+
+export const sessionDetailAdapter = (
+  dto: StudentSessionDetailDTO,
+): StudentSessionDetail => ({
+  session: sessionAdapter(dto.session),
+  course: dto.course
+    ? {
+        id: dto.course.id,
+        courseName: dto.course.course_name,
+        teacherName: dto.course.teacher_name,
+      }
+    : null,
+  neighbors: dto.neighbors.map(sessionAdapter),
+});
+
+export const studentCertificatesAdapter = (
+  dto: StudentCertificatesDTO,
+): StudentCertificates => ({
+  items: studentCertificateAdapter.many(dto.items ?? []),
+  summary: {
+    average: dto.summary.average,
+    approved: dto.summary.approved,
+    pendingCertificates: dto.summary.pending_certificates,
+    pending: dto.summary.pending.map((p) => ({
+      enrollmentCourseId: p.enrollment_course_id,
+      courseName: p.course_name,
+      offerName: p.offer_name,
+      offerPrefix: p.offer_prefix,
+      finalScore: toNumber(p.final_score),
+    })),
+  },
+});

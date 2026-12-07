@@ -38,10 +38,8 @@ const quotas = ref<QuotaDTO[]>([]);
 const classes = ref<ClassTodayDTO[]>([]);
 const loading = ref(true);
 
-/** Alumnos activos: la suma de matriculados en las cohortes abiertas. */
-const activeStudents = computed(() =>
-  quotas.value.reduce((total, q) => total + q.enrolled, 0),
-);
+/** Alumnos activos: ya contados por la API. */
+const activeStudents = computed(() => stats.value?.active_students ?? 0);
 
 const teacherName = (item: ClassTodayDTO) =>
   [item.teacher_first_name, item.teacher_last_name].filter(Boolean).join(" ") ||

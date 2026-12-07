@@ -51,6 +51,13 @@ export interface OfferDTO {
   price_raw: string | null;
   currency_id: number | null;
   courses: OfferCourseDTO[];
+  /** Cupo agotado; `max_students = 0` (sin límite) nunca lo está. */
+  is_sold_out: boolean;
+  /** Vacantes restantes; null si no hay tope. */
+  available_slots: number | null;
+  /** Estado calculado por el servidor (America/Lima). */
+  status: "open" | "upcoming" | "ongoing" | "ended";
+  status_label: string;
 }
 
 export type OfferListDTO = DataPaginationMeta<OfferDTO>;

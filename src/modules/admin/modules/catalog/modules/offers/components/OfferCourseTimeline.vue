@@ -25,14 +25,20 @@ import type { OfferCourseItem, OfferSchedule } from "../models/offer.model";
 import type { Teacher } from "../../teachers/models/teacher.model";
 import {
   copyScheduleToNextDay,
-  courseWarnings,
   dayLabel,
   newScheduleFor,
 } from "../utils/offer-form";
 
 const model = defineModel<OfferCourseItem[]>({ default: () => [] });
 
-defineProps<{ teachers: Teacher[] }>();
+withDefaults(
+  defineProps<{
+    teachers: Teacher[];
+    /** Avisos por curso (misma posición), calculados por la API. */
+    warnings?: string[][];
+  }>(),
+  { warnings: () => [] },
+);
 const emit = defineEmits<{ recalc: [] }>();
 
 /** Fuera del template: vue-tsc pierde el alcance del v-for con `//` en un atributo. */
@@ -128,7 +134,7 @@ const copyLinkToAll = (source: OfferCourseItem) => {
 
       <div
         class="overflow-hidden rounded-adm-md border-[1.5px] bg-surface-paper"
-        :class="courseWarnings(item, model[index - 1]).length ? 'border-amber-DEFAULT' : 'border-line'"
+        :class="warnings[index]?.length ? 'border-amber-DEFAULT' : 'border-line'"
       >
         <!-- Encabezado: curso como texto, fechas calculadas, prerrequisito. -->
         <div class="flex flex-col gap-0.5 border-b border-line bg-admin-bg px-4 py-3">
@@ -171,11 +177,11 @@ const copyLinkToAll = (source: OfferCourseItem) => {
 
         <!-- Avisos de esta tarjeta. -->
         <div
-          v-if="courseWarnings(item, model[index - 1]).length"
+          v-if="warnings[index]?.length"
           class="flex flex-col gap-1 border-b border-line bg-amber-soft px-4 py-2.5"
         >
           <p
-            v-for="(warning, wIndex) in courseWarnings(item, model[index - 1])"
+            v-for="(warning, wIndex) in warnings[index] ?? []"
             :key="wIndex"
             class="flex items-start gap-2 text-adm-sm text-secondary-900"
           >

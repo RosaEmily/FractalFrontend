@@ -24,6 +24,7 @@ const userStore = useUserStore();
 
 const stats = ref<Stats | null>(null);
 const attention = ref<AttentionItem[]>([]);
+const criticalCount = ref<number>(0);
 const classes = ref<ClassToday[]>([]);
 const quotas = ref<Quota[]>([]);
 const loading = ref<boolean>(true);
@@ -44,7 +45,8 @@ onMounted(async () => {
   ]);
 
   stats.value = statsResp.data;
-  attention.value = attentionResp.data ?? [];
+  attention.value = attentionResp.data?.items ?? [];
+  criticalCount.value = attentionResp.data?.criticalCount ?? 0;
   classes.value = classesResp.data ?? [];
   quotas.value = quotasResp.data ?? [];
   loading.value = false;
@@ -54,14 +56,10 @@ onMounted(async () => {
 const firstName = computed(() => userStore.firstName.trim().split(" ")[0]);
 
 /**
- * Cobrado del mes. `transactions.currency` es un varchar libre y pueden convivir
- * varias monedas: nunca se suman. La que más cobros tuvo va grande y las demás debajo,
- * cada una con su símbolo.
+ * Cobrado del mes. Pueden convivir varias monedas y nunca se suman: la API las
+ * entrega ordenadas (la principal primero, `isMain`), cada una con su símbolo.
  */
-const revenueRows = computed(() =>
-  // Por cantidad de cobros: el monto no es comparable entre monedas.
-  [...(stats.value?.revenue ?? [])].sort((a, b) => b.count - a.count),
-);
+const revenueRows = computed(() => stats.value?.revenue ?? []);
 
 // El texto del monto lo arma la API con el símbolo de `currencies`.
 const revenueValue = computed(() => revenueRows.value[0]?.formatted ?? "—");
@@ -199,7 +197,11 @@ const summary = computed(() => {
       />
     </section>
 
-    <AttentionPanel :items="attention" :loading="loading" />
+    <AttentionPanel
+      :items="attention"
+      :critical-count="criticalCount"
+      :loading="loading"
+    />
 
     <section class="grid grid-cols-1 gap-3.5 xl:grid-cols-[1.35fr_1fr]">
       <ClassesToday :items="classes" :loading="loading" />

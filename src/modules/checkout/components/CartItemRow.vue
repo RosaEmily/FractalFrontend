@@ -3,10 +3,10 @@ import { ref } from "vue";
 import LandingImage from "@/modules/landing/components/ui/LandingImage.vue";
 import LandingBadge from "@/modules/landing/components/ui/LandingBadge.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
-import type { CartItem, CartProblem } from "../models/checkout.model";
+import type { CartLine, CartProblem } from "../models/checkout.model";
 import { formatMoney } from "../utils/money";
 
-const props = defineProps<{ item: CartItem; problem?: CartProblem | null }>();
+const props = defineProps<{ item: CartLine; problem?: CartProblem | null }>();
 const emit = defineEmits<{ remove: [offerId: number] }>();
 
 /*

@@ -1,9 +1,9 @@
 import apiFractal from "@/shared/helpers/axios/api-fractal";
 import { BaseRepository } from "@/modules/admin/repositories/base.repository";
 import type { ApiResponse } from "@/shared/interface/api-response";
-import type { BannerRepositoryTypes, Banner } from "../models/banner.model";
-import type { BannerDTO, BannerBodyDTO } from "../dto/banner.dto";
-import { bannerAdapter } from "../adapters/banner.adapter";
+import type { BannerRepositoryTypes, Banner, BannerMeta } from "../models/banner.model";
+import type { BannerDTO, BannerBodyDTO, BannerMetaDTO } from "../dto/banner.dto";
+import { bannerAdapter, metaAdapter } from "../adapters/banner.adapter";
 
 /** Dos imágenes (desktop y mobile), así que create/update van multipart. */
 class BannerRepository extends BaseRepository<BannerRepositoryTypes> {
@@ -43,6 +43,15 @@ class BannerRepository extends BaseRepository<BannerRepositoryTypes> {
 
   private get multipartConfig() {
     return { headers: { "Content-Type": "multipart/form-data" } };
+  }
+
+  /** `meta` que el backend calcularía para esa oferta (vista previa antes de guardar). */
+  async metaPreview(offerId: number | string): Promise<BannerMeta | null> {
+    const response = await apiFractal.get<BannerMetaDTO | null>(
+      `${this.route}/meta-preview`,
+      { params: { offer_id: offerId } },
+    );
+    return metaAdapter(response.data ?? null);
   }
 
   /** Guarda el orden de aparición: el primer id queda en la posición 1. */

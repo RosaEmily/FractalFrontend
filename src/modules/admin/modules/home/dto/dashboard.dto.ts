@@ -10,6 +10,10 @@ export interface RevenueDTO {
   count: number;
   /** Monto ya formateado por la API ("S/ 4,300.00"). */
   formatted: string;
+  /** La API ordena las monedas por cobros; la primera es la principal. */
+  is_main: boolean;
+  /** Variación vs. el mes previo ya calculada; null sin base de comparación. */
+  percent: number | null;
 }
 
 export interface RevenueDeltaDTO {
@@ -20,6 +24,8 @@ export interface RevenueDeltaDTO {
 }
 
 export interface StatsDTO {
+  /** Alumnos distintos con matrícula pagada y vigente. */
+  active_students: number;
   revenue: {
     current: RevenueDTO[];
     previous: RevenueDTO[];
@@ -28,6 +34,8 @@ export interface StatsDTO {
   enrollments: {
     current: number;
     previous: number;
+    /** Diferencia absoluta contra el mes previo, ya calculada. */
+    delta: number;
   };
   offers: {
     active: number;
@@ -49,6 +57,13 @@ export interface AttentionItemDTO {
   title: string;
   detail: string;
   count: number;
+}
+
+/** Respuesta de `dashboard/attention?meta=1`. */
+export interface AttentionSummaryDTO {
+  items: AttentionItemDTO[];
+  total: number;
+  critical_count: number;
 }
 
 export type ClassSessionStateDTO = "done" | "in_progress" | "upcoming";
@@ -78,4 +93,8 @@ export interface QuotaDTO {
   max: number;
   closes_at: string | null;
   state: QuotaStateDTO;
+  /** % de ocupación sobre el máximo (tope 100), ya calculado. */
+  percent: number;
+  /** Posición de la marca del mínimo dentro de la barra, ya calculada. */
+  min_percent: number;
 }

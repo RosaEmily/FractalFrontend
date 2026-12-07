@@ -5,32 +5,29 @@
  * resumen fijo a la derecha. El admin decide lo mínimo y el formulario deduce
  * el resto:
  * - el ORIGEN (curso o línea) precarga nombre, precio, moneda, imagen y cursos;
- * - el INICIO DE CLASES es el ancla: de él salen las fechas de cada curso en
- *   cascada (en secuencia si es línea), la matrícula, la cohorte y el prefijo;
+ * - el INICIO DE CLASES es el ancla: la API calcula de él las fechas de cada
+ *   curso en cascada (en secuencia si es línea), la matrícula y el resumen
+ *   (`useOfferPlan`); el front solo pinta; cohorte y prefijo son texto;
  * - todo lo deducido lleva CALCULADO y, si se edita a mano, EDITADO con
  *   "volver a calcular".
  *
  * El body a la API es el mismo de siempre (`toCourseItems`): duraciones y
- * demás son datos de pantalla.
+ * demás son datos de pantalla. Las reglas de negocio (solapes, pasado,
+ * matrícula) las valida la API y sus 422 se muestran en el resumen.
  */
-import { CLASS_START_PAST } from "../utils/offer-form-schema";
 import type { OfferFormFields } from "../utils/offer-form-schema";
 import { computed, onMounted, ref } from "vue";
 
 import { useOfferLookups } from "./useOfferLookups";
+import { useOfferPlan } from "./useOfferPlan";
 import offerService, { toCourseItems } from "../services/offer.service";
+import { buildCohortCourse, programName, suggestPrefix } from "../utils/offer-form";
 import {
-  addDays,
-  buildCohortCourse,
-  cascadeCourseDates,
-  firstClassMoment,
-  lastClassDay,
-  programName,
-  suggestPrefix,
-  validateCourseItems,
-  weeksSpan,
-  withTime,
-} from "../utils/offer-form";
+  classStartProblemOf,
+  courseProblemsOf,
+  serverErrorsOf,
+  type ServerErrors,
+} from "../utils/server-problems";
 
 import type { OfferCourseItem } from "../models/offer.model";
 
@@ -73,12 +70,15 @@ export function useOfferCreateForm() {
   const enrollmentDaysBefore = ref(21);
   const enrollmentDaysOpen = ref(false);
 
-  const enrollmentOpen = computed(() =>
-    classStart.value ? addDays(classStart.value, -(enrollmentDaysBefore.value || 0)) : null,
-  );
-  const enrollmentClose = computed(() =>
-    classStart.value ? addDays(classStart.value, -1) : null,
-  );
+  const { plan, recalc: recalcPlan } = useOfferPlan({
+    items: courseItems,
+    classStart,
+    sequential: isLearningPath,
+    daysBefore: enrollmentDaysBefore,
+  });
+
+  const enrollmentOpen = computed(() => plan.value?.enrollment?.start ?? null);
+  const enrollmentClose = computed(() => plan.value?.enrollment?.end ?? null);
 
   /*
    * Nombre y prefijo se precargan; si el admin los escribe a mano, se respetan
@@ -88,8 +88,8 @@ export function useOfferCreateForm() {
   const prefixEdited = ref(false);
   const advancedOpen = ref(false);
 
-  /** Avisos visibles solo tras intentar crear, para no gritar de entrada. */
-  const submitted = ref(false);
+  /** Errores 422 del último intento de crear. */
+  const serverErrors = ref<ServerErrors>({});
 
   const initialValues = {
     name: null,
@@ -109,11 +109,13 @@ export function useOfferCreateForm() {
    * el origen, el inicio, los días de matrícula, la duración y los horarios de
    * cada curso, y los "volver a calcular".
    */
-  const recalc = (fields: Fields) => {
-    cascadeCourseDates(courseItems.value, classStart.value, isLearningPath.value);
+  const recalc = async (fields: Fields) => {
+    serverErrors.value = {};
+    const result = await recalcPlan();
+    if (!result && courseItems.value.length) return;
 
-    fields.enrollment_start_date!.value = withTime(enrollmentOpen.value, "00:00:00");
-    fields.enrollment_end_date!.value = withTime(enrollmentClose.value, "23:59:59");
+    fields.enrollment_start_date!.value = result?.enrollment?.startDate ?? null;
+    fields.enrollment_end_date!.value = result?.enrollment?.endDate ?? null;
 
     if (!nameEdited.value && originName.value) {
       fields.name!.value = programName(originName.value, classStart.value);
@@ -137,7 +139,8 @@ export function useOfferCreateForm() {
     courseItems.value = [];
     nameEdited.value = false;
     prefixEdited.value = false;
-    submitted.value = false;
+    serverErrors.value = {};
+    plan.value = null;
   };
 
   /** El origen precarga nombre, precio, moneda, imagen y los cursos en su orden. */
@@ -187,57 +190,24 @@ export function useOfferCreateForm() {
     recalc(fields);
   };
 
-  /* ─── Validación y resumen ──────────────────────────────────────────────── */
+  /* ─── Validación (la hace la API) y resumen ─────────────────────────────── */
 
-  const courseProblems = computed<string[]>(() =>
-    submitted.value
-      ? validateCourseItems(courseItems.value, enrollmentOpen.value, {
-          sequential: isLearningPath.value,
-          enrollmentEnd: enrollmentClose.value,
-        })
-      : [],
-  );
+  const courseProblems = computed<string[]>(() => courseProblemsOf(serverErrors.value));
+  const classStartError = computed(() => classStartProblemOf(serverErrors.value));
 
-  /*
-   * La primera clase (día del horario + su hora) tiene que ser posterior a este
-   * momento: con el inicio hoy a las 19:00 y ya pasadas las 19:00, el programa
-   * nacería con una clase dictada que nadie dictó.
-   */
-  const classStartInPast = () => {
-    const first = firstClassMoment(courseItems.value);
-    return !!first && first.getTime() <= Date.now();
-  };
-  const classStartError = computed(() =>
-    classStart.value && classStartInPast() ? CLASS_START_PAST : null,
-  );
-  const today = new Date(new Date().setHours(0, 0, 0, 0));
-
-  const programWeeks = computed(() => weeksSpan(classStart.value, lastClassDay(courseItems.value)));
-
-  const onSubmit = (body: Record<string, unknown>) => {
-    submitted.value = true;
-    if (classStartInPast()) {
-      return Promise.reject(new Error(CLASS_START_PAST));
+  const onSubmit = async (body: Record<string, unknown>) => {
+    serverErrors.value = {};
+    try {
+      return await offerService.create({
+        ...body,
+        // El archivo propio manda; si no hay, viaja la URL heredada del origen.
+        image_url: image.value ?? originImage.value,
+        courses: toCourseItems(courseItems.value),
+      } as never);
+    } catch (error) {
+      serverErrors.value = serverErrorsOf(error);
+      throw error;
     }
-    const problems = validateCourseItems(
-      courseItems.value,
-      body.enrollment_start_date as string | null,
-      {
-        sequential: isLearningPath.value,
-        enrollmentEnd: body.enrollment_end_date as string | null,
-      },
-    );
-
-    if (problems.length) {
-      return Promise.reject(new Error(problems[0]));
-    }
-
-    return offerService.create({
-      ...body,
-      // El archivo propio manda; si no hay, viaja la URL heredada del origen.
-      image_url: image.value ?? originImage.value,
-      courses: toCourseItems(courseItems.value),
-    } as never);
   };
 
   onMounted(() => load({ withCourses: true, allPaths: false }));
@@ -264,9 +234,8 @@ export function useOfferCreateForm() {
     initialValues,
     courseProblems,
     classStartError,
-    today,
     currencySymbol,
-    programWeeks,
+    plan,
     onSubmit,
     onTypeChange,
     onOriginPick,

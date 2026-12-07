@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { mdiArrowRight, mdiCheckCircleOutline, mdiLockOutline } from "@mdi/js";
-import studentService, { groupByOffer } from "../../services/student.service";
-import type { LearningPathGroup } from "../../services/student.service";
+import studentService from "../../services/student.service";
+import type { LearningPath } from "../../models/classroom.model";
 import {
   AulaCard,
   AulaEmpty,
@@ -17,26 +17,17 @@ import {
 
 const router = useRouter();
 
-const groups = ref<LearningPathGroup[]>([]);
+/** Solo líneas de carrera, con avance ya calculado y las abiertas primero. */
+const paths = ref<LearningPath[]>([]);
 const loading = ref(true);
 
-/**
- * Solo las líneas de carrera: un curso suelto es una oferta de tipo `course` y
- * se ve en "Cursos", no acá. Las que siguen abiertas van primero.
- */
-const paths = computed(() =>
-  groups.value
-    .filter((g) => g.offerType === "learning_path")
-    .sort((a, b) => Number(a.completed) - Number(b.completed)),
-);
-
 onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.courses());
-  groups.value = groupByOffer(data ?? []);
+  const { data } = await safeRequest(() => studentService.learningPaths());
+  paths.value = data ?? [];
   loading.value = false;
 });
 
-const open = (group: LearningPathGroup) => {
+const open = (group: LearningPath) => {
   router.push({
     name: "classroom-path",
     params: { offerId: group.offerId },

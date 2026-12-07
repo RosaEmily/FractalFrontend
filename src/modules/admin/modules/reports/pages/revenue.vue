@@ -32,11 +32,7 @@ const summary = computed(() => data.value?.summary ?? []);
  * `currencies`; aquí solo se elige cuál va grande (la de más matrículas) y se
  * listan las demás debajo.
  */
-const ranked = computed(() =>
-  // Se ordena por actividad (matrículas), no por monto: comparar 8,000 pesos
-  // con 845 dólares no dice cuál moneda pesa más.
-  [...summary.value].sort((a, b) => b.enrollments - a.enrollments),
-);
+const ranked = computed(() => summary.value);
 const main = computed(() => ranked.value[0]);
 const others = computed(() => ranked.value.slice(1));
 

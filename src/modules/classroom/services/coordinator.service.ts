@@ -7,6 +7,7 @@ import type {
   ClassTodayDTO,
   QuotaDTO,
   StatsDTO,
+  TeacherLoadDTO,
 } from "../dto/coordinator.dto";
 import type { NotificationDTO, NotificationsDTO } from "../dto/classroom.dto";
 
@@ -23,9 +24,19 @@ class CoordinatorService {
     return response.data;
   }
 
-  async attention(): Promise<AttentionItemDTO[]> {
+  /** `scope` (cohorts | programs | reports) limita los avisos a los de esa pantalla. */
+  async attention(scope?: string): Promise<AttentionItemDTO[]> {
     const response = await apiFractal.get<AttentionItemDTO[]>(
       "dashboard/attention",
+      { params: scope ? { scope } : undefined },
+    );
+    return response.data ?? [];
+  }
+
+  /** Carga por docente: cursos, alumnos, clases de la semana y asistencia. */
+  async teachersLoad(): Promise<TeacherLoadDTO[]> {
+    const response = await apiFractal.get<TeacherLoadDTO[]>(
+      "dashboard/teachers-load",
     );
     return response.data ?? [];
   }
@@ -39,9 +50,10 @@ class CoordinatorService {
    * Avisos de coordinación. Viven en `dashboard` por el mismo motivo que el
    * resto de su panel: COORDINATOR no tiene endpoints propios en Classroom.
    */
-  async notifications(): Promise<NotificationsDTO | null> {
+  async notifications(onlyUnread = false): Promise<NotificationsDTO | null> {
     const response = await apiFractal.get<NotificationsDTO>(
       "dashboard/notifications",
+      { params: onlyUnread ? { unread: 1 } : undefined },
     );
     return response.data;
   }

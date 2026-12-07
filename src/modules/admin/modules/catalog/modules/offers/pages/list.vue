@@ -6,13 +6,11 @@ import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import offerService from "../services/offer.service";
 import courseService from "@/modules/admin/modules/catalog/modules/courses/services/course.service";
 import learningPathService from "@/modules/admin/modules/catalog/modules/learning-paths/services/learning-path.service";
-import type { Offer } from "../models/offer.model";
+import type { Offer, OfferPhase } from "../models/offer.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { mdiCalendarClockOutline, mdiCalendarEditOutline } from "@mdi/js";
 import { OFFER_TYPE_OPTIONS } from "../constants/offer.constant";
-import { OFFER_PHASE_LABEL, offerPhase } from "@/shared/utils/catalog-ux";
-import type { OfferPhase } from "@/shared/utils/catalog-ux";
 
 /** Tono de la píldora del estado calculado. */
 const PHASE_TONE: Record<
@@ -25,15 +23,6 @@ const PHASE_TONE: Record<
   closed: "neutral",
   finished: "neutral",
 };
-
-/** El estado se calcula con las fechas de hoy; no existe como columna en la API. */
-const phaseOf = (row: Offer): OfferPhase =>
-  offerPhase({
-    enrollmentStartDate: row.enrollmentStartDate,
-    enrollmentEndDate: row.enrollmentEndDate,
-    courseStarts: row.courseItems.map((c) => c.startDate),
-    courseEnds: row.courseItems.map((c) => c.endDate),
-  });
 
 const columns: GridUiColumnProps<Offer>[] = [
   {
@@ -142,8 +131,8 @@ const columns: GridUiColumnProps<Offer>[] = [
   },
   {
     /*
-     * Solo informativo: es un cálculo de fechas, no una columna, así que la API
-     * no puede filtrarlo ni ordenarlo.
+     * Solo informativo: la API la calcula con las fechas (`phase`), no es una
+     * columna, así que no se puede filtrar ni ordenar.
      */
     // Columna virtual: no existe en el modelo.
     field: "phase" as never,
@@ -152,8 +141,8 @@ const columns: GridUiColumnProps<Offer>[] = [
     type: "custom",
     render: (row: Offer) =>
       h(StatusPill, {
-        label: OFFER_PHASE_LABEL[phaseOf(row)],
-        tone: PHASE_TONE[phaseOf(row)],
+        label: row.phaseLabel,
+        tone: PHASE_TONE[row.phase],
       }),
   },
   {

@@ -1,41 +1,17 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
-import type {
-  TeacherCourseDTO,
-  TeacherSessionDTO,
-} from "../../dto/teacher.dto";
+import type { TeacherSessionDTO } from "../../dto/teacher.dto";
 import { AulaCard, AulaPill } from "../ui";
-import { formatDate, toDay, weekdayLabel } from "../../utils/format";
+import { formatDate, weekdayLabel } from "../../utils/format";
+import { sessionListState } from "../../utils/teacher-labels";
 
-const props = defineProps<{
-  sessions: TeacherSessionDTO[];
-  today: string;
-  courseOf: (offerCourseId: number | null) => TeacherCourseDTO | null;
-}>();
+defineProps<{ sessions: TeacherSessionDTO[] }>();
 
 const router = useRouter();
 
 /** Columnas de "Próximas clases", tal cual el diseño (`teacher.jsx:73`). */
 const UPCOMING_COLUMNS = "92px minmax(190px,1fr) 155px 115px 85px";
 
-/**
- * Estado de la clase en la tabla de próximas.
- *
- * ⚠️ "Hoy" va en ROJO y es su propio estado, no un adorno sobre "Pendiente":
- * es la única fila sobre la que el docente tiene que actuar hoy mismo.
- */
-type PillTone =
-  "neutral" | "accent" | "success" | "warning" | "danger" | "info";
-
-const sessionState = (
-  session: TeacherSessionDTO,
-): { label: string; tone: PillTone } => {
-  if (session.status === 1) return { label: "Dictada", tone: "success" };
-  if (toDay(session.session_date) === props.today)
-    return { label: "Hoy", tone: "danger" };
-
-  return { label: "Pendiente", tone: "neutral" };
-};
 </script>
 
 <template>
@@ -107,18 +83,18 @@ const sessionState = (
             <span
               class="block truncate font-mono text-adm-xs text-secondary-400"
             >
-              {{ courseOf(session.offer_course_id)?.offer_prefix ?? "" }}
+              {{ session.offer_prefix ?? "" }}
             </span>
           </span>
 
           <span>
-            <AulaPill :tone="sessionState(session).tone" size="sm">
-              {{ sessionState(session).label }}
+            <AulaPill :tone="sessionListState(session).tone" size="sm">
+              {{ sessionListState(session).label }}
             </AulaPill>
           </span>
 
           <span class="font-mono text-adm-sm text-secondary-500">
-            {{ courseOf(session.offer_course_id)?.students_count ?? "—" }}
+            {{ session.students_count ?? "—" }}
           </span>
         </button>
       </div>

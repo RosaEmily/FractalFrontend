@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { z } from "zod";
 import { ref } from "vue";
-import { FilterMatchMode } from "@primevue/core";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
@@ -19,11 +18,7 @@ import {
 import courseEvaluationService from "../services/course-evaluation.service";
 import evaluationTypeService from "../../evaluation-types/services/evaluation-type.service";
 import type { CourseEvaluationBodyDTO } from "../dto/course-evaluation.dto";
-import {
-  TARGET_WEIGHT,
-  remainingWeight,
-  sumWeights,
-} from "@/shared/utils/catalog-ux";
+import type { WeightsSummaryDTO } from "../dto/course-evaluation.dto";
 
 const initialValues = ref<CourseEvaluationBodyDTO>({
   offer_course_id: null,
@@ -41,49 +36,45 @@ const MODE_OPTIONS = [
 
 const mode = ref<string>("individual");
 
-/** Peso ya asignado a las evaluaciones existentes del curso elegido. */
-const assigned = ref<number | null>(null);
+/** Reparto del curso elegido; lo calcula el backend, acá solo se muestra. */
+const summary = ref<WeightsSummaryDTO | null>(null);
+let courseId: number | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const loadSummary = async (weight: number | null) => {
+  if (!courseId) return null;
+  try {
+    summary.value = await courseEvaluationService.weightsSummary(
+      courseId,
+      weight,
+    );
+  } catch {
+    summary.value = null;
+  }
+  return summary.value;
+};
 
 /*
- * Al elegir el curso se trae lo ya repartido y se propone el restante como
+ * Al elegir el curso se pide lo ya repartido y se propone el restante como
  * peso, solo si todavía no se escribió uno.
  */
 const onCourseChange = async (
   offerCourseId: number | null,
   weight: { value: number | null },
 ) => {
-  assigned.value = null;
-  if (!offerCourseId) return;
-
-  try {
-    const existing = await courseEvaluationService.all({
-      filters: {
-        offer_course_id: {
-          value: offerCourseId,
-          matchMode: FilterMatchMode.EQUALS,
-        },
-      },
-    });
-    assigned.value = sumWeights(existing.map((item) => item.weight));
-  } catch {
-    return;
-  }
-
-  if (weight.value === null) weight.value = remainingWeight(assigned.value);
+  summary.value = null;
+  courseId = offerCourseId;
+  const result = await loadSummary(weight.value);
+  if (result && weight.value === null) weight.value = result.remaining;
 };
 
-/** Resumen del curso y aviso (no bloquea) si el peso pasaría de 100. */
-const weightInfo = (weight: number | null): string[] => {
-  if (assigned.value === null) return [];
-  const info = [
-    `Asignado ${assigned.value}% · restante ${remainingWeight(assigned.value)}%`,
-  ];
-  const total = sumWeights([assigned.value, weight]);
-  if (total > TARGET_WEIGHT) {
-    info.push(`Con este peso la suma del curso sería ${total}% (pasa de 100).`);
-  }
-  return info;
+/** Con cada peso escrito, el backend recalcula la suma proyectada. */
+const onWeightChange = (weight: number | null) => {
+  clearTimeout(timer);
+  timer = setTimeout(() => loadSummary(weight), 300);
 };
+
+const weightInfo = (): string[] => summary.value?.messages ?? [];
 
 const formSchema = z.object({
   offer_course_id: z.number({ message: "Selecciona el curso del programa" }),
@@ -152,7 +143,8 @@ const formSchema = z.object({
           label="Peso (%)"
           required
           hint-label="La suma de los pesos del curso debe dar 100."
-          :messages-info="weightInfo(fields.weight.value)"
+          :messages-info="weightInfo()"
+          @update:model-value="onWeightChange"
           :min="WEIGHT_LIMIT.min"
           :max="WEIGHT_LIMIT.max"
           :min-fraction-digits="0"

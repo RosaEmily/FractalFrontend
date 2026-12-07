@@ -3,10 +3,13 @@ import { useRoute } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
+import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
 import type {
+  CourseMeetLinkDTO,
   RosterDTO,
-  TeacherCourseDTO,
+  SessionMeetLinkDTO,
   TeacherSessionDTO,
+  TeacherSessionsSummaryDTO,
 } from "../dto/teacher.dto";
 import {
   formatDate,
@@ -19,8 +22,10 @@ export function useTeacherSessions() {
   const route = useRoute();
   const toastStore = useToastStore();
 
-  const courses = ref<TeacherCourseDTO[]>([]);
+  const { courses, groups, loadCourses } = useTeacherCourseGroups();
   const sessions = ref<TeacherSessionDTO[]>([]);
+  /** Total y dictadas de la lista: las calcula la API. */
+  const summary = ref<TeacherSessionsSummaryDTO | null>(null);
   const roster = ref<RosterDTO | null>(null);
 
   const selectedCourse = ref<number | null>(null);
@@ -126,21 +131,25 @@ export function useTeacherSessions() {
   );
 
   /*
-   * Aplica lo guardado desde la RESPUESTA, sin recargar: el enlace del curso pasa
-   * a sus clases pendientes (igual que en la API); el de una clase, solo a ella.
+   * Aplica lo guardado desde la RESPUESTA del PATCH, sin recargar ni recalcular:
+   * el del curso trae las sesiones ya refrescadas; el de una clase, esa sesión.
    */
-  const onMeetLinkSaved = (
-    scope: "course" | "session",
-    link: string | null,
-  ) => {
-    if (scope === "course") {
-      if (currentCourse.value) currentCourse.value.meet_link = link;
-      sessions.value
-        .filter((s) => s.status === 0)
-        .forEach((s) => (s.meet_link = link));
-    } else if (currentSession.value) {
-      currentSession.value.meet_link = link;
+  const onMeetLinkSaved = (data: CourseMeetLinkDTO | SessionMeetLinkDTO) => {
+    if ("sessions" in data) {
+      if (currentCourse.value) {
+        currentCourse.value.meet_link = data.meet_link;
+        currentCourse.value.meet_link_scope = data.meet_link_scope;
+      }
+      sessions.value = data.sessions;
+      return;
     }
+
+    const refreshed = data.session;
+    if (!refreshed) return;
+
+    sessions.value = sessions.value.map((s) =>
+      s.id === refreshed.id ? refreshed : s,
+    );
   };
 
   /**
@@ -171,24 +180,15 @@ export function useTeacherSessions() {
   /** Una clase cerrada no se re-marca desde acá: la corrige coordinación. */
   const editable = computed(() => currentSession.value?.status === 0);
 
-  /**
-   * Alumnos con asistencia ya registrada.
-   *
-   * ⚠️ Sale del ROSTER (lo guardado), no de `marks` (lo pulsado en esta visita):
-   * con el guardado automático son lo mismo al marcar, pero al entrar de nuevo a
-   * una clase a medio pasar `marks` está vacío y el aviso diría "0 de 10
-   * marcados" sobre una lista que ya tiene marcas.
-   */
-  const markedCount = computed(
-    () =>
-      (roster.value?.students ?? []).filter((s) => s.attended !== null).length,
-  );
+  /** Alumnos con asistencia ya registrada: lo cuenta la API sobre lo guardado. */
+  const markedCount = computed(() => roster.value?.marked_count ?? 0);
 
   const loadSessions = async (offerCourseId: number) => {
     const { data } = await safeRequest(() =>
       teacherService.sessions(offerCourseId),
     );
-    sessions.value = data ?? [];
+    sessions.value = data?.items ?? [];
+    summary.value = data?.summary ?? null;
     // Se abre en la primera clase sin dictar, que es la que toca marcar.
     selectedSession.value =
       sessions.value.find((s) => s.status === 0)?.id ??
@@ -239,15 +239,14 @@ export function useTeacherSessions() {
   });
 
   onMounted(async () => {
-    const { data } = await safeRequest(() => teacherService.courses());
-    courses.value = (data ?? []).filter((c) => c.sessions_total > 0);
+    await loadCourses();
 
     // El curso puede venir preseleccionado desde "Mis cursos".
     const fromQuery = Number(route.query.course);
     selectedCourse.value =
       courses.value.find((c) => c.id === fromQuery)?.id ??
-      courses.value.find((c) => c.state === "in_progress")?.id ??
-      courses.value[0]?.id ??
+      courses.value.find((c) => c.state === "in_progress" && c.has_sessions)?.id ??
+      courses.value.find((c) => c.has_sessions)?.id ??
       null;
 
     loading.value = false;
@@ -255,7 +254,9 @@ export function useTeacherSessions() {
 
   return {
     courses,
+    groups,
     sessions,
+    summary,
     roster,
     selectedCourse,
     selectedSession,

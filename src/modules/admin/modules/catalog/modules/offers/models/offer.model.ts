@@ -34,13 +34,18 @@ export interface OfferCourseItem {
   schedules: OfferSchedule[];
   /*
    * Campos SOLO del formulario de alta (no viajan a la API): con la duración
-   * de cada curso se calculan sus fechas en cascada desde el inicio de clases.
-   * `datesEdited` marca que el admin tocó las fechas a mano y ya no se recalculan.
+   * de cada curso la API calcula sus fechas en cascada desde el inicio de clases.
    */
   durationValue?: number | null;
   durationUnit?: CourseDurationUnit;
-  datesEdited?: boolean;
 }
+
+export type OfferPhase =
+  | "upcoming"
+  | "open"
+  | "closed"
+  | "running"
+  | "finished";
 
 export interface Offer {
   id: number;
@@ -67,6 +72,9 @@ export interface Offer {
   created_at: Date;
   updated_at: Date;
   courseItems: OfferCourseItem[];
+  /** Fase calculada por el backend (no existe como columna). */
+  phase: OfferPhase;
+  phaseLabel: string;
 }
 
 export interface OfferRepositoryTypes {

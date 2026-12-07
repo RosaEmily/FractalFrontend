@@ -8,9 +8,12 @@ export interface Revenue {
   formatted: string;
   /** Variación vs. el mes previo; null si no hay base de comparación. */
   percent: number | null;
+  /** Moneda principal (la API ya ordena por cobros). */
+  isMain: boolean;
 }
 
 export interface Stats {
+  activeStudents: number;
   revenue: Revenue[];
   enrollments: {
     current: number;
@@ -37,6 +40,12 @@ export interface AttentionItem {
   title: string;
   detail: string;
   count: number;
+}
+
+export interface AttentionSummary {
+  items: AttentionItem[];
+  total: number;
+  criticalCount: number;
 }
 
 export type ClassSessionState = "done" | "in_progress" | "upcoming";

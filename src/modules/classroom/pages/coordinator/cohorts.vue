@@ -17,15 +17,6 @@ import { formatDate } from "../../utils/format";
 const quotas = ref<QuotaDTO[]>([]);
 const loading = ref(true);
 
-/** Ocupación sobre el cupo máximo. Se capa al 100% para que la barra no desborde. */
-const occupancy = (quota: QuotaDTO) =>
-  quota.max
-    ? Math.min(
-        100,
-        Math.round((quota.enrolled / quota.max) * 100),
-      )
-    : 0;
-
 /** Rojo sobre el cupo, ámbar bajo el mínimo, verde en rango. */
 const barClass = (quota: QuotaDTO) =>
   quota.state === "over_max"
@@ -92,7 +83,7 @@ onMounted(async () => {
           <div
             class="h-full rounded-pill transition-[width] duration-300"
             :class="barClass(quota)"
-            :style="{ width: `${occupancy(quota)}%` }"
+            :style="{ width: `${quota.percent}%` }"
           />
         </div>
 

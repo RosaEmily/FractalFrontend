@@ -1,26 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../../services/student.service";
-import type { StudentCourse } from "../../models/classroom.model";
+import type { CourseStatusFilter } from "../../repositories/student.repository";
+import type { StudentCoursesOverview } from "../../models/classroom.model";
 import { AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
 import CourseCard from "../../components/course-card.vue";
 
-const courses = ref<StudentCourse[]>([]);
+const overview = ref<StudentCoursesOverview | null>(null);
 const loading = ref(true);
 const tab = ref<"active" | "closed" | "all">("active");
 
-const active = computed(() =>
-  courses.value.filter((c) => c.progressStatus !== "completed"),
-);
-const closed = computed(() =>
-  courses.value.filter((c) => c.progressStatus === "completed"),
-);
-
 /** El conteo en la pestaña evita entrar a una lista vacía para descubrirlo. */
 const tabs = computed(() => [
-  { key: "active", label: `Activos (${active.value.length})` },
-  { key: "closed", label: `Cerrados (${closed.value.length})` },
+  { key: "active", label: `Activos (${overview.value?.counts.active ?? 0})` },
+  { key: "closed", label: `Cerrados (${overview.value?.counts.closed ?? 0})` },
   { key: "all", label: "Todos" },
 ]);
 
@@ -40,20 +34,17 @@ const emptyState = computed(() =>
       },
 );
 
-/** La API ya devuelve la lista ordenada por la clase más próxima. */
-const visible = computed(() =>
-  tab.value === "all"
-    ? courses.value
-    : tab.value === "closed"
-      ? closed.value
-      : active.value,
-);
+/** El filtro y el orden (clase más próxima) los resuelve la API. */
+const visible = computed(() => overview.value?.items ?? []);
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.courses());
-  courses.value = data ?? [];
+const load = async (status: CourseStatusFilter) => {
+  const { data } = await safeRequest(() => studentService.overview(status));
+  overview.value = data;
   loading.value = false;
-});
+};
+
+onMounted(() => load(tab.value));
+watch(tab, (status) => load(status));
 </script>
 
 <template>

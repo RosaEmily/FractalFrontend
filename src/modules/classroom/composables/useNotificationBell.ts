@@ -41,7 +41,8 @@ export function useNotificationBell(
 
   useClickOutsideMulti([bellRef, panelRef], () => (open.value = false));
 
-  const unread = computed(() => items.value.filter((n) => !n.read).length);
+  /** Conteo de sin leer: lo entrega la API, no se cuenta sobre la lista. */
+  const unread = ref(0);
 
   /** El servicio del rol activo. */
   const fetchNotifications = () => {
@@ -57,6 +58,7 @@ export function useNotificationBell(
       showAlert: false,
     });
     items.value = data?.items ?? [];
+    unread.value = data?.unread ?? 0;
     loading.value = false;
   };
 

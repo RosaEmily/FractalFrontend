@@ -9,7 +9,6 @@ import { dayLabel } from "../../utils/offer-form";
 defineProps<{
   classStart: string | null;
   classStartError: string | null;
-  today: Date;
   enrollmentOpen: string | null;
   enrollmentClose: string | null;
   daysBefore: number;
@@ -37,7 +36,6 @@ const emit = defineEmits<{
     dayjs-format-value="YYYY-MM-DD"
     dayjs-format-input="DD/MM/YYYY"
     :show-time="false"
-    :min-date="today"
     :invalid="!!classStartError"
     :message-error="classStartError"
     @update:model-value="emit('classStart', $event)"

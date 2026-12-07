@@ -3,7 +3,8 @@ import dayjs from "dayjs";
 
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
-import { buildOfferBannerMeta } from "@/shared/utils/offer-banner-meta";
+import bannerService from "../services/banner.service";
+import type { BannerMeta } from "../models/banner.model";
 import { safeRequest } from "@/shared/utils/request";
 import { BusinessError } from "@/shared/errors/business.error";
 import type { BannerBodyDTO } from "../dto/banner.dto";
@@ -90,11 +91,13 @@ export function useBannerForm(options: UseBannerFormOptions) {
 
   const selectedOffer = ref<Offer | null>(null);
   const selectedOfferTouched = ref(false);
-  const initialMeta = ref<ReturnType<typeof buildOfferBannerMeta>>(null);
+  const initialMeta = ref<BannerMeta | null>(null);
+  // El mismo `meta` que el backend guardará: lo calcula él, no este formulario.
+  const selectedMeta = ref<BannerMeta | null>(null);
   const previewMeta = computed(() =>
     options.useStoredMeta && !selectedOfferTouched.value
       ? initialMeta.value
-      : buildOfferBannerMeta(selectedOffer.value),
+      : selectedMeta.value,
   );
 
   /*
@@ -135,8 +138,15 @@ export function useBannerForm(options: UseBannerFormOptions) {
   ) => {
     selectedOfferTouched.value = true;
     selectedOffer.value = null;
+    selectedMeta.value = null;
     clearSuggestedImages();
     if (!offerId) return;
+
+    const { data: meta } = await safeRequest(
+      () => bannerService.metaPreview(offerId),
+      { showAlert: false },
+    );
+    selectedMeta.value = meta;
 
     const { data } = await safeRequest(() => offerService.edit(offerId), {
       showAlert: false,

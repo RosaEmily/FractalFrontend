@@ -12,9 +12,8 @@ const sectionRef = ref<HTMLElement | null>(null)
 const { isIntersecting } = useIntersectionObserver(() => sectionRef.value, { threshold: 0.3 })
 
 
-const displayKpis = computed(() =>
-  props.kpis.filter((k: Kpi) => typeof k.value === 'number' && !isNaN(k.value) && k.value > 0)
-)
+// El backend ya envía solo los KPIs con número válido.
+const displayKpis = computed(() => props.kpis)
 
 const animatedKpis = computed(() =>
   displayKpis.value.map((kpi: Kpi, i: number) => {

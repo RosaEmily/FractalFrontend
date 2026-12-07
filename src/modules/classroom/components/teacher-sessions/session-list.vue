@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { HeroCore } from "@/shared/components";
 import { mdiPlus } from "@mdi/js";
-import type { TeacherSessionDTO } from "../../dto/teacher.dto";
+import type {
+  TeacherSessionDTO,
+  TeacherSessionsSummaryDTO,
+} from "../../dto/teacher.dto";
 import { AulaCard, AulaPill } from "../ui";
 import { formatDate } from "../../utils/format";
-import { listState } from "./attendance";
+import { sessionListState } from "../../utils/teacher-labels";
 
 defineProps<{
   sessions: TeacherSessionDTO[];
+  /** Totales de la lista, calculados por la API. */
+  summary: TeacherSessionsSummaryDTO | null;
   selectedSession: number | null;
 }>();
 
@@ -34,8 +39,7 @@ defineEmits<{ select: [id: number] }>();
       <span
         class="flex-1 font-mono text-adm-xs uppercase tracking-[0.06em] text-secondary-400"
       >
-        {{ sessions.length }} clases ·
-        {{ sessions.filter((x) => x.status === 1).length }} dictadas
+        {{ summary?.total ?? 0 }} clases · {{ summary?.done ?? 0 }} dictadas
       </span>
       <!--
         ⚠️ El "+" del diseño abre el alta manual de una sesión fuera del
@@ -92,8 +96,8 @@ defineEmits<{ select: [id: number] }>();
         porque es la única clase sobre la que hay que actuar hoy mismo.
         Una clase ya marcada conserva su estado real.
       -->
-      <AulaPill :tone="listState(session).tone" size="sm">
-        {{ listState(session).label }}
+      <AulaPill :tone="sessionListState(session).tone" size="sm">
+        {{ sessionListState(session).label }}
       </AulaPill>
     </button>
   </AulaCard>

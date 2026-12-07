@@ -7,10 +7,10 @@ import TableSkeleton from "@/modules/admin/components/ui/table-skeleton.vue";
 import { mdiArrowLeft } from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
 import { DAY_OF_WEEK_OPTIONS } from "../constants/offer.constant";
-import classSessionService from "@/modules/admin/modules/enrollments/modules/class-sessions/services/class-session.service";
-import type { ClassSession } from "@/modules/admin/modules/enrollments/modules/class-sessions/models/class-session.model";
+import dayjs from "dayjs";
 import offerService from "../services/offer.service";
 import type { Offer, OfferCourseItem } from "../models/offer.model";
+import type { SessionsOverviewGroup } from "../models/offer-plan.model";
 
 /**
  * Sesiones del programa, agrupadas POR CURSO.
@@ -21,31 +21,29 @@ import type { Offer, OfferCourseItem } from "../models/offer.model";
  * de este programa ya tienen clases y cuáles no?".
  *
  * Por eso un curso SIN sesiones no desaparece: se muestra con su aviso propio,
- * que es justo el dato que se viene a buscar.
+ * que es justo el dato que se viene a buscar. La agrupación y el conteo de
+ * dictadas los hace la API (`actions/sessions/{offer}/overview`).
  */
 const route = useRoute();
 const router = useRouter();
 
 const offerId = Number(route.params.id);
 const offer = ref<Offer | null>(null);
-const sessions = ref<ClassSession[]>([]);
+const overview = ref<SessionsOverviewGroup[]>([]);
 const loading = ref(true);
 
-/** Sesiones de cada curso, en el orden en que el programa los declara. */
+/** Un grupo por curso (lo que arma la API) junto con los datos del curso. */
 const groups = computed(() =>
-  (offer.value?.courseItems ?? []).map((course) => {
-    const own = sessions.value
-      .filter((s) => s.offerCourseId === course.id)
-      .sort((a, b) => (a.sessionDate ?? "").localeCompare(b.sessionDate ?? ""));
+  overview.value.flatMap((group) => {
+    const course = offer.value?.courseItems.find(
+      (c) => c.id === group.offerCourseId,
+    );
 
-    return {
-      course,
-      sessions: own,
-      // `status === 1` es dictada; lo demás sigue pendiente.
-      done: own.filter((s) => s.status === 1).length,
-    };
+    return course ? [{ course, ...group }] : [];
   }),
 );
+
+const dateLabel = (value: string) => dayjs(value, "YYYY-MM-DD").format("DD/MM/YYYY");
 
 /** "Martes · 7:00 PM–9:00 PM · Jueves · …" — el horario semanal del curso. */
 const scheduleText = (course: OfferCourseItem): string =>
@@ -60,16 +58,15 @@ const scheduleText = (course: OfferCourseItem): string =>
     .join(" · ");
 
 onMounted(async () => {
-  const [{ data: detail }, { data: list }] = await Promise.all([
+  const [{ data: detail }, { data: grouped }] = await Promise.all([
     safeRequest(() => offerService.edit(offerId), { showAlert: false }),
-    safeRequest(
-      () => classSessionService.list({ offer_id: offerId, limit: 200 }),
-      { showAlert: false },
-    ),
+    safeRequest(() => offerService.sessionsOverview(offerId), {
+      showAlert: false,
+    }),
   ]);
 
   offer.value = (detail as Offer | null) ?? null;
-  sessions.value = (list?.items ?? []) as ClassSession[];
+  overview.value = grouped ?? [];
   loading.value = false;
 });
 </script>
@@ -116,7 +113,7 @@ onMounted(async () => {
         <div
           v-for="group in groups"
           v-else
-          :key="group.course.id ?? group.course.name"
+          :key="group.offerCourseId"
           class="border-[1.5px] border-line rounded-adm-sm overflow-hidden"
         >
           <!-- Cabecera del curso: quién lo dicta, cuándo y su avance. -->
@@ -135,12 +132,12 @@ onMounted(async () => {
             <span
               class="ml-auto font-mono text-adm-xs font-bold"
               :class="
-                group.sessions.length && group.done === group.sessions.length
+                group.total && group.done === group.total
                   ? 'text-success-DEFAULT'
                   : 'text-secondary-400'
               "
             >
-              {{ group.done }}/{{ group.sessions.length }} dictadas
+              {{ group.done }}/{{ group.total }} dictadas
             </span>
           </div>
 
@@ -149,7 +146,7 @@ onMounted(async () => {
             el motivo de entrar acá.
           -->
           <p
-            v-if="!group.sessions.length"
+            v-if="!group.total"
             class="px-3.5 py-4 text-center text-adm-sm text-secondary-400"
           >
             Aún no se generaron sesiones para este curso.
@@ -170,19 +167,17 @@ onMounted(async () => {
               {{ session.name }}
             </span>
             <span class="font-mono text-adm-xs text-secondary-500">
-              {{ session.sessionDate }}
+              {{ dateLabel(session.sessionDate) }}
             </span>
             <span class="font-mono text-adm-xs text-secondary-400">
-              {{ (session.startTime ?? "").slice(0, 5) }}–{{
-                (session.endTime ?? "").slice(0, 5)
-              }}
+              {{ session.startTime.slice(0, 5) }}–{{ session.endTime.slice(0, 5) }}
             </span>
             <span class="text-adm-sm text-secondary-500 truncate">
-              {{ session.topic ?? "—" }}
+              {{ session.topic || "—" }}
             </span>
             <StatusPill
-              :label="session.status === 1 ? 'Completada' : 'Pendiente'"
-              :tone="session.status === 1 ? 'success' : 'warning'"
+              :label="session.done ? 'Completada' : 'Pendiente'"
+              :tone="session.done ? 'success' : 'warning'"
               :dot="false"
             />
           </div>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import type { TeacherCourseDTO } from "../../dto/teacher.dto";
+import type {
+  TeacherCourseDTO,
+  TeacherCourseGroupDTO,
+} from "../../dto/teacher.dto";
 
 /**
  * Selector del curso que dicta el docente. Lo comparten las 4 pantallas de
@@ -24,7 +26,8 @@ import type { TeacherCourseDTO } from "../../dto/teacher.dto";
  */
 const props = withDefaults(
   defineProps<{
-    courses: TeacherCourseDTO[];
+    /** Cursos ya agrupados por cohorte y ordenados por urgencia (lo hace la API). */
+    groups: TeacherCourseGroupDTO[];
     /**
      * Qué cursos son elegibles en ESTA pantalla. El resto se pinta atenuado.
      * Por defecto todos: el selector no impone reglas que no le constan.
@@ -41,25 +44,6 @@ const model = defineModel<number | null>({ default: null });
 const isEnabled = (course: TeacherCourseDTO): boolean =>
   props.filter ? props.filter(course) : true;
 
-/** Los cursos agrupados por cohorte, conservando el orden en que llegan. */
-const groups = computed(() => {
-  const byOffer = new Map<number, TeacherCourseDTO[]>();
-
-  for (const course of props.courses) {
-    const found = byOffer.get(course.offer_id);
-
-    if (found) found.push(course);
-    else byOffer.set(course.offer_id, [course]);
-  }
-
-  return [...byOffer.entries()].map(([offerId, own]) => ({
-    offerId,
-    name: own[0]?.offer_name ?? "",
-    prefix: own[0]?.offer_prefix ?? own[0]?.offer_name ?? "",
-    courses: own,
-  }));
-});
-
 const studentsLabel = (course: TeacherCourseDTO): string =>
   `${course.students_count} ${course.students_count === 1 ? "alumno" : "alumnos"}`;
 
@@ -70,7 +54,7 @@ const select = (course: TeacherCourseDTO) => {
 
 <template>
   <div class="flex flex-wrap items-start gap-3 mb-5">
-    <template v-for="group in groups" :key="group.offerId">
+    <template v-for="group in groups" :key="group.offer_id">
       <!-- Varios cursos de la misma cohorte: caja con la cabecera del grupo. -->
       <div
         v-if="group.courses.length > 1"

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { mdiArrowLeft, mdiBookOpenPageVariantOutline } from "@mdi/js";
 import studentService from "../../services/student.service";
-import type { StudentCourse } from "../../models/classroom.model";
+import type { EnrollmentDetail } from "../../models/classroom.model";
 import {
   AulaCard,
   AulaEmpty,
@@ -20,45 +20,16 @@ import { formatDate } from "../../utils/format";
 const props = defineProps<{ enrollmentId: string }>();
 const router = useRouter();
 
-const courses = ref<StudentCourse[]>([]);
+/** Cursos y resumen de la matrícula: la API los acota al alumno del token. */
+const enrollment = ref<EnrollmentDetail | null>(null);
 const loading = ref(true);
 
-/**
- * Los cursos de esta matrícula.
- *
- * `me/courses` ya viene acotado al alumno del token, así que filtrar por
- * `enrollmentId` acá es seguro: no puede traer la matrícula de otro.
- */
-const items = computed(() =>
-  courses.value.filter(
-    (c) => String(c.enrollmentId) === String(props.enrollmentId),
-  ),
-);
-
-/** Ofertas distintas dentro de la matrícula: es lo que el alumno compró. */
-const offers = computed(() => {
-  const map = new Map<number, { name: string; prefix: string | null; count: number }>();
-
-  items.value.forEach((course) => {
-    const entry = map.get(course.offerId) ?? {
-      name: course.offerName,
-      prefix: course.offerPrefix,
-      count: 0,
-    };
-    entry.count += 1;
-    map.set(course.offerId, entry);
-  });
-
-  return [...map.values()];
-});
-
-const completed = computed(
-  () => items.value.filter((c) => c.progressStatus === "completed").length,
-);
-
 onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.courses());
-  courses.value = data ?? [];
+  const { data } = await safeRequest(
+    () => studentService.enrollment(props.enrollmentId),
+    { showAlert: false },
+  );
+  enrollment.value = data;
   loading.value = false;
 });
 </script>
@@ -77,7 +48,7 @@ onMounted(async () => {
     <AulaSkeleton v-if="loading" kind="page" :rows="3" />
 
     <AulaEmpty
-      v-else-if="!items.length"
+      v-else-if="!enrollment"
       title="Matrícula no encontrada"
       sub="Puede que no sea tuya o que ya no exista."
     />
@@ -85,25 +56,25 @@ onMounted(async () => {
     <template v-else>
       <AulaPageHeader
         :eyebrow="`MATRÍCULA #${enrollmentId}`"
-        :title="offers.map((o) => o.name).join(' · ')"
-        :sub="`${items.length} ${items.length === 1 ? 'curso' : 'cursos'} con acceso al aula.`"
+        :title="enrollment.summary.offers.map((o) => o.name).join(' · ')"
+        :sub="`${enrollment.summary.courses} ${enrollment.summary.courses === 1 ? 'curso' : 'cursos'} con acceso al aula.`"
       />
 
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3 mb-6">
         <AulaStat
           label="Cursos incluidos"
-          :value="items.length"
+          :value="enrollment.summary.courses"
           :icon="mdiBookOpenPageVariantOutline"
         />
         <AulaStat
           label="Completados"
-          :value="completed || '—'"
-          :delta="`de ${items.length}`"
+          :value="enrollment.summary.completed || '—'"
+          :delta="`de ${enrollment.summary.courses}`"
           tone="success"
         />
         <AulaStat
           label="Programas"
-          :value="offers.length"
+          :value="enrollment.summary.offers.length"
           tone="info"
         />
       </div>
@@ -116,7 +87,7 @@ onMounted(async () => {
 
       <AulaCard pad="sm">
         <button
-          v-for="course in items"
+          v-for="course in enrollment.items"
           :key="course.id"
           type="button"
           class="adm-row w-full flex items-center justify-between gap-4 px-2 py-3 border-b border-line-soft last:border-0 text-left cursor-pointer"

@@ -51,7 +51,3 @@ export const detectPlatform = (
   );
   return match ? match[0] : null;
 };
-
-/** Siguiente número de orden: el mayor existente + 1 (1 si no hay ninguno). */
-export const nextOrder = (orders: (number | null | undefined)[]): number =>
-  orders.reduce<number>((max, order) => Math.max(max, order ?? 0), 0) + 1;

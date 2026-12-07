@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import LandingSectionHeader from './ui/LandingSectionHeader.vue'
 import LandingButton from './ui/LandingButton.vue'
@@ -7,6 +7,8 @@ import ProgramOfferCard from './ProgramOfferCard.vue'
 import type { Offer } from '@/modules/landing/models/offer.model'
 
 const props = defineProps<{ offers: Offer[]; skeleton: boolean }>()
+/** Pide al backend los programas de ese tipo (`null` = todos); él recorta a 4. */
+const emit = defineEmits<{ 'select-type': [type: string | null] }>()
 
 const FILTERS = [
   { label: 'Todos',      type: null },
@@ -15,14 +17,18 @@ const FILTERS = [
 ]
 const activeFilter = ref<string | null>(null)
 
-const filteredOffers = computed(() => {
-  if (!activeFilter.value) return props.offers.slice(0, 4)
-  return props.offers.filter(o => o.type === activeFilter.value).slice(0, 4)
-})
+// Un tab sin programas no debe ocultar la sección (y con ella los tabs).
+const hadOffers = ref(false)
+watch(() => props.offers.length, (n) => { if (n) hadOffers.value = true }, { immediate: true })
+
+const select = (type: string | null) => {
+  activeFilter.value = type
+  emit('select-type', type)
+}
 </script>
 
 <template>
-  <section v-if="skeleton || offers.length" class="bg-surface-page py-24">
+  <section v-if="skeleton || offers.length || hadOffers" class="bg-surface-page py-24">
     <div class="px-6 md:px-16">
       <LandingSectionHeader
         :index="3"
@@ -44,7 +50,7 @@ const filteredOffers = computed(() => {
         <button
           v-for="f in FILTERS"
           :key="f.label"
-          @click="activeFilter = f.type"
+          @click="select(f.type)"
           :class="[
             'px-4 py-2.5 font-body text-[0.844rem] font-medium rounded-full border transition-all duration-150',
             activeFilter === f.type
@@ -71,12 +77,12 @@ const filteredOffers = computed(() => {
         </template>
 
         <!-- Real offers -->
-        <ProgramOfferCard v-else v-for="offer in filteredOffers" :key="offer.id" :offer="offer" />
+        <ProgramOfferCard v-else v-for="offer in offers" :key="offer.id" :offer="offer" />
       </div>
 
       <!-- El tab elegido no tiene ofertas (distinto de "no hay ninguna oferta": ese
            caso oculta la sección entera, ver el v-if del <section>). -->
-      <p v-if="!skeleton && filteredOffers.length === 0" class="font-body text-[0.9375rem] text-secondary-400 text-center py-10">
+      <p v-if="!skeleton && offers.length === 0" class="font-body text-[0.9375rem] text-secondary-400 text-center py-10">
         No hay {{ activeFilter === 'course' ? 'cursos' : 'líneas de carrera' }} activas por ahora.
       </p>
     </div>

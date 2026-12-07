@@ -57,7 +57,22 @@ export function useEvaluationRows(data: Ref<EvaluationsDTO | null>) {
       100,
   );
 
-  const draftOk = computed(() => Math.abs(draftWeight.value - 100) < 0.01);
+  /**
+   * Suma exigida y tolerancia: las entrega la API (`Classroom::weightsSumOk`)
+   * en `totals`. La suma en vivo es solo ayuda; la decisión final es del
+   * backend (422 al guardar). Sin datos cargados no se bloquea nada.
+   */
+  const weightTarget = computed(() => data.value?.totals.weight_target ?? null);
+
+  const draftOk = computed(() => {
+    const totals = data.value?.totals;
+    if (!totals) return true;
+
+    return (
+      Math.abs(draftWeight.value - totals.weight_target) <=
+      totals.weight_tolerance + 1e-9
+    );
+  });
 
   /** Nombre del tipo para el modo lectura, donde no hay select que lo muestre. */
   const typeName = (id: number | null): string =>
@@ -79,7 +94,10 @@ export function useEvaluationRows(data: Ref<EvaluationsDTO | null>) {
       id: null,
       name: "",
       evaluation_type_id: types.value[0]?.id ?? null,
-      weight: Math.max(0, Math.round((100 - draftWeight.value) * 100) / 100),
+      weight: Math.max(
+        0,
+        Math.round(((weightTarget.value ?? 100) - draftWeight.value) * 100) / 100,
+      ),
       graded_count: 0,
     });
 
@@ -109,7 +127,7 @@ export function useEvaluationRows(data: Ref<EvaluationsDTO | null>) {
       return "La nota máxima debe ser mayor que cero.";
 
     if (!draftOk.value)
-      return `Los pesos suman ${draftWeight.value}% y deben sumar 100%.`;
+      return `Los pesos suman ${draftWeight.value}% y deben sumar ${weightTarget.value}%.`;
 
     return null;
   });

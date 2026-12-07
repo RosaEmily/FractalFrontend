@@ -22,6 +22,8 @@ export interface ExecutiveCellDTO {
   collected_formatted: string;
   pending_formatted: string;
   cancelled_formatted: string;
+  /** % cobrado sobre lo facturado (tope 100); null si no hay facturación. */
+  collection_percent: number | null;
 }
 
 export interface ExecutiveRowDTO {
@@ -36,18 +38,25 @@ export interface ExecutiveReportDTO {
   generated_at: string;
   cutoff: string;
   period_from: string;
-  currencies: MoneyCurrencyDTO[];
+  /** Ordenadas por actividad; la primera lleva `is_main`. */
+  currencies: (MoneyCurrencyDTO & { is_main: boolean })[];
   rows: ExecutiveRowDTO[];
   total: ExecutiveRowDTO;
   kpis: {
     collected: (MoneyCurrencyDTO & {
+      is_main: boolean;
       value: number;
       formatted: string;
       change_percent: number | null;
     })[];
     enrollments: { current: number; previous: number; change_percent: number | null };
     cohorts_below_min: number;
-    overdue: (MoneyCurrencyDTO & { amount: number; count: number; formatted: string })[];
+    overdue: (MoneyCurrencyDTO & {
+      is_main: boolean;
+      amount: number;
+      count: number;
+      formatted: string;
+    })[];
   };
   top_programs: (MoneyCurrencyDTO & {
     items: { offer_id: number; offer_name: string; enrollments: number; paid: number; formatted: string }[];
@@ -69,6 +78,8 @@ export interface AgingSummaryDTO extends MoneyCurrencyDTO {
   total: number;
   total_formatted: string;
   count: number;
+  /** La API ordena por matrículas pendientes; la primera es la principal. */
+  is_main: boolean;
   buckets: Record<AgingBucketKey, AgingBucketDTO>;
 }
 
@@ -80,6 +91,8 @@ export interface AgingRowDTO extends MoneyCurrencyDTO {
   formatted: string;
   created_at: string;
   days: number;
+  /** Tramo de antigüedad (cortes 30/60/90), ya clasificado por la API. */
+  bucket: AgingBucketKey;
 }
 
 export interface AgingReportDTO {
@@ -133,6 +146,8 @@ export interface RetentionRowDTO {
   enrolled: number;
   lost: number;
   dropout_percent: number | null;
+  /** 100 − abandono, ya calculado; null sin matrículas. */
+  retained_percent: number | null;
   completion_percent: number | null;
 }
 

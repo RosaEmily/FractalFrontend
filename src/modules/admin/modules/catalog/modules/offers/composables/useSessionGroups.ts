@@ -1,8 +1,9 @@
 import { computed, type Ref } from "vue";
 
+import type { SuggestedSessions } from "../models/offer-plan.model";
+
 import {
   courseRangeText,
-  dayFitsInRange,
   disabledDaysFor,
   rangeLimitsOf,
   scheduleLabelOf,
@@ -20,6 +21,7 @@ export function useSessionGroups(
   rows: Ref<SessionRow[]>,
   schedules: Ref<ScheduleInfo[]>,
   missingDatesFor: (schedule: ScheduleInfo) => string[],
+  suggested: Ref<Record<number, SuggestedSessions>>,
 ) {
   const groups = computed(() => {
     const byCourse = new Map<string, ScheduleInfo[]>();
@@ -42,7 +44,7 @@ export function useSessionGroups(
         disabledDays: disabledDaysFor(schedule),
         missing: missingDatesFor(schedule).length,
         // El día del horario ni siquiera existe dentro del rango del curso.
-        outOfRange: !dayFitsInRange(schedule),
+        outOfRange: suggested.value[schedule.scheduleId]?.fitsRange === false,
       }));
 
       return {

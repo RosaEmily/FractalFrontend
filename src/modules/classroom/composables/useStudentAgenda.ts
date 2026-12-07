@@ -2,7 +2,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../services/student.service";
-import type { Session } from "../models/classroom.model";
+import type { Session, StudentAgenda } from "../models/classroom.model";
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
 import {
   addDays,
@@ -10,7 +10,6 @@ import {
   formatMonth,
   minutesOf,
   mondayOf,
-  toDay,
 } from "../utils/format";
 
 /** Rejilla horaria: de 8:00 a 22:00, 46px por hora. */
@@ -21,7 +20,9 @@ export const PX_PER_HOUR = 46;
 export function useStudentAgenda() {
   const router = useRouter();
 
-  const sessions = ref<Session[]>([]);
+  /** Clases agrupadas por día y por mes: la agrupación llega de la API. */
+  const agenda = ref<StudentAgenda | null>(null);
+  const sessions = computed(() => agenda.value?.items ?? []);
   const loading = ref(true);
   const view = ref<"week" | "month" | "list">("week");
 
@@ -42,17 +43,14 @@ export function useStudentAgenda() {
     Array.from({ length: HOUR_TO - HOUR_FROM + 1 }, (_, i) => HOUR_FROM + i),
   );
 
-  /** Clases de la semana visible, indexadas por día. */
+  /** Clases de la semana visible, indexadas por día (lectura de `byDay`). */
   const byDay = computed(() => {
     const map = new Map<string, Session[]>();
-    const end = addDays(weekStart.value, 6);
 
-    sessions.value
-      .filter((s) => toDay(s.date) >= weekStart.value && toDay(s.date) <= end)
-      .forEach((s) => {
-        const key = toDay(s.date);
-        map.set(key, [...(map.get(key) ?? []), s]);
-      });
+    weekDays.value.forEach(({ date }) => {
+      const list = agenda.value?.byDay[date];
+      if (list?.length) map.set(date, list);
+    });
 
     return map;
   });
@@ -74,19 +72,13 @@ export function useStudentAgenda() {
     };
   };
 
-  /** Próximas clases agrupadas por mes, para la vista de lista. */
-  const upcoming = computed(() => {
-    const groups = new Map<string, Session[]>();
-
-    sessions.value
-      .filter((s) => !s.isDone)
-      .forEach((s) => {
-        const key = formatMonth(s.date);
-        groups.set(key, [...(groups.get(key) ?? []), s]);
-      });
-
-    return [...groups.entries()];
-  });
+  /** Próximas clases por mes (agrupadas por la API); solo se rotula el mes. */
+  const upcoming = computed<[string, Session[]][]>(() =>
+    (agenda.value?.upcomingByMonth ?? []).map((group) => [
+      formatMonth(`${group.month}-01`),
+      group.sessions,
+    ]),
+  );
 
   const shiftWeek = (weeks: number) => {
     weekStart.value = addDays(weekStart.value, weeks * 7);
@@ -120,7 +112,7 @@ export function useStudentAgenda() {
       day: Number(date.slice(8)),
       outside: date.slice(0, 7) !== monthRef.value,
       isToday: date === today,
-      sessions: sessions.value.filter((s) => toDay(s.date) === date),
+      sessions: agenda.value?.byDay[date] ?? [],
     }));
   });
 
@@ -153,7 +145,7 @@ export function useStudentAgenda() {
 
   onMounted(async () => {
     const { data } = await safeRequest(() => studentService.agenda());
-    sessions.value = data ?? [];
+    agenda.value = data;
     loading.value = false;
   });
 

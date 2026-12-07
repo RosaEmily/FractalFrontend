@@ -14,12 +14,6 @@ function initials(name: string) {
   return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  open:    'Inscripciones abiertas',
-  upcoming:'Próximamente',
-  ongoing: 'En curso',
-  ended:   'Finalizado',
-}
 </script>
 
 <template>
@@ -48,7 +42,7 @@ const STATUS_LABEL: Record<string, string> = {
           offer.status === 'ongoing'  ? 'bg-surface-paper text-secondary-900 border border-line' :
           'bg-secondary-400 text-white',
         ]">
-          {{ offer.status_label || STATUS_LABEL[offer.status] }}
+          {{ offer.status_label }}
         </span>
       </div>
       <!-- Course count badge (if multiple) -->

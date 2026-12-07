@@ -7,8 +7,7 @@ import {
   mdiSourceBranch,
   mdiAccountOutline,
 } from "@mdi/js";
-import { groupByOffer } from "../../services/student.service";
-import type { StudentCourse } from "../../models/classroom.model";
+import type { LearningPath, StudentCourse } from "../../models/classroom.model";
 import type {
   GradebookDTO,
   TeacherCourseDTO,
@@ -94,12 +93,13 @@ export const buildTeacherIndex = (
   return items;
 };
 
-export const buildStudentIndex = (courses: StudentCourse[]): SearchItem[] => {
+export const buildStudentIndex = (
+  courses: StudentCourse[],
+  paths: LearningPath[],
+): SearchItem[] => {
   const items: SearchItem[] = [];
 
-  groupByOffer(courses)
-    .filter((g) => g.offerType === "learning_path")
-    .forEach((path) =>
+  paths.forEach((path) =>
       items.push({
         group: "Líneas de carrera",
         label: path.offerName,
