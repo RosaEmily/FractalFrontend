@@ -52,6 +52,8 @@ export interface Offer {
   price_raw: string | null;
   currency_id: number | null;
   courses: OfferCourse[];
+  is_sold_out: boolean;
+  available_slots: number | null;
   status: OfferStatus;
   status_label: string;
   status_class: string;

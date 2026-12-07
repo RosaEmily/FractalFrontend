@@ -95,46 +95,6 @@ export const collectSchedules = (courses: OfferCourseItem[]): ScheduleInfo[] => 
 };
 
 /**
- * TODAS las fechas que le tocan a un horario: cada semana de su día dentro del
- * rango del curso.
- *
- * Es lo que permite rellenar el cronograma de golpe en vez de agregar sesión
- * por sesión. Sin rango del curso no hay serie posible: se devuelve vacío y el
- * aviso de la tarjeta explica por qué.
- */
-export const allDatesFor = (schedule: ScheduleInfo): string[] => {
-  const day = primeDayOf(schedule.dayOfWeek);
-
-  if (day === null || !schedule.courseStart || !schedule.courseEnd) return [];
-
-  const start = dayjs(schedule.courseStart, "YYYY-MM-DD");
-  const end = dayjs(schedule.courseEnd, "YYYY-MM-DD");
-
-  let cursor = start.add((day - start.day() + 7) % 7, "day");
-  const out: string[] = [];
-
-  // Un curso de un año son ~52 fechas; el tope solo evita un bucle infinito si
-  // las fechas llegaran corruptas.
-  while (!cursor.isAfter(end, "day") && out.length < 520) {
-    out.push(cursor.format("YYYY-MM-DD"));
-    cursor = cursor.add(7, "day");
-  }
-
-  return out;
-};
-
-/**
- * ¿El día del horario llega a caer alguna vez dentro del rango del curso?
- *
- * Son dos problemas distintos y el usuario necesita distinguirlos: "ya usaste
- * todas las fechas" se resuelve borrando una sesión, pero "el lunes no existe
- * en un curso de martes a miércoles" se resuelve corrigiendo el curso. Decir
- * "no quedan fechas libres" en el segundo caso manda a buscar donde no es.
- */
-export const dayFitsInRange = (schedule: ScheduleInfo): boolean =>
-  allDatesFor(schedule).length > 0;
-
-/**
  * Rango del curso para la cabecera: es lo que explica por qué el calendario
  * bloquea el resto de fechas.
  */

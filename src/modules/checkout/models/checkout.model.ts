@@ -10,23 +10,21 @@ export interface PaymentMethod {
 }
 
 /**
- * Una línea del carrito.
+ * Una línea del carrito, tal como la devuelve el backend (`lines`).
  *
- * `isPath` NO sale del campo `type` de la oferta sino de cuántos cursos trae,
- * igual que en el detalle del programa: un programa de un solo curso se compra
- * y se lee como curso suelto aunque esté marcado como línea de carrera.
+ * El carrito local solo guarda ids; nombre, precio, imagen, tipo y resumen
+ * llegan calculados. `isPath` y `kind` salen del `type` de la oferta.
  */
-export interface CartItem {
+export interface CartLine {
   offerId: number;
   name: string;
   prefix: string;
   imageUrl: string;
-  price: number;
+  type: "course" | "learning_path";
   isPath: boolean;
   kind: string;
   meta: string;
-  courseCount: number;
-  durationMonths: number;
+  price: number;
   currencyId: number;
 }
 
@@ -50,6 +48,7 @@ export interface CartValidation {
   valid: boolean;
   problems: CartProblem[];
   totals: CartTotals;
+  lines: CartLine[];
 }
 
 export interface PurchaseResult {

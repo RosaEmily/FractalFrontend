@@ -3,8 +3,9 @@
  *
  * Diferencias con el DTO, todas resueltas en el adapter:
  *  - los decimales llegan como string desde MySQL y acá ya son `number`
- *  - `passing_score` se resuelve a un solo valor (cohorte → curso → 13)
- *  - se agregan etiquetas y banderas derivadas que el template usaría igual
+ *  - se agregan etiquetas de presentación (estado, asistencia, horario)
+ *  - cálculos y decisiones (nota mínima, aprobado, avance) NO se hacen acá:
+ *    llegan resueltos desde la API
  */
 
 export interface Schedule {
@@ -46,8 +47,10 @@ export interface Evaluation {
   feedback: string | null;
   evaluatedAt: string | null;
   contribution: number | null;
-  /** Contra la nota mínima del curso, no contra un 13 fijo. */
+  /** Lo resuelve la API contra la nota mínima del curso. */
   passed: boolean | null;
+  /** Solo en `latestGrades` del resumen. */
+  courseName: string | null;
 }
 
 export interface FinalGrade {
@@ -119,9 +122,11 @@ export interface StudentCourse {
   accumulated: number;
   equivalentScore: number | null;
   weightsOk: boolean;
-  /** Nota mínima efectiva: la de la cohorte si la define, si no la del curso. */
+  /** Nota mínima efectiva, resuelta por la API (cohorte → curso). */
   passingScore: number;
 
+  /** Clases con marca del alumno. */
+  attendanceMarked: number;
   attendancePercent: number | null;
   attendancePresent: number;
   attendanceLate: number;
@@ -145,4 +150,88 @@ export interface StudentCertificate {
   courseName: string;
   offerName: string;
   offerPrefix: string | null;
+}
+
+export interface StudentSummary {
+  attendance: {
+    present: number;
+    late: number;
+    absent: number;
+    marked: number;
+    percent: number | null;
+  };
+  average: number | null;
+  inProgress: number;
+  certificates: number;
+  approved: number;
+  pendingCertificates: number;
+  nextSession: Session | null;
+  currentGrade: {
+    courseName: string;
+    equivalentScore: number | null;
+    evaluatedWeight: number;
+  } | null;
+  latestGrades: Evaluation[];
+}
+
+export interface StudentCoursesOverview {
+  items: StudentCourse[];
+  summary: StudentSummary;
+  counts: { all: number; active: number; closed: number };
+}
+
+/** Línea de carrera con su avance ya calculado por la API. */
+export interface LearningPath {
+  offerId: number;
+  offerName: string;
+  offerPrefix: string | null;
+  offerType: string;
+  courses: StudentCourse[];
+  total: number;
+  done: number;
+  percent: number;
+  completed: boolean;
+  current: { id: number; courseName: string } | null;
+  average: number | null;
+  certificates: number;
+}
+
+export interface EnrollmentDetail {
+  enrollmentId: number;
+  items: StudentCourse[];
+  summary: {
+    courses: number;
+    completed: number;
+    offers: { offerId: number; name: string; prefix: string | null; count: number }[];
+  };
+}
+
+export interface StudentAgenda {
+  items: Session[];
+  byDay: Record<string, Session[]>;
+  upcomingByMonth: { month: string; sessions: Session[] }[];
+}
+
+export interface StudentSessionDetail {
+  session: Session;
+  course: { id: number; courseName: string; teacherName: string | null } | null;
+  neighbors: Session[];
+}
+
+export interface PendingCertificate {
+  enrollmentCourseId: number;
+  courseName: string;
+  offerName: string;
+  offerPrefix: string | null;
+  finalScore: number | null;
+}
+
+export interface StudentCertificates {
+  items: StudentCertificate[];
+  summary: {
+    average: number | null;
+    approved: number;
+    pendingCertificates: number;
+    pending: PendingCertificate[];
+  };
 }

@@ -1,11 +1,8 @@
 import { computed, ref } from "vue";
 import dayjs from "dayjs";
 
-import {
-  allDatesFor,
-  type ScheduleInfo,
-  type SessionRow,
-} from "../utils/sessions-schedule";
+import type { ScheduleInfo, SessionRow } from "../utils/sessions-schedule";
+import type { SuggestedSessions } from "../models/offer-plan.model";
 
 /**
  * Filas editables de `manage-sessions.vue`: alta, baja, relleno y numeración
@@ -14,6 +11,8 @@ import {
 export function useSessionRows() {
   const rows = ref<SessionRow[]>([]);
   const schedules = ref<ScheduleInfo[]>([]);
+  /** Fechas sugeridas por horario, calculadas por la API (`scheduleId` → sugerencia). */
+  const suggested = ref<Record<number, SuggestedSessions>>({});
 
   /** Contador propio de claves: dos filas nuevas del mismo horario chocarían. */
   let seq = 0;
@@ -22,7 +21,7 @@ export function useSessionRows() {
     seq = 0;
   };
 
-  /** Fechas de ese horario que todavía no tienen fila. */
+  /** Fechas que la API sugiere para ese horario y todavía no tienen fila. */
   const missingDatesFor = (schedule: ScheduleInfo): string[] => {
     const taken = new Set(
       rows.value
@@ -30,7 +29,9 @@ export function useSessionRows() {
         .map((r) => r.sessionDate),
     );
 
-    return allDatesFor(schedule).filter((d) => !taken.has(d));
+    return (suggested.value[schedule.scheduleId]?.missing ?? []).filter(
+      (d) => !taken.has(d),
+    );
   };
 
   /**
@@ -148,6 +149,7 @@ export function useSessionRows() {
   return {
     rows,
     schedules,
+    suggested,
     nextKey,
     resetKeys,
     missingDatesFor,

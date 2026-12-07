@@ -25,7 +25,8 @@ const paying = ref(false);
 
 const methodId = Number(route.query.method);
 
-const total = computed(() => cart.totals?.total ?? cart.localTotal);
+// Solo el total del servidor; mientras llega no se inventa una cifra.
+const totalLabel = computed(() => (cart.totals ? formatMoney(cart.totals.total) : "…"));
 
 /** Qué explica la pantalla, según cómo cobra el método elegido. */
 const SUB: Record<PaymentMethod["type"], string> = {
@@ -160,7 +161,7 @@ const pay = async () => {
           </div>
 
           <p class="mt-5 text-[0.938rem] font-semibold text-secondary-900">
-            Escanea con {{ method.name }} y paga {{ formatMoney(total) }}
+            Escanea con {{ method.name }} y paga {{ totalLabel }}
           </p>
           <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-left text-[0.813rem] leading-relaxed text-secondary-500">
             Pago de prueba: {{ method.name }} aún no está integrado, así que el
@@ -176,7 +177,7 @@ const pay = async () => {
             Te llevaremos a {{ method.name }}
           </h3>
           <p class="mx-auto mt-3 max-w-95 text-sm leading-relaxed text-secondary-500">
-            Completarás el pago de <strong class="text-secondary-900">{{ formatMoney(total) }}</strong>
+            Completarás el pago de <strong class="text-secondary-900">{{ totalLabel }}</strong>
             en el entorno seguro de {{ method.name }}. Al terminar, volverás a Fractal.
           </p>
 
@@ -195,7 +196,7 @@ const pay = async () => {
           :class="paying ? 'pointer-events-none opacity-55' : ''"
           @click="pay"
         >
-          {{ paying ? "Procesando…" : `Registrar matrícula — ${formatMoney(total)}` }}
+          {{ paying ? "Procesando…" : `Registrar matrícula — ${totalLabel}` }}
         </LandingButton>
       </div>
     </StepLayout>

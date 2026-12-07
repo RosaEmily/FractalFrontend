@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
@@ -9,8 +9,8 @@ import {
   mdiChartBoxOutline,
   mdiSourceBranch,
 } from "@mdi/js";
-import studentService, { groupByOffer } from "../../services/student.service";
-import type { LearningPathGroup } from "../../services/student.service";
+import studentService from "../../services/student.service";
+import type { LearningPath } from "../../models/classroom.model";
 import {
   AulaEmpty,
   AulaNotice,
@@ -25,29 +25,15 @@ import { formatScore } from "../../utils/format";
 const props = defineProps<{ offerId: string }>();
 const router = useRouter();
 
-const group = ref<LearningPathGroup | null>(null);
+const group = ref<LearningPath | null>(null);
 const loading = ref(true);
 
-/** Promedio de los cursos ya cerrados. Null si ninguno tiene nota final. */
-const average = computed(() => {
-  const scores = (group.value?.courses ?? [])
-    .map((c) => c.finalGrade?.score)
-    .filter((s): s is number => s !== null && s !== undefined);
-
-  if (!scores.length) return null;
-  return scores.reduce((a, b) => a + b, 0) / scores.length;
-});
-
-const certificates = computed(
-  () => group.value?.courses.filter((c) => c.certificate).length ?? 0,
-);
-
 onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.courses());
-  group.value =
-    groupByOffer(data ?? []).find(
-      (g) => String(g.offerId) === String(props.offerId),
-    ) ?? null;
+  const { data } = await safeRequest(
+    () => studentService.learningPath(props.offerId),
+    { showAlert: false },
+  );
+  group.value = data;
   loading.value = false;
 });
 </script>
@@ -87,9 +73,9 @@ onMounted(async () => {
         />
         <AulaStat
           label="Promedio"
-          :value="formatScore(average)"
+          :value="formatScore(group.average)"
           :delta="
-            average === null
+            group.average === null
               ? 'Sin cursos cerrados todavía'
               : 'de los cursos con acta cerrada'
           "
@@ -98,7 +84,7 @@ onMounted(async () => {
         />
         <AulaStat
           label="Certificados"
-          :value="certificates || '—'"
+          :value="group.certificates || '—'"
           delta="uno por cada curso aprobado"
           :icon="mdiCertificateOutline"
           tone="warning"

@@ -21,6 +21,7 @@ provide(evaluationsBoardKey, board);
 
 const {
   courses,
+  groups,
   selectedCourse,
   loading,
   loadingTable,
@@ -50,7 +51,7 @@ const {
     <template v-else>
       <AulaCourseSelect
         v-model="selectedCourse"
-        :courses="courses"
+        :groups="groups"
         disabled-hint="Aún no cargado"
       />
 

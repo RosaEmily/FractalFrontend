@@ -78,7 +78,13 @@ const focusInput = (event: MouseEvent) => {
 
   nativeInput()?.focus();
 };
-const { helpText, placeholder, suggestions, results } = useSearchBox(query);
+const { helpText, placeholder, suggestions, results, ensureLoaded } =
+  useSearchBox(query);
+
+const openPanel = () => {
+  open.value = true;
+  void ensureLoaded();
+};
 
 const boxRef = ref<HTMLElement | null>(null);
 const panelComp = ref<{ $el: HTMLElement } | null>(null);
@@ -110,7 +116,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       ref="boxRef"
       class="flex items-center gap-2 px-3.5 h-9.5 rounded-pill border bg-surface-page transition-colors"
       :class="open ? 'border-primary-500' : 'border-line'"
-      @focusin="open = true"
+      @focusin="openPanel"
       @click="focusInput"
     >
       <HeroCore

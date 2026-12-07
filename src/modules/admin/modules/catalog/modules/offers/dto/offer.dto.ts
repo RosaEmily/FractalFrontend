@@ -42,6 +42,9 @@ export interface OfferDTO {
   learning_path: string | null;
   /** Cursos con ids y valores crudos — para reconstruir el formulario. */
   course_items: OfferCourseItemDTO[];
+  /** Estado calculado por el servidor a partir de las fechas. */
+  phase: "finished" | "running" | "upcoming" | "closed" | "open";
+  phase_label: string;
 }
 
 /** Body de horario: `id` presente = actualiza, ausente = crea. */

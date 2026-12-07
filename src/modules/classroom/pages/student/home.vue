@@ -11,7 +11,7 @@ import {
   mdiArrowRight,
 } from "@mdi/js";
 import studentService from "../../services/student.service";
-import type { StudentCourse } from "../../models/classroom.model";
+import type { StudentCoursesOverview } from "../../models/classroom.model";
 import { useClassroomRole } from "../../composables/useClassroomRole";
 import {
   AulaCard,
@@ -32,85 +32,25 @@ import {
 const router = useRouter();
 const { user } = useClassroomRole();
 
-const courses = ref<StudentCourse[]>([]);
+/** Cursos en marcha y el resumen global: todo lo calcula la API. */
+const overview = ref<StudentCoursesOverview | null>(null);
 const loading = ref(true);
 
-const inProgress = computed(() =>
-  courses.value.filter((c) => c.progressStatus === "in_progress"),
-);
-
-/** La API ordena por clase más próxima, así que la primera con clase es la siguiente. */
-const nextCourse = computed(
-  () => courses.value.find((c) => c.nextSession) ?? null,
-);
-
-/**
- * Asistencia global: se suman las marcas de todos los cursos, no el promedio de
- * los porcentajes — un curso con 2 clases pesaría igual que uno con 20.
- */
-const attendance = computed(() => {
-  const totals = courses.value.reduce(
-    (acc, c) => ({
-      present: acc.present + c.attendancePresent,
-      late: acc.late + c.attendanceLate,
-      absent: acc.absent + c.attendanceAbsent,
-    }),
-    { present: 0, late: 0, absent: 0 },
-  );
-
-  const marked = totals.present + totals.late + totals.absent;
-  return {
-    ...totals,
-    // Null sin marcas: un 0% se leería como "faltó a todo".
-    percent: marked ? Math.round(((totals.present + totals.late) / marked) * 100) : null,
-  };
-});
-
-const certificates = computed(
-  () => courses.value.filter((c) => c.certificate).length,
-);
-
-/** Últimas notas puestas, de todos los cursos. */
-const latestGrades = computed(() =>
-  courses.value
-    .flatMap((c) =>
-      c.evaluations
-        .filter((e) => e.score !== null)
-        .map((e) => ({ ...e, courseName: c.courseName })),
-    )
-    .sort((a, b) => String(b.evaluatedAt).localeCompare(String(a.evaluatedAt)))
-    .slice(0, 4),
-);
+const summary = computed(() => overview.value?.summary ?? null);
+const nextSession = computed(() => summary.value?.nextSession ?? null);
 
 const goToNextSession = () => {
-  if (!nextCourse.value?.nextSession) return;
+  if (!nextSession.value) return;
   router.push({
     name: "classroom-session",
-    params: { sessionId: nextCourse.value.nextSession.id },
+    params: { sessionId: nextSession.value.id },
     query: { from: "classroom.home" },
   });
 };
 
 onMounted(async () => {
-  /*
-   * El detalle de cada curso trae sus evaluaciones; el listado no. Se piden en
-   * paralelo los cursos en progreso para poder mostrar "últimas notas" sin
-   * encadenar una petición por curso.
-   */
-  const { data } = await safeRequest(() => studentService.courses());
-  const list = data ?? [];
-
-  const details = await Promise.all(
-    list
-      .filter((c) => c.progressStatus !== "locked")
-      .map((c) => safeRequest(() => studentService.course(c.id), { showAlert: false })),
-  );
-
-  const byId = new Map(
-    details.flatMap(({ data: detail }) => (detail ? [[detail.id, detail]] : [])),
-  );
-
-  courses.value = list.map((c) => byId.get(c.id) ?? c);
+  const { data } = await safeRequest(() => studentService.overview("in_progress"));
+  overview.value = data;
   loading.value = false;
 });
 </script>
@@ -121,8 +61,8 @@ onMounted(async () => {
       :eyebrow="`${weekdayLabel(new Date().toISOString())} · Lima`"
       :title="`Hola, ${user?.first_name ?? ''}`"
       :sub="
-        inProgress.length
-          ? `Tienes ${inProgress.length} curso${inProgress.length === 1 ? '' : 's'} en marcha.`
+        summary?.inProgress
+          ? `Tienes ${summary.inProgress} curso${summary.inProgress === 1 ? '' : 's'} en marcha.`
           : 'Acá verás tus clases, notas y certificados.'
       "
     />
@@ -132,7 +72,7 @@ onMounted(async () => {
     <template v-else>
       <!-- Próxima clase: lo primero que el alumno viene a mirar -->
       <AulaCard
-        v-if="nextCourse?.nextSession"
+        v-if="nextSession"
         tone="ink"
         class="mb-5"
       >
@@ -146,17 +86,12 @@ onMounted(async () => {
             <p
               class="font-display text-2xl font-bold text-white tracking-tight mt-2"
             >
-              {{ nextCourse.nextSession.topic ?? nextCourse.courseName }}
+              {{ nextSession.topic ?? nextSession.courseName }}
             </p>
             <p class="text-adm-base text-white/70 mt-1.5">
-              {{ nextCourse.courseName }} ·
-              {{ formatDate(nextCourse.nextSession.date, true) }} ·
-              {{
-                formatTimeRange(
-                  nextCourse.nextSession.startTime,
-                  nextCourse.nextSession.endTime,
-                )
-              }}
+              {{ nextSession.courseName }} ·
+              {{ formatDate(nextSession.date, true) }} ·
+              {{ formatTimeRange(nextSession.startTime, nextSession.endTime) }}
             </p>
           </div>
           <button
@@ -173,36 +108,36 @@ onMounted(async () => {
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4 mb-6">
         <AulaStat
           label="Cursos en marcha"
-          :value="inProgress.length || '—'"
+          :value="summary?.inProgress || '—'"
           :icon="mdiBookOpenPageVariantOutline"
         />
         <AulaStat
           label="Mi asistencia"
-          :value="formatPercent(attendance.percent)"
+          :value="formatPercent(summary?.attendance.percent)"
           :delta="
-            attendance.percent === null
+            summary?.attendance.percent == null
               ? 'Sin clases marcadas todavía'
-              : `${attendance.late} tardanzas · ${attendance.absent} faltas`
+              : `${summary.attendance.late} tardanzas · ${summary.attendance.absent} faltas`
           "
           :icon="mdiCalendarCheckOutline"
           tone="success"
         />
         <AulaStat
           label="Certificados"
-          :value="certificates || '—'"
+          :value="summary?.certificates || '—'"
           :icon="mdiCertificateOutline"
           tone="warning"
         />
         <AulaStat
-          v-if="nextCourse"
+          v-if="summary?.currentGrade"
           label="Nota actual"
-          :value="formatScore(nextCourse.equivalentScore)"
-          :delta="`${nextCourse.courseName} · ${nextCourse.evaluatedWeight}% evaluado`"
+          :value="formatScore(summary.currentGrade.equivalentScore)"
+          :delta="`${summary.currentGrade.courseName} · ${summary.currentGrade.evaluatedWeight}% evaluado`"
           tone="info"
         />
       </div>
 
-      <template v-if="inProgress.length">
+      <template v-if="overview?.items.length">
         <h2
           class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight mb-3"
         >
@@ -210,7 +145,7 @@ onMounted(async () => {
         </h2>
         <div class="grid grid-cols-1 gap-3.5 xl:grid-cols-2 mb-6">
           <CourseCard
-            v-for="course in inProgress"
+            v-for="course in overview?.items"
             :key="course.id"
             :course="course"
             from="classroom.home"
@@ -219,7 +154,7 @@ onMounted(async () => {
       </template>
 
       <!-- Últimas notas: el otro motivo por el que se entra al aula -->
-      <template v-if="latestGrades.length">
+      <template v-if="summary?.latestGrades.length">
         <h2
           class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight mb-3"
         >
@@ -227,7 +162,7 @@ onMounted(async () => {
         </h2>
         <AulaCard pad="sm">
           <div
-            v-for="grade in latestGrades"
+            v-for="grade in summary?.latestGrades"
             :key="`${grade.courseName}-${grade.id}`"
             class="flex items-center justify-between gap-4 px-2 py-2.5 border-b border-line-soft last:border-0"
           >
@@ -250,7 +185,7 @@ onMounted(async () => {
       </template>
 
       <AulaEmpty
-        v-if="!courses.length"
+        v-if="!overview?.counts.all"
         title="Aún no tienes cursos"
         sub="Cuando se confirme tu matrícula, tus cursos y clases aparecerán acá."
       >

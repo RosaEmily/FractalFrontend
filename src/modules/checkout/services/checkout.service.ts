@@ -1,5 +1,6 @@
 import { checkoutRepository } from "../repositories/checkout.repository";
 import type {
+  CartLine,
   CartValidation,
   PaymentMethod,
   PurchaseResult,
@@ -11,9 +12,17 @@ class CheckoutService {
     return resp.data ?? [];
   }
 
-  async validate(offerIds: number[]): Promise<CartValidation | null> {
-    const resp = await checkoutRepository.validate(offerIds);
+  async validate(
+    offerIds: number[],
+    authenticated: boolean,
+  ): Promise<CartValidation | null> {
+    const resp = await checkoutRepository.validate(offerIds, authenticated);
     return resp.data;
+  }
+
+  async recommendations(offerIds: number[]): Promise<CartLine[]> {
+    const resp = await checkoutRepository.recommendations(offerIds);
+    return resp.data ?? [];
   }
 
   async purchase(

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   detectPlatform,
-  nextOrder,
   normalizeUrl,
   slugify,
 } from "@/modules/admin/modules/content/utils/content-ux";
@@ -52,13 +51,6 @@ describe("detectPlatform", () => {
     ["", null],
   ])("%s -> %s", (url, expected) => {
     expect(detectPlatform(url)).toBe(expected);
-  });
-});
-
-describe("nextOrder", () => {
-  it("devuelve el mayor + 1", () => {
-    expect(nextOrder([1, 5, null, 3])).toBe(6);
-    expect(nextOrder([])).toBe(1);
   });
 });
 

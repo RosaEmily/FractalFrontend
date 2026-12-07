@@ -14,7 +14,6 @@ defineProps<{
   selected: number[];
   marks: Record<number, number>;
   saving: boolean;
-  startTime: string | null | undefined;
 }>();
 
 defineEmits<{
@@ -131,7 +130,7 @@ defineEmits<{
                     : 'text-secondary-400'
                 "
               >
-                {{ entryTime(student, startTime) }}
+                {{ entryTime(student) }}
               </td>
               <td class="px-[1.125rem] py-[0.813rem]">
                 <div v-if="editable" class="flex gap-1">

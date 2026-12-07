@@ -1,10 +1,10 @@
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../services/student.service";
 import teacherService from "../services/teacher.service";
 import coordinatorService from "../services/coordinator.service";
 import { useClassroomRole } from "./useClassroomRole";
-import type { StudentCourse } from "../models/classroom.model";
+import type { LearningPath, StudentCourse } from "../models/classroom.model";
 import type {
   GradebookDTO,
   TeacherCourseDTO,
@@ -21,6 +21,7 @@ import {
 
 export function useSearchBox(query: { value: string }) {
   const courses = ref<StudentCourse[]>([]);
+  const paths = ref<LearningPath[]>([]);
 
   /*
    * El buscador existe para los TRES roles, con índices distintos: el diseño
@@ -60,7 +61,7 @@ export function useSearchBox(query: { value: string }) {
   );
 
   const studentIndex = computed<SearchItem[]>(() =>
-    buildStudentIndex(courses.value),
+    buildStudentIndex(courses.value, paths.value),
   );
 
   const coordinatorIndex = computed<SearchItem[]>(() =>
@@ -139,7 +140,13 @@ export function useSearchBox(query: { value: string }) {
     teacherGradebooks.value = books.filter((b) => b !== null);
   };
 
-  onMounted(async () => {
+  let loaded = false;
+
+  /** Arma el índice la primera vez que se usa el buscador, no al montar la página. */
+  const ensureLoaded = async () => {
+    if (loaded) return;
+    loaded = true;
+
     /*
      * Cada rol pide lo suyo: los endpoints del alumno son `authorize:STUDENT` y
      * responderían 403 a un docente.
@@ -156,10 +163,12 @@ export function useSearchBox(query: { value: string }) {
       return;
     }
 
-    const { data } = await safeRequest(() => studentService.courses(), {
-      showAlert: false,
-    });
-    const list = data ?? [];
+    const [coursesResp, pathsResp] = await Promise.all([
+      safeRequest(() => studentService.courses(), { showAlert: false }),
+      safeRequest(() => studentService.learningPaths(), { showAlert: false }),
+    ]);
+    const list = coursesResp.data ?? [];
+    paths.value = pathsResp.data ?? [];
 
     /*
      * El listado no trae clases ni evaluaciones: se piden los detalles de los
@@ -181,7 +190,7 @@ export function useSearchBox(query: { value: string }) {
     );
 
     courses.value = list.map((c) => byId.get(c.id) ?? c);
-  });
+  };
 
-  return { helpText, placeholder, suggestions, results };
+  return { helpText, placeholder, suggestions, results, ensureLoaded };
 }

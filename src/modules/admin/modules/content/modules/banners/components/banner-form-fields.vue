@@ -74,7 +74,7 @@ const loadOffers = async (): Promise<Offer[]> =>
     <InputNumberCore
       v-model="fields.order.value"
       label="Orden en el carrusel"
-      placeholder="1"
+      placeholder="Al final"
       :min="1"
       :invalid="!!errors.order"
       :message-error="errors.order"

@@ -8,16 +8,8 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
   const router = useRouter();
   const cart = useCartStore();
 
-  /*
-   * Cupo. `max_students` es NOT NULL con default 0 en la BD, así que **0 significa
-   * "sin límite definido"**, no "sin vacantes": tratarlo como tope dejaría agotado
-   * todo programa recién creado. Misma regla que aplica el backend al validar.
-   */
-  const soldOut = computed(() => {
-    const o = offer.value;
-    if (!o) return false;
-    return o.max_students > 0 && o.enrolled_students_count >= o.max_students;
-  });
+  // El cupo agotado lo decide el backend (`is_sold_out`); el front solo lo lee.
+  const soldOut = computed(() => offer.value?.is_sold_out ?? false);
 
   const inCart = computed(() => (offer.value ? cart.has(offer.value.id) : false));
 
@@ -28,7 +20,7 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
   const enroll = () => {
     if (!offer.value || soldOut.value) return;
 
-    cart.add(offer.value);
+    cart.add(offer.value.id);
     router.push({ name: "checkout-cart" });
   };
 

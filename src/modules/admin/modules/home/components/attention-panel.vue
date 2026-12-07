@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { HeroCore } from "@/shared/components";
 import { mdiChevronRight } from "@mdi/js";
 import type { AttentionItem } from "../models/dashboard.model";
@@ -16,8 +15,10 @@ const linkFor = (key: string) => {
   return user.can(permissionForRoute(to.name) ?? []) ? to : undefined;
 };
 
-const props = defineProps<{
+defineProps<{
   items: AttentionItem[];
+  /** Avisos críticos, ya contados por la API. */
+  criticalCount: number;
   loading?: boolean;
 }>();
 
@@ -37,9 +38,6 @@ const SEVERITY = {
   },
 } as const;
 
-const criticalCount = computed(
-  () => props.items.filter((item) => item.severity === "critical").length,
-);
 </script>
 
 <template>

@@ -2,7 +2,8 @@ import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import teacherService from "../services/teacher.service";
-import type { GradebookDTO, TeacherCourseDTO } from "../dto/teacher.dto";
+import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
+import type { GradebookDTO } from "../dto/teacher.dto";
 import { cellKey } from "../utils/gradingCells";
 import { useGradingView } from "./useGradingView";
 import { useGradingSelection } from "./useGradingSelection";
@@ -13,7 +14,7 @@ import { useGradingSave } from "./useGradingSave";
 export function useGrading() {
   const route = useRoute();
 
-  const courses = ref<TeacherCourseDTO[]>([]);
+  const { courses, groups, loadCourses } = useTeacherCourseGroups();
   const data = ref<GradebookDTO | null>(null);
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
@@ -97,8 +98,7 @@ export function useGrading() {
   });
 
   onMounted(async () => {
-    const { data: list } = await safeRequest(() => teacherService.courses());
-    courses.value = list ?? [];
+    await loadCourses();
 
     const fromQuery = Number(route.query.course);
     selectedCourse.value =
@@ -112,6 +112,7 @@ export function useGrading() {
 
   return {
     courses,
+    groups,
     data,
     selectedCourse,
     loading,

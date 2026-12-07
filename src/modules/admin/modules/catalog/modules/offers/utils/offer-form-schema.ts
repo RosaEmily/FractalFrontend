@@ -3,9 +3,6 @@ import { z } from "zod";
 /** Campo del formulario de `CrudForm`: solo se expone su `value`. */
 export type OfferFormFields = Record<string, { value: unknown }>;
 
-/** Mensaje cuando la primera clase ya pasó. */
-export const CLASS_START_PAST = "El inicio de clases debe ser posterior a la fecha y hora actual.";
-
 /** Esquema del formulario de programa (alta y edición). */
 export const offerFormSchema = z
   .object({

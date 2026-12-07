@@ -1,40 +1,47 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
-import type { Offer } from "@/modules/landing/models/offer.model";
-import { CartItemAdapter } from "../adapters/checkout.adapter";
 import type {
-  CartItem,
+  CartLine,
   CartProblem,
   CartTotals,
 } from "../models/checkout.model";
 import { checkoutService } from "../services/checkout.service";
-import { offerService } from "@/modules/landing/services/offer.service";
+import { hasSession } from "@/shared/utils/session";
 
 const STORAGE_KEY = "fractal.cart";
 
 /**
  * Carrito de compra.
  *
- * Vive en el cliente y se persiste en `localStorage`: el visitante puede no
- * tener sesión cuando agrega el primer programa, así que no hay dónde guardarlo
- * en el servidor todavía. Al pagar, el backend revalida todo — el carrito es
- * una intención, no una reserva.
+ * Vive en el cliente y se persiste en `localStorage`, pero **solo guarda ids**:
+ * el visitante puede no tener sesión cuando agrega el primer programa, así que
+ * no hay dónde guardarlo en el servidor todavía. Al pagar, el backend revalida
+ * todo — el carrito es una intención, no una reserva.
  *
- * ⚠️ **Ningún importe se calcula acá.** Los totales y el IGV los devuelve
- * `checkout/validate`: duplicar la fórmula en el front garantiza que algún día
- * muestre una cifra distinta de la que se cobra.
+ * ⚠️ **Nada se calcula ni se copia acá.** Líneas (nombre, precio, imagen, tipo),
+ * totales, IGV y problemas los devuelve `checkout/validate` (o `checkout/preview`
+ * sin sesión). Mientras responde, la interfaz pinta un esqueleto: no hay un
+ * importe local de respaldo que pueda contradecir lo que se cobra.
  */
 export const useCartStore = defineStore("cart", () => {
-  const items = ref<CartItem[]>(readStorage());
+  const ids = ref<number[]>(readStorage());
+  const lines = ref<CartLine[]>([]);
   const problems = ref<CartProblem[]>([]);
   const totals = ref<CartTotals | null>(null);
   const validating = ref(false);
 
-  function readStorage(): CartItem[] {
+  /** Acepta también el formato anterior (objetos con `offerId`). */
+  function readStorage(): number[] {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      const found = parsed
+        .map((entry) =>
+          typeof entry === "number" ? entry : Number(entry?.offerId),
+        )
+        .filter((id) => Number.isInteger(id) && id > 0);
+      return [...new Set(found)];
     } catch {
       // Un carrito corrupto no debe romper la landing entera.
       return [];
@@ -43,29 +50,15 @@ export const useCartStore = defineStore("cart", () => {
 
   function persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.value));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids.value));
     } catch {
       // Modo incógnito o cuota llena: el carrito sigue vivo en memoria.
     }
   }
 
-  const offerIds = computed(() => items.value.map((i) => i.offerId));
-  const count = computed(() => items.value.length);
-  const isEmpty = computed(() => items.value.length === 0);
-
-  /**
-   * Importe calculado en el cliente.
-   *
-   * Es el respaldo mientras `validate()` responde, y **es lo que se pinta si el
-   * usuario entra directo a un paso intermedio**: los totales del servidor no
-   * se persisten (los precios pueden cambiar), así que sin este respaldo el
-   * resumen mostraría S/ 0.00 en cada recarga.
-   *
-   * El importe que se cobra siempre es el del backend.
-   */
-  const localTotal = computed(() =>
-    items.value.reduce((sum, item) => sum + item.price, 0),
-  );
+  const offerIds = computed(() => ids.value);
+  const count = computed(() => ids.value.length);
+  const isEmpty = computed(() => ids.value.length === 0);
 
   /**
    * Asegura que haya totales para pintar.
@@ -76,42 +69,10 @@ export const useCartStore = defineStore("cart", () => {
    */
   async function ensureValidated(): Promise<void> {
     if (isEmpty.value || totals.value || validating.value) return;
-    await refreshStaleItems();
     await validate();
   }
 
-  /**
-   * Vuelve a pedir los programas cuyo precio guardado no sirve.
-   *
-   * ⚠️ `JSON.stringify(NaN)` produce **`null`**, así que un carrito guardado
-   * con un precio roto se relee como `price: null` y el resumen muestra
-   * `S/ 0.00` para siempre — el `localStorage` sobrevive al despliegue que
-   * arregló el cálculo. Pasó de verdad: los carritos creados antes del fix de
-   * `price_raw` quedaron en cero.
-   *
-   * Solo se refrescan los ítems rotos: un carrito sano no gasta peticiones.
-   */
-  async function refreshStaleItems(): Promise<void> {
-    const stale = items.value.filter(
-      (item) => !Number.isFinite(item.price) || item.price <= 0,
-    );
-    if (!stale.length) return;
-
-    const refreshed = await Promise.all(
-      stale.map((item) => offerService.get(item.offerId).catch(() => null)),
-    );
-
-    refreshed.forEach((offer) => {
-      if (!offer) return;
-      const index = items.value.findIndex((i) => i.offerId === offer.id);
-      if (index >= 0) items.value[index] = CartItemAdapter.fromOffer(offer);
-    });
-
-    persist();
-  }
-
-  const has = (offerId: number) =>
-    items.value.some((i) => i.offerId === offerId);
+  const has = (offerId: number) => ids.value.includes(offerId);
 
   /** Problema que afecta a una línea concreta, para marcarla en la lista. */
   const problemOf = (offerId: number) =>
@@ -122,27 +83,28 @@ export const useCartStore = defineStore("cart", () => {
     problems.value.filter((p) => p.offer_id === null),
   );
 
-  function add(offer: Offer) {
+  function add(offerId: number) {
     // Sin cantidades: un programa entra una vez. Matricularse dos veces en la
     // misma cohorte no significa nada, y el backend lo rechaza igual.
-    if (has(offer.id)) return;
+    if (has(offerId)) return;
 
-    items.value.push(CartItemAdapter.fromOffer(offer));
-    // Los totales del servidor eran de OTRO carrito: dejarlos mostraba el total
-    // anterior con un ítem de más. Sin ellos el resumen usa `localTotal`.
+    ids.value.push(offerId);
+    // Los totales y líneas del servidor eran de OTRO carrito: se vuelven a pedir.
     totals.value = null;
     persist();
   }
 
   function remove(offerId: number) {
-    items.value = items.value.filter((i) => i.offerId !== offerId);
+    ids.value = ids.value.filter((id) => id !== offerId);
+    lines.value = lines.value.filter((l) => l.offerId !== offerId);
     problems.value = problems.value.filter((p) => p.offer_id !== offerId);
     totals.value = null;
     persist();
   }
 
   function clear() {
-    items.value = [];
+    ids.value = [];
+    lines.value = [];
     problems.value = [];
     totals.value = null;
     persist();
@@ -156,6 +118,7 @@ export const useCartStore = defineStore("cart", () => {
    */
   async function validate(): Promise<boolean> {
     if (isEmpty.value) {
+      lines.value = [];
       problems.value = [];
       totals.value = null;
       return false;
@@ -163,7 +126,11 @@ export const useCartStore = defineStore("cart", () => {
 
     validating.value = true;
     try {
-      const result = await checkoutService.validate(offerIds.value);
+      const result = await checkoutService.validate(
+        ids.value,
+        hasSession("classroom"),
+      );
+      lines.value = result?.lines ?? [];
       problems.value = result?.problems ?? [];
       totals.value = result?.totals ?? null;
       return result?.valid ?? false;
@@ -173,14 +140,14 @@ export const useCartStore = defineStore("cart", () => {
   }
 
   return {
-    items,
+    ids,
+    lines,
     problems,
     totals,
     validating,
     offerIds,
     count,
     isEmpty,
-    localTotal,
     globalProblems,
     has,
     problemOf,
@@ -189,6 +156,5 @@ export const useCartStore = defineStore("cart", () => {
     clear,
     validate,
     ensureValidated,
-    refreshStaleItems,
   };
 });

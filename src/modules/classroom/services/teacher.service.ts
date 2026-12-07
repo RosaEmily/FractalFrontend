@@ -19,7 +19,8 @@ import type {
   GradebookDTO,
   RosterDTO,
   TeacherCourseDTO,
-  TeacherSessionDTO,
+  TeacherCoursesDTO,
+  TeacherSessionsDTO,
 } from "../dto/teacher.dto";
 
 /**
@@ -32,9 +33,10 @@ import type {
  */
 class TeacherService {
   /** Avisos del docente: mismo contrato que los del alumno. */
-  async notifications(): Promise<NotificationsDTO | null> {
+  async notifications(onlyUnread = false): Promise<NotificationsDTO | null> {
     const response = await apiFractal.get<NotificationsDTO>(
       "classroom/teacher/notifications",
+      { params: onlyUnread ? { unread: 1 } : undefined },
     );
     return response.data;
   }
@@ -48,14 +50,21 @@ class TeacherService {
     return response.success;
   }
 
+  /** Solo la lista de cursos (con bloqueos y notas pendientes ya calculados). */
   async courses(): Promise<TeacherCourseDTO[]> {
     const response = await teacherRepository.courses();
-    return response.data ?? [];
+    return response.data?.items ?? [];
   }
 
-  async sessions(offerCourseId?: number): Promise<TeacherSessionDTO[]> {
+  /** Cursos con el resumen; `group: "offer"` los trae agrupados y ordenados. */
+  async coursesOverview(group?: "offer"): Promise<TeacherCoursesDTO | null> {
+    const response = await teacherRepository.courses(group);
+    return response.data;
+  }
+
+  async sessions(offerCourseId?: number): Promise<TeacherSessionsDTO | null> {
     const response = await teacherRepository.sessions(offerCourseId);
-    return response.data ?? [];
+    return response.data;
   }
 
   async roster(classSessionId: number): Promise<RosterDTO | null> {

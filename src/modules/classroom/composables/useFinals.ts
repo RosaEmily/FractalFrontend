@@ -3,7 +3,8 @@ import { useRoute } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
-import type { FinalsDTO, TeacherCourseDTO } from "../dto/teacher.dto";
+import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
+import type { FinalsDTO } from "../dto/teacher.dto";
 import { formatDate, formatScore } from "../utils/format";
 
 /** Estado, derivados y acciones de la pantalla de actas y notas finales. */
@@ -11,7 +12,7 @@ export function useFinals() {
   const route = useRoute();
   const toastStore = useToastStore();
 
-  const courses = ref<TeacherCourseDTO[]>([]);
+  const { courses, groups, loadCourses } = useTeacherCourseGroups();
 
   /**
    * ⚠️ El selector es el MISMO de las otras pantallas del docente, no pestañas.
@@ -43,21 +44,17 @@ export function useFinals() {
    * Cursos del docente que NO pueden tener acta todavía, con su motivo.
    *
    * ⚠️ El diseño los AVISA en vez de solo atenuarlos en el selector
-   * (`teacher.jsx:752`): "no aparece habilitado" sin explicación manda a buscar
-   * alumnos que faltan, cuando lo que falta suele ser el cuadro de evaluación.
-   *
-   * Los motivos son literales del diseño (`aulaMotivoSinActa`, jsx:726).
+   * (`teacher.jsx:752`). Qué cursos están bloqueados y por qué (`acta_blocked`,
+   * `acta_blocked_reason`, literales del diseño) lo decide la API.
    */
   const blockedCourses = computed(() =>
     courses.value
-      .filter((c) => !(Number(c.weight_total) > 0))
+      .filter((c) => c.acta_blocked)
       .map((c) => ({
         id: c.id,
         name: c.course_name,
         group: c.offer_prefix ?? c.offer_name,
-        reason: !c.sessions_total
-          ? "Aún sin datos cargados"
-          : "Sin cuadro de evaluación",
+        reason: c.acta_blocked_reason ?? "",
       })),
   );
 
@@ -66,28 +63,13 @@ export function useFinals() {
     data.value ? data.value.totals.students - data.value.totals.with_grade : 0,
   );
 
-  /**
-   * Promedio de las notas YA calculadas, no de todo el curso.
-   *
-   * Promediar contando como 0 a quien no tiene nota hundiría el número y haría
-   * parecer que el aula va peor de lo que va.
-   */
-  const classAverage = computed(() => {
-    const scores = (data.value?.students ?? [])
-      .map((s) => Number(s.final_score))
-      .filter((n) => Number.isFinite(n));
-
-    if (!scores.length) return "—";
-
-    return formatScore(scores.reduce((a, b) => a + b, 0) / scores.length);
-  });
+  /** Promedio de las notas YA calculadas (lo entrega la API); `—` si ninguna. */
+  const classAverage = computed(() =>
+    formatScore(data.value?.totals.average),
+  );
 
   /** Suma de pesos del curso seleccionado, para el stat del cuadro. */
-  const weightTotal = computed(() => {
-    const course = courses.value.find((c) => c.id === selectedCourse.value);
-
-    return course ? Number(course.weight_total) : 0;
-  });
+  const weightTotal = computed(() => data.value?.totals.weight_total ?? 0);
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
   const loadingTable = ref(false);
@@ -129,41 +111,8 @@ export function useFinals() {
     ];
   });
 
-  /**
-   * Por qué NO se puede cerrar, en una frase. El diseño lo pone como aviso rojo
-   * sobre la lista de requisitos (`teacher.jsx:771`).
-   *
-   * La lista dice QUÉ falta; el aviso dice CUÁNTO, que es lo que permite estimar
-   * el trabajo pendiente sin entrar a cada pantalla.
-   */
-  const blockingReason = computed(() => {
-    const req = data.value?.requirements;
-
-    if (!req || data.value?.can_close || data.value?.is_closed) return null;
-
-    const parts: string[] = [];
-
-    if (!req.has_evaluations)
-      parts.push("el curso no tiene cuadro de evaluación");
-    if (!req.has_students) parts.push("no hay alumnos matriculados");
-    if (!req.weights_ok)
-      parts.push(`los pesos suman ${weightTotal.value}% y no 100%`);
-    if (req.missing_scores)
-      parts.push(`quedan ${req.missing_scores} notas sin registrar`);
-    if (req.pending_sessions)
-      parts.push(`${req.pending_sessions} clases siguen pendientes`);
-
-    if (!parts.length) return null;
-
-    // `noUncheckedIndexedAccess`: el índice devuelve `T | undefined` aunque la
-    // longitud esté comprobada.
-    const list =
-      parts.length === 1
-        ? (parts[0] ?? "")
-        : `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1] ?? ""}`;
-
-    return `${list.charAt(0).toUpperCase()}${list.slice(1)}.`;
-  });
+  /** Por qué NO se puede cerrar, en una frase: la redacta la API. */
+  const blockingReason = computed(() => data.value?.blocking_reason ?? null);
 
   const load = async (offerCourseId: number) => {
     loadingTable.value = true;
@@ -196,8 +145,7 @@ export function useFinals() {
   });
 
   onMounted(async () => {
-    const { data: list } = await safeRequest(() => teacherService.courses());
-    courses.value = list ?? [];
+    await loadCourses();
 
     const fromQuery = Number(route.query.course);
     selectedCourse.value =
@@ -211,6 +159,7 @@ export function useFinals() {
 
   return {
     courses,
+    groups,
     data,
     selectedCourse,
     loading,

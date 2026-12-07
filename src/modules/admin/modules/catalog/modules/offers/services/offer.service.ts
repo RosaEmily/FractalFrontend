@@ -2,6 +2,7 @@ import { BaseService } from "@/modules/admin/services/base.service";
 import OfferRepository from "../repositories/offer.repository";
 import type { OfferRepositoryTypes, OfferCourseItem } from "../models/offer.model";
 import type { OfferCourseBodyDTO } from "../dto/offer.dto";
+import type { OfferPlanBodyDTO } from "../dto/offer-plan.dto";
 
 /**
  * Convierte los cursos del formulario al shape que espera la API:
@@ -34,6 +35,18 @@ class OfferService extends BaseService<
 > {
   constructor() {
     super(OfferRepository);
+  }
+
+  planDates(body: OfferPlanBodyDTO) {
+    return OfferRepository.planDates(body);
+  }
+
+  suggestedSessions(offerId: number) {
+    return OfferRepository.suggestedSessions(offerId);
+  }
+
+  sessionsOverview(offerId: number) {
+    return OfferRepository.sessionsOverview(offerId);
   }
 }
 

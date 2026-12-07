@@ -9,29 +9,26 @@
  *   los días de anticipación;
  * - las fechas de los cursos se recalculan en cascada solo cuando se edita algo
  *   que las mueve (inicio, duración, horarios, orden), no al abrir;
- * - "el inicio debe ser futuro" solo aplica si se CAMBIA el inicio: un programa
- *   en curso tiene su inicio en el pasado y debe poder editarse;
+ * - las reglas de negocio (solapes, pasado, matrícula) las valida la API, que no
+ *   exige "futuro" a los cursos cuyo inicio no cambia: un programa en curso
+ *   debe poder editarse;
+ * - fechas, matrícula sugerida y resumen los calcula la API (`useOfferPlan`);
  * - la imagen viaja solo si se elige una nueva: mandar `null` la borraba.
  */
-import { CLASS_START_PAST } from "../utils/offer-form-schema";
 import type { OfferFormFields } from "../utils/offer-form-schema";
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import { useOfferLookups } from "./useOfferLookups";
+import { useOfferPlan } from "./useOfferPlan";
 import offerService, { toCourseItems } from "../services/offer.service";
+import { parseDay } from "../utils/offer-form";
 import {
-  addDays,
-  cascadeCourseDates,
-  dayOf,
-  firstClassDay,
-  firstClassMoment,
-  lastClassDay,
-  parseDay,
-  validateCourseItems,
-  weeksSpan,
-  withTime,
-} from "../utils/offer-form";
+  classStartProblemOf,
+  courseProblemsOf,
+  serverErrorsOf,
+  type ServerErrors,
+} from "../utils/server-problems";
 
 import type { OfferCourseItem } from "../models/offer.model";
 
@@ -53,19 +50,24 @@ export function useOfferUpdateForm() {
   const image = ref<File | null>(null);
   const advancedOpen = ref(false);
 
-  /** Avisos visibles solo tras intentar guardar, igual que al crear. */
-  const submitted = ref(false);
+  /** Errores 422 del último intento de guardar. */
+  const serverErrors = ref<ServerErrors>({});
 
   /* ─── Calendario ────────────────────────────────────────────────────────── */
 
   const classStart = ref<string | null>(null);
-  /** Inicio con el que se abrió: si no cambia, no se valida que sea futuro. */
-  const savedClassStart = ref<string | null>(null);
 
   const enrollmentDaysBefore = ref(21);
   const enrollmentDaysOpen = ref(false);
   /** Se tocó algo que redefine la matrícula: desde ahí se calcula como al crear. */
   const enrollmentDirty = ref(false);
+
+  const { plan, recalc: recalcPlan, refreshSummary } = useOfferPlan({
+    items: courseItems,
+    classStart,
+    sequential: isLearningPath,
+    daysBefore: enrollmentDaysBefore,
+  });
 
   const initialValues = ref({
     name: null as string | null,
@@ -86,14 +88,12 @@ export function useOfferUpdateForm() {
     return learningPaths.value.find((path) => path.id === learningPathId.value)?.name ?? "";
   });
 
-  const recalc = (fields: Fields) => {
-    cascadeCourseDates(courseItems.value, classStart.value, isLearningPath.value);
-    if (!enrollmentDirty.value || !classStart.value) return;
-    fields.enrollment_start_date!.value = withTime(
-      addDays(classStart.value, -(enrollmentDaysBefore.value || 0)),
-      "00:00:00",
-    );
-    fields.enrollment_end_date!.value = withTime(addDays(classStart.value, -1), "23:59:59");
+  const recalc = async (fields: Fields) => {
+    serverErrors.value = {};
+    const result = await recalcPlan();
+    if (!result || !enrollmentDirty.value || !classStart.value) return;
+    fields.enrollment_start_date!.value = result.enrollment?.startDate ?? null;
+    fields.enrollment_end_date!.value = result.enrollment?.endDate ?? null;
   };
 
   const onField = (key: string, value: unknown, fields: Fields) => {
@@ -112,51 +112,23 @@ export function useOfferUpdateForm() {
     recalc(fields);
   };
 
-  /* ─── Validación y resumen ──────────────────────────────────────────────── */
+  /* ─── Validación (la hace la API) ───────────────────────────────────────── */
 
-  const classStartInPast = () => {
-    if (classStart.value === savedClassStart.value) return false;
-    const first = firstClassMoment(courseItems.value);
-    return !!first && first.getTime() <= Date.now();
-  };
-  const classStartError = computed(() =>
-    classStart.value && classStartInPast() ? CLASS_START_PAST : null,
-  );
-  const today = new Date(new Date().setHours(0, 0, 0, 0));
+  const courseProblems = computed<string[]>(() => courseProblemsOf(serverErrors.value));
+  const classStartError = computed(() => classStartProblemOf(serverErrors.value));
 
-  const courseProblems = (fields: Fields): string[] =>
-    submitted.value
-      ? validateCourseItems(courseItems.value, dayOf(fields.enrollment_start_date?.value as string), {
-          sequential: isLearningPath.value,
-          enrollmentEnd: dayOf(fields.enrollment_end_date?.value as string),
-        })
-      : [];
-
-  const programWeeks = computed(() => weeksSpan(classStart.value, lastClassDay(courseItems.value)));
-
-  const onSubmit = (body: Record<string, unknown>) => {
-    submitted.value = true;
-    if (classStartInPast()) {
-      return Promise.reject(new Error(CLASS_START_PAST));
+  const onSubmit = async (body: Record<string, unknown>) => {
+    serverErrors.value = {};
+    try {
+      return await offerService.update(identifier, {
+        ...body,
+        ...(image.value ? { image_url: image.value } : {}),
+        courses: toCourseItems(courseItems.value),
+      } as never);
+    } catch (error) {
+      serverErrors.value = serverErrorsOf(error);
+      throw error;
     }
-    const problems = validateCourseItems(
-      courseItems.value,
-      body.enrollment_start_date as string | null,
-      {
-        sequential: isLearningPath.value,
-        enrollmentEnd: body.enrollment_end_date as string | null,
-      },
-    );
-
-    if (problems.length) {
-      return Promise.reject(new Error(problems[0]));
-    }
-
-    return offerService.update(identifier, {
-      ...body,
-      ...(image.value ? { image_url: image.value } : {}),
-      courses: toCourseItems(courseItems.value),
-    } as never);
   };
 
   onMounted(async () => {
@@ -171,19 +143,24 @@ export function useOfferUpdateForm() {
     currentImage.value = offer.imageUrl;
 
     /*
-     * En su orden de dictado, con la duración deducida de sus fechas: así la
+     * En su orden de dictado (por inicio). La duración y el inicio de
+     * clases se toman del plan calculado sobre las fechas guardadas, así la
      * cascada, si se dispara, reproduce lo guardado en vez de moverlo.
      */
     courseItems.value = [...(offer.courseItems ?? [])]
       .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))
       .map((item) => ({
         ...item,
-        durationValue: weeksSpan(item.startDate, item.endDate) ?? 4,
+        durationValue: 4,
         durationUnit: "weeks" as const,
       }));
 
-    classStart.value = firstClassDay(courseItems.value);
-    savedClassStart.value = classStart.value;
+    await refreshSummary();
+    classStart.value = plan.value?.firstClass ?? null;
+    plan.value?.courses.forEach((course, index) => {
+      const item = courseItems.value[index];
+      if (item && course.weeks) item.durationValue = course.weeks;
+    });
 
     const opens = parseDay(offer.enrollmentStartDate);
     const starts = parseDay(classStart.value);
@@ -218,7 +195,6 @@ export function useOfferUpdateForm() {
     enrollmentDaysBefore,
     classStart,
     classStartError,
-    today,
     initialValues,
     originName,
     courseItems,
@@ -226,7 +202,7 @@ export function useOfferUpdateForm() {
     currencies,
     courseProblems,
     currencySymbol,
-    programWeeks,
+    plan,
     onSubmit,
     onField,
     onClassStart,

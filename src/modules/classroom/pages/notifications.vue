@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { mdiCheck } from "@mdi/js";
 
@@ -32,11 +32,11 @@ import {
  */
 const { isStudent, isTeacher } = useClassroomRole();
 
-const fetchNotifications = () => {
-  if (isStudent.value) return studentService.notifications();
-  if (isTeacher.value) return teacherService.notifications();
+const fetchNotifications = (onlyUnread = false) => {
+  if (isStudent.value) return studentService.notifications(onlyUnread);
+  if (isTeacher.value) return teacherService.notifications(onlyUnread);
 
-  return coordinatorService.notifications();
+  return coordinatorService.notifications(onlyUnread);
 };
 
 /** Marca leídos contra el endpoint del rol. Los tres lo tienen. */
@@ -69,7 +69,8 @@ const TONES: Record<string, string> = {
   info: "bg-info-soft text-info-DEFAULT",
 };
 
-const unread = computed(() => items.value.filter((n) => !n.read).length);
+/** Conteo de sin leer que entrega la API (sobre el total, no sobre la lista). */
+const unread = ref(0);
 
 /**
  * Marca UNA notificación como leída sin navegar.
@@ -90,16 +91,24 @@ const toggleRead = async (notification: NotificationDTO) => {
   await load();
 };
 
+/**
+ * La pestaña "Sin leer" pide `?unread=1` a la API. El endpoint de coordinación
+ * (`dashboard/notifications`) aún no filtra: se resuelve en la fase del Dashboard.
+ */
 const rows = computed(() =>
-  tab.value === "unread" ? items.value.filter((n) => !n.read) : items.value,
+  tab.value === "unread" && !isStudent.value && !isTeacher.value
+    ? items.value.filter((n) => !n.read)
+    : items.value,
 );
 
 const load = async () => {
   loading.value = true;
-  const { data } = await safeRequest(fetchNotifications, {
-    showAlert: false,
-  });
+  const { data } = await safeRequest(
+    () => fetchNotifications(tab.value === "unread"),
+    { showAlert: false },
+  );
   items.value = data?.items ?? [];
+  unread.value = data?.unread ?? 0;
   loading.value = false;
 };
 
@@ -130,6 +139,7 @@ const goTo = async (notification: NotificationDTO) => {
 };
 
 onMounted(load);
+watch(tab, load);
 </script>
 
 <template>

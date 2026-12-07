@@ -76,24 +76,24 @@ async function fetchPathOffers() {
   pathOffersLoading.value = false
 }
 
+/** Los 4 de "Últimos lanzamientos": el filtro por tipo y el tope los aplica el backend. */
+function fetchOffers(type: string | null = null) {
+  return offerStore.fetch({
+    page: '1',
+    limit: '4',
+    order: 'enrollment_end_date:desc',
+    ...(type ? { types: [type] } : {}),
+  })
+}
+
 onMounted(async () => {
   await Promise.all([
     generalStore.ensure(),
     fetchTeachers(),
     fetchReviews(),
     fetchPathOffers(),
-    /*
-     * Sin filtro de `type`: la sección tiene tabs Todos/Cursos/Diplomados que
-     * filtran EN EL FRONTEND sobre este mismo array (`CoursesSection.vue`).
-     * Filtrar aquí por `type: 'course'` dejaba la sección siempre vacía en
-     * cualquier tab el día que la única oferta activa fuera un diplomado —
-     * el pedido nunca llegaba a pedir `learning_path`.
-     */
-    offerStore.fetch({
-      page: '1',
-      limit: '8',
-      order: 'enrollment_end_date:desc',
-    }),
+    // Arranca en "Todos"; cada tab vuelve a pedir al backend (`@select-type`).
+    fetchOffers(),
   ])
 })
 </script>
@@ -102,7 +102,7 @@ onMounted(async () => {
   <LandingLayout>
     <BannerSection :banner="banner" :skeleton="generalStore.loading || !!generalStore.error" />
     <KpisSection :kpis="kpis" :skeleton="generalStore.loading || !!generalStore.error" />
-    <CoursesSection :offers="offers" :skeleton="offerStore.loading || !!offerStore.error" />
+    <CoursesSection :offers="offers" :skeleton="offerStore.loading || !!offerStore.error" @select-type="fetchOffers" />
     <RoutesSection :offers="pathOffers" :skeleton="pathOffersLoading" />
     <TeachersSection :teachers="teachers" :skeleton="teachersLoading" />
     <PartnersSection :partners="partners" :skeleton="generalStore.loading || !!generalStore.error" />

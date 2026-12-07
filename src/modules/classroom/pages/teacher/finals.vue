@@ -23,6 +23,7 @@ import { useFinals } from "../../composables/useFinals";
  */
 const {
   courses,
+  groups,
   data,
   selectedCourse,
   loading,
@@ -64,8 +65,8 @@ const {
     <template v-else>
       <AulaCourseSelect
         v-model="selectedCourse"
-        :courses="courses"
-        :filter="(c) => Number(c.weight_total) > 0"
+        :groups="groups"
+        :filter="(c) => !c.acta_blocked"
         disabled-hint="Sin evaluaciones que cerrar todavía"
       />
 

@@ -24,15 +24,14 @@ const BUCKETS: { key: AgingBucketKey; label: string; bar: string; chip: string }
   { key: "90_plus", label: "Más de 90 días", bar: "bg-danger-DEFAULT", chip: "bg-danger-soft text-danger-DEFAULT" },
 ];
 
-const chipFor = (days: number) =>
-  (days <= 30 ? BUCKETS[0] : days <= 60 ? BUCKETS[1] : days <= 90 ? BUCKETS[2] : BUCKETS[3])!.chip;
+/** El tramo ya viene clasificado por la API (`bucket`). */
+const chipFor = (bucket: AgingBucketKey) => BUCKETS.find((b) => b.key === bucket)!.chip;
 
 const totalCards = computed(() => {
   const d = data.value;
   if (!d) return [];
-  // Cada moneda por separado: la de más matrículas pendientes va grande.
-  const ranked = [...d.summary].sort((a, b) => b.count - a.count);
-  const [main, ...others] = ranked;
+  // Cada moneda por separado: la API ya ordena y la principal va primero.
+  const [main, ...others] = d.summary;
 
   return [
     {
@@ -162,7 +161,7 @@ const totalCards = computed(() => {
           <td class="px-3 py-3 text-right font-mono text-adm-sm font-bold text-secondary-900">{{ row.formatted }}</td>
           <td class="px-3 py-3 text-right font-mono text-adm-sm text-secondary-500">{{ dayjs(row.created_at).format("DD/MM/YYYY") }}</td>
           <td class="px-5.5 py-3 text-right">
-            <span class="font-mono text-adm-xs font-bold px-2 py-0.5 rounded-pill" :class="chipFor(row.days)">
+            <span class="font-mono text-adm-xs font-bold px-2 py-0.5 rounded-pill" :class="chipFor(row.bucket)">
               {{ row.days }} {{ row.days === 1 ? "día" : "días" }}
             </span>
           </td>

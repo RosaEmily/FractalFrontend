@@ -1,11 +1,13 @@
 import type {
   AttentionItemDTO,
+  AttentionSummaryDTO,
   ClassTodayDTO,
   QuotaDTO,
   StatsDTO,
 } from "../dto/dashboard.dto";
 import type {
   AttentionItem,
+  AttentionSummary,
   ClassToday,
   Quota,
   Stats,
@@ -13,12 +15,8 @@ import type {
 
 export const statsAdapter = {
   one: (dto: StatsDTO): Stats => {
-    // El delta viene en una lista aparte, indexada por moneda.
-    const percentByCurrency = new Map(
-      dto.revenue.delta.map((item) => [item.currency, item.percent]),
-    );
-
     return {
+      activeStudents: dto.active_students,
       revenue: dto.revenue.current.map((row) => ({
         currency: row.currency,
         symbol: row.symbol,
@@ -26,12 +24,13 @@ export const statsAdapter = {
         total: row.total,
         count: row.count,
         formatted: row.formatted,
-        percent: percentByCurrency.get(row.currency) ?? null,
+        percent: row.percent,
+        isMain: row.is_main,
       })),
       enrollments: {
         current: dto.enrollments.current,
         previous: dto.enrollments.previous,
-        delta: dto.enrollments.current - dto.enrollments.previous,
+        delta: dto.enrollments.delta,
       },
       offers: {
         active: dto.offers.active,
@@ -53,6 +52,14 @@ export const attentionAdapter = {
 
   many: (dtos: AttentionItemDTO[]): AttentionItem[] =>
     dtos.map((dto) => attentionAdapter.one(dto)),
+};
+
+export const attentionSummaryAdapter = {
+  one: (dto: AttentionSummaryDTO): AttentionSummary => ({
+    items: attentionAdapter.many(dto.items ?? []),
+    total: dto.total,
+    criticalCount: dto.critical_count,
+  }),
 };
 
 export const classTodayAdapter = {
@@ -84,10 +91,9 @@ export const quotaAdapter = {
     max: dto.max,
     closesAt: dto.closes_at,
     state: dto.state,
-    // Los porcentajes se calculan acá y no en el template: el `max` puede
-    // ser 0 y una división en la vista daría Infinity.
-    percent: dto.max > 0 ? Math.min(100, (dto.enrolled * 100) / dto.max) : 0,
-    minPercent: dto.max > 0 ? Math.min(100, (dto.min * 100) / dto.max) : 0,
+    // Los porcentajes ya vienen calculados por la API.
+    percent: dto.percent,
+    minPercent: dto.min_percent,
   }),
 
   many: (dtos: QuotaDTO[]): Quota[] => dtos.map((dto) => quotaAdapter.one(dto)),

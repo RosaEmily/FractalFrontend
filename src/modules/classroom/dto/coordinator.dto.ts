@@ -24,9 +24,15 @@ export interface QuotaDTO {
   closes_at: string | null;
   /** `over_max | below_min | ok`, derivado en el backend. */
   state: string;
+  /** % de ocupación sobre el máximo (tope 100), ya calculado. */
+  percent: number;
+  /** Posición de la marca del mínimo en la barra, ya calculada. */
+  min_percent: number;
 }
 
 export interface StatsDTO {
+  /** Alumnos distintos con matrícula pagada y vigente. */
+  active_students: number;
   /** Por moneda, nunca sumado: `transactions.currency` es texto libre. */
   revenue: {
     current: { currency: string; total: number }[];
@@ -54,6 +60,28 @@ export interface ClassTodayDTO {
   teacher_first_name: string | null;
   teacher_last_name: string | null;
   state: string;
+}
+
+/** Curso de cohorte a cargo de un docente (`dashboard/teachers-load`). */
+export interface TeacherLoadCourseDTO {
+  offer_course_id: number;
+  course: string;
+  offer: string;
+  prefix: string | null;
+  students: number;
+  sessions_week: number;
+}
+
+/** Carga de un docente, ya agrupada y ordenada por la API. */
+export interface TeacherLoadDTO {
+  teacher_id: string;
+  name: string;
+  courses_count: number;
+  courses: TeacherLoadCourseDTO[];
+  students: number;
+  sessions_week: number;
+  /** null cuando aún no hay asistencia registrada. */
+  attendance_percent: number | null;
 }
 
 /** Alumno aprobado que todavía no tiene certificado. */

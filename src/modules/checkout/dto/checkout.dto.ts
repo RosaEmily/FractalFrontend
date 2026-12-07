@@ -13,10 +13,24 @@ export interface PaymentMethodDTO {
   sort_order: number;
 }
 
+export interface CartLineDTO {
+  offer_id: number;
+  name: string;
+  prefix: string;
+  image_url: string;
+  type: "course" | "learning_path";
+  is_path: boolean;
+  kind: string;
+  meta: string;
+  price: number;
+  currency_id: number;
+}
+
 export interface CartValidationDTO {
   valid: boolean;
   problems: CartProblem[];
   totals: CartTotals;
+  lines: CartLineDTO[];
 }
 
 export type PurchaseResultDTO = PurchaseResult;

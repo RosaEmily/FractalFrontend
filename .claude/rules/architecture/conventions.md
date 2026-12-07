@@ -158,6 +158,19 @@ Cada ítem de menú en `constants/menu/` tiene:
 - `BaseRepository.all()` siempre agrega `?paginate=false` internamente
 - Los servicios son singletons (exportados como `export default new XService()`)
 
+## Regla: el front pinta, el backend calcula
+
+El front solo muestra datos y maneja estado de UI (abrir/cerrar, selección, formularios, formato de fecha/moneda). **Todo lo demás vive en el backend** (`fractal-api`) y llega ya calculado:
+
+- Promedios, sumas, porcentajes, conteos, totales y rankings.
+- Agrupar, ordenar o filtrar datos de negocio; "top N"; paginar a mano.
+- Estados derivados (agotado, aprobado, bloqueado, fase de una oferta) y sus motivos.
+- Generar fechas/sesiones/calendarios y reglas de solape, cupos o pesos.
+- Decidir "hoy"/"pasado" con la hora del navegador: usa la del servidor.
+- Peticiones en cascada (N llamadas para armar un panel): un endpoint agregado.
+
+Un `reduce`, un bucle o un `sort` sobre datos de negocio en un `.vue`/composable es señal de que falta un campo o endpoint. Antes de escribirlo, agregar el campo al Resource/Service de la API. Permitido en cliente: ayuda visual inmediata de un formulario (p. ej. suma de pesos mientras se escribe) **si** el backend valida igual y es la fuente de verdad. Excepción documentada: importación de personas en Web Worker.
+
 ## Regla: nada de valores crudos en componentes
 
 **Ningún color, tamaño, radio o espaciado se escribe literal en un `.vue`.** Todo valor reutilizable se declara con nombre en el bloque `@theme` de `src/style.css` y se usa por su clase.

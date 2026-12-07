@@ -20,7 +20,7 @@ La respuesta ordinaria es `{ success, error: { code, message, details }, data }`
 ## Presentación y cálculo
 
 - `price` puede venir formateado (`"$ 199.99"`); calcular con `price_raw` o el número normalizado por el adapter. No aplicar `Number()` al texto con símbolo.
-- `JSON.stringify(NaN)` produce `null`. El carrito revisa datos persistidos con `refreshStaleItems()`. El precio y cupo de compra se recalculan en servidor.
+- `JSON.stringify(NaN)` produce `null`. El carrito local guarda solo ids (`fractal.cart`); líneas (nombre, precio, imagen, tipo, resumen) y totales llegan de `checkout/validate` (con sesión de aula) o `checkout/preview` (sin sesión), y mientras tanto se pinta un esqueleto. Sin importes locales. Las recomendaciones salen de `checkout/recommendations`. Las ofertas públicas traen `is_sold_out`, `available_slots`, `status`/`status_label`; las del panel, `phase`/`phase_label`; el reparto de pesos, `evaluations/courses/actions/weights-summary`; la vista previa de banner, `landing/banners/meta-preview`.
 - No sustituir por un valor constante un dato que ya conoce el backend: usar `passing_score` resuelto por la API.
 - Renderizar contenido editorial y datos académicos desde sus fuentes reales. Landing combina S3 y base de datos; testimonios, páginas, footer y formularios ya tienen integración.
 

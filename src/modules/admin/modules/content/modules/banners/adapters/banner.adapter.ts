@@ -1,7 +1,7 @@
 import type { Banner, BannerMeta } from "../models/banner.model";
 import type { BannerDTO, BannerMetaDTO } from "../dto/banner.dto";
 
-const metaAdapter = (meta: BannerMetaDTO | null): BannerMeta | null => {
+export const metaAdapter = (meta: BannerMetaDTO | null): BannerMeta | null => {
   if (!meta) return null;
 
   return {

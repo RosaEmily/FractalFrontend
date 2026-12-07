@@ -50,7 +50,7 @@ const cart = useCartStore();
       <div class="rounded-adm-lg border border-line bg-surface-paper p-6 shadow-md">
         <p class="mb-4 font-mono text-[0.688rem] tracking-[0.08em] text-secondary-400 uppercase">Tu pedido</p>
         <ul class="mb-[1.125rem] flex flex-col gap-3">
-          <li v-for="item in cart.items" :key="item.offerId" class="flex items-center gap-3">
+          <li v-for="item in cart.lines" :key="item.offerId" class="flex items-center gap-3">
             <LandingImage
               :src="item.imageUrl"
               :alt="`Imagen de ${item.name}`"

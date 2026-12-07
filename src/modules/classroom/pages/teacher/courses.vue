@@ -3,7 +3,10 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import teacherService from "../../services/teacher.service";
-import type { TeacherCourseDTO } from "../../dto/teacher.dto";
+import type {
+  TeacherCourseDTO,
+  TeacherCourseGroupDTO,
+} from "../../dto/teacher.dto";
 import {
   AulaEmpty,
   AulaNotice,
@@ -15,76 +18,31 @@ import { formatDate } from "../../utils/format";
 const router = useRouter();
 
 const courses = ref<TeacherCourseDTO[]>([]);
+const groups = ref<TeacherCourseGroupDTO[]>([]);
 const loading = ref(true);
 
 /**
- * Orden del diseño: primero lo que está en curso, luego lo próximo a iniciar,
- * al final lo cerrado.
- *
- * Es el orden en que el docente los necesita: lo que dicta ahora es lo que
- * abre todos los días, y un curso cerrado solo se visita para ver su acta.
+ * Orden por urgencia y agrupación por cohorte las resuelve la API
+ * (`?group=offer`): primero lo que está en curso, luego lo próximo a iniciar,
+ * al final lo cerrado; el curso destacado de cada grupo viene en `is_featured`.
  */
-const STATE_ORDER: Record<string, number> = {
-  in_progress: 0,
-  overdue: 1,
-  not_started: 2,
-  completed: 3,
-};
-
-const rank = (course: TeacherCourseDTO) => STATE_ORDER[course.state] ?? 9;
 
 /**
- * Los cursos van AGRUPADOS POR GRUPO, no sueltos.
- *
- * Un docente con dos cursos de la misma cohorte veía dos tarjetas que repetían
- * el mismo código de grupo, sin nada que dijera que son el mismo programa. La
- * cabecera del grupo lo dice una vez y las tarjetas quedan para el curso.
- */
-const groups = computed(() => {
-  const byOffer = new Map<number, TeacherCourseDTO[]>();
-
-  for (const course of courses.value) {
-    const found = byOffer.get(course.offer_id);
-
-    if (found) found.push(course);
-    else byOffer.set(course.offer_id, [course]);
-  }
-
-  return [...byOffer.entries()]
-    .map(([offerId, own]) => ({
-      offerId,
-      name: own[0]?.offer_name ?? "",
-      prefix: own[0]?.offer_prefix ?? own[0]?.offer_name ?? "",
-      courses: [...own].sort((a, b) => rank(a) - rank(b)),
-    }))
-    // El grupo hereda la urgencia de su curso más urgente.
-    .sort((a, b) => rank(a.courses[0]!) - rank(b.courses[0]!));
-});
-
-/**
- * La línea de estado del curso, en el orden de prioridad del diseño.
- *
- * Responde "¿qué pasa con este curso?" en cuatro palabras: lo que falta pesa
- * más que lo que ya está, por eso "Sin clases generadas" gana a la fecha.
+ * La línea de estado del curso: la API decide cuál aplica (`meta_kind`), en el
+ * orden de prioridad del diseño; acá solo se redacta.
  */
 const metaChip = (course: TeacherCourseDTO): string => {
-  if (!course.sessions_total) return "Sin clases generadas";
-  if (course.state === "not_started")
-    return `Inicia ${formatDate(course.start_date)}`;
-  if (course.state === "completed") return "Cerrado";
-
-  return `${course.students_count} ${course.students_count === 1 ? "alumno" : "alumnos"}`;
+  switch (course.meta_kind) {
+    case "no_sessions":
+      return "Sin clases generadas";
+    case "not_started":
+      return `Inicia ${formatDate(course.start_date)}`;
+    case "completed":
+      return "Cerrado";
+    default:
+      return `${course.students_count} ${course.students_count === 1 ? "alumno" : "alumnos"}`;
+  }
 };
-
-/**
- * El PRIMER curso del grupo va destacado, salvo que esté cerrado.
- *
- * Los cursos vienen ordenados por urgencia, así que el primero es el que el
- * docente está dictando ahora: el acento le dice por dónde entrar sin leer
- * los cuatro chips.
- */
-const isFeatured = (own: TeacherCourseDTO[], index: number): boolean =>
-  index === 0 && own[index]?.state !== "completed";
 
 /**
  * Un curso en marcha lleva a sus clases; uno cerrado, a su acta. Es lo que el
@@ -92,7 +50,7 @@ const isFeatured = (own: TeacherCourseDTO[], index: number): boolean =>
  */
 const open = (course: TeacherCourseDTO) => {
   // El chip atenuado no navega: sin sesiones no hay pantalla que abrir.
-  if (!course.sessions_total) return;
+  if (!course.has_sessions) return;
 
   router.push({
     name:
@@ -105,12 +63,13 @@ const open = (course: TeacherCourseDTO) => {
 
 /** Cursos sin clases generadas: los nombra el aviso del pie. */
 const withoutSessions = computed(() =>
-  courses.value.filter((c) => !c.sessions_total),
+  courses.value.filter((c) => !c.has_sessions),
 );
 
 onMounted(async () => {
-  const { data } = await safeRequest(() => teacherService.courses());
-  courses.value = data ?? [];
+  const { data } = await safeRequest(() => teacherService.coursesOverview("offer"));
+  courses.value = data?.items ?? [];
+  groups.value = data?.groups ?? [];
   loading.value = false;
 });
 </script>
@@ -129,7 +88,7 @@ onMounted(async () => {
       <!-- Una caja por GRUPO; sus cursos van dentro. -->
       <div
         v-for="group in groups"
-        :key="group.offerId"
+        :key="group.offer_id"
         class="rounded-adm-lg border-[1.5px] border-line bg-surface-paper p-4"
       >
         <div class="flex items-baseline gap-2.5 flex-wrap mb-3 px-0.5">
@@ -159,20 +118,20 @@ onMounted(async () => {
         -->
         <div class="flex flex-wrap gap-2.5">
           <button
-            v-for="(course, index) in group.courses"
+            v-for="course in group.courses"
             :key="course.id"
             type="button"
             class="box-border min-w-[10.5rem] rounded-adm-md border-[1.5px] px-3.5 py-2.5 text-left transition-colors"
             :class="[
-              isFeatured(group.courses, index)
+              course.is_featured
                 ? 'border-primary-500 bg-accent-soft'
                 : 'border-line bg-surface-page',
-              course.sessions_total
+              course.has_sessions
                 ? 'cursor-pointer'
                 : 'cursor-default opacity-50',
             ]"
             :title="
-              course.sessions_total
+              course.has_sessions
                 ? undefined
                 : 'Todavía sin ficha completa (sesiones/notas) cargada'
             "
@@ -181,9 +140,7 @@ onMounted(async () => {
             <span
               class="block text-adm-base font-bold"
               :class="
-                isFeatured(group.courses, index)
-                  ? 'text-primary-600'
-                  : 'text-secondary-900'
+                course.is_featured ? 'text-primary-600' : 'text-secondary-900'
               "
             >
               {{ course.course_name }}
@@ -191,9 +148,7 @@ onMounted(async () => {
             <span
               class="mt-[0.1875rem] block font-mono text-adm-xs uppercase tracking-[0.03em]"
               :class="
-                isFeatured(group.courses, index)
-                  ? 'text-primary-600'
-                  : 'text-secondary-400'
+                course.is_featured ? 'text-primary-600' : 'text-secondary-400'
               "
             >
               {{ metaChip(course) }}

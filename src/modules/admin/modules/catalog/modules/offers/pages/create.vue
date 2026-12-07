@@ -10,14 +10,13 @@ import OfferOriginCard from "../components/form/OfferOriginCard.vue";
 import OfferCohortFields from "../components/form/OfferCohortFields.vue";
 import OfferCalendarFields from "../components/form/OfferCalendarFields.vue";
 import { offerFormSchema as formSchema } from "../utils/offer-form-schema";
-import { lastClassDay } from "../utils/offer-form";
 import { useOfferCreateForm } from "../composables/useOfferCreateForm";
 
 const {
   TYPE_OPTIONS, selectedType, isLearningPath, originId, originName, originImage, image,
   classStart, enrollmentDaysBefore, enrollmentDaysOpen, enrollmentOpen, enrollmentClose,
   advancedOpen, courseItems, courses, teachers, learningPaths, currencies, initialValues,
-  courseProblems, classStartError, today, currencySymbol, programWeeks, onSubmit,
+  courseProblems, classStartError, currencySymbol, plan, onSubmit,
   onTypeChange, onOriginPick, onField, onClassStart, onDaysBefore, recalc,
 } = useOfferCreateForm();
 
@@ -99,12 +98,11 @@ const {
                 closes-day-before
                 :class-start="classStart"
                 :class-start-error="classStartError"
-                :today="today"
                 :enrollment-open="enrollmentOpen"
                 :enrollment-close="enrollmentClose"
                 :days-before="enrollmentDaysBefore"
-                :last-class="lastClassDay(courseItems)"
-                :weeks="programWeeks"
+                :last-class="plan?.lastClass ?? null"
+                :weeks="plan?.weeks ?? null"
                 :field-error="errors.enrollment_start_date || errors.enrollment_end_date"
                 @class-start="onClassStart($event, fields)"
                 @days-before="onDaysBefore($event, fields)"
@@ -116,6 +114,7 @@ const {
               <OfferCourseTimeline
                 v-model="courseItems"
                 :teachers="teachers"
+                :warnings="plan?.courses.map((c) => c.warnings) ?? []"
                 @recalc="recalc(fields)"
               />
             </StepCard>
@@ -127,6 +126,7 @@ const {
           <ProgramSummary
             :name="String(fields.name.value ?? originName)"
             :items="courseItems"
+            :plan="plan"
             :min-students="(fields.min_students.value as number | null) ?? null"
             :max-students="(fields.max_students.value as number | null) ?? null"
             :price="(fields.price.value as number | null) ?? null"

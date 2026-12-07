@@ -10,8 +10,8 @@ import type {
   FinalsDTO,
   GradebookDTO,
   RosterDTO,
-  TeacherCourseDTO,
-  TeacherSessionDTO,
+  TeacherCoursesDTO,
+  TeacherSessionsDTO,
 } from "../dto/teacher.dto";
 
 /** Una evaluación del cuadro. Sin `id` se crea; con `id` se actualiza. */
@@ -47,19 +47,22 @@ export interface AttendanceInput {
 class TeacherRepository {
   private route = "classroom/teacher";
 
-  async courses(): Promise<ApiResponse<TeacherCourseDTO[]>> {
-    const response = await apiFractal.get<TeacherCourseDTO[]>(
-      `${this.route}/courses`,
-    );
-    return { ...response, data: response.data ?? [] };
+  /** Cursos con el resumen del docente; `group: "offer"` agrega `groups[]`. */
+  async courses(
+    group?: "offer",
+  ): Promise<ApiResponse<TeacherCoursesDTO | null>> {
+    return apiFractal.get<TeacherCoursesDTO>(`${this.route}/courses`, {
+      params: group ? { group } : undefined,
+    });
   }
 
-  async sessions(offerCourseId?: number): Promise<ApiResponse<TeacherSessionDTO[]>> {
-    const response = await apiFractal.get<TeacherSessionDTO[]>(
-      `${this.route}/sessions`,
-      { params: offerCourseId ? { offer_course_id: offerCourseId } : undefined },
-    );
-    return { ...response, data: response.data ?? [] };
+  /** Sesiones con rótulos del día y el resumen (hora de Lima en la API). */
+  async sessions(
+    offerCourseId?: number,
+  ): Promise<ApiResponse<TeacherSessionsDTO | null>> {
+    return apiFractal.get<TeacherSessionsDTO>(`${this.route}/sessions`, {
+      params: offerCourseId ? { offer_course_id: offerCourseId } : undefined,
+    });
   }
 
   async roster(classSessionId: number): Promise<ApiResponse<RosterDTO | null>> {

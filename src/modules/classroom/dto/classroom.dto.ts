@@ -51,6 +51,8 @@ export interface EvaluationDTO {
   evaluated_at: string | null;
   /** Puntos sobre 20 que aporta: `score × weight / 100`. Lo calcula la API. */
   contribution: number | null;
+  /** Contra la nota mínima del curso (cohorte → curso). Null sin nota. */
+  passed: boolean | null;
 }
 
 export interface FinalGradeDTO {
@@ -82,6 +84,7 @@ export interface NotificationDTO {
 
 export interface NotificationsDTO {
   items: NotificationDTO[];
+  /** Total de avisos sin leer, aunque `items` venga filtrado con `?unread=1`. */
   unread: number;
 }
 
@@ -138,6 +141,10 @@ export interface StudentCourseDTO {
   /** Nota proyectada sobre el peso ya evaluado. Null si nada calificado. */
   equivalent_score: number | null;
   weights_ok: boolean;
+  /** Nota mínima efectiva, resuelta por la API: cohorte → curso → institucional. */
+  passing_score: number;
+  /** Clases con marca del alumno (presente + tarde + ausente). */
+  attendance_marked: number;
   /** Null sin marcas: un 0% se leería como "faltó a todo". */
   attendance_percent: number | null;
   attendance_present: number;
@@ -162,4 +169,101 @@ export interface StudentCertificateDTO {
   course_name: string;
   offer_name: string;
   offer_prefix: string | null;
+}
+
+/** Una nota puesta, con el curso al que pertenece (últimas notas del inicio). */
+export interface LatestGradeDTO extends EvaluationDTO {
+  course_name: string | null;
+}
+
+/** Resumen global del alumno: lo calcula la API, el inicio solo lo pinta. */
+export interface StudentSummaryDTO {
+  attendance: {
+    present: number;
+    late: number;
+    absent: number;
+    marked: number;
+    /** Null sin marcas: 0% se leería como "faltó a todo". */
+    percent: number | null;
+  };
+  /** Promedio de las notas finales; null si ningún curso tiene nota final. */
+  average: number | null;
+  in_progress: number;
+  certificates: number;
+  approved: number;
+  pending_certificates: number;
+  next_session: SessionDTO | null;
+  /** Nota del curso de la próxima clase. */
+  current_grade: {
+    course_name: string;
+    equivalent_score: number | null;
+    evaluated_weight: number;
+  } | null;
+  latest_grades: LatestGradeDTO[];
+}
+
+export interface StudentCoursesDTO {
+  items: StudentCourseDTO[];
+  summary: StudentSummaryDTO;
+  counts: { all: number; active: number; closed: number };
+}
+
+export interface LearningPathDTO {
+  offer_id: number;
+  offer_name: string;
+  offer_prefix: string | null;
+  offer_type: string;
+  courses: StudentCourseDTO[];
+  total: number;
+  done: number;
+  percent: number;
+  completed: boolean;
+  /** Primer curso en curso; null si la línea está cerrada o bloqueada. */
+  current: { id: number; course_name: string } | null;
+  average: number | null;
+  certificates: number;
+}
+
+export interface EnrollmentDTO {
+  enrollment_id: number;
+  items: StudentCourseDTO[];
+  summary: {
+    courses: number;
+    completed: number;
+    offers: { offer_id: number; name: string; prefix: string | null; count: number }[];
+  };
+}
+
+export interface AgendaDTO {
+  items: SessionDTO[];
+  /** Fecha `Y-m-d` → clases de ese día. */
+  by_day: Record<string, SessionDTO[]>;
+  /** Clases sin dictar agrupadas por mes (`YYYY-MM`). */
+  upcoming_by_month: { month: string; sessions: SessionDTO[] }[];
+}
+
+export interface StudentSessionDetailDTO {
+  session: SessionDTO;
+  course: { id: number; course_name: string; teacher_name: string | null } | null;
+  /** Clases vecinas del mismo curso (±2) para saltar entre ellas. */
+  neighbors: SessionDTO[];
+}
+
+export interface PendingCertificateDTO {
+  enrollment_course_id: number;
+  course_name: string;
+  offer_name: string;
+  offer_prefix: string | null;
+  final_score: number | null;
+}
+
+export interface StudentCertificatesDTO {
+  items: StudentCertificateDTO[];
+  summary: {
+    average: number | null;
+    approved: number;
+    pending_certificates: number;
+    /** Aprobados sin certificado emitido: la cola de emisión. */
+    pending: PendingCertificateDTO[];
+  };
 }

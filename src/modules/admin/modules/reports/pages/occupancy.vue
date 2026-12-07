@@ -132,7 +132,7 @@ const barTone = (state: OccupancyRow["state"]) =>
                 />
               </div>
               <span class="font-mono text-adm-sm text-secondary-500 min-w-8 text-right">
-                {{ Math.round(row.percent) }}%
+                {{ row.occupancy_percent }}%
               </span>
             </div>
           </td>

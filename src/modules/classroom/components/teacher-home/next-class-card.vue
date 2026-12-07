@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { HeroCore } from "@/shared/components";
 import { mdiVideoOutline } from "@mdi/js";
-import type {
-  TeacherCourseDTO,
-  TeacherSessionDTO,
-} from "../../dto/teacher.dto";
+import type { TeacherSessionDTO } from "../../dto/teacher.dto";
 import {
   formatDate,
   formatTimeRange,
@@ -13,7 +10,6 @@ import {
 
 defineProps<{
   session: TeacherSessionDTO;
-  course: TeacherCourseDTO | undefined;
   label: string;
 }>();
 
@@ -45,8 +41,8 @@ defineEmits<{ go: [] }>();
     <!-- Curso · grupo · alumnos: de qué clase se está hablando. -->
     <p class="mb-2 font-mono text-adm-sm text-white/65">
       {{ session.course_name }} ·
-      {{ course?.offer_prefix ?? session.offer_name }} ·
-      {{ course?.students_count ?? 0 }} alumnos
+      {{ session.offer_prefix ?? session.offer_name }} ·
+      {{ session.students_count ?? 0 }} alumnos
     </p>
 
     <p class="font-display text-[1.625rem] font-bold tracking-[-0.02em]">

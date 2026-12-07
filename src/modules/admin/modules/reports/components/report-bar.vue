@@ -24,7 +24,7 @@ const tone = (percent: number) =>
       <div
         class="h-full rounded-pill"
         :class="tone(percent)"
-        :style="{ width: `${Math.min(100, percent)}%` }"
+        :style="{ width: `${percent}%` }"
       />
     </div>
     <span class="font-mono text-adm-sm text-secondary-500 min-w-8 text-right">

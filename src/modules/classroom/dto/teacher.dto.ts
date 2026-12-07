@@ -30,6 +30,59 @@ export interface TeacherCourseDTO {
   /** Numerador y denominador crudos, para promediar entre cursos sin sesgo. */
   attendance_attended: number;
   attendance_total: number;
+  /** Celdas alumno × evaluación sin nota (para la insignia y los pendientes). */
+  pending_scores: number;
+  acta_closed: boolean;
+  /** El curso aún no admite acta; `acta_blocked_reason` es el motivo literal. */
+  acta_blocked: boolean;
+  acta_blocked_reason: string | null;
+  has_sessions: boolean;
+  /** Qué chip de meta pinta la tarjeta: `no_sessions | not_started | completed | students`. */
+  meta_kind: string;
+  /** `course` si todas las clases pendientes usan el enlace del curso; si no, `session`. */
+  meet_link_scope: "course" | "session";
+  /** Solo en `groups[]`: el curso destacado del grupo. */
+  is_featured?: boolean;
+}
+
+/** Un pendiente del docente; los datos para su texto dependen del `type`. */
+export interface TeacherPendingDTO {
+  /** `grades_missing | weights_off | acta_open | session_unmarked | no_sessions` */
+  type: string;
+  tone: string;
+  /** Nombre de la ruta del aula donde se resuelve. */
+  to: string;
+  course: number;
+  course_name: string | null;
+  value?: number;
+  date?: string | null;
+  name?: string | null;
+}
+
+export interface TeacherCoursesSummaryDTO {
+  courses: number;
+  active_courses: number;
+  students: number;
+  groups: number;
+  /** Null sin marcas: 0% diría que no fue nadie. */
+  attendance_percent: number | null;
+  /** Notas por registrar en cursos en marcha: la insignia del menú. */
+  pending_scores: number;
+  pending: TeacherPendingDTO[];
+}
+
+export interface TeacherCourseGroupDTO {
+  offer_id: number;
+  name: string;
+  prefix: string;
+  courses: TeacherCourseDTO[];
+}
+
+export interface TeacherCoursesDTO {
+  items: TeacherCourseDTO[];
+  summary: TeacherCoursesSummaryDTO;
+  /** Solo con `?group=offer`. */
+  groups?: TeacherCourseGroupDTO[];
 }
 
 export interface TeacherSessionDTO {
@@ -50,6 +103,29 @@ export interface TeacherSessionDTO {
   marked_count: number;
   /** `closed | partial | pending`. */
   attendance_state: string;
+  students_count: number | null;
+  is_today: boolean;
+  /** `HOY`, `MAÑANA` o el día de la semana en mayúsculas. */
+  label: string;
+  /** `closed | today | pending`: una dictada conserva su estado. */
+  list_state: "closed" | "today" | "pending";
+}
+
+export interface TeacherSessionsSummaryDTO {
+  /** Hoy en Lima, `Y-m-d`. */
+  today: string;
+  total: number;
+  done: number;
+  next: TeacherSessionDTO | null;
+  upcoming: TeacherSessionDTO[];
+  week_count: number;
+  /** Días de la semana (abreviados) con clases en los próximos 7 días. */
+  week_days: string[];
+}
+
+export interface TeacherSessionsDTO {
+  items: TeacherSessionDTO[];
+  summary: TeacherSessionsSummaryDTO;
 }
 
 export interface RosterStudentDTO {
@@ -64,12 +140,16 @@ export interface RosterStudentDTO {
   attended: number | null;
   attended_name: string | null;
   attended_at: string | null;
+  /** Minutos de retraso si se marcó tardanza; null en otro caso. */
+  late_minutes: number | null;
 }
 
 export interface RosterDTO {
   class_session_id: number;
   students: RosterStudentDTO[];
   summary: { present: number; late: number; absent: number };
+  /** Alumnos con asistencia ya registrada. */
+  marked_count: number;
 }
 
 export interface CourseEvaluationDTO {
@@ -88,11 +168,16 @@ export interface CourseEvaluationDTO {
 export interface CourseMeetLinkDTO {
   meet_link: string | null;
   updated_sessions: number;
+  meet_link_scope: "course" | "session";
+  /** Sesiones del curso ya refrescadas. */
+  sessions: TeacherSessionDTO[];
 }
 
 export interface SessionMeetLinkDTO {
   class_session_id: number;
   meet_link: string | null;
+  /** La sesión ya refrescada, o null si ya no se encuentra. */
+  session: TeacherSessionDTO | null;
 }
 
 export interface PassingScoreDTO {
@@ -108,7 +193,13 @@ export interface EvaluationTypeDTO {
 
 export interface EvaluationsDTO {
   evaluations: CourseEvaluationDTO[];
-  totals: { weight_total: number; weights_ok: boolean };
+  totals: {
+    weight_total: number;
+    weights_ok: boolean;
+    /** Suma exigida y tolerancia vigentes (`Classroom::weightsSumOk`). */
+    weight_target: number;
+    weight_tolerance: number;
+  };
   /** Nota aprobatoria VIGENTE del grupo (propia o heredada del curso). */
   passing_score?: number | string | null;
   /** `true` si la fija el grupo; `false` si viene del curso. */
@@ -182,10 +273,16 @@ export interface FinalsDTO {
     pending_sessions: number;
   };
   can_close: boolean;
+  /** Frase con lo que falta para cerrar; null si puede cerrarse o ya se cerró. */
+  blocking_reason: string | null;
+  blockers: { code: string; text: string }[];
   totals: {
     students: number;
     with_grade: number;
     approved: number;
     passing_score: number;
+    /** Promedio de las notas finales ya calculadas; null si ninguna. */
+    average: number | null;
+    weight_total: number;
   };
 }

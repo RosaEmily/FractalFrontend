@@ -33,12 +33,11 @@ type Scope = "course" | "session";
 
 const props = defineProps<{
   course: TeacherCourseDTO;
-  sessions: TeacherSessionDTO[];
   session: TeacherSessionDTO | null;
 }>();
 
 const emit = defineEmits<{
-  saved: [scope: Scope, link: string | null];
+  saved: [data: CourseMeetLinkDTO | SessionMeetLinkDTO];
 }>();
 
 const toastStore = useToastStore();
@@ -48,13 +47,8 @@ const SCOPES: { value: Scope; label: string }[] = [
   { value: "session", label: "Uno por clase" },
 ];
 
-const scope = ref<Scope>(
-  props.sessions
-    .filter((s) => s.status === 0)
-    .every((s) => (s.meet_link ?? null) === (props.course.meet_link ?? null))
-    ? "course"
-    : "session",
-);
+/** El modo inicial lo deduce la API (`meet_link_scope`) a partir de las clases pendientes. */
+const scope = ref<Scope>(props.course.meet_link_scope);
 
 const link = computed(() =>
   scope.value === "course"
@@ -106,7 +100,7 @@ const save = async () => {
 
   if (!data) return;
 
-  emit("saved", scope.value, data.meet_link);
+  emit("saved", data);
   editing.value = false;
 
   if (scope.value === "course" && "updated_sessions" in data) {

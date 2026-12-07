@@ -78,6 +78,8 @@ export const OfferAdapter = {
       created_at: dto.created_at,
       updated_at: dto.updated_at,
       courseItems,
+      phase: dto.phase,
+      phaseLabel: dto.phase_label,
     };
   },
 

@@ -18,6 +18,18 @@ export interface CourseEvaluationDTO {
   updated_at: string;
 }
 
+/** Reparto de pesos de un curso, calculado por el backend. */
+export interface WeightsSummaryDTO {
+  assigned: number;
+  remaining: number;
+  target: number;
+  /** Suma si se agregara el `weight` consultado; null sin peso. */
+  projected_total: number | null;
+  exceeds: boolean;
+  /** Textos ya redactados para mostrar bajo el campo. */
+  messages: string[];
+}
+
 export interface CourseEvaluationBodyDTO {
   offer_course_id: number | null;
   evaluation_type_id: number | null;

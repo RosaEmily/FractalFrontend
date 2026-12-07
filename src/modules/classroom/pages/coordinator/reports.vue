@@ -25,12 +25,8 @@ const stats = ref<StatsDTO | null>(null);
 const attention = ref<AttentionItemDTO[]>([]);
 const loading = ref(true);
 
-/** Los avisos de cierre: certificados sin emitir y pagos pendientes. */
-const items = computed(() =>
-  attention.value.filter((a) =>
-    ["certificates_pending", "pending_payments"].includes(a.key),
-  ),
-);
+/** Los avisos de cierre (certificados sin emitir y pagos pendientes): la API los filtra con `scope=reports`. */
+const items = attention;
 
 /**
  * Cobrado del mes, por moneda. Nunca se suman: `transactions.currency` es texto
@@ -41,7 +37,7 @@ const revenue = computed(() => stats.value?.revenue.current ?? []);
 onMounted(async () => {
   const [statsRes, attentionRes] = await Promise.all([
     safeRequest(() => coordinatorService.stats(), { showAlert: false }),
-    safeRequest(() => coordinatorService.attention(), { showAlert: false }),
+    safeRequest(() => coordinatorService.attention("reports"), { showAlert: false }),
   ]);
 
   stats.value = statsRes.data;

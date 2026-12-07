@@ -8,21 +8,14 @@ import { computed } from "vue";
 import { ButtonCore, HeroCore } from "@/shared/components";
 import { mdiAlertOutline } from "@mdi/js";
 import type { OfferCourseItem } from "../models/offer.model";
-import {
-  courseWarnings,
-  dayLabel,
-  estimateClasses,
-  firstClassDay,
-  lastClassDay,
-  parseDay,
-  scheduleDuration,
-  weeklyMinutes,
-  weeksSpan,
-} from "../utils/offer-form";
+import type { OfferPlan } from "../models/offer-plan.model";
+import { dayLabel } from "../utils/offer-form";
 
 const props = defineProps<{
   name: string;
   items: OfferCourseItem[];
+  /** Calendario calculado por la API; null mientras no hay cursos con fechas. */
+  plan: OfferPlan | null;
   minStudents: number | null;
   maxStudents: number | null;
   price: number | null;
@@ -49,49 +42,30 @@ const DAY_SHORT: Record<string, string> = {
   sunday: "Dom",
 };
 
-const DAY_MS = 86_400_000;
-
-const span = computed(() => {
-  const first = parseDay(firstClassDay(props.items));
-  const last = parseDay(lastClassDay(props.items));
-  return first && last ? { first, last, days: Math.max(1, (last.getTime() - first.getTime()) / DAY_MS) } : null;
-});
-
-const weeks = computed(() => weeksSpan(firstClassDay(props.items), lastClassDay(props.items)));
-
 const rows = computed(() =>
   props.items.map((item, index) => {
-    const start = parseDay(item.startDate);
-    const end = parseDay(item.endDate);
-    const s = span.value;
-    const left = s && start ? ((start.getTime() - s.first.getTime()) / DAY_MS / s.days) * 100 : 0;
-    const width =
-      s && start && end ? Math.max(4, ((end.getTime() - start.getTime()) / DAY_MS / s.days) * 100) : 0;
+    const course = props.plan?.courses[index];
     return {
       name: item.name,
-      weeks: weeksSpan(item.startDate, item.endDate),
-      left,
-      width,
+      weeks: course?.weeks ?? null,
+      left: course?.leftPct ?? 0,
+      width: course?.widthPct ?? 0,
       start: dayLabel(item.startDate),
       schedule: item.schedules.length
         ? item.schedules
             .map((sch) => `${DAY_SHORT[sch.dayOfWeek] ?? "—"} ${sch.startTime.slice(0, 5)}–${sch.endTime.slice(0, 5)}`)
             .join(" · ")
         : "sin horario",
-      conflict: courseWarnings(item, props.items[index - 1]).length > 0,
+      conflict: course?.conflict ?? false,
     };
   }),
 );
 
-const classes = computed(() => props.items.reduce((sum, item) => sum + estimateClasses(item), 0));
+const hasSpan = computed(() => !!props.plan?.firstClass && !!props.plan.lastClass);
 
-/* Horas por semana del primer curso, como el diseño (en una línea los cursos no se superponen). */
-const weeklyHours = computed(() => {
-  const first = props.items[0];
-  if (!first) return null;
-  const minutes = weeklyMinutes(first) || first.schedules.reduce((s, sch) => s + (scheduleDuration(sch) ?? 0), 0);
-  return minutes ? `${Math.round((minutes / 60) * 10) / 10} h` : null;
-});
+const weeklyHours = computed(() =>
+  props.plan?.weeklyHours ? `${props.plan.weeklyHours} h` : null,
+);
 
 const priceLabel = computed(() =>
   props.price !== null && props.price !== undefined
@@ -100,7 +74,7 @@ const priceLabel = computed(() =>
 );
 
 const classesRange = computed(() =>
-  span.value ? `${dayLabel(firstClassDay(props.items))} – ${dayLabel(lastClassDay(props.items))}` : "—",
+  hasSpan.value ? `${dayLabel(props.plan?.firstClass)} – ${dayLabel(props.plan?.lastClass)}` : "—",
 );
 </script>
 
@@ -110,7 +84,7 @@ const classesRange = computed(() =>
     <p class="text-[0.938rem] font-bold">{{ name || "—" }}</p>
 
     <!-- Mini calendario: un carril por curso. -->
-    <div v-if="span" class="flex flex-col gap-3">
+    <div v-if="hasSpan" class="flex flex-col gap-3">
       <div v-for="(row, index) in rows" :key="index">
         <div class="mb-1 flex items-baseline justify-between gap-2">
           <span class="truncate text-xs font-bold" v-tooltip.top="row.name">{{ row.name }}</span>
@@ -137,11 +111,11 @@ const classesRange = computed(() =>
     <div class="grid grid-cols-2 gap-2.5">
       <div class="summary-stat">
         <p class="summary-stat__label">Clases estimadas</p>
-        <p class="summary-stat__value">{{ classes || "—" }}</p>
+        <p class="summary-stat__value">{{ plan?.totalClasses || "—" }}</p>
       </div>
       <div class="summary-stat">
         <p class="summary-stat__label">Duración total</p>
-        <p class="summary-stat__value">{{ weeks ? `${weeks} sem.` : "—" }}</p>
+        <p class="summary-stat__value">{{ plan?.weeks ? `${plan.weeks} sem.` : "—" }}</p>
       </div>
       <div class="summary-stat">
         <p class="summary-stat__label">Horas / semana</p>

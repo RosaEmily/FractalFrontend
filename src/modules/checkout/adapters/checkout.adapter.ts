@@ -1,6 +1,5 @@
-import type { Offer } from "@/modules/landing/models/offer.model";
-import type { PaymentMethodDTO } from "../dto/checkout.dto";
-import type { CartItem, PaymentMethod } from "../models/checkout.model";
+import type { CartLineDTO, CartValidationDTO, PaymentMethodDTO } from "../dto/checkout.dto";
+import type { CartLine, CartValidation, PaymentMethod } from "../models/checkout.model";
 
 export const PaymentMethodAdapter = {
   one: (dto: PaymentMethodDTO): PaymentMethod => ({
@@ -15,57 +14,27 @@ export const PaymentMethodAdapter = {
     dtos.map(PaymentMethodAdapter.one),
 };
 
-/**
- * Convierte un programa de la landing en una línea de carrito.
- *
- * Se guarda una copia de los datos que la línea necesita para pintarse en vez
- * de la oferta entera: el carrito vive en `localStorage` y sobrevive a recargas,
- * así que guardar el objeto completo lo llenaría de cursos, horarios y docentes
- * que la línea no muestra.
- *
- * ⚠️ El PRECIO guardado es solo para pintar el resumen. El importe que se cobra
- * lo recalcula el backend en cada validación: si la oferta cambia de precio
- * entre que se agregó al carrito y se paga, manda el del servidor.
- */
-export const CartItemAdapter = {
-  fromOffer: (offer: Offer): CartItem => {
-    const courseCount = offer.courses?.length ?? 0;
-    // Igual que el detalle del programa: la forma la da el nº de cursos, no
-    // el campo `type`.
-    const isPath = courseCount > 1;
-    const months = offer.duration_months ?? 0;
+/** Línea ya calculada por el backend: solo se renombran las claves. */
+export const CartLineAdapter = {
+  one: (dto: CartLineDTO): CartLine => ({
+    offerId: dto.offer_id,
+    name: dto.name,
+    prefix: dto.prefix,
+    imageUrl: dto.image_url,
+    type: dto.type,
+    isPath: dto.is_path,
+    kind: dto.kind,
+    meta: dto.meta,
+    price: dto.price,
+    currencyId: dto.currency_id,
+  }),
 
-    return {
-      offerId: offer.id,
-      name: offer.name,
-      prefix: offer.prefix,
-      imageUrl: offer.image_url,
-      /*
-       * ⚠️ `price_raw`, NO `price`: el listado público devuelve `price` ya
-       * FORMATEADO (`"$ 199.99"`), y `Number()` sobre eso da NaN — el carrito
-       * entero mostraba `S/ NaN`. `price_raw` trae el decimal crudo, que la API
-       * serializa como string.
-       */
-      price: Number(offer.price_raw ?? 0),
-      isPath,
-      kind: isPath ? "Línea de carrera" : "Curso individual",
-      /*
-       * La duración se deriva de las fechas de los cursos, así que un programa
-       * sin fechas cargadas no la tiene. Se omite en vez de escribir "0 meses",
-       * que afirma algo falso.
-       */
-      meta: [
-        isPath ? `${courseCount} cursos` : null,
-        offer.duration_label,
-        isPath
-          ? null
-          : `${offer.courses?.[0]?.schedules?.length ?? 0} días/sem`,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      courseCount,
-      durationMonths: months,
-      currencyId: offer.currency_id ?? 1,
-    };
-  },
+  many: (dtos: CartLineDTO[]): CartLine[] => dtos.map(CartLineAdapter.one),
+};
+
+export const CartValidationAdapter = {
+  one: (dto: CartValidationDTO): CartValidation => ({
+    ...dto,
+    lines: CartLineAdapter.many(dto.lines ?? []),
+  }),
 };

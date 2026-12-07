@@ -26,9 +26,6 @@ const router = useRouter();
 onMounted(async () => {
   if (cart.isEmpty) return;
 
-  // Antes de validar, recuperar los ítems cuyo precio guardado quedó inservible
-  // (ver `refreshStaleItems`): si no, el resumen muestra S/ 0.00.
-  await cart.refreshStaleItems();
   await cart.validate();
 });
 
@@ -38,7 +35,7 @@ onMounted(async () => {
  * porque `add()` también se usa desde la landing, donde aún no hay sesión.
  */
 watch(
-  () => cart.items.map((i) => i.offerId).join(","),
+  () => cart.ids.join(","),
   () => {
     if (!cart.isEmpty) cart.validate();
   },
@@ -121,12 +118,20 @@ const openAdvisor = () =>
 
         <div class="space-y-3.5">
           <CartItemRow
-            v-for="item in cart.items"
+            v-for="item in cart.lines"
             :key="item.offerId"
             :item="item"
             :problem="cart.problemOf(item.offerId)"
             @remove="cart.remove"
           />
+          <!-- Las líneas llegan del servidor: mientras responde, esqueleto. -->
+          <template v-if="!cart.lines.length && cart.validating">
+            <div
+              v-for="id in cart.ids"
+              :key="id"
+              class="h-32 animate-pulse rounded-adm-lg bg-surface-cream"
+            />
+          </template>
         </div>
 
         <!-- Recomendaciones: solo se dibuja si hay algo que recomendar. -->

@@ -9,13 +9,13 @@ import OfferOriginCard from "../components/form/OfferOriginCard.vue";
 import OfferCohortFields from "../components/form/OfferCohortFields.vue";
 import OfferCalendarFields from "../components/form/OfferCalendarFields.vue";
 import { offerFormSchema as formSchema } from "../utils/offer-form-schema";
-import { dayOf, lastClassDay } from "../utils/offer-form";
+import { dayOf } from "../utils/offer-form";
 import { useOfferUpdateForm } from "../composables/useOfferUpdateForm";
 
 const {
   loadingData, isLearningPath, currentImage, image, advancedOpen, enrollmentDaysOpen,
-  enrollmentDaysBefore, classStart, classStartError, today, initialValues, originName,
-  courseItems, teachers, currencies, courseProblems, currencySymbol, programWeeks,
+  enrollmentDaysBefore, classStart, classStartError, initialValues, originName,
+  courseItems, teachers, currencies, courseProblems, currencySymbol, plan,
   onSubmit, onField, onClassStart, onDaysBefore, recalc,
 } = useOfferUpdateForm();
 
@@ -70,12 +70,11 @@ const {
               v-model:days-open="enrollmentDaysOpen"
               :class-start="classStart"
               :class-start-error="classStartError"
-              :today="today"
               :enrollment-open="dayOf(fields.enrollment_start_date!.value as string)"
               :enrollment-close="dayOf(fields.enrollment_end_date!.value as string)"
               :days-before="enrollmentDaysBefore"
-              :last-class="lastClassDay(courseItems)"
-              :weeks="programWeeks"
+              :last-class="plan?.lastClass ?? null"
+              :weeks="plan?.weeks ?? null"
               :field-error="errors.enrollment_start_date || errors.enrollment_end_date"
               @class-start="onClassStart($event, fields)"
               @days-before="onDaysBefore($event, fields)"
@@ -87,6 +86,7 @@ const {
             <OfferCourseTimeline
               v-model="courseItems"
               :teachers="teachers"
+              :warnings="plan?.courses.map((c) => c.warnings) ?? []"
               @recalc="recalc(fields)"
             />
           </StepCard>
@@ -97,6 +97,7 @@ const {
           <ProgramSummary
             :name="String(fields.name.value ?? originName)"
             :items="courseItems"
+            :plan="plan"
             :min-students="(fields.min_students.value as number | null) ?? null"
             :max-students="(fields.max_students.value as number | null) ?? null"
             :price="(fields.price.value as number | null) ?? null"
@@ -104,7 +105,7 @@ const {
             :enrollment-start="dayOf(fields.enrollment_start_date.value as string)"
             :enrollment-end="dayOf(fields.enrollment_end_date.value as string)"
             :loading="loading"
-            :problems="courseProblems(fields)"
+            :problems="courseProblems"
             submit-label="Guardar cambios"
             @submit="submit()"
           />
