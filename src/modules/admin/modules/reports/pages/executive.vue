@@ -8,7 +8,7 @@ import ExecutiveCurrencyTables from "../components/executive-currency-tables.vue
 
 const {
   report, rows, loading, initializing, refreshing, apply,
-  cutoffText, generatedText, totalCards, currencyGroups, onExport,
+  cutoffText, generatedText, totalCards, currencyGroups, exporting, exportReport,
 } = useExecutiveReport();
 </script>
 
@@ -25,7 +25,8 @@ const {
         :loading="loading"
         :can-export="rows.length > 0"
         @apply="(range) => apply({ cutoff: range.to })"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       />
     </template>
 

@@ -17,7 +17,7 @@ import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/model
 import type { BannerMeta } from "../models/banner.model";
 import type { BannerBodyDTO } from "../dto/banner.dto";
 
-defineProps<{
+const props = defineProps<{
   fields: { [K in keyof BannerBodyDTO]: Ref<BannerBodyDTO[K]> };
   errors: Partial<Record<keyof BannerBodyDTO, string | undefined>>;
   imageHint: string;
@@ -44,6 +44,9 @@ const emit = defineEmits<{
  */
 const DESKTOP_MIN_WIDTH = 840;
 const MOBILE_MIN_WIDTH = 640;
+
+const text = (key: "tag" | "kicker" | "title" | "sub" | "cta" | "cta2") =>
+  props.fields[key].value as string | null;
 
 const loadOffers = async (): Promise<Offer[]> =>
   await offerService.all({ status: 1 });
@@ -218,12 +221,12 @@ const loadOffers = async (): Promise<Offer[]> =>
   <FieldPreview hint="así se ve en el carrusel principal del home">
     <BannerPreview
       :image="previewImage"
-      :tag="fields.tag.value as string | null"
-      :kicker="fields.kicker.value as string | null"
-      :title="fields.title.value as string | null"
-      :sub="fields.sub.value as string | null"
-      :cta="fields.cta.value as string | null"
-      :cta2="fields.cta2.value as string | null"
+      :tag="text('tag')"
+      :kicker="text('kicker')"
+      :title="text('title')"
+      :sub="text('sub')"
+      :cta="text('cta')"
+      :cta2="text('cta2')"
       :dark="!!fields.dark.value"
       :meta="previewMeta"
     />

@@ -7,6 +7,7 @@ import StatusCell from "../components/status-cell.vue";
 import type { Transaction } from "../models/transaction.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const STATUS_OPTIONS = [
   { label: "Pagado", value: "paid" },
@@ -65,7 +66,7 @@ const columns: GridUiColumnProps<Transaction>[] = [
   {
     field: "gatewayId",
     header: "ID pasarela",
-    showFilterMenu: false,
+    ...textFilter("ID de la pasarela", "gateway_transaction_id"),
     type: "custom",
     render: (row: Transaction) =>
       h(
@@ -126,8 +127,9 @@ const columns: GridUiColumnProps<Transaction>[] = [
     no hay crear, editar, borrar ni cambio de estado.
   -->
   <SectionList
+    exportable
     :columns="columns"
-    :services="{ list: (params: unknown) => transactionService.list(params) }"
+    :services="{ exportPath: transactionService.exportPath, list: (params: unknown) => transactionService.list(params) }"
     :show-status="false"
     :show-delete="false"
     :show-create="false"

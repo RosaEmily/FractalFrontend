@@ -21,6 +21,11 @@ class CertificateTemplateRepository extends BaseRepository<CertificateTemplateRe
     const payload = new FormData();
     if (body.name != null) payload.append("name", body.name);
     if (body.font_family != null) payload.append("font_family", body.font_family);
+    payload.append("is_default", body.is_default ? "1" : "0");
+    (["design", "kicker", "signer_name", "signer_role", "city", "accent"] as const).forEach((key) => {
+      const value = body[key];
+      payload.append(`layout_config[${key}]`, value ?? "");
+    });
     if (body.background_image instanceof File)
       payload.append("background_image", body.background_image);
     if (body.signature_image instanceof File)

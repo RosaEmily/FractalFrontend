@@ -1,6 +1,9 @@
 import apiFractal from "@/shared/helpers/axios/api-fractal";
 import type {
   AttentionItemDTO,
+  IssueCertificatesBodyDTO,
+  IssueCertificatesResultDTO,
+  PendingCertificatesDTO,
   ClassTodayDTO,
   QuotaDTO,
   StatsDTO,
@@ -50,6 +53,28 @@ class CoordinatorService {
     return response.success;
   }
 
+  /** Alumnos aprobados sin certificado, por cohorte y curso, y las plantillas activas. */
+  async pendingCertificates(): Promise<PendingCertificatesDTO | null> {
+    const response = await apiFractal.get<PendingCertificatesDTO>(
+      "certification/issuance/pending",
+    );
+    return response.data;
+  }
+
+  /**
+   * Emite el lote. Responde 200 aunque omita alumnos (ya certificados o sin
+   * nota aprobatoria): hay que leer `skipped`.
+   */
+  async issueCertificates(
+    body: IssueCertificatesBodyDTO,
+  ): Promise<IssueCertificatesResultDTO | null> {
+    const response = await apiFractal.post<IssueCertificatesResultDTO>(
+      "certification/issuance/bulk-issue",
+      body,
+    );
+    return response.data;
+  }
+
   async classesToday(date?: string): Promise<ClassTodayDTO[]> {
     const response = await apiFractal.get<ClassTodayDTO[]>(
       "dashboard/classes-today",
@@ -72,7 +97,7 @@ export const ATTENTION_ROUTES: Record<string, string> = {
   offers_over_maximum: "classroom-coordinator-cohorts",
   offers_without_sessions: "classroom-coordinator-programs",
   evaluation_weights: "classroom-coordinator-programs",
-  certificates_pending: "classroom-coordinator-reports",
+  certificates_pending: "classroom-coordinator-certificates",
   pending_payments: "classroom-coordinator-reports",
 };
 

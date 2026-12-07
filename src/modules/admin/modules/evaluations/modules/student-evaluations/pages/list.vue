@@ -5,6 +5,9 @@ import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import studentEvaluationService from "../services/student-evaluation.service";
 import type { StudentEvaluation } from "../models/student-evaluation.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
+import courseEvaluationService from "@/modules/admin/modules/evaluations/modules/course-evaluations/services/course-evaluation.service";
+import { FilterMatchMode } from "@primevue/core";
+import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 /*
  * Antes el listado era una columna de números sin sujeto: no decía de qué
@@ -14,7 +17,14 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
   {
     field: "studentName",
     header: "Estudiante",
-    showFilterMenu: false,
+    filterKey: "enrollmentCourse.enrollment.student_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Documento del estudiante" },
+    },
     type: "custom",
     render: (row: StudentEvaluation) =>
       h(StackedCell, {
@@ -26,7 +36,21 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
   {
     field: "evaluationName",
     header: "Evaluación",
-    showFilterMenu: false,
+    filterKey: "course_evaluation_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona una evaluación",
+        service: () => courseEvaluationService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: StudentEvaluation) =>
       h(StackedCell, {
@@ -60,14 +84,14 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
   {
     field: "feedback",
     header: "Retroalimentación",
-    showFilterMenu: false,
+    ...textFilter("Texto", "feedback"),
   },
   {
     field: "evaluatedAt",
     header: "Evaluado el",
+    ...dateRangeFilter("evaluated_at"),
     sortable: true,
     sortField: "evaluated_at",
-    showFilterMenu: false,
     type: "custom",
     render: (row: StudentEvaluation) =>
       h(
@@ -80,8 +104,9 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: studentEvaluationService.exportPath,
       list: (params: unknown) => studentEvaluationService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         studentEvaluationService.status(ids, state ?? 1),

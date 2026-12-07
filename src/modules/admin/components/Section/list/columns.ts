@@ -62,6 +62,7 @@ export const buildRowActions = <T>(
   flags: SectionListFlags,
   keys: { identifier: string; status: string },
 ): Action[] => [
+  ...(props.extraActions ?? []),
   ...(flags.allowEdit
     ? ([
         {

@@ -30,8 +30,10 @@ const columns: GridUiColumnProps<Permission>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: permissionService.exportPath,
       list: (params: unknown) => permissionService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         permissionService.status(ids, state ?? 1),

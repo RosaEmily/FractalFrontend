@@ -12,6 +12,8 @@ import testimonialService from "../services/testimonial.service";
 import type { Testimonial } from "../models/testimonial.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { SUBJECT_COURSE, SUBJECT_PATH, withSubjectTypeFilter } from "@/modules/admin/utils/subject-type-filter";
+import courseService from "@/modules/admin/modules/catalog/modules/courses/services/course.service";
 
 const toastStore = useToastStore();
 // Destacar es un permiso aparte de editar: sin él la estrella solo se mira.
@@ -54,7 +56,14 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "studentName",
     header: "Alumno",
-    showFilterMenu: false,
+    filterKey: "enrollmentCourse.enrollment.student_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Documento del alumno" },
+    },
     type: "custom",
     render: (row: Testimonial) =>
       h(StackedCell, {
@@ -66,7 +75,21 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "subjectName",
     header: "Curso / Línea",
-    showFilterMenu: false,
+    filterKey: "enrollmentCourse.offerCourses.course_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un curso",
+        service: () => courseService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: Testimonial) =>
       h(StackedCell, {
@@ -79,7 +102,23 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "subjectTypeLabel",
     header: "Tipo",
-    showFilterMenu: false,
+    // Centinela: la API no tiene un campo "tipo"; se traduce en `withSubjectTypeFilter`.
+    filterKey: "subject_type",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        optionLabel: "label",
+        optionValue: "value",
+        placeholder: "Selecciona el tipo",
+        options: [
+          { label: "Curso", value: SUBJECT_COURSE },
+          { label: "Línea de carrera", value: SUBJECT_PATH },
+        ],
+      },
+    },
     type: "custom",
     render: (row: Testimonial) =>
       h(StatusPill, {
@@ -91,8 +130,20 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "rating",
     header: "Calificación",
+    filterKey: "rating",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        optionLabel: "label",
+        optionValue: "value",
+        placeholder: "Selecciona la calificación",
+        options: [1, 2, 3, 4, 5].map((n) => ({ label: `${n} ★`, value: n })),
+      },
+    },
     sortable: true,
-    showFilterMenu: false,
     type: "custom",
     render: (row: Testimonial) =>
       h(
@@ -104,7 +155,14 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "body",
     header: "Testimonio",
-    showFilterMenu: false,
+    filterKey: "body",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Texto del testimonio" },
+    },
     type: "custom",
     render: (row: Testimonial) =>
       h(
@@ -157,9 +215,12 @@ const columns: GridUiColumnProps<Testimonial>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
-      list: (params: unknown) => testimonialService.list(params),
+      exportPath: testimonialService.exportPath,
+      exportParams: withSubjectTypeFilter,
+      list: (params: unknown) => testimonialService.list(withSubjectTypeFilter(params)),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         testimonialService.status(ids, state ?? 1),
       delete: (ids: (number | string)[]) => testimonialService.delete(ids),

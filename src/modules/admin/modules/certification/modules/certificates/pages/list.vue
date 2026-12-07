@@ -7,6 +7,14 @@ import certificateService from "../services/certificate.service";
 import type { Certificate } from "../models/certificate.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { mdiDownload, mdiFolderZipOutline } from "@mdi/js";
+import { useFileDownload } from "@/shared/composables/useFileDownload";
+import type { Action } from "@/shared/components/ui/grid/column/type";
+import type { BulkAction } from "@/modules/admin/components/Section/list/types";
+import { useToastStore } from "@/shared/stores/useToastStore";
+import courseService from "@/modules/admin/modules/catalog/modules/courses/services/course.service";
+import { dateRangeFilter, optionsFilter } from "@/modules/admin/utils/column-filters";
+import { SUBJECT_COURSE, SUBJECT_PATH, withSubjectTypeFilter } from "@/modules/admin/utils/subject-type-filter";
 
 /*
  * El listado mostraba solo código y fecha: no decía de quién ni de qué era cada
@@ -31,7 +39,14 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "studentName",
     header: "Alumno",
-    showFilterMenu: false,
+    filterKey: "enrollmentCourse.enrollment.student_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Documento del alumno" },
+    },
     type: "custom",
     render: (row: Certificate) =>
       h(StackedCell, {
@@ -43,7 +58,21 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "subjectName",
     header: "Curso / Línea",
-    showFilterMenu: false,
+    filterKey: "enrollmentCourse.offerCourses.course_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un curso",
+        service: () => courseService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: Certificate) =>
       h(StackedCell, {
@@ -56,7 +85,10 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "subjectTypeLabel",
     header: "Tipo",
-    showFilterMenu: false,
+    ...optionsFilter("subject_type", "Selecciona el tipo", [
+      { label: "Curso", value: SUBJECT_COURSE },
+      { label: "Línea de carrera", value: SUBJECT_PATH },
+    ]),
     type: "custom",
     render: (row: Certificate) =>
       h(StatusPill, {
@@ -69,10 +101,10 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "issuedDateLabel",
     header: "Emitido el",
+    ...dateRangeFilter("issued_date"),
     sortable: true,
     // El modelo usa camelCase pero el `order` viaja literal a la API.
     sortField: "issued_date",
-    showFilterMenu: false,
     type: "custom",
     render: (row: Certificate) =>
       h(
@@ -82,12 +114,55 @@ const columns: GridUiColumnProps<Certificate>[] = [
       ),
   },
 ];
+
+const { download } = useFileDownload();
+
+/* El documento firmado (PDF) del certificado, con su QR de verificación. */
+const extraActions: Action[] = [
+  {
+    type: "button",
+    icon: mdiDownload,
+    label: "Descargar PDF",
+    handler: (ids) =>
+      download(`certification/certificates/${ids[0]}/pdf`, "certificado.pdf"),
+  },
+];
+
+/*
+ * Descarga masiva: un ZIP con el PDF de cada certificado marcado, nombrado
+ * `DNI_Nombre_Curso_Fecha.pdf`. La API admite hasta 50 por vez.
+ */
+const MAX_ZIP = 50;
+const toast = useToastStore();
+const bulkActions: BulkAction[] = [
+  {
+    label: "Descargar ZIP",
+    icon: mdiFolderZipOutline,
+    handler: (ids) => {
+      if (ids.length > MAX_ZIP) {
+        toast.showToastWarning({
+          summary: "Demasiados certificados",
+          detail: `Puedes descargar hasta ${MAX_ZIP} a la vez. Marcaste ${ids.length}.`,
+        });
+        return;
+      }
+      return download(
+        `certification/certificates/actions/download-zip?ids=${ids.join(",")}`,
+        "certificados.zip",
+      );
+    },
+  },
+];
 </script>
 <template>
   <SectionList
+    exportable
+    :extra-actions="extraActions"
+    :bulk-actions="bulkActions"
     :columns="columns"
-    :services="{
-      list: (params: unknown) => certificateService.list(params),
+    :services="{ exportPath: certificateService.exportPath,
+      exportParams: withSubjectTypeFilter,
+      list: (params: unknown) => certificateService.list(withSubjectTypeFilter(params)),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         certificateService.status(ids, state ?? 1),
       delete: (ids: (number | string)[]) => certificateService.delete(ids),

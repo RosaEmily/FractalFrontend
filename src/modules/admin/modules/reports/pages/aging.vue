@@ -8,11 +8,10 @@ import type { AgingBucketKey, AgingReportDTO, AgingRowDTO } from "../dto/managem
 import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
 import ReportSection from "../components/report-section.vue";
-import { exportCsv } from "../utils/export-csv";
 
 // Foto de hoy: no hay filtro de fechas, la antigüedad se mide contra hoy.
-const { data, initializing, refreshing } = useReport<AgingReportDTO>(() =>
-  reportService.aging(),
+const { data, initializing, refreshing, exporting, exportReport } = useReport<AgingReportDTO>(() =>
+  reportService.aging(), "aging",
 );
 
 const summary = computed(() => data.value?.summary ?? []);
@@ -58,16 +57,6 @@ const totalCards = computed(() => {
   ];
 });
 
-const onExport = () =>
-  exportCsv<AgingRowDTO>("antiguedad-de-cobranza", [
-    { header: "Matrícula", value: (r) => r.id },
-    { header: "Alumno", value: (r) => r.student },
-    { header: "Programas", value: (r) => r.offers },
-    { header: "Moneda", value: (r) => r.symbol },
-    { header: "Monto", value: (r) => r.amount },
-    { header: "Fecha", value: (r) => r.created_at },
-    { header: "Días", value: (r) => r.days },
-  ], items.value);
 </script>
 
 <template>
@@ -136,14 +125,24 @@ const onExport = () =>
       <p class="text-adm-sm text-secondary-400 m-0">
         Las más antiguas primero{{ data && data.totals.enrollments > data.detail_limit ? ` · se muestran ${data.detail_limit} de ${data.totals.enrollments}` : "" }}.
       </p>
-      <button
-        type="button"
-        class="font-mono text-adm-label font-semibold text-primary-500 bg-transparent border-0 cursor-pointer hover:underline"
-        :disabled="!items.length"
-        @click="onExport"
-      >
-        Exportar CSV
-      </button>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="font-mono text-adm-label font-semibold text-primary-500 bg-transparent border-0 cursor-pointer hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-default"
+          :disabled="!items.length || exporting"
+          @click="exportReport('xlsx')"
+        >
+          Exportar Excel
+        </button>
+        <button
+          type="button"
+          class="font-mono text-adm-label font-semibold text-primary-500 bg-transparent border-0 cursor-pointer hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-default"
+          :disabled="!items.length || exporting"
+          @click="exportReport('csv')"
+        >
+          CSV
+        </button>
+      </div>
     </div>
 
     <table class="w-full min-w-200 border-collapse">

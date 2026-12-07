@@ -55,3 +55,45 @@ export interface ClassTodayDTO {
   teacher_last_name: string | null;
   state: string;
 }
+
+/** Alumno aprobado que todavía no tiene certificado. */
+export interface PendingCertificateStudentDTO {
+  enrollment_course_id: number;
+  student_name: string;
+  document_number: string;
+  final_score: number | null;
+}
+
+export interface PendingCertificateCourseDTO {
+  offer_course_id: number;
+  course_name: string;
+  students: PendingCertificateStudentDTO[];
+}
+
+export interface PendingCertificateOfferDTO {
+  offer_id: number;
+  offer_name: string;
+  courses: PendingCertificateCourseDTO[];
+}
+
+export interface PendingCertificatesDTO {
+  offers: PendingCertificateOfferDTO[];
+  templates: { id: number; name: string }[];
+  total: number;
+}
+
+export interface IssueCertificatesBodyDTO {
+  items: {
+    certificate_template_id: number;
+    issued_date: string | null;
+    enrollment_course_ids: number[];
+  }[];
+}
+
+export interface IssueCertificatesResultDTO {
+  issued: number;
+  skipped: { enrollment_course_id: number; reason: string }[];
+  codes: string[];
+  /** Ids de lo recién emitido, para ofrecer su descarga. */
+  ids: number[];
+}

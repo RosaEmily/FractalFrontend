@@ -15,6 +15,17 @@ export interface ApiRequestConfig extends AxiosRequestConfig {
   background?: boolean;
 }
 
+/** Reemplaza el cuerpo Blob de un error HTTP por el JSON que contiene, si lo es. */
+const readBlobError = async (error: unknown): Promise<void> => {
+  if (!isAxiosError(error) || !(error.response?.data instanceof Blob)) return;
+
+  try {
+    error.response.data = JSON.parse(await error.response.data.text());
+  } catch {
+    // No era JSON: queda como estaba y se informa el error genérico.
+  }
+};
+
 export class ApiRequest {
   private readonly axios: AxiosInstance;
   private controllers = new Map<string, AbortController>();
@@ -36,7 +47,14 @@ export class ApiRequest {
     this.axios.interceptors.response.use(
       (response: AxiosResponse) => response,
 
-      (error: unknown) => {
+      async (error: unknown) => {
+        /*
+         * Con `responseType: "blob"` el cuerpo del error también llega como Blob:
+         * sin leerlo, el mensaje de la API (p. ej. "supera el máximo de filas")
+         * se perdía y el usuario veía "Unknown error".
+         */
+        await readBlobError(error);
+
         // ⛔ cancelaciones → ignorar
         if (
           axios.isCancel(error) ||
@@ -230,6 +248,54 @@ export class ApiRequest {
   async getFileBlob(url: string, config?: ApiRequestConfig): Promise<Blob> {
     try {
       const response = await this.axios.get(url, {
+        ...config,
+        responseType: "blob",
+      });
+      return response.data;
+    } catch (error) {
+      if (error instanceof RequestError) {
+        throw new BusinessError(error.message, error.code, error.errors);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Descarga un archivo y devuelve también el nombre que propone la API
+   * (`Content-Disposition`), o `null` si no lo expone.
+   */
+  async getFile(
+    url: string,
+    config?: ApiRequestConfig,
+  ): Promise<{ blob: Blob; filename: string | null }> {
+    try {
+      const response = await this.axios.get(url, {
+        ...config,
+        responseType: "blob",
+      });
+      const disposition: string = response.headers["content-disposition"] ?? "";
+      const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+
+      return {
+        blob: response.data,
+        filename: match?.[1] ? decodeURIComponent(match[1]) : null,
+      };
+    } catch (error) {
+      if (error instanceof RequestError) {
+        throw new BusinessError(error.message, error.code, error.errors);
+      }
+      throw error;
+    }
+  }
+
+  /** POST que devuelve un archivo (p. ej. una vista previa en PDF). */
+  async postFile(
+    url: string,
+    data?: unknown,
+    config?: ApiRequestConfig,
+  ): Promise<Blob> {
+    try {
+      const response = await this.axios.post(url, data, {
         ...config,
         responseType: "blob",
       });

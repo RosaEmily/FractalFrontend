@@ -6,6 +6,7 @@ import jobOfferService from "../services/job-offer.service";
 import type { JobOffer } from "../models/job-offer.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { dateRangeFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<JobOffer>[] = [
   {
@@ -50,9 +51,9 @@ const columns: GridUiColumnProps<JobOffer>[] = [
   {
     field: "postedAt",
     header: "Publicado",
+    ...dateRangeFilter("posted_at"),
     sortable: true,
     sortField: "posted_at",
-    showFilterMenu: false,
     type: "custom",
     render: (row: JobOffer) =>
       h(
@@ -76,8 +77,10 @@ const columns: GridUiColumnProps<JobOffer>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: jobOfferService.exportPath,
       list: (params: unknown) => jobOfferService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         jobOfferService.status(ids, state ?? 1),

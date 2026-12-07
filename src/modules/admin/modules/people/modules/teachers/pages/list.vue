@@ -9,6 +9,7 @@ import teacherService from "../services/teacher.service";
 import type { Teacher } from "../models/teacher.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { yesNoFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Teacher>[] = [
   {
@@ -69,7 +70,7 @@ const columns: GridUiColumnProps<Teacher>[] = [
   {
     field: "is_favorite",
     header: "Destacado",
-    showFilterMenu: false,
+    ...yesNoFilter("is_favorite", "Destacado"),
     type: "custom",
     render: (row: Teacher) => h(FavoriteCell, { favorite: row.is_favorite }),
   },
@@ -89,8 +90,9 @@ const canCreateUser = useUserStore().can("USERS_CREATE");
     mandaba `[undefined]` al servidor.
   -->
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: teacherService.exportPath,
       list: (params: unknown) => teacherService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         teacherService.status(ids, state ?? 1),

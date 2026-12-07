@@ -2,11 +2,14 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
+import { useFileDownload } from "@/shared/composables/useFileDownload";
 import { safeRequest } from "@/shared/utils/request";
 import {
   mdiCertificateOutline,
   mdiCheckCircleOutline,
   mdiClockOutline,
+  mdiDownload,
+  mdiFolderZipOutline,
   mdiStar,
 } from "@mdi/js";
 import studentService from "../../services/student.service";
@@ -28,6 +31,16 @@ import AulaTestimonialModal from "../../components/aula-testimonial-modal.vue";
 import { formatDate, formatScore } from "../../utils/format";
 
 const router = useRouter();
+const { downloading, download } = useFileDownload();
+
+const downloadPdf = (certificate: StudentCertificate) =>
+  download(
+    `classroom/me/certificates/${certificate.id}/pdf`,
+    `certificado-${certificate.code}.pdf`,
+  );
+
+const downloadAll = () =>
+  download("classroom/me/certificates/zip", "mis-certificados.zip");
 
 const certificates = ref<StudentCertificate[]>([]);
 const courses = ref<StudentCourse[]>([]);
@@ -152,11 +165,23 @@ onMounted(async () => {
       </AulaNotice>
 
       <template v-if="certificates.length">
-        <h2
-          class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight mb-3"
-        >
-          Mis certificados
-        </h2>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight"
+          >
+            Mis certificados
+          </h2>
+          <button
+            v-if="certificates.length > 1"
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-pill border border-line bg-surface-paper px-3.5 py-1.5 text-adm-sm font-semibold text-secondary-700 hover:border-primary-500 hover:text-primary-600 disabled:opacity-60"
+            :disabled="downloading"
+            @click="downloadAll"
+          >
+            <HeroCore :path="mdiFolderZipOutline" class="size-3.5" />
+            Descargar todos (ZIP)
+          </button>
+        </div>
         <div class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
           <AulaCard v-for="certificate in certificates" :key="certificate.id">
             <div class="flex items-start gap-3.5">
@@ -197,6 +222,16 @@ onMounted(async () => {
                     {{ formatDate(certificate.issuedDate, true) }}
                   </AulaPill>
                 </div>
+
+                <button
+                  type="button"
+                  class="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-pill bg-primary-500 px-3.5 py-1.5 text-adm-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
+                  :disabled="downloading"
+                  @click="downloadPdf(certificate)"
+                >
+                  <HeroCore :path="mdiDownload" class="size-3.5" />
+                  Descargar certificado (PDF)
+                </button>
 
                 <div class="mt-3 flex items-center gap-2.5">
                   <span

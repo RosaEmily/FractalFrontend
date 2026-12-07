@@ -3,11 +3,10 @@ import dayjs from "dayjs";
 import reportService from "../services/report.service";
 import { useReport } from "./useReport";
 import type { ExecutiveReportDTO } from "../dto/management.dto";
-import { exportCsv } from "../utils/export-csv";
 
 export const useExecutiveReport = () => {
-  const { data, loading, initializing, refreshing, apply } =
-    useReport<ExecutiveReportDTO>((filters) => reportService.executive(filters));
+  const { data, loading, initializing, refreshing, apply, exporting, exportReport } =
+    useReport<ExecutiveReportDTO>((filters) => reportService.executive(filters), "executive");
 
   const report = computed(() => data.value);
   const currencies = computed(() => report.value?.currencies ?? []);
@@ -83,29 +82,6 @@ export const useExecutiveReport = () => {
     return Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size));
   });
 
-  const onExport = () => {
-    const r = report.value;
-    if (!r) return;
-    type Flat = { type: string; currency: string; cell: ExecutiveReportDTO["total"]["cells"][string] };
-    const flat: Flat[] = rows.value.flatMap((row) =>
-      currencies.value.map((c) => ({
-        type: row.label,
-        currency: c.symbol ?? "",
-        cell: row.cells[c.currency ?? ""]!,
-      })),
-    );
-
-    exportCsv<Flat>(`resumen-ejecutivo-${r.cutoff}`, [
-      { header: "Tipo", value: (f) => f.type },
-      { header: "Moneda", value: (f) => f.currency },
-      { header: "Matrículas", value: (f) => f.cell.enrollments },
-      { header: "Facturado", value: (f) => f.cell.billed },
-      { header: "Cobrado", value: (f) => f.cell.collected },
-      { header: "Pendiente", value: (f) => f.cell.pending },
-      { header: "Canceladas", value: (f) => f.cell.cancelled },
-    ], flat);
-  };
-
   return {
     report,
     rows,
@@ -117,6 +93,7 @@ export const useExecutiveReport = () => {
     generatedText,
     totalCards,
     currencyGroups,
-    onExport,
+    exporting,
+    exportReport,
   };
 };

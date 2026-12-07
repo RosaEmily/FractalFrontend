@@ -1,5 +1,6 @@
 import { computed, onMounted, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
+import { useFileExport, type ExportFormat } from "@/shared/composables/useFileExport";
 import type { ReportFilters } from "../dto/report.dto";
 
 /**
@@ -8,6 +9,8 @@ import type { ReportFilters } from "../dto/report.dto";
  */
 export const useReport = <T>(
   fetcher: (filters: ReportFilters) => Promise<T | null>,
+  /** Clave del reporte en `reports/{clave}/export`; sin ella no se ofrece exportar. */
+  reportKey?: string,
 ) => {
   const data = ref<T | null>(null);
   const loading = ref<boolean>(true);
@@ -28,6 +31,16 @@ export const useReport = <T>(
     await load();
   };
 
+  /*
+   * La exportación la genera la API con el mismo servicio y los mismos filtros
+   * del reporte en pantalla (los últimos aplicados), y respeta su tope de filas.
+   */
+  const { exporting, exportFile } = useFileExport();
+  const exportReport = (format: ExportFormat) =>
+    reportKey
+      ? exportFile(`/reports/${reportKey}/export`, { ...filters.value }, format, reportKey)
+      : Promise.resolve();
+
   onMounted(load);
 
   /*
@@ -38,5 +51,15 @@ export const useReport = <T>(
   const initializing = computed(() => loading.value && data.value === null);
   const refreshing = computed(() => loading.value && data.value !== null);
 
-  return { data, loading, initializing, refreshing, filters, load, apply };
+  return {
+    data,
+    loading,
+    initializing,
+    refreshing,
+    filters,
+    load,
+    apply,
+    exporting,
+    exportReport,
+  };
 };

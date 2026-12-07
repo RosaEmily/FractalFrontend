@@ -7,7 +7,10 @@ import {
   ToolbarCore,
 } from "@/shared/components";
 import type { GridUiTableExpose } from "@/shared/components/type";
-import { computed, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
+import { mdiTrayArrowDown } from "@mdi/js";
+import ExportDialog from "./export-dialog.vue";
+import { useFileExport } from "@/shared/composables/useFileExport";
 import { useRouter } from "vue-router";
 import BulkBar from "@/modules/admin/components/ui/bulk-bar.vue";
 import { useResourcePermissions } from "@/modules/admin/composables/useResourcePermissions";
@@ -42,12 +45,74 @@ const allowDelete = computed(() => props.showDelete && canDelete.value);
 const hasBulkActions = computed(
   () =>
     (allowStatus.value && !!props.services.status) ||
-    (allowDelete.value && !!props.services.delete),
+    (allowDelete.value && !!props.services.delete) ||
+    !!props.bulkActions?.length,
 );
 const allowImport = computed(
   () => Boolean(props.importRoute) && user.can("PEOPLE_IMPORTS_CREATE"),
 );
 const gripUiRefs = useTemplateRef<GridUiTableExpose>("gripUiRefs");
+
+/*
+ * La exportación repite la última consulta del grid (filtros, orden, búsqueda):
+ * el archivo trae lo mismo que la pantalla, sin paginar y hasta el tope de filas
+ * que fija la API.
+ */
+let lastParams: Record<string, unknown> = {};
+/** Registros del último resultado (con filtros): sin datos no hay nada que exportar. */
+const lastTotal = ref(0);
+const totalOf = (result: unknown): number => {
+  const r = result as { meta?: { total?: number }; items?: unknown[] } | unknown[] | null;
+  if (Array.isArray(r)) return r.length;
+  return r?.meta?.total ?? r?.items?.length ?? 0;
+};
+/*
+ * Si todas las filas de la página están bloqueadas (roles del sistema), no
+ * queda ninguna acción que mostrar: la columna "Acciones" se oculta en vez de
+ * quedar vacía.
+ */
+const allLocked = ref(false);
+const itemsOf = (result: unknown): unknown[] => {
+  const r = result as { items?: unknown[] } | unknown[] | null;
+  return Array.isArray(r) ? r : (r?.items ?? []);
+};
+const loadList = async (params: unknown) => {
+  lastParams = (params ?? {}) as Record<string, unknown>;
+  try {
+    const result = await props.services.list(params);
+    lastTotal.value = totalOf(result);
+    const rows = itemsOf(result);
+    allLocked.value =
+      !!props.rowLocked &&
+      rows.length > 0 &&
+      rows.every((row) => props.rowLocked?.(row as never));
+    return result;
+  } catch (error) {
+    lastTotal.value = 0;
+    throw error;
+  }
+};
+const { exporting, exportFile } = useFileExport();
+const exportOpen = ref(false);
+const runExport = async (payload: {
+  format: "xlsx" | "csv";
+  columns: string[] | null;
+}) => {
+  await exportFile(
+    props.services.exportPath ?? "",
+    props.services.exportParams?.(lastParams) ?? lastParams,
+    payload.format,
+    props.exportName ?? props.module.replace(/\//g, "-"),
+    payload.columns,
+  );
+  exportOpen.value = false;
+};
+const allowExport = computed(
+  () =>
+    props.exportable === true &&
+    !!props.services.exportPath &&
+    lastTotal.value > 0,
+);
 
 const keys = computed(() => {
   return {
@@ -70,7 +135,7 @@ const rowActions = computed(() =>
   ),
 );
 const newColumns = computed(() =>
-  buildSectionColumns(props, rowActions.value),
+  buildSectionColumns(props, allLocked.value ? [] : rowActions.value),
 );
 
 /**
@@ -89,6 +154,7 @@ const {
   enableSelected,
   disableSelected,
   deleteSelected,
+  runBulkAction,
 } = useSectionBulkActions<T>({
   props,
   gripUiRefs,
@@ -102,7 +168,7 @@ const {
   <CardCore>
     <GripUi
       ref="gripUiRefs"
-      :reload="(params: unknown) => services.list(params)"
+      :reload="loadList"
       :columns="newColumns"
       :sort-field="sortField"
       :sort-order="sortOrder"
@@ -128,6 +194,19 @@ const {
             </div>
           </template>
           <template #end>
+            <ButtonCore
+              v-if="allowExport"
+              class="mr-2 !w-auto"
+              label="Exportar"
+              severity="secondary"
+              outlined
+              size="small"
+              @click="exportOpen = true"
+            >
+              <template #icon>
+                <HeroCore :path="mdiTrayArrowDown" class="size-3.5" />
+              </template>
+            </ButtonCore>
             <SplitButtonCore
               v-if="allowCreate"
               label="Crear"
@@ -167,6 +246,14 @@ const {
     </GripUi>
   </CardCore>
 
+  <ExportDialog
+    v-if="allowExport"
+    v-model="exportOpen"
+    :path="services.exportPath ?? ''"
+    :exporting="exporting"
+    @export="runExport"
+  />
+
   <!--
     Barra flotante del diseño. Va FUERA del CardCore: es `position: fixed`
     sobre el viewport, no parte de la tarjeta del listado.
@@ -175,6 +262,8 @@ const {
     :count="selectedCount"
     :show-status="allowStatus && !!services.status"
     :show-delete="allowDelete && !!services.delete"
+    :actions="bulkActions"
+    @action="runBulkAction"
     @enable="enableSelected"
     @disable="disableSelected"
     @delete="deleteSelected"

@@ -66,8 +66,10 @@ const columns: GridUiColumnProps<Page>[] = [
 <template>
   <!-- Recurso de landing: JSON en S3, sin status ni updated_at. -->
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: pageService.exportPath,
       list: (params: unknown) => pageService.list(params),
       delete: (ids: (number | string)[]) => pageService.delete(ids),
     }"

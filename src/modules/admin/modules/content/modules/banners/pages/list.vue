@@ -8,6 +8,8 @@ import bannerService from "../services/banner.service";
 import type { Banner } from "../models/banner.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import dayjs from "dayjs";
+import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { FilterMatchMode } from "@primevue/core";
 
 /** Quita el `**acento**` del título para el listado: es marcado, no contenido. */
 const plainTitle = (title: string | null): string =>
@@ -66,7 +68,21 @@ const columns: GridUiColumnProps<Banner>[] = [
   {
     field: "offerId",
     header: "Oferta asociada",
-    showFilterMenu: false,
+    filterKey: "offer_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un programa",
+        service: () => offerService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: Banner) =>
       row.meta?.offerName
@@ -98,11 +114,13 @@ const columns: GridUiColumnProps<Banner>[] = [
     <BannerReorder @saved="listRef?.refresh()" />
   </div>
   <SectionList
+    exportable
     ref="listRef"
     sort-field="order"
     :sort-order="1"
     :columns="columns"
     :services="{
+      exportPath: bannerService.exportPath,
       list: (params: unknown) => bannerService.list(params),
       delete: (ids: (number | string)[]) => bannerService.delete(ids),
     }"

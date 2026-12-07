@@ -13,11 +13,10 @@ import ReportBar from "../components/report-bar.vue";
 import ReportTrend from "../components/report-trend.vue";
 import RevenueCurrencySummary from "../components/revenue-currency-summary.vue";
 import RevenueBreakdown from "../components/revenue-breakdown.vue";
-import { exportCsv } from "../utils/export-csv";
 import currencyService from "@/modules/admin/modules/catalog/modules/currencies/services/currency.service";
 
-const { data, loading, initializing, refreshing, apply } = useReport<RevenueReport>((filters) =>
-  reportService.revenue(filters),
+const { data, loading, initializing, refreshing, apply, exporting, exportReport } = useReport<RevenueReport>((filters) =>
+  reportService.revenue(filters), "revenue",
 );
 
 const currencyId = ref<number | null>(null);
@@ -86,17 +85,6 @@ const totalCards = computed(() => {
   ];
 });
 
-const onExport = () =>
-  exportCsv<RevenueRow>("ingresos-y-cobranza", [
-    { header: "Programa", value: (r) => r.offer_name },
-    { header: "Prefijo", value: (r) => r.offer_prefix },
-    { header: "Moneda", value: (r) => r.symbol },
-    { header: "Matrículas", value: (r) => r.enrollments },
-    { header: "Cobrado", value: (r) => r.paid },
-    { header: "Pendiente", value: (r) => r.pending },
-    { header: "Ticket promedio", value: (r) => r.average },
-    { header: "% cobrado", value: (r) => r.paid_percent },
-  ], items.value);
 </script>
 
 <template>
@@ -132,7 +120,8 @@ const onExport = () =>
         :loading="loading"
         :can-export="items.length > 0"
         @apply="(range) => apply({ ...range, currency_id: currencyId ?? undefined })"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       >
         <template #extra>
           <div class="min-w-42.5">

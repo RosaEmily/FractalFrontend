@@ -8,11 +8,10 @@ import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
 import ReportFiltersBar from "../components/report-filters.vue";
 import ReportBar from "../components/report-bar.vue";
-import { exportCsv } from "../utils/export-csv";
 import { OFFER_TYPE_OPTIONS, OFFER_TYPE_LABELS } from "../constants/reports";
 
-const { data, loading, initializing, refreshing, apply } = useReport<EnrollmentReport>((filters) =>
-  reportService.enrollments(filters),
+const { data, loading, initializing, refreshing, apply, exporting, exportReport } = useReport<EnrollmentReport>((filters) =>
+  reportService.enrollments(filters), "enrollments",
 );
 
 const type = ref<"course" | "learning_path" | null>(null);
@@ -50,16 +49,6 @@ const totalCards = computed(() => {
   ];
 });
 
-const onExport = () =>
-  exportCsv<EnrollmentRow>("matriculas-por-programa", [
-    { header: "Programa", value: (r) => r.offer_name },
-    { header: "Tipo", value: (r) => OFFER_TYPE_LABELS[r.type] },
-    { header: "Vigentes", value: (r) => r.active },
-    { header: "Pagadas", value: (r) => r.paid },
-    { header: "Pendientes", value: (r) => r.pending },
-    { header: "Canceladas", value: (r) => r.cancelled },
-    { header: "% pagadas", value: (r) => r.paid_percent },
-  ], items.value);
 </script>
 
 <template>
@@ -79,7 +68,8 @@ const onExport = () =>
         :loading="loading"
         :can-export="items.length > 0"
         @apply="(range) => apply({ ...range, type: type ?? undefined })"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       >
         <template #extra>
           <div class="min-w-50">

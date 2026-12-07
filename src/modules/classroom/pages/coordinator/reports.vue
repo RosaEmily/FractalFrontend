@@ -128,8 +128,8 @@ onMounted(async () => {
       />
 
       <AulaNotice tone="info" class="mt-4">
-        La emisión de certificados y el registro de pagos se hacen desde el panel
-        administrativo. El PDF del certificado se arma fuera de la plataforma.
+        Los certificados se emiten en la sección Certificados. El registro de
+        pagos se hace desde el panel administrativo.
       </AulaNotice>
     </template>
   </div>

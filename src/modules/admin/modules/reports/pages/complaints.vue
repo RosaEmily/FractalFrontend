@@ -7,11 +7,10 @@ import { useReport } from "../composables/useReport";
 import type { ComplaintDueState, ComplaintRowDTO, ComplaintsReportDTO } from "../dto/management.dto";
 import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
-import { exportCsv } from "../utils/export-csv";
 
 // Foto de hoy: los reclamos se miden contra su plazo legal, sin filtro de fechas.
-const { data, initializing, refreshing } = useReport<ComplaintsReportDTO>(() =>
-  reportService.complaints(),
+const { data, initializing, refreshing, exporting, exportReport } = useReport<ComplaintsReportDTO>(() =>
+  reportService.complaints(), "complaints",
 );
 
 const items = computed<ComplaintRowDTO[]>(() => data.value?.items ?? []);
@@ -60,15 +59,6 @@ const totalCards = computed(() => {
   ];
 });
 
-const onExport = () =>
-  exportCsv<ComplaintRowDTO>("reclamos-por-vencer", [
-    { header: "Código", value: (r) => r.code },
-    { header: "Tipo", value: (r) => TYPES[r.type] ?? r.type },
-    { header: "Reclamante", value: (r) => r.name },
-    { header: "Ingreso", value: (r) => r.created_at },
-    { header: "Vence", value: (r) => r.due_at },
-    { header: "Estado", value: (r) => DUE_STATES[r.due_state].label },
-  ], items.value);
 </script>
 
 <template>
@@ -91,14 +81,24 @@ const onExport = () =>
       <p class="text-adm-sm text-secondary-400 m-0">
         Los de plazo más cercano primero. El plazo legal es de 15 días hábiles.
       </p>
-      <button
-        type="button"
-        class="font-mono text-adm-label font-semibold text-primary-500 bg-transparent border-0 cursor-pointer hover:underline"
-        :disabled="!items.length"
-        @click="onExport"
-      >
-        Exportar CSV
-      </button>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="font-mono text-adm-label font-semibold text-primary-500 bg-transparent border-0 cursor-pointer hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-default"
+          :disabled="!items.length || exporting"
+          @click="exportReport('xlsx')"
+        >
+          Exportar Excel
+        </button>
+        <button
+          type="button"
+          class="font-mono text-adm-label font-semibold text-primary-500 bg-transparent border-0 cursor-pointer hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-default"
+          :disabled="!items.length || exporting"
+          @click="exportReport('csv')"
+        >
+          CSV
+        </button>
+      </div>
     </div>
 
     <table class="w-full min-w-200 border-collapse">
