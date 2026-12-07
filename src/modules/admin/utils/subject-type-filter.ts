@@ -11,10 +11,12 @@ interface FilterParams {
  * el centinela a "línea de carrera es / no es nula". Lo usan el listado y la
  * exportación, para que ambos respeten el mismo filtro.
  */
-export const withSubjectTypeFilter = (params: unknown) => {
-  const p = params as FilterParams;
+export const withSubjectTypeFilter = (
+  params: unknown,
+): Record<string, unknown> => {
+  const p = (params ?? {}) as FilterParams;
   const { subject_type: type, ...rest } = p?.filters ?? {};
-  if (!type?.value) return p;
+  if (!type?.value) return p as Record<string, unknown>;
 
   return {
     ...p,

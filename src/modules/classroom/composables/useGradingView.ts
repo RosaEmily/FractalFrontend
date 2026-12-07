@@ -9,7 +9,7 @@ export function useGradingView(
   selectedCourse: Ref<number | null>,
 ) {
   /** Mínima del grupo; el backend la resuelve (propia o heredada del curso). */
-  const passingScore = computed(() => Number(data.value?.passing_score) || 13);
+  const passingScore = computed(() => Number(data.value?.passing_score) || 0);
 
   /** Una nota por debajo de la mínima se pinta en rojo, como en el diseño. */
   const isFailing = (score: number | null | undefined): boolean =>

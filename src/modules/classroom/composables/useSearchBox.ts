@@ -118,7 +118,7 @@ export function useSearchBox(query: { value: string }) {
       safeRequest(() => teacherService.sessions(), { showAlert: false }),
     ]);
     teacherCourses.value = coursesResp.data ?? [];
-    teacherSessions.value = sessionsResp.data ?? [];
+    teacherSessions.value = sessionsResp.data?.items ?? [];
 
     /*
      * Un `gradebook` por curso, en paralelo. Son pocos —un docente lleva 2 o 3

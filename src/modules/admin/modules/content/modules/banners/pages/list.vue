@@ -3,7 +3,7 @@ import { h, useTemplateRef } from "vue";
 import BannerReorder from "../components/banner-reorder.vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
-import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
+import StatusPill, { type PillTone } from "@/modules/admin/components/ui/status-pill.vue";
 import bannerService from "../services/banner.service";
 import type { Banner } from "../models/banner.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
@@ -17,6 +17,13 @@ const plainTitle = (title: string | null): string =>
 
 const formatShortDate = (date: string | null): string =>
   date ? dayjs(date).format("DD MMM").toUpperCase() : "—";
+
+const SERVING: Record<Banner["servingStatus"], { label: string; tone: PillTone }> = {
+  active: { label: "Vigente", tone: "success" },
+  expired: { label: "Vencido", tone: "warning" },
+  unavailable: { label: "Oferta no disponible (no se muestra)", tone: "danger" },
+  no_offer: { label: "Sin oferta", tone: "neutral" },
+};
 
 const listRef = useTemplateRef<{ refresh: () => void }>("listRef");
 
@@ -93,6 +100,16 @@ const columns: GridUiColumnProps<Banner>[] = [
             plain: true,
           })
         : h("span", { class: "text-adm-sm text-secondary-400" }, "Sin oferta"),
+  },
+  {
+    field: "servingStatus",
+    header: "Vigencia",
+    showFilterMenu: false,
+    type: "custom",
+    render: (row: Banner) => {
+      const status = SERVING[row.servingStatus];
+      return h(StatusPill, { label: status.label, tone: status.tone });
+    },
   },
   {
     field: "order",

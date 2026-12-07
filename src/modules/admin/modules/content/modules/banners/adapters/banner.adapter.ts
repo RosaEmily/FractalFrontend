@@ -34,6 +34,7 @@ export const bannerAdapter = {
     dark: dto.dark ?? false,
     order: dto.order,
     offerId: dto.offer_id,
+    servingStatus: dto.serving_status ?? "no_offer",
     meta: metaAdapter(dto.meta),
   }),
 

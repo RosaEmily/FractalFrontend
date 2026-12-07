@@ -91,16 +91,6 @@ const toggleRead = async (notification: NotificationDTO) => {
   await load();
 };
 
-/**
- * La pestaña "Sin leer" pide `?unread=1` a la API. El endpoint de coordinación
- * (`dashboard/notifications`) aún no filtra: se resuelve en la fase del Dashboard.
- */
-const rows = computed(() =>
-  tab.value === "unread" && !isStudent.value && !isTeacher.value
-    ? items.value.filter((n) => !n.read)
-    : items.value,
-);
-
 const load = async () => {
   loading.value = true;
   const { data } = await safeRequest(
@@ -194,7 +184,7 @@ watch(tab, load);
       algo muy distinto de "aún no tienes avisos".
     -->
     <AulaEmpty
-      v-else-if="!rows.length"
+      v-else-if="!items.length"
       :title="
         tab === 'unread' ? 'No tienes avisos sin leer' : 'Aún no tienes avisos'
       "
@@ -211,7 +201,7 @@ watch(tab, load);
         aviso y marcarlo leído— y un `<button>` no puede anidar otro.
       -->
       <div
-        v-for="(notification, index) in rows"
+        v-for="(notification, index) in items"
         :key="`${notification.entity_type}-${notification.entity_id}-${index}`"
         class="flex w-full items-start gap-3 border-b border-line-soft px-4.5 py-4 last:border-b-0"
         :class="{ 'bg-accent-soft/30': !notification.read }"

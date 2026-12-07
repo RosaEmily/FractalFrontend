@@ -1,6 +1,3 @@
-/** Fallback institucional; la real la resuelve el backend. */
-export const DEFAULT_PASSING_SCORE = 13;
-
 /** Escala vigesimal por defecto (`course_evaluations.max_score`). */
 export const DEFAULT_MAX_SCORE = 20;
 

@@ -191,7 +191,7 @@ onBeforeUnmount(() =>
 
       <!-- ACTIONS -->
       <div
-        class="sticky bottom-0 z-10 flex flex-wrap gap-2.5 justify-end items-center mt-7 -mx-5 -mb-5 px-4 sm:px-7 py-4.5 border-t border-line-soft bg-admin-bg rounded-b-adm-lg"
+        class="sticky -bottom-6 z-10 flex flex-wrap gap-2.5 justify-end items-center mt-7 -mx-5 -mb-5 px-4 sm:px-7 py-4.5 border-t border-line-soft bg-surface-paper shadow-(--shadow-sticky-bar) rounded-b-adm-lg"
       >
         <ButtonCore
           as="RouterLink"

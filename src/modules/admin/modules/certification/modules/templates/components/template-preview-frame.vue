@@ -14,12 +14,12 @@ const zoom = ref(100);
 const viewport = ref<HTMLElement | null>(null);
 
 const index = computed(() => STEPS.indexOf(zoom.value));
-const canOut = computed(() => zoom.value > STEPS[0]);
-const canIn = computed(() => zoom.value < STEPS[STEPS.length - 1]);
+const canOut = computed(() => zoom.value > (STEPS[0] ?? 100));
+const canIn = computed(() => zoom.value < (STEPS[STEPS.length - 1] ?? 100));
 
 const step = (delta: 1 | -1) => {
   const next = STEPS[Math.min(STEPS.length - 1, Math.max(0, index.value + delta))];
-  zoom.value = next;
+  zoom.value = next ?? 100;
 };
 const reset = () => {
   zoom.value = 100;
