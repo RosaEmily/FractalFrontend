@@ -4,10 +4,7 @@ import { mdiCheck, mdiPencilOutline } from "@mdi/js";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import { AulaCard, AulaSpinner } from "../ui";
 import { formatScore } from "../../utils/format";
-import {
-  DEFAULT_PASSING_SCORE,
-  useInjectedEvaluationsBoard,
-} from "../../composables/useEvaluationsBoard";
+import { useInjectedEvaluationsBoard } from "../../composables/useEvaluationsBoard";
 
 const {
   editingScale,
@@ -16,6 +13,7 @@ const {
   maxScore,
   customScore,
   useCustomScore,
+  inheritedScore,
   saveScale,
   restoreCourseScore,
 } = useInjectedEvaluationsBoard();
@@ -130,7 +128,7 @@ const {
         title="Restaurar la nota del curso"
         @click="restoreCourseScore"
       >
-        Restaurar a {{ formatScore(DEFAULT_PASSING_SCORE) }}
+        Restaurar a {{ formatScore(inheritedScore) }}
       </button>
     </div>
 

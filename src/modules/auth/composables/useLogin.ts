@@ -273,8 +273,9 @@ export const useLogin = () => {
 
         enterClassroom(userRoles, redirect);
       }
-    } catch (error) {
-      console.log("error", error);
+    } catch {
+      messageError.value =
+        "No pudimos iniciar sesión. Vuelve a intentarlo en unos segundos.";
     } finally {
       loading.value = false;
     }

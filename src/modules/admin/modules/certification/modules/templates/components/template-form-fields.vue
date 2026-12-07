@@ -19,11 +19,14 @@ import type { Ref } from "vue";
 
 type Field = Ref<string | null | undefined>;
 
+type FormFields = Record<
+  "name" | "font_family" | "design" | "kicker" | "signer_name" | "signer_role" | "city" | "accent",
+  Field
+> & { is_default: Ref<boolean | null | undefined> };
+
 const props = defineProps<{
-  fields: Record<
-    "name" | "font_family" | "design" | "kicker" | "signer_name" | "signer_role" | "city" | "accent",
-    Field
-  > & { is_default: Ref<boolean | null | undefined> };
+  /* `CrudForm` tipa los campos como opcionales; el esquema los declara todos. */
+  fields: Partial<FormFields>;
   errors: Record<string, string | undefined>;
   templateId?: number | string | null;
   currentBackground?: string | null;
@@ -39,7 +42,7 @@ const emit = defineEmits<{
 
 /* Refs del formulario: se enlazan desde aquí, no se mutan como props. */
 const { name, font_family, design: designField, kicker, signer_name, signer_role, city, accent: accentField, is_default } =
-  props.fields;
+  props.fields as FormFields;
 
 const background = ref<File | null>(null);
 const signature = ref<File | null>(null);

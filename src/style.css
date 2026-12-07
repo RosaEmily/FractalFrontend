@@ -141,6 +141,7 @@
   --shadow-md:     0 4px 8px rgba(31,26,20,0.04), 0 8px 16px rgba(31,26,20,0.06);
   --shadow-lg:     0 8px 16px rgba(31,26,20,0.06), 0 16px 40px rgba(31,26,20,0.08);
   --shadow-accent: 0 8px 24px rgba(233,78,27,0.22);
+  --shadow-sticky-bar: 0 -8px 16px -12px rgba(31,26,20,0.16);  /* barra de acciones fija: separa del contenido que pasa por debajo */
   /* legado */
   --shadow-card:    0rem 0.25rem 0.75rem 0rem #96a7b9b2;
   --shadow-card-lg: 0rem 1rem 1.5rem 0rem #96a7b966;

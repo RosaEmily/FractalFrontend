@@ -2,7 +2,6 @@ import { ref, type Ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../../services/teacher.service";
-import { DEFAULT_PASSING_SCORE } from "./constants";
 
 /** Nota aprobatoria propia de la cohorte y su guardado. */
 export function usePassingScore(selectedCourse: Ref<number | null>) {
@@ -13,6 +12,8 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
   /** Nota aprobatoria propia de esta cohorte; null hereda la del curso. */
   const customScore = ref<number | null>(null);
   const useCustomScore = ref(false);
+  /** Nota que hereda el grupo del curso; la manda el backend. */
+  const inheritedScore = ref<number | null>(null);
 
   /**
    * Fija la nota mostrada y si la define el grupo.
@@ -23,15 +24,17 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
   const applyPassingScore = (
     score: number | string | null | undefined,
     isCustom: boolean | undefined,
+    inherited?: number | string | null,
   ) => {
-    customScore.value = Number(score) || DEFAULT_PASSING_SCORE;
+    customScore.value = Number(score) || null;
     useCustomScore.value = Boolean(isCustom);
+    if (inherited !== undefined) inheritedScore.value = Number(inherited) || null;
   };
 
   /** Vuelve a la nota heredada del curso, sin guardar todavía. */
   const restoreCourseScore = () => {
     useCustomScore.value = false;
-    customScore.value = DEFAULT_PASSING_SCORE;
+    customScore.value = inheritedScore.value;
   };
 
   /**
@@ -74,7 +77,7 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
      * heredada del curso. Sin usarla, el campo seguía mostrando el valor que el
      * docente acababa de descartar.
      */
-    applyPassingScore(saved.passing_score, saved.is_custom);
+    applyPassingScore(saved.passing_score, saved.is_custom, saved.inherited_passing_score);
 
     if (!silent) {
       toastStore.showToastSuccess({ detail: "Nota aprobatoria actualizada." });
@@ -87,6 +90,7 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
     savingScore,
     customScore,
     useCustomScore,
+    inheritedScore,
     applyPassingScore,
     restoreCourseScore,
     savePassingScore,

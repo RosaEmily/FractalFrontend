@@ -6,7 +6,6 @@ import type {
   ClassSessionBulkBodyDTO,
   ClassSessionBulkResultDTO,
 } from "../dto/class-session.dto";
-import type { ApiResponse } from "@/shared/interface/api-response";
 
 class ClassSessionRepository extends BaseRepository<ClassSessionRepositoryTypes> {
   constructor() {
@@ -24,14 +23,12 @@ class ClassSessionRepository extends BaseRepository<ClassSessionRepositoryTypes>
   async bulkStore(
     body: ClassSessionBulkBodyDTO,
   ): Promise<ClassSessionBulkResultDTO> {
-    const response = await apiFractal.post<
-      ApiResponse<ClassSessionBulkResultDTO>
-    >(`${this.route}/actions/bulk-store`, body);
+    const response = await apiFractal.post<ClassSessionBulkResultDTO>(`${this.route}/actions/bulk-store`, body);
 
     // `ApiResponse.data` es `T | null`. Un 200 sin cuerpo no debería pasar,
     // pero devolver un resultado vacío evita que la página reviente leyendo
     // `.skipped` de null.
-    return response.data?.data ?? { created: 0, updated: 0, skipped: [] };
+    return response.data ?? { created: 0, updated: 0, skipped: [] };
   }
 }
 

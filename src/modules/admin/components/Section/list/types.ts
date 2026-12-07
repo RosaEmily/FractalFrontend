@@ -1,4 +1,5 @@
 import type { GridUiColumnProps } from "@/shared/components/type";
+import type { Action } from "@/shared/components/ui/grid/column/type";
 import type { DataPaginationMeta } from "@/shared/interface/api-response";
 
 export interface BulkAction {

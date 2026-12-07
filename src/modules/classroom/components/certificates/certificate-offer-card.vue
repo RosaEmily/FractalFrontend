@@ -35,7 +35,7 @@ const state = reactive<Record<number, CourseState>>(
     props.offer.courses.map((course) => [
       course.offer_course_id,
       {
-        templateId: props.templates.length === 1 ? props.templates[0].id : null,
+        templateId: props.templates.length === 1 ? (props.templates[0]?.id ?? null) : null,
         issuedDate: null,
         excluded: new Set<number>(),
       },
@@ -43,23 +43,26 @@ const state = reactive<Record<number, CourseState>>(
   ),
 );
 
+/** Estado de un curso (siempre existe: se siembra con los cursos de la oferta). */
+const st = (courseId: number) => state[courseId] as CourseState;
+
 const selected = (courseId: number) =>
   props.offer.courses
     .find((c) => c.offer_course_id === courseId)!
-    .students.filter((s) => !state[courseId].excluded.has(s.enrollment_course_id));
+    .students.filter((s) => !st(courseId).excluded.has(s.enrollment_course_id));
 
 const total = computed(() =>
   props.offer.courses.reduce((n, c) => n + selected(c.offer_course_id).length, 0),
 );
 
 const toggle = (courseId: number, id: number, on: boolean) =>
-  on ? state[courseId].excluded.delete(id) : state[courseId].excluded.add(id);
+  on ? st(courseId).excluded.delete(id) : st(courseId).excluded.add(id);
 
 const issue = async () => {
   const courses = props.offer.courses.filter(
     (c) => selected(c.offer_course_id).length,
   );
-  const missing = courses.filter((c) => !state[c.offer_course_id].templateId);
+  const missing = courses.filter((c) => !st(c.offer_course_id).templateId);
   if (missing.length) {
     toast.showToastError({
       summary: "Falta la plantilla",
@@ -72,8 +75,8 @@ const issue = async () => {
   const { data } = await safeRequest(() =>
     coordinatorService.issueCertificates({
       items: courses.map((c) => ({
-        certificate_template_id: state[c.offer_course_id].templateId as number,
-        issued_date: state[c.offer_course_id].issuedDate,
+        certificate_template_id: st(c.offer_course_id).templateId as number,
+        issued_date: st(c.offer_course_id).issuedDate,
         enrollment_course_ids: selected(c.offer_course_id).map(
           (s) => s.enrollment_course_id,
         ),
@@ -130,14 +133,14 @@ const issue = async () => {
 
         <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 mb-3">
           <SelectCore
-            v-model="state[course.offer_course_id].templateId"
+            v-model="st(course.offer_course_id).templateId"
             :options="templates"
             option-label="name"
             option-value="id"
             placeholder="Selecciona una plantilla"
           />
           <DatePicketCore
-            v-model="state[course.offer_course_id].issuedDate"
+            v-model="st(course.offer_course_id).issuedDate"
             dayjs-format-value="YYYY-MM-DD"
             placeholder="Fecha de emisión (hoy si se deja vacía)"
           />
@@ -151,7 +154,7 @@ const issue = async () => {
           >
             <ToggleCheck
               :label="student.student_name"
-              :on="!state[course.offer_course_id].excluded.has(student.enrollment_course_id)"
+              :on="!st(course.offer_course_id).excluded.has(student.enrollment_course_id)"
               class="flex-1"
               @toggle="toggle(course.offer_course_id, student.enrollment_course_id, $event)"
             />

@@ -183,6 +183,8 @@ export interface SessionMeetLinkDTO {
 export interface PassingScoreDTO {
   passing_score: number | string | null;
   is_custom: boolean;
+  /** Nota que aplica si el grupo no define la suya (la del curso). */
+  inherited_passing_score?: number | string | null;
 }
 
 /** Fila del catálogo `evaluation_types`, para el selector del cuadro. */
@@ -204,6 +206,7 @@ export interface EvaluationsDTO {
   passing_score?: number | string | null;
   /** `true` si la fija el grupo; `false` si viene del curso. */
   is_custom?: boolean;
+  inherited_passing_score?: number | string | null;
 }
 
 export interface GradebookScoreDTO {

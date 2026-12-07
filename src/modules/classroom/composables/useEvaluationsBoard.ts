@@ -17,7 +17,6 @@ import { useEvaluationRows } from "./evaluations-board/useEvaluationRows";
 import { usePassingScore } from "./evaluations-board/usePassingScore";
 
 export {
-  DEFAULT_PASSING_SCORE,
   DEFAULT_MAX_SCORE,
 } from "./evaluations-board/constants";
 
@@ -35,6 +34,7 @@ export function useEvaluationsBoard() {
     savingScore,
     customScore,
     useCustomScore,
+    inheritedScore,
     applyPassingScore,
     restoreCourseScore,
     savePassingScore,
@@ -136,7 +136,7 @@ export function useEvaluationsBoard() {
      * institucional y `is_custom = false`, así que una nota propia del grupo se
      * mostraba como 13 heredado en cuanto se recargaba la pantalla.
      */
-    applyPassingScore(result?.passing_score, result?.is_custom);
+    applyPassingScore(result?.passing_score, result?.is_custom, result?.inherited_passing_score);
 
     loadingTable.value = false;
   };
@@ -196,6 +196,7 @@ export function useEvaluationsBoard() {
     savingScore,
     customScore,
     useCustomScore,
+    inheritedScore,
     types,
     editing,
     savingRows,

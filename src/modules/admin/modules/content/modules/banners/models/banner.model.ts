@@ -1,5 +1,5 @@
 import type { RepositoryBase } from "@/modules/admin/interface/base-repository";
-import type { BannerDTO, BannerBodyDTO } from "../dto/banner.dto";
+import type { BannerDTO, BannerBodyDTO, BannerServingStatus } from "../dto/banner.dto";
 
 export interface BannerMeta {
   inicia: string | null;
@@ -26,6 +26,7 @@ export interface Banner {
   dark: boolean;
   order: number | null;
   offerId: number | null;
+  servingStatus: BannerServingStatus;
   meta: BannerMeta | null;
 }
 

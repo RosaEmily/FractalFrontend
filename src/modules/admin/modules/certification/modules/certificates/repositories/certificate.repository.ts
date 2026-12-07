@@ -6,7 +6,6 @@ import type {
   CertificateBulkBodyDTO,
   CertificateBulkResultDTO,
 } from "../dto/certificate.dto";
-import type { ApiResponse } from "@/shared/interface/api-response";
 
 class CertificateRepository extends BaseRepository<CertificateRepositoryTypes> {
   constructor() {
@@ -22,11 +21,9 @@ class CertificateRepository extends BaseRepository<CertificateRepositoryTypes> {
   async bulkIssue(
     body: CertificateBulkBodyDTO,
   ): Promise<CertificateBulkResultDTO> {
-    const response = await apiFractal.post<
-      ApiResponse<CertificateBulkResultDTO>
-    >(`${this.route}/actions/bulk-issue`, body);
+    const response = await apiFractal.post<CertificateBulkResultDTO>(`${this.route}/actions/bulk-issue`, body);
 
-    return response.data?.data ?? { issued: 0, skipped: [], codes: [] };
+    return response.data ?? { issued: 0, skipped: [], codes: [] };
   }
 }
 

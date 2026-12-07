@@ -1,3 +1,5 @@
+export type BannerServingStatus = "no_offer" | "active" | "expired" | "unavailable";
+
 export interface BannerMetaDTO {
   inicia: string | null;
   duracion: string | null;
@@ -24,6 +26,8 @@ export interface BannerDTO {
   dark: boolean;
   order: number | null;
   offer_id: number | null;
+  /** Vigencia calculada por el backend: no_offer | active | expired | unavailable. */
+  serving_status: BannerServingStatus;
   /** Snapshot calculado por el backend al guardar. Null si no hay oferta asociada. */
   meta: BannerMetaDTO | null;
 }
