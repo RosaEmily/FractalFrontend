@@ -7,6 +7,9 @@ import courseEvaluationService from "../services/course-evaluation.service";
 import type { CourseEvaluation } from "../models/course-evaluation.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import teacherService from "@/modules/admin/modules/people/modules/teachers/services/teacher.service";
+import evaluationTypeService from "@/modules/admin/modules/evaluations/modules/evaluation-types/services/evaluation-type.service";
 
 /*
  * El listado mostraba solo nombre, peso y máximo: varias cohortes tienen
@@ -31,7 +34,21 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
   {
     field: "courseName",
     header: "Curso / Programa",
-    showFilterMenu: false,
+    filterKey: "offerCourse.offer_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un programa",
+        service: () => offerService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: CourseEvaluation) =>
       h(StackedCell, {
@@ -62,7 +79,21 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
   {
     field: "teacherName",
     header: "Docente",
-    showFilterMenu: false,
+    filterKey: "offerCourse.teacher_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "full_name",
+        optionValue: "document_number",
+        placeholder: "Selecciona un docente",
+        service: () => teacherService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: CourseEvaluation) =>
       h(
@@ -74,7 +105,21 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
   {
     field: "evaluationTypeName",
     header: "Eval.",
-    showFilterMenu: false,
+    filterKey: "evaluation_type_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un tipo",
+        service: () => evaluationTypeService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: CourseEvaluation) =>
       h(StatusPill, {
@@ -114,8 +159,9 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: courseEvaluationService.exportPath,
       list: (params: unknown) => courseEvaluationService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         courseEvaluationService.status(ids, state ?? 1),

@@ -26,6 +26,11 @@ function avatarColor(i: number) {
   return AVATAR_COLORS[i % AVATAR_COLORS.length]!
 }
 
+/** "Carrera · Trabajo" sin puntos sueltos cuando falta alguno de los dos datos. */
+function subtitle(review: Review) {
+  return [review.career, review.work].filter(Boolean).join(' · ')
+}
+
 function initials(name: string) {
   return name.split(' ').slice(0, 2).map(n => n[0]).join('')
 }
@@ -47,7 +52,7 @@ function initials(name: string) {
       <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5">
         <figure
           v-for="(review, i) in reviews"
-          :key="review.name"
+          :key="`${i}-${review.name}-${review.program}`"
           class="relative bg-surface-paper border border-line rounded-2xl p-8 shadow-sm flex flex-col overflow-hidden hover:-translate-y-1 transition-transform duration-300"
         >
           <!-- Big quote mark background -->
@@ -67,7 +72,15 @@ function initials(name: string) {
           <!-- Author -->
           <div class="flex items-center gap-3.5 pt-5 mt-5 border-t border-line">
             <!-- Avatar: initials in tinted circle -->
+            <img
+              v-if="review.image"
+              :src="review.image"
+              :alt="review.name"
+              loading="lazy"
+              class="w-12 h-12 rounded-full object-cover shrink-0"
+            >
             <div
+              v-else
               class="w-12 h-12 rounded-full flex items-center justify-center font-display font-bold text-[1rem] shrink-0"
               :style="{ background: avatarColor(i).bg, color: avatarColor(i).text }"
             >
@@ -75,7 +88,7 @@ function initials(name: string) {
             </div>
             <div class="flex-1 min-w-0">
               <p class="font-display font-bold text-[0.9375rem] text-secondary-900 tracking-tight">{{ review.name }}</p>
-              <p class="font-body text-[0.781rem] text-secondary-500 mt-0.5">{{ review.career }} · {{ review.work }}</p>
+              <p v-if="subtitle(review)" class="font-body text-[0.781rem] text-secondary-500 mt-0.5">{{ subtitle(review) }}</p>
             </div>
           </div>
         </figure>

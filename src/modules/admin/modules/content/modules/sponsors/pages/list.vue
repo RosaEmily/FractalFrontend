@@ -27,8 +27,10 @@ const columns: GridUiColumnProps<Sponsor>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: sponsorService.exportPath,
       list: (params: unknown) => sponsorService.list(params),
       delete: (ids: (number | string)[]) => sponsorService.delete(ids),
     }"

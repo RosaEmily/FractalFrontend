@@ -237,6 +237,15 @@ export const routesClassroom: RouteRecordRaw[] = [
         },
       },
       {
+        path: "coordinacion/certificados",
+        name: "classroom-coordinator-certificates",
+        component: () => import("../pages/coordinator/certificates.vue"),
+        meta: {
+          roles: ["COORDINATOR"],
+          page: { base: { title: "Certificados" } },
+        },
+      },
+      {
         path: "coordinacion/cierres",
         name: "classroom-coordinator-reports",
         component: () => import("../pages/coordinator/reports.vue"),

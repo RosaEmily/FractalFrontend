@@ -24,10 +24,13 @@ const props = defineProps<{
   /** Un listado sin toggle de estado no muestra habilitar/deshabilitar. */
   showStatus?: boolean;
   showDelete?: boolean;
+  /** Acciones propias del listado (p. ej. descargar en ZIP). */
+  actions?: { label: string; icon: string }[];
 }>();
 
 const emit = defineEmits<{
   (e: "enable" | "disable" | "delete" | "clear"): void;
+  (e: "action", index: number): void;
 }>();
 </script>
 
@@ -45,6 +48,16 @@ const emit = defineEmits<{
       </span>
       <span class="adm-bulk-sep" />
 
+      <button
+        v-for="(action, index) in props.actions"
+        :key="action.label"
+        type="button"
+        class="adm-bulk-btn"
+        @click="emit('action', index)"
+      >
+        <HeroCore :path="action.icon" size="14" />
+        {{ action.label }}
+      </button>
       <button
         v-if="props.showStatus"
         type="button"

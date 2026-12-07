@@ -7,10 +7,9 @@ import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
 import ReportFiltersBar from "../components/report-filters.vue";
 import ReportBar from "../components/report-bar.vue";
-import { exportCsv } from "../utils/export-csv";
 
-const { data, loading, initializing, refreshing, apply } =
-  useReport<RetentionReportDTO>((filters) => reportService.retention(filters));
+const { data, loading, initializing, refreshing, apply, exporting, exportReport } =
+  useReport<RetentionReportDTO>((filters) => reportService.retention(filters), "retention");
 
 const items = computed<RetentionRowDTO[]>(() => data.value?.items ?? []);
 
@@ -43,17 +42,6 @@ const totalCards = computed(() => {
   ];
 });
 
-const onExport = () =>
-  exportCsv<RetentionRowDTO>("retencion-por-cohorte", [
-    { header: "Cohorte", value: (r) => r.offer_name },
-    { header: "Matrículas", value: (r) => r.enrolled },
-    { header: "Canceladas", value: (r) => r.cancelled },
-    { header: "Pago fallido", value: (r) => r.failed },
-    { header: "Abandono %", value: (r) => r.dropout_percent },
-    { header: "Cursos en progreso", value: (r) => r.in_progress },
-    { header: "Cursos completados", value: (r) => r.completed },
-    { header: "Completado %", value: (r) => r.completion_percent },
-  ], items.value);
 </script>
 
 <template>
@@ -69,7 +57,8 @@ const onExport = () =>
         :loading="loading"
         :can-export="items.length > 0"
         @apply="apply"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       />
     </template>
 

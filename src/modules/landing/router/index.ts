@@ -45,6 +45,12 @@ export const routesLanding: RouteRecordRaw[] = [
     },
   },
   {
+    path: "/verificar/:code?",
+    name: "certificate-verify",
+    component: () => import("../pages/CertificateVerifyView.vue"),
+    meta: { page: { base: { title: "Verificar certificado" } } },
+  },
+  {
     path: "/contact",
     name: "contact",
     component: () => import("../pages/ContactView.vue"),

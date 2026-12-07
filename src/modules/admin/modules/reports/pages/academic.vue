@@ -8,11 +8,10 @@ import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
 import ReportFiltersBar from "../components/report-filters.vue";
 import ReportBar from "../components/report-bar.vue";
-import { exportCsv } from "../utils/export-csv";
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 
-const { data, loading, initializing, refreshing, apply } = useReport<AcademicReport>((filters) =>
-  reportService.academic(filters),
+const { data, loading, initializing, refreshing, apply, exporting, exportReport } = useReport<AcademicReport>((filters) =>
+  reportService.academic(filters), "academic",
 );
 
 const offerId = ref<number | null>(null);
@@ -52,16 +51,6 @@ const totalCards = computed(() => {
   ];
 });
 
-const onExport = () =>
-  exportCsv<AcademicRow>("rendimiento-academico", [
-    { header: "Curso", value: (r) => r.course_name },
-    { header: "Cohorte", value: (r) => r.offer_name },
-    { header: "Alumnos", value: (r) => r.students },
-    { header: "Calificados", value: (r) => r.graded },
-    { header: "Aprobados", value: (r) => r.approved },
-    { header: "Promedio", value: (r) => r.average },
-    { header: "% aprobación", value: (r) => r.approved_percent },
-  ], items.value);
 </script>
 
 <template>
@@ -81,7 +70,8 @@ const onExport = () =>
         :loading="loading"
         :can-export="items.length > 0"
         @apply="(range) => apply({ ...range, offer_id: offerId ?? undefined })"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       >
         <template #extra>
           <div class="min-w-47.5">

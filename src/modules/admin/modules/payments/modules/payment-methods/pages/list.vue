@@ -6,6 +6,7 @@ import { PAYMENT_METHOD_TYPE_LABEL } from "../constants/payment-method.constant"
 import type { PaymentMethod } from "../models/payment-method.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<PaymentMethod>[] = [
   {
@@ -25,12 +26,12 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
   {
     field: "description",
     header: "Descripción",
-    showFilterMenu: false,
+    ...textFilter("Descripción", "description"),
   },
   {
     field: "type",
     header: "Tipo",
-    showFilterMenu: false,
+    ...optionsFilter("type", "Selecciona el tipo", Object.entries(PAYMENT_METHOD_TYPE_LABEL).map(([value, label]) => ({ label, value }))),
     type: "custom",
     render: (row: PaymentMethod) => h("span", PAYMENT_METHOD_TYPE_LABEL[row.type] ?? row.type),
   },
@@ -45,8 +46,9 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: paymentMethodService.exportPath,
       list: (params: unknown) => paymentMethodService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         paymentMethodService.status(ids, state ?? 1),

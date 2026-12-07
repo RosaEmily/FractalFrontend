@@ -209,5 +209,11 @@ export function useSectionBulkActions<T>({
     enableSelected,
     disableSelected,
     deleteSelected,
+    /** Corre una acción propia del listado sobre las filas marcadas. */
+    runBulkAction: (index: number) => {
+      const ids = getSelectedIds();
+      if (!validateSelection(ids)) return;
+      return props.bulkActions?.[index]?.handler(ids);
+    },
   };
 }

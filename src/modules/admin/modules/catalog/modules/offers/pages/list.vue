@@ -4,6 +4,8 @@ import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import offerService from "../services/offer.service";
+import courseService from "@/modules/admin/modules/catalog/modules/courses/services/course.service";
+import learningPathService from "@/modules/admin/modules/catalog/modules/learning-paths/services/learning-path.service";
 import type { Offer } from "../models/offer.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
@@ -68,6 +70,60 @@ const columns: GridUiColumnProps<Offer>[] = [
         tone: row.type === "learning_path" ? "accent" : "neutral",
         dot: false,
       }),
+  },
+  {
+    // Se filtra con la lista de líneas de carrera, no con texto libre.
+    field: "learningPathName",
+    filterKey: "learning_path_id",
+    header: "Línea de carrera",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona una línea de carrera",
+        service: () => learningPathService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
+    type: "custom",
+    render: (row: Offer) =>
+      h(
+        "span",
+        { class: "text-adm-sm text-secondary-500" },
+        row.learningPathName ?? "—",
+      ),
+  },
+  {
+    // Incluye las líneas que contienen el curso: sus cursos son los de la oferta.
+    field: "courseNames" as never,
+    filterKey: "offerCourses.course_id",
+    header: "Curso",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un curso",
+        service: () => courseService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
+    type: "custom",
+    render: (row: Offer) =>
+      h(
+        "span",
+        { class: "text-adm-sm text-secondary-500" },
+        row.courseItems.length ? row.courseItems.map((c) => c.name).join(", ") : "—",
+      ),
   },
   {
     field: "enrollmentRange",
@@ -186,8 +242,9 @@ const columns: GridUiColumnProps<Offer>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: offerService.exportPath,
       list: (params: unknown) => offerService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         offerService.status(ids, state ?? 1),

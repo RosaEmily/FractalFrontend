@@ -52,8 +52,9 @@ const columns: GridUiColumnProps<User>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: userService.exportPath,
       list: (params: unknown) => userService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         userService.status(ids, state ?? 1),

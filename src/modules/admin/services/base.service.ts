@@ -21,6 +21,11 @@ export abstract class BaseService<
     this.repository = repository;
   }
 
+  /** Ruta de exportación CSV/Excel del recurso. */
+  get exportPath(): string {
+    return this.repository.exportPath;
+  }
+
   // LIST
   async list(params?: unknown): Promise<DataPaginationMeta<ListModel<T>>> {
     const resp = await this.repository.list(params);

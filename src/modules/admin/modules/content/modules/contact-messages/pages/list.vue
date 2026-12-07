@@ -7,6 +7,7 @@ import AttendedCell from "../components/attended-cell.vue";
 import contactMessageService from "../services/contact-message.service";
 import type { ContactMessage } from "../models/contact-message.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
+import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 // Mensaje abierto en el diálogo (texto completo)
 const selected = ref<ContactMessage | null>(null);
@@ -20,14 +21,14 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
   {
     field: "createdAt",
     header: "Recibido",
+    ...dateRangeFilter("created_at"),
     type: "date",
-    showFilterMenu: false,
     style: "width: 170px",
   },
   {
     field: "fullName",
     header: "Contacto",
-    showFilterMenu: false,
+    ...textFilter("Correo del contacto", "email"),
     type: "custom",
     render: (row: ContactMessage) =>
       h("div", { class: "min-w-48" }, [
@@ -49,7 +50,7 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
   {
     field: "program",
     header: "Programa de interés",
-    showFilterMenu: false,
+    ...textFilter("Programa", "program_interest"),
     type: "custom",
     render: (row: ContactMessage) =>
       h(
@@ -63,7 +64,7 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
   {
     field: "message",
     header: "Mensaje",
-    showFilterMenu: false,
+    ...textFilter("Texto del mensaje", "message"),
     type: "custom",
     // Recortado: al hacer clic se abre el texto completo.
     render: (row: ContactMessage) =>
@@ -109,8 +110,10 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
 <template>
   <!-- Solo lectura: lo que llega del formulario no se crea ni se edita en el panel. -->
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: contactMessageService.exportPath,
       list: (params: unknown) => contactMessageService.list(params),
       delete: (ids: (number | string)[]) => contactMessageService.delete(ids),
     }"

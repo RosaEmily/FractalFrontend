@@ -6,6 +6,8 @@ import classSessionService from "../services/class-session.service";
 import type { ClassSession } from "../models/class-session.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { dateRangeFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<ClassSession>[] = [
   {
@@ -33,7 +35,21 @@ const columns: GridUiColumnProps<ClassSession>[] = [
      */
     field: "offerName",
     header: "Programa",
-    showFilterMenu: false,
+    filterKey: "schedule.offerCourse.offer_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona un programa",
+        service: () => offerService.all({ status: 1 }),
+        autoLoad: true,
+      },
+    },
     type: "custom",
     render: (row: ClassSession) =>
       h(StackedCell, {
@@ -45,9 +61,9 @@ const columns: GridUiColumnProps<ClassSession>[] = [
   {
     field: "sessionDate",
     header: "Fecha",
+    ...dateRangeFilter("session_date"),
     sortable: true,
     sortField: "session_date",
-    showFilterMenu: false,
     type: "custom",
     render: (row: ClassSession) =>
       h(
@@ -84,8 +100,9 @@ const columns: GridUiColumnProps<ClassSession>[] = [
     así que con "enrollments/..." los botones de crear y editar daban 404.
   -->
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: classSessionService.exportPath,
       list: (params: unknown) => classSessionService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         classSessionService.status(ids, state ?? 1),

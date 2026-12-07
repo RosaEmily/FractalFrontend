@@ -121,6 +121,11 @@ export const CLASSROOM_MENU: Record<string, ClassroomMenuItem[]> = {
       route: "classroom-coordinator-teachers",
     },
     {
+      label: "Certificados",
+      icon: mdiCertificateOutline,
+      route: "classroom-coordinator-certificates",
+    },
+    {
       label: "Cierres y pagos",
       icon: mdiChartBoxOutline,
       route: "classroom-coordinator-reports",

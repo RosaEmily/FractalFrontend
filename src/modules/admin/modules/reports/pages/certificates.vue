@@ -9,10 +9,9 @@ import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
 import ReportFiltersBar from "../components/report-filters.vue";
 import ReportBar from "../components/report-bar.vue";
-import { exportCsv } from "../utils/export-csv";
 
-const { data, loading, initializing, refreshing, apply } = useReport<CertificateReport>((filters) =>
-  reportService.certificates(filters),
+const { data, loading, initializing, refreshing, apply, exporting, exportReport } = useReport<CertificateReport>((filters) =>
+  reportService.certificates(filters), "certificates",
 );
 
 /** Filtro local: la API devuelve todo y el corte es sobre lo ya cargado. */
@@ -65,16 +64,6 @@ const totalCards = computed(() => {
 const date = (value: string | null) =>
   value ? dayjs(value).format("DD/MM/YYYY") : "—";
 
-const onExport = () =>
-  exportCsv<CertificateRow>("certificados-emitidos", [
-    { header: "Curso", value: (r) => r.course_name },
-    { header: "Cohorte", value: (r) => r.offer_name },
-    { header: "Aprobados", value: (r) => r.approved },
-    { header: "Emitidos", value: (r) => r.issued },
-    { header: "Pendientes", value: (r) => r.pending },
-    { header: "Último emitido", value: (r) => date(r.last_issued) },
-    { header: "Cobertura %", value: (r) => r.coverage },
-  ], items.value);
 </script>
 
 <template>
@@ -94,7 +83,8 @@ const onExport = () =>
         :loading="loading"
         :can-export="items.length > 0"
         @apply="apply"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       >
         <template #extra>
           <div class="min-w-47.5">

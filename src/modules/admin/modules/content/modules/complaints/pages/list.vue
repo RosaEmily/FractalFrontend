@@ -16,6 +16,7 @@ import {
 } from "../constants/complaint.constant";
 import type { Complaint } from "../models/complaint.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
+import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -101,7 +102,7 @@ const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "goodDescription",
     header: "Bien contratado",
-    showFilterMenu: false,
+    ...textFilter("Producto o servicio", "good_description"),
     type: "custom",
     render: (row: Complaint) =>
       h("p", { class: "min-w-48 line-clamp-2 text-adm-base text-secondary-500", title: row.detail }, [
@@ -113,9 +114,9 @@ const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "dueAt",
     header: "Responder antes del",
+    ...dateRangeFilter("due_at"),
     sortField: "due_at",
     sortable: true,
-    showFilterMenu: false,
     style: "width: 170px",
     type: "custom",
     render: (row: Complaint) =>
@@ -168,9 +169,10 @@ const columns: GridUiColumnProps<Complaint>[] = [
 <template>
   <!-- Registro legal: se abre y se responde, no se crea, edita ni elimina desde el panel. -->
   <SectionList
+    exportable
     ref="list"
     :columns="columns"
-    :services="{ list: (params: unknown) => complaintService.list(params) }"
+    :services="{ exportPath: complaintService.exportPath, list: (params: unknown) => complaintService.list(params) }"
     :show-status="false"
     :show-delete="false"
     :show-create="false"

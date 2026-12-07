@@ -11,6 +11,7 @@ import type { Log, LogDetail } from "../models/log.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { LOG_ENTITY_OPTIONS, LOG_ENTITY_NONE } from "../constants/log.constant";
+import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -50,19 +51,22 @@ const openDetail = async (ids: (number | string)[]) => {
  * Se traduce acá y no en `primeToApiFilters` porque ese helper es el contrato
  * de los 31 listados. La clave ya llega como `entity_type` (`filterKey` de la columna).
  */
-const listWithEntityFilter = (params: unknown) => {
+/** Traduce el centinela "Sin entidad" a `null`; lo usan el listado y la exportación. */
+const withEntityFilter = (params: unknown) => {
   const p = params as { filters?: Record<string, { value: unknown }> };
   const entity = p?.filters?.entity_type;
 
   if (entity && entity.value === LOG_ENTITY_NONE) {
-    return logService.list({
+    return {
       ...p,
       filters: { ...p.filters, entity_type: { ...entity, value: null } },
-    });
+    };
   }
 
-  return logService.list(params);
+  return p;
 };
+const listWithEntityFilter = (params: unknown) =>
+  logService.list(withEntityFilter(params));
 
 const ENTITY_OPTIONS = [
   { label: "Sin entidad", value: LOG_ENTITY_NONE },
@@ -99,7 +103,7 @@ const columns: GridUiColumnProps<Log>[] = [
   {
     field: "message",
     header: "Mensaje",
-    showFilterMenu: false,
+    ...textFilter("Texto del mensaje", "message"),
     type: "custom",
     // Segunda línea: solo `details`; quién lo hizo tiene su propia columna.
     render: (row: Log) =>
@@ -157,7 +161,7 @@ const columns: GridUiColumnProps<Log>[] = [
   {
     field: "endpoint",
     header: "Endpoint",
-    showFilterMenu: false,
+    ...textFilter("Ruta", "endpoint"),
     type: "custom",
     render: (row: Log) =>
       h(
@@ -171,12 +175,12 @@ const columns: GridUiColumnProps<Log>[] = [
   {
     field: "createdAt",
     header: "Fecha",
+    ...dateRangeFilter("created_at"),
     sortable: true,
     // El modelo usa camelCase, pero el `order` viaja literal a la API, que
     // ordena por columna real: sin esto pediría `order=createdAt:desc` y MySQL
     // no conoce esa columna.
     sortField: "created_at",
-    showFilterMenu: false,
     type: "custom",
     render: (row: Log) =>
       h(
@@ -202,8 +206,13 @@ const columns: GridUiColumnProps<Log>[] = [
 <template>
   <!-- Solo lectura: los escriben el middleware y el handler de excepciones. -->
   <SectionList
+    exportable
     :columns="columns"
-    :services="{ list: listWithEntityFilter }"
+    :services="{
+      exportPath: logService.exportPath,
+      exportParams: withEntityFilter,
+      list: listWithEntityFilter,
+    }"
     :show-status="false"
     :show-delete="false"
     :show-create="false"

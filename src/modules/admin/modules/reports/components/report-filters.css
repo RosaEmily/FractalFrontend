@@ -1,0 +1,55 @@
+.rf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 20px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--color-line-soft);
+  background: var(--color-admin-bg);
+}
+/* Los campos reparten todo el ancho libre; las acciones quedan a la derecha. */
+.rf-fields {
+  display: flex;
+  flex: 1 1 28rem;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 16px;
+}
+.rf-fields > :deep(*) {
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 20rem;
+}
+.rf-fields :deep(.p-select),
+.rf-fields :deep(.p-datepicker),
+.rf-fields :deep(.p-multiselect),
+.rf-fields :deep(input) {
+  width: 100%;
+}
+.rf-label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary-400);
+}
+.rf-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rf-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--color-line);
+}
+@media (max-width: 640px) {
+  .rf-actions {
+    width: 100%;
+  }
+  .rf-actions > :not(.rf-divider) {
+    flex: 1;
+  }
+}

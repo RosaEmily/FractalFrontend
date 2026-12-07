@@ -1,6 +1,12 @@
 import type { GridUiColumnProps } from "@/shared/components/type";
 import type { DataPaginationMeta } from "@/shared/interface/api-response";
 
+export interface BulkAction {
+  label: string;
+  icon: string;
+  handler: (ids: (number | string)[]) => unknown;
+}
+
 export interface SectionListProps<T> {
   columns: GridUiColumnProps<T>[];
   title: string;
@@ -8,12 +14,24 @@ export interface SectionListProps<T> {
     status?: (ids: (number | string)[], state?: 0 | 1) => Promise<null>;
     delete?: (ids: (number | string)[]) => Promise<null>;
     list: (...args: unknown[]) => Promise<DataPaginationMeta>;
+    /** Ruta de la exportación (la trae todo servicio basado en `BaseService`). */
+    exportPath?: string;
+    /** Ajusta los parámetros del grid antes de exportar, si `list` los traduce (ej. valores centinela). */
+    exportParams?: (params: Record<string, unknown>) => Record<string, unknown>;
   };
   module: string;
   keys?: {
     identifier?: string;
     status?: string;
   };
+  /**
+   * Ofrece "Exportar" (Excel/CSV) con los filtros y el orden actuales. Solo
+   * donde la API expone `actions/export`: el archivo lo genera el backend y
+   * respeta su tope de filas.
+   */
+  exportable?: boolean;
+  /** Nombre base del archivo si la API no informa el suyo. */
+  exportName?: string;
   /**
    * Algunos recursos no exponen todas las operaciones (los de landing, por
    * ejemplo, no tienen update-status ni destroy). Estas banderas ocultan la
@@ -48,6 +66,13 @@ export interface SectionListProps<T> {
    * el estado ni eliminar. La API también las rechaza; esto evita el botón inútil.
    */
   rowLocked?: (row: T) => boolean;
+  /** Acciones propias de la fila (p. ej. descargar el PDF), antes de las genéricas. */
+  extraActions?: Action[];
+  /**
+   * Acciones propias sobre las filas marcadas (p. ej. descargar los PDF en ZIP).
+   * Aparecen en la barra flotante junto a habilitar/deshabilitar/eliminar.
+   */
+  bulkActions?: BulkAction[];
   /**
    * Orden inicial del listado, enviado a la API como `order=campo:dir`.
    *

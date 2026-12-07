@@ -192,4 +192,9 @@ export abstract class BaseRepository<T extends RepositoryTypes> {
       status,
     });
   }
+
+  /** Ruta de la exportación CSV/Excel del recurso (la API la expone solo en los listados exportables). */
+  get exportPath(): string {
+    return `${this.route}/actions/export`;
+  }
 }

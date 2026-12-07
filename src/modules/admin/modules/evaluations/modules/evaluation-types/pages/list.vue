@@ -4,6 +4,7 @@ import evaluationTypeService from "../services/evaluation-type.service";
 import type { EvaluationType } from "../models/evaluation-type.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<EvaluationType>[] = [
   {
@@ -16,14 +17,16 @@ const columns: GridUiColumnProps<EvaluationType>[] = [
   {
     field: "description",
     header: "Descripción",
-    showFilterMenu: false,
+    ...textFilter("Descripción", "description"),
   },
 ];
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: evaluationTypeService.exportPath,
       list: (params: unknown) => evaluationTypeService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         evaluationTypeService.status(ids, state ?? 1),

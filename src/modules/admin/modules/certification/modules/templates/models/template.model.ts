@@ -9,7 +9,14 @@ export interface CertificateTemplate {
   name: string;
   backgroundImage: string | null;
   fontFamily: string | null;
+  design: string | null;
+  kicker: string | null;
+  signerName: string | null;
+  signerRole: string | null;
+  city: string | null;
+  accent: string | null;
   signatureImage: string | null;
+  isDefault: boolean;
   status: number;
   updated_at: string;
 }

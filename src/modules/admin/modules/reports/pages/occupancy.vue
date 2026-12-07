@@ -7,11 +7,10 @@ import type { OccupancyReport, OccupancyRow } from "../models/report.model";
 import ReportLayout from "../components/report-layout.vue";
 import ReportTotals from "../components/report-totals.vue";
 import ReportFiltersBar from "../components/report-filters.vue";
-import { exportCsv } from "../utils/export-csv";
 import { OCCUPANCY_STATES } from "../constants/reports";
 
-const { data, loading, initializing, refreshing, apply } = useReport<OccupancyReport>((filters) =>
-  reportService.occupancy(filters),
+const { data, loading, initializing, refreshing, apply, exporting, exportReport } = useReport<OccupancyReport>((filters) =>
+  reportService.occupancy(filters), "occupancy",
 );
 
 const items = computed<OccupancyRow[]>(() => data.value?.items ?? []);
@@ -54,16 +53,6 @@ const barTone = (state: OccupancyRow["state"]) =>
     over_max: "bg-danger-DEFAULT",
   })[state];
 
-const onExport = () =>
-  exportCsv<OccupancyRow>("ocupacion-de-cohortes", [
-    { header: "Cohorte", value: (r) => r.offer_name },
-    { header: "Matriculados", value: (r) => r.enrolled },
-    { header: "Mínimo", value: (r) => r.min },
-    { header: "Máximo", value: (r) => r.max },
-    { header: "Cierre", value: (r) => date(r.closes_at) },
-    { header: "Ocupación %", value: (r) => r.percent },
-    { header: "Estado", value: (r) => OCCUPANCY_STATES[r.state].label },
-  ], items.value);
 </script>
 
 <template>
@@ -83,7 +72,8 @@ const onExport = () =>
         :loading="loading"
         :can-export="items.length > 0"
         @apply="apply"
-        @export="onExport"
+        :exporting="exporting"
+        @export="exportReport"
       />
     </template>
 

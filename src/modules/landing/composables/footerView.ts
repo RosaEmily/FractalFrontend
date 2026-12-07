@@ -49,15 +49,21 @@ export function buildFooterView(input: FooterViewInput) {
     })),
   }));
 
-  /* El Libro de reclamaciones es una página propia y cierra la última columna. */
+  /* El Libro de reclamaciones y la verificación de certificados son páginas propias y cierran la última columna. */
   const book: FooterItem = {
     label: "Libro de reclamaciones",
     href: "/libro-de-reclamaciones",
     icon: "book",
   };
+  /* Quien recibe un certificado necesita un camino a verificarlo sin pasar por el QR. */
+  const verify: FooterItem = {
+    label: "Verificar certificado",
+    href: "/verificar",
+    icon: "shield",
+  };
   const last = custom[custom.length - 1];
-  if (last) last.items.push(book);
-  else custom.push({ title: "Compañía", items: [book] });
+  if (last) last.items.push(verify, book);
+  else custom.push({ title: "Compañía", items: [verify, book] });
 
   return {
     brandText: input.brandText ?? BRAND_TEXT,

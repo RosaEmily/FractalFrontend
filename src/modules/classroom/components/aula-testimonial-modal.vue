@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { ButtonCore, ModalCore, TextAreaCore } from "@/shared/components";
+import { mdiCertificateOutline, mdiEyeOutline } from "@mdi/js";
+import { ButtonCore, HeroCore, ModalCore, TextAreaCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import studentService from "../services/student.service";
+import AulaStarRating from "./aula-star-rating.vue";
 import type { StudentTestimonial } from "../models/testimonial.model";
 
 /**
@@ -64,16 +66,22 @@ watch(
   { immediate: true },
 );
 
-/** Clic en la mitad izquierda de la estrella `n` = `n - 0.5`, derecha = `n`. */
-function setRating(value: number) {
-  rating.value = Math.max(0.5, Math.min(5, value));
-}
+const MAX_BODY = 2000;
+const LABELS = ["Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
+const ratingLabel = computed(
+  () => LABELS[Math.max(0, Math.ceil(rating.value) - 1)] ?? "",
+);
 
-/** Input numérico espejo: el diseño permite escribir el número exacto. */
+// El límite lo exige la API; acá se corta antes para no perder el envío por 2001 letras.
+watch(body, (value) => {
+  if (value.length > MAX_BODY) body.value = value.slice(0, MAX_BODY);
+});
+
+/** Input numérico espejo: se puede escribir el número exacto. */
 function onRatingInput(event: Event) {
   const value = Number((event.target as HTMLInputElement).value);
   if (Number.isNaN(value)) return;
-  rating.value = Math.max(0, Math.min(5, value));
+  rating.value = Math.max(0.5, Math.min(5, value));
 }
 
 async function onSubmit() {
@@ -116,106 +124,90 @@ function close() {
     v-model:visible="open"
     modal
     :header="done ? ' ' : isEdit ? 'Editar tu testimonio' : 'Deja tu testimonio'"
-    class="w-[min(28.75rem,90vw)]"
+    class="w-[min(40rem,94vw)]"
   >
     <!-- Confirmación dentro del modal, mismo patrón que el cambio de contraseña. -->
-    <div v-if="done" class="py-2 text-center">
-      <p class="font-display text-adm-lg font-bold text-secondary-900">
+    <div v-if="done" class="py-6 text-center">
+      <p class="font-display text-adm-xl font-bold text-secondary-900">
         {{ isEdit ? "Testimonio actualizado" : "¡Gracias por tu testimonio!" }}
       </p>
-      <p class="mt-2 text-adm-base leading-relaxed text-secondary-500">
+      <p class="mx-auto mt-2 max-w-sm text-adm-base leading-relaxed text-secondary-500">
         Coordinación lo revisa antes de publicarlo en la web.
       </p>
-      <div class="mt-5 flex justify-center">
+      <div class="mt-6 flex justify-center">
         <ButtonCore label="Listo" size="small" class="!w-auto" @click="close" />
       </div>
     </div>
 
-    <form v-else class="flex flex-col gap-4" @submit.prevent="onSubmit">
-      <p class="text-adm-sm text-secondary-500 -mt-2">{{ offer?.name }}</p>
+    <form v-else class="flex flex-col gap-6 pt-1" @submit.prevent="onSubmit">
+      <div class="flex items-center gap-3.5 rounded-adm-md border border-line bg-surface-sand px-4 py-3.5">
+        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-adm-sm bg-surface-paper text-primary-600">
+          <HeroCore :path="mdiCertificateOutline" class="size-5" />
+        </span>
+        <div class="min-w-0">
+          <p class="font-mono text-adm-xs uppercase tracking-wider text-secondary-400">
+            Estás opinando sobre
+          </p>
+          <p class="font-display text-adm-lg font-bold leading-snug text-secondary-900">
+            {{ offer?.name }}
+          </p>
+        </div>
+      </div>
 
       <div>
-        <span class="block mb-2 text-adm-sm font-semibold text-secondary-900">
-          Calificación
+        <span class="mb-2.5 block text-adm-sm font-semibold text-secondary-900">
+          ¿Cómo calificas tu experiencia?
         </span>
-        <div class="flex items-center gap-3.5">
-          <div class="flex gap-1">
-            <span
-              v-for="n in 5"
-              :key="n"
-              class="relative inline-flex size-[1.625rem]"
-            >
-              <!-- Estrella vacía de fondo -->
-              <svg viewBox="0 0 24 24" class="absolute inset-0 size-full">
-                <path
-                  d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"
-                  class="fill-line"
-                />
-              </svg>
-              <!-- Recorte proporcional a la calificación, encima -->
-              <span
-                class="absolute inset-0 overflow-hidden"
-                :style="{
-                  width: `${Math.max(0, Math.min(1, rating - (n - 1))) * 100}%`,
-                }"
-              >
-                <svg viewBox="0 0 24 24" class="size-[1.625rem]">
-                  <path
-                    d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"
-                    class="fill-amber-DEFAULT"
-                  />
-                </svg>
-              </span>
-              <!-- Mitad izquierda = n - 0.5, mitad derecha = n -->
-              <button
-                type="button"
-                class="absolute inset-y-0 left-0 w-1/2 cursor-pointer"
-                :aria-label="`${n - 0.5} estrellas`"
-                @click="setRating(n - 0.5)"
-              />
-              <button
-                type="button"
-                class="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
-                :aria-label="`${n} estrellas`"
-                @click="setRating(n)"
-              />
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <AulaStarRating v-model="rating" />
+          <div class="flex items-center gap-3">
+            <span class="min-w-20 font-display text-adm-lg font-bold text-amber-DEFAULT">
+              {{ ratingLabel }}
             </span>
+            <input
+              type="number"
+              min="0.5"
+              max="5"
+              step="0.5"
+              :value="rating"
+              aria-label="Calificación exacta"
+              class="w-16 rounded-adm-sm border-[1.5px] border-line bg-surface-page px-2.5 py-1.5 text-adm-sm text-secondary-900 outline-none focus:border-primary-500"
+              @input="onRatingInput"
+            />
           </div>
-
-          <input
-            type="number"
-            :min="0"
-            :max="5"
-            step="0.5"
-            :value="rating"
-            class="w-16 rounded-adm-sm border-[1.5px] border-line bg-surface-page px-2.5 py-1.5 text-adm-sm text-secondary-900 outline-none"
-            @input="onRatingInput"
-          />
         </div>
-        <span class="mt-1.5 block text-adm-xs text-secondary-400">
-          Clic en la mitad de la estrella para medias, o escribe el número
-          exacto.
+        <span class="mt-2 block text-adm-xs text-secondary-400">
+          Clic en la mitad de la estrella para medias, o escribe el número exacto.
         </span>
       </div>
 
-      <TextAreaCore
-        v-model="body"
-        label="Tu experiencia"
-        required
-        :rows="4"
-        placeholder="Cuenta cómo te ayudó este curso en tu trabajo…"
-      />
-
-      <div class="mt-1 flex justify-end gap-2">
-        <ButtonCore
-          label="Cancelar"
-          size="small"
-          text
-          class="!w-auto"
-          @click="close"
+      <div>
+        <TextAreaCore
+          v-model="body"
+          label="Tu experiencia"
+          required
+          :rows="8"
+          class="[&_textarea]:min-h-44 [&_textarea]:w-full"
+          placeholder="¿Qué aprendiste? ¿Cómo te ayudó en tu trabajo o tus proyectos? ¿Qué le dirías a alguien que duda en llevar este curso?"
         />
+        <p class="mt-1 text-right font-mono text-adm-xs text-secondary-400">
+          {{ body.length }} / {{ MAX_BODY }}
+        </p>
+      </div>
+
+      <p class="flex items-start gap-2 rounded-adm-sm bg-surface-page px-3.5 py-3 text-adm-xs leading-relaxed text-secondary-500">
+        <HeroCore :path="mdiEyeOutline" class="mt-0.5 size-4 shrink-0 text-secondary-400" />
+        <span>
+          Coordinación lo revisa antes de publicarlo. Si se publica, aparecerá
+          en la web con tu nombre, tu carrera y el nombre del curso. Puedes
+          editarlo cuando quieras.
+        </span>
+      </p>
+
+      <div class="flex justify-end gap-2">
+        <ButtonCore label="Cancelar" size="small" text class="!w-auto" @click="close" />
         <ButtonCore
-          :label="isEdit ? 'Guardar cambios' : 'Enviar'"
+          :label="isEdit ? 'Guardar cambios' : 'Enviar testimonio'"
           size="small"
           type="submit"
           class="!w-auto"

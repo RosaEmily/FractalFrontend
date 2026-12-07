@@ -141,8 +141,9 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
     El borrado se conserva para poder rehacer un acta mal cerrada.
   -->
   <SectionList
+    exportable
     :columns="columns"
-    :services="{
+    :services="{ exportPath: finalGradeService.exportPath,
       list: (params: unknown) => finalGradeService.list(params),
       status: (ids: (number | string)[], state?: 0 | 1) =>
         finalGradeService.status(ids, state ?? 1),

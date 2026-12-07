@@ -384,6 +384,26 @@
   cursor: not-allowed;
 }
 
+/* Variante con descripción (menú Exportar): icono mayor y dos líneas. */
+.adm-menu-item--export {
+  padding: 10px 12px;
+  min-width: 17rem;
+}
+.adm-menu-item--export .adm-menu-item__icon {
+  width: 34px;
+  height: 34px;
+}
+.adm-menu-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.adm-menu-item__hint {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--color-secondary-400);
+}
+
 /* Cabecera "N SELECCIONADOS" del menú. */
 .adm-menu-header {
   display: block;

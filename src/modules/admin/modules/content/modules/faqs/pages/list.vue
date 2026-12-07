@@ -38,8 +38,10 @@ const columns: GridUiColumnProps<Faq>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: faqService.exportPath,
       list: (params: unknown) => faqService.list(params),
       delete: (ids: (number | string)[]) => faqService.delete(ids),
     }"

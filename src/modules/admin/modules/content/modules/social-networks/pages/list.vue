@@ -35,8 +35,10 @@ const columns: GridUiColumnProps<SocialNetwork>[] = [
 </script>
 <template>
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: socialNetworkService.exportPath,
       list: (params: unknown) => socialNetworkService.list(params),
       delete: (ids: (number | string)[]) => socialNetworkService.delete(ids),
     }"

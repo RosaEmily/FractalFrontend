@@ -37,8 +37,10 @@ const columns: GridUiColumnProps<Kpi>[] = [
     update-status. El borrado sí existe, vía bulk-delete.
   -->
   <SectionList
+    exportable
     :columns="columns"
     :services="{
+      exportPath: kpiService.exportPath,
       list: (params: unknown) => kpiService.list(params),
       delete: (ids: (number | string)[]) => kpiService.delete(ids),
     }"
