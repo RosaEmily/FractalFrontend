@@ -1,27 +1,4 @@
 /*
- * Esqueleto de carga del aula.
- *
- * Un brillo que recorre la barra de izquierda a derecha. Se prefiere al
- * spinner porque el esqueleto tiene la forma de lo que va a llegar: el ojo ya
- * sabe dónde mirar cuando aparecen los datos.
- */
-@keyframes aula-shimmer {
-  from { background-position: 100% 0; }
-  to   { background-position: -100% 0; }
-}
-
-.aula-shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--color-skeleton) 25%,
-    var(--color-skeleton-shine) 50%,
-    var(--color-skeleton) 75%
-  );
-  background-size: 200% 100%;
-  animation: aula-shimmer 1.25s linear infinite;
-}
-
-/*
  * Entrada del contenido cuando termina de cargar. Un fade con desplazamiento
  * corto: sin él, los datos aparecen de golpe donde estaba el esqueleto.
  */
@@ -36,7 +13,6 @@
 
 /* Quien pide menos movimiento ve la barra quieta, no parpadeando. */
 @media (prefers-reduced-motion: reduce) {
-  .aula-shimmer { animation: none; }
   .aula-fade { animation: none; }
 }
 
