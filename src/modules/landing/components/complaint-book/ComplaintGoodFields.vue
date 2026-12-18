@@ -12,13 +12,13 @@ const { form, errors, offerOptions, currencyOptions, onBlur } = useComplaintForm
 <template>
   <!-- 3. Bien contratado -->
   <fieldset class="flex flex-col gap-3.5">
-    <legend class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3">3 · BIEN CONTRATADO</legend>
+    <legend class="step-label w-full"><span class="text-primary-500">03</span> Bien contratado<span class="h-px flex-1 bg-line-soft" aria-hidden="true" /></legend>
 
     <div class="flex gap-2" role="radiogroup" aria-label="Tipo de bien contratado">
       <label
         v-for="c in CONTRACTED"
         :key="c.value"
-        class="flex-1 flex items-center justify-center gap-2 border rounded-full px-4 py-2.5 cursor-pointer font-body text-[0.875rem] font-medium transition-colors"
+        class="choice flex-1 flex items-center justify-center gap-2 border rounded-full px-4 py-2 cursor-pointer font-body text-[0.8125rem] font-medium transition-colors"
         :class="form.contractedType === c.value ? 'border-primary-500 bg-accent-soft/40 text-secondary-900' : 'border-line bg-surface-page text-secondary-600 hover:border-primary-500/40'"
       >
         <RadioButton v-model="form.contractedType" :value="c.value" name="contractedType" />
@@ -29,21 +29,21 @@ const { form, errors, offerOptions, currencyOptions, onBlur } = useComplaintForm
     <div>
       <LabelCore text="Programa" hint="opcional" />
       <SelectCore v-model="form.offerId" class="landing-field" :options="offerOptions" option-label="label" option-value="value"
-        placeholder="— Selecciona el programa —" show-clear filter />
+        placeholder="Selecciona el programa" overlay-class="contact-select-panel" scroll-height="14rem" show-clear filter />
     </div>
 
     <InputTextCore v-model="form.goodDescription" class="landing-field" label="Descripción" required name="goodDescription"
-      placeholder="Ej. Curso AutoCAD 2D y 3D" :invalid="!!errors.goodDescription" :message-error="errors.goodDescription" @blur="onBlur('goodDescription')" />
+      placeholder="Ej. Curso AutoCAD 2D y 3D" :invalid="!!errors.goodDescription" :message-error="errors.goodDescription" @focusout="onBlur('goodDescription')" />
 
     <div class="grid grid-cols-1 xs:grid-cols-2 gap-3.5">
       <div class="landing-field">
         <LabelCore text="Monto reclamado" html-for="amount" hint="opcional" />
         <InputNumber v-model="form.amount" input-id="amount" :min="0" :min-fraction-digits="2" :max-fraction-digits="2"
-          locale="es-PE" placeholder="0.00" fluid :invalid="!!errors.amount" @blur="onBlur('amount')" />
+          locale="es-PE" placeholder="0.00" fluid :invalid="!!errors.amount" @focusout="onBlur('amount')" />
         <MessageCore v-if="errors.amount" :text="errors.amount" severity="error" variant="simple" />
       </div>
       <SelectCore v-model="form.currencyId" class="landing-field" label="Moneda" :options="currencyOptions" option-label="label" option-value="value"
-        placeholder="— Moneda —" :invalid="!!errors.currencyId" :message-error="errors.currencyId" />
+        placeholder="Moneda" overlay-class="contact-select-panel" :invalid="!!errors.currencyId" :message-error="errors.currencyId" />
     </div>
   </fieldset>
 </template>

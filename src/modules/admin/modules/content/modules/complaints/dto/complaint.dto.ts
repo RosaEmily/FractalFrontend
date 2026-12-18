@@ -14,6 +14,7 @@ export interface ComplaintDTO {
   address: string;
   is_minor: boolean;
   guardian_name: string | null;
+  guardian_document_type: string | null;
   guardian_document: string | null;
   contracted_type: "product" | "service";
   offer_id: number | null;

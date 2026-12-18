@@ -33,6 +33,7 @@ export const complaintAdapter = {
     address: dto.address,
     isMinor: Boolean(dto.is_minor),
     guardianName: dto.guardian_name,
+    guardianDocumentType: dto.guardian_document_type,
     guardianDocument: dto.guardian_document,
     contractedLabel: CONTRACTED_TYPE_LABEL[dto.contracted_type] ?? dto.contracted_type,
     goodDescription: dto.good_description,

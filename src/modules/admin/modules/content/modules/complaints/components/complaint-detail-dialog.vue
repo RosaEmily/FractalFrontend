@@ -49,7 +49,7 @@ const rows = computed(() => {
     { label: "Domicilio", value: c.address },
     {
       label: "Menor de edad",
-      value: c.isMinor ? `Sí · ${c.guardianName ?? ""} (${c.guardianDocument ?? ""})` : null,
+      value: c.isMinor ? `Sí · ${c.guardianName ?? ""} (${[c.guardianDocumentType, c.guardianDocument].filter(Boolean).join(" ")})` : null,
     },
     { label: "Bien contratado", value: `${c.contractedLabel} · ${c.goodDescription}` },
     { label: "Monto reclamado", value: c.amount ? Number(c.amount).toFixed(2) : null },

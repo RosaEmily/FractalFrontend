@@ -26,7 +26,9 @@ const { submitted } = ctx
         <ComplaintIntro />
 
         <!-- Derecha: hoja -->
-        <div class="bg-surface-paper border border-line rounded-lg p-6 md:p-10">
+        <div class="contact-form relative overflow-hidden bg-surface-paper border border-line rounded-lg shadow-md p-5 sm:p-8 self-start">
+          <!-- Filete de acento: igual que la tarjeta de contacto -->
+          <div class="absolute inset-x-0 top-0 h-1 bg-primary-500" aria-hidden="true" />
           <ComplaintReceipt v-if="submitted" />
           <ComplaintForm v-else />
         </div>
