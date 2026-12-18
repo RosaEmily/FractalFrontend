@@ -35,4 +35,5 @@
 /* Respeta a quien pidió menos movimiento: el bloque se ve, pero no recorre. */
 @media (prefers-reduced-motion: reduce) {
   .adm-skeleton { animation: none; }
+  .p-skeleton::after { animation: none; }
 }

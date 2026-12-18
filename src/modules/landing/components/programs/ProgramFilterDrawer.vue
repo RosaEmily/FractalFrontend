@@ -1,8 +1,14 @@
 <script setup lang="ts">
   import { XMarkIcon } from '@heroicons/vue/24/solid'
   import { DrawerCore } from '@/shared/components'
+  import { useMediaQuery } from '@/shared/composables/useMediaQuery'
+  import { watch } from 'vue'
 
   const open = defineModel<boolean>('open', { required: true })
+
+  // En escritorio el drawer se oculta por CSS: si seguía abierto, el scroll quedaba bloqueado.
+  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  watch(isDesktop, (desktop) => { if (desktop) open.value = false })
 </script>
 
 <template>
@@ -10,7 +16,7 @@
     v-model:visible="open"
     position="right"
     aria-label="Filtros"
-    mask-class="lg:hidden"
+    mask-class="lg:hidden bg-black/50!"
     class="!w-80 !max-w-[85vw] lg:hidden"
   >
     <template #container="{ closeCallback }">
