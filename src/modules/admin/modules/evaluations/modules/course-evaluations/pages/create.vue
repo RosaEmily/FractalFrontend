@@ -16,6 +16,7 @@ import {
   SCORE_LIMIT,
 } from "@/modules/admin/constants/numeric-limits";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
+import { useDebouncedCall } from "@/shared/composables/useDebouncedCall";
 import courseEvaluationService from "../services/course-evaluation.service";
 import evaluationTypeService from "../../evaluation-types/services/evaluation-type.service";
 import type { CourseEvaluationBodyDTO } from "../dto/course-evaluation.dto";
@@ -40,7 +41,6 @@ const mode = ref<string>("individual");
 /** Reparto del curso elegido; lo calcula el backend, acá solo se muestra. */
 const summary = ref<WeightsSummaryDTO | null>(null);
 let courseId: number | null = null;
-let timer: ReturnType<typeof setTimeout> | undefined;
 const latest = useLatestRequest();
 
 const loadSummary = async (weight: number | null) => {
@@ -61,6 +61,8 @@ const loadSummary = async (weight: number | null) => {
   return summary.value;
 };
 
+const summaryDebounce = useDebouncedCall(loadSummary, 300);
+
 /*
  * Al elegir el curso se pide lo ya repartido y se propone el restante como
  * peso, solo si todavía no se escribió uno.
@@ -71,7 +73,7 @@ const onCourseChange = async (
 ) => {
   summary.value = null;
   courseId = offerCourseId;
-  clearTimeout(timer);
+  summaryDebounce.cancel();
   const result = await loadSummary(weight.value);
   if (offerCourseId !== courseId) return;
   if (result && weight.value === null) weight.value = result.remaining;
@@ -79,8 +81,7 @@ const onCourseChange = async (
 
 /** Con cada peso escrito, el backend recalcula la suma proyectada. */
 const onWeightChange = (weight: number | null) => {
-  clearTimeout(timer);
-  timer = setTimeout(() => loadSummary(weight), 300);
+  summaryDebounce.schedule(weight);
 };
 
 const weightInfo = (): string[] => summary.value?.messages ?? [];

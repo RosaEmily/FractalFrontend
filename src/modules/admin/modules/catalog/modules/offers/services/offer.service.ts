@@ -50,4 +50,9 @@ class OfferService extends BaseService<
   }
 }
 
-export default new OfferService();
+const offerService = new OfferService();
+
+/** Programas activos (status 1), para selects y filtros del admin. */
+export const loadActiveOffers = () => offerService.all({ status: 1 });
+
+export default offerService;

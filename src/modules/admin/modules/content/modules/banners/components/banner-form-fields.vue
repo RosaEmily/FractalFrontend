@@ -13,7 +13,7 @@ import ImageField from "@/modules/admin/components/ui/image-field.vue";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import FieldPreview from "../../../components/field-preview.vue";
 import BannerPreview from "./banner-preview.vue";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 import type { BannerMeta } from "../models/banner.model";
 import type { BannerBodyDTO } from "../dto/banner.dto";
@@ -50,7 +50,7 @@ const text = (key: "tag" | "kicker" | "title" | "sub" | "cta" | "cta2") =>
   props.fields[key].value as string | null;
 
 const loadOffers = async (): Promise<Offer[]> =>
-  await offerService.all({ status: 1 });
+  await loadActiveOffers();
 </script>
 
 <template>

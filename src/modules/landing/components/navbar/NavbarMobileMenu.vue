@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
-import Drawer from "primevue/drawer";
+import { DrawerCore } from "@/shared/components";
 import LandingButton from "../ui/LandingButton.vue";
 import { useSiteContact } from "../../composables/useSiteContact";
 
@@ -29,7 +29,7 @@ const quickContacts = computed(() => {
 
 <template>
   <!-- Menú móvil a pantalla completa (diseño v4 `V3MobMenu`). -->
-  <Drawer v-model:visible="open" position="full" :block-scroll="true">
+  <DrawerCore v-model:visible="open" position="full">
     <template #container="{ closeCallback }">
       <div class="flex h-full flex-col overflow-y-auto bg-surface-page text-secondary-900">
         <div class="flex items-center justify-between border-b border-line px-[1.125rem] py-3.5">
@@ -122,5 +122,5 @@ const quickContacts = computed(() => {
         </div>
       </div>
     </template>
-  </Drawer>
+  </DrawerCore>
 </template>

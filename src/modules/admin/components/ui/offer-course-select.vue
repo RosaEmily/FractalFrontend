@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { SelectCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 
 /**
@@ -33,7 +33,7 @@ const courses = ref<CourseOption[]>([]);
 const loadingCourses = ref<boolean>(false);
 
 const loadOffers = async (): Promise<Offer[]> =>
-  await offerService.all({ status: 1 });
+  await loadActiveOffers();
 
 const onOfferChange = async () => {
   emit("update:modelValue", null);

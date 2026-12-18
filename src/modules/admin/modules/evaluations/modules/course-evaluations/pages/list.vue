@@ -7,7 +7,7 @@ import courseEvaluationService from "../services/course-evaluation.service";
 import type { CourseEvaluation } from "../models/course-evaluation.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import teacherService from "@/modules/admin/modules/people/modules/teachers/services/teacher.service";
 import evaluationTypeService from "@/modules/admin/modules/evaluations/modules/evaluation-types/services/evaluation-type.service";
 
@@ -45,7 +45,7 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
         optionLabel: "name",
         optionValue: "id",
         placeholder: "Selecciona un programa",
-        service: () => offerService.all({ status: 1 }),
+        service: loadActiveOffers,
         autoLoad: true,
       },
     },

@@ -10,6 +10,7 @@ import { mdiAlertOutline } from "@mdi/js";
 import type { OfferCourseItem } from "../models/offer.model";
 import type { OfferPlan } from "../models/offer-plan.model";
 import { dayLabel } from "../utils/offer-form";
+import { formatMoney } from "@/shared/utils/format";
 
 const props = defineProps<{
   name: string;
@@ -68,9 +69,7 @@ const weeklyHours = computed(() =>
 );
 
 const priceLabel = computed(() =>
-  props.price !== null && props.price !== undefined
-    ? `${props.currencySymbol} ${Number(props.price).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    : "—",
+  formatMoney(props.price, { symbol: props.currencySymbol, empty: "—" }),
 );
 
 const classesRange = computed(() =>

@@ -21,72 +21,12 @@ import footerService from "../services/footer.service";
 import pageService from "../../pages/services/page.service";
 import type { FooterBodyDTO, FooterColumnDTO } from "../dto/footer.dto";
 import { emptyForm, formSchema, validateColumns } from "../utils/footer-form";
+import { ZONES, type ViewId, type Zone } from "../utils/footer-zones";
+import FooterViewTabs from "../components/footer-view-tabs.vue";
+import BrowserFrame from "../components/browser-frame.vue";
+import FooterShortcuts from "../components/footer-shortcuts.vue";
 
 const toast = useToastStore();
-
-type ViewId = "footer" | "contact" | "form";
-interface Zone {
-  id: string;
-  label: string;
-  view: ViewId;
-  /** Campos del formulario que edita, para marcar errores. */
-  fields: string[];
-}
-
-const VIEWS: { id: ViewId; label: string }[] = [
-  { id: "footer", label: "Pie de página" },
-  { id: "contact", label: "Página de Contacto" },
-  { id: "form", label: "Formulario de contacto" },
-];
-
-const ZONES: Zone[] = [
-  { id: "brand", label: "Marca", view: "footer", fields: ["brand_text"] },
-  { id: "columns", label: "Columnas de enlaces", view: "footer", fields: [] },
-  { id: "contact", label: "Contacto", view: "footer", fields: [] },
-  { id: "social", label: "Redes", view: "footer", fields: [] },
-  {
-    id: "legal",
-    label: "Datos legales",
-    view: "footer",
-    fields: ["legal_name", "location_text", "ruc", "legal_address"],
-  },
-  {
-    id: "intro",
-    label: "Encabezado",
-    view: "contact",
-    fields: ["cp_eyebrow", "cp_title", "cp_title_accent", "cp_description"],
-  },
-  {
-    id: "note-mail",
-    label: "Nota del correo",
-    view: "contact",
-    fields: ["cp_email_note"],
-  },
-  {
-    id: "note-phone",
-    label: "Nota del teléfono",
-    view: "contact",
-    fields: ["cp_phone_note"],
-  },
-  {
-    id: "note-pin",
-    label: "Nota de la dirección",
-    view: "contact",
-    fields: ["cp_address_note"],
-  },
-  {
-    id: "note-whatsapp",
-    label: "Nota del WhatsApp",
-    view: "contact",
-    fields: ["cp_whatsapp_note"],
-  },
-  {
-    id: "note",
-    label: "Nota del formulario",
-    view: "form",
-    fields: ["cp_form_note"],
-  },
-];
 
 const view = ref<ViewId>("footer");
 const zone = ref<string | null>(null);
@@ -219,126 +159,55 @@ onMounted(load);
           >
           para editarla.
         </p>
-        <div
-          class="inline-flex p-1 rounded-full bg-secondary-100 border border-line"
-          role="tablist"
-          aria-label="Pantallas"
-        >
-          <button
-            v-for="v in VIEWS"
-            :key="v.id"
-            type="button"
-            role="tab"
-            :aria-selected="view === v.id"
-            class="px-4 py-1.5 rounded-full text-adm-sm font-medium cursor-pointer transition-colors inline-flex items-center gap-2"
-            :class="
-              view === v.id
-                ? 'bg-white text-secondary-900 shadow-sm'
-                : 'text-secondary-500 hover:text-secondary-900'
-            "
-            @click="changeView(v.id)"
-          >
-            {{ v.label }}
-            <span
-              v-if="viewHasError(v.id, errors)"
-              class="size-2 rounded-full bg-red-500"
-              title="Hay campos por revisar"
-            />
-          </button>
-        </div>
+        <FooterViewTabs
+          :model-value="view"
+          :has-error="(id) => viewHasError(id, errors)"
+          @change="changeView"
+        />
       </div>
 
       <!-- Marco tipo navegador: deja claro que lo de adentro es la web publicada. -->
-      <div
-        class="rounded-adm-md border border-line bg-white shadow-sm overflow-hidden"
-      >
-        <div
-          class="flex items-center gap-3 px-4 py-2.5 border-b border-line bg-secondary-50"
-        >
-          <span class="flex gap-1.5" aria-hidden="true">
-            <span class="size-2.5 rounded-full bg-secondary-300" />
-            <span class="size-2.5 rounded-full bg-secondary-300" />
-            <span class="size-2.5 rounded-full bg-secondary-300" />
-          </span>
-          <span
-            class="flex-1 max-w-xs truncate rounded-full bg-white border border-line px-3 py-0.5 text-adm-xs text-secondary-500"
-          >
-            {{
-              view === "footer"
-                ? "Todas las páginas · pie"
-                : view === "contact"
-                  ? "/contact"
-                  : "/contact · formulario"
-            }}
-          </span>
-          <span class="ml-auto text-adm-xs text-secondary-400 hidden sm:inline"
-            >Vista previa en vivo</span
-          >
-        </div>
-        <div class="p-3 bg-secondary-50/60">
-          <div v-if="view === 'footer'">
-            <FooterPreview
-              editable
-              :active="zone"
-              :brand-text="fields.brand_text.value"
-              :legal-name="fields.legal_name.value"
-              :location-text="fields.location_text.value"
-              :columns="columns"
-              @zone="onCanvasZone"
-            />
-          </div>
-          <ContactIntroPreview
-            v-else-if="view === 'contact'"
+      <BrowserFrame :view="view">
+        <div v-if="view === 'footer'">
+          <FooterPreview
             editable
             :active="zone"
-            :eyebrow="fields.cp_eyebrow.value"
-            :title="fields.cp_title.value"
-            :title-accent="fields.cp_title_accent.value"
-            :description="fields.cp_description.value"
-            :email-note="fields.cp_email_note.value"
-            :phone-note="fields.cp_phone_note.value"
-            :address-note="fields.cp_address_note.value"
-            :whatsapp-note="fields.cp_whatsapp_note.value"
-            @zone="onCanvasZone"
-          />
-          <ContactFormNotePreview
-            v-else
-            editable
-            :active="zone"
-            :note="fields.cp_form_note.value"
+            :brand-text="fields.brand_text.value"
+            :legal-name="fields.legal_name.value"
+            :location-text="fields.location_text.value"
+            :columns="columns"
             @zone="onCanvasZone"
           />
         </div>
-      </div>
+        <ContactIntroPreview
+          v-else-if="view === 'contact'"
+          editable
+          :active="zone"
+          :eyebrow="fields.cp_eyebrow.value"
+          :title="fields.cp_title.value"
+          :title-accent="fields.cp_title_accent.value"
+          :description="fields.cp_description.value"
+          :email-note="fields.cp_email_note.value"
+          :phone-note="fields.cp_phone_note.value"
+          :address-note="fields.cp_address_note.value"
+          :whatsapp-note="fields.cp_whatsapp_note.value"
+          @zone="onCanvasZone"
+        />
+        <ContactFormNotePreview
+          v-else
+          editable
+          :active="zone"
+          :note="fields.cp_form_note.value"
+          @zone="onCanvasZone"
+        />
+      </BrowserFrame>
 
-      <!-- Atajos a las mismas zonas, para teclado y para las que el lienzo no muestra. -->
-      <div
-        class="flex flex-wrap items-center gap-2"
-        aria-label="Partes editables"
-      >
-        <span
-          class="text-adm-xs font-semibold uppercase tracking-wide text-secondary-400 mr-1"
-          >Partes</span
-        >
-        <button
-          v-for="z in zonesOfView"
-          :key="z.id"
-          type="button"
-          class="px-3 py-1 rounded-full border text-adm-sm cursor-pointer transition-colors inline-flex items-center gap-2"
-          :class="
-            zone === z.id
-              ? 'border-primary-500 text-primary-500 bg-primary-500/10'
-              : 'border-line bg-white text-secondary-600 hover:border-primary-500'
-          "
-          @click="select(z.id)"
-        >
-          {{ z.label }}
-          <span
-            v-if="hasError(z, errors)"
-            class="size-2 rounded-full bg-red-500"
-          />
-        </button>
-      </div>
+      <FooterShortcuts
+        :zones="zonesOfView"
+        :active="zone"
+        :has-error="(z) => hasError(z, errors)"
+        @select="select"
+      />
 
       <section
         id="zone-panel"

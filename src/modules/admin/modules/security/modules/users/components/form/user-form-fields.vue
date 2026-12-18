@@ -3,42 +3,24 @@ import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 /* eslint-disable vue/no-mutating-props -- `fields` son los Ref de vee-validate del slot de CrudForm: se escribe en `.value`, no se reasigna la prop. */
 import type { Ref } from "vue";
 import { initialsFromParts } from "@/shared/utils/initials";
-import {
-  InputPhoneCore,
-  InputTextCore,
-  InputNumberCore,
-  SelectCore,
-  DatePicketCore,
-  TextAreaCore,
-} from "@/shared/components";
-import {
-  AGE_LIMIT,
-  birthDateMax,
-  birthDateMin,
-} from "@/modules/admin/constants/age-limits";
+import { InputTextCore, SelectCore } from "@/shared/components";
 import {
   GENDER_OPTIONS,
   MAX_SESSIONS_OPTIONS,
-  DOCUMENT_TYPE_OPTIONS,
-  ACADEMIC_DEGREE_OPTIONS,
-  CAREER_OPTIONS,
-  EDUCATION_LEVEL_OPTIONS,
 } from "@/modules/admin/constants/options";
-import { EXPERIENCE_YEARS_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import type { DocumentRule } from "@/modules/admin/constants/documents";
 
 import FormSection from "@/modules/admin/modules/people/shared/form/form-section.vue";
 import PasswordField from "@/modules/admin/modules/people/shared/form/password-field.vue";
 import FieldGroup from "@/modules/admin/components/ui/field-group.vue";
 import { useDuplicateCheck } from "@/modules/admin/modules/people/shared/form/useDuplicateCheck";
-import {
-  findStudentByDocument,
-  findTeacherByDocument,
-  findUserByEmail,
-} from "@/modules/admin/modules/people/shared/form/duplicate-finders";
+import { findUserByEmail } from "@/modules/admin/modules/people/shared/form/duplicate-finders";
 import ImageField from "@/modules/admin/components/ui/image-field.vue";
 import RoleChips from "@/modules/admin/components/ui/role-chips.vue";
 
+import CommonProfileFields from "./common-profile-fields.vue";
+import TeacherProfileFields from "./teacher-profile-fields.vue";
+import StudentProfileFields from "./student-profile-fields.vue";
 import type { UserBodyDTO } from "../../dto/user.dto";
 import type { Role } from "../../../roles/models/role.model";
 
@@ -47,7 +29,7 @@ import type { Role } from "../../../roles/models/role.model";
  * los `fields`/`errors` del slot de `CrudForm` y notifica los cambios por
  * eventos; no muta ninguna prop.
  */
-const props = defineProps<{
+defineProps<{
   fields: { [K in keyof UserBodyDTO]: Ref<UserBodyDTO[K]> };
   errors: Partial<Record<string, string | undefined>>;
   roles: Role[];
@@ -75,18 +57,6 @@ const {
   check: checkDuplicate,
   clear: clearDuplicate,
 } = useDuplicateCheck();
-
-/** El documento vive en la ficha de docente o de alumno, según los roles elegidos. */
-const checkDocument = async (value: string | null | undefined) => {
-  if (props.skipDocumentCheck) return;
-  await checkDuplicate(
-    "document_number",
-    value,
-    async (doc) =>
-      (props.isTeacher ? await findTeacherByDocument(doc) : null) ??
-      (props.isStudent ? await findStudentByDocument(doc) : null),
-  );
-};
 </script>
 
 <template>
@@ -185,136 +155,19 @@ const checkDocument = async (value: string | null | undefined) => {
       :message-error="errors.gender"
     />
 
-    <!-- Datos comunes a las fichas de docente y alumno -->
-    <FieldGroup v-if="isTeacher || isStudent" :cols="3">
-      <SelectCore
-        v-model="fields.document_type.value"
-        label="Tipo de documento"
-        :options="DOCUMENT_TYPE_OPTIONS"
-        option-label="label"
-        option-value="value"
-        placeholder="Selecciona un tipo"
-        :invalid="!!errors.document_type"
-        :message-error="errors.document_type"
-        @update:model-value="
-          emit('document-type-change', ($event as string) ?? null)
-        "
-      />
-      <InputTextCore
-        v-model="fields.document_number.value"
-        label="Número de documento"
-        :hint-label="documentRule.hint"
-        :maxlength="documentRule.length ?? documentRule.max"
-        :invalid="!!errors.document_number || !!duplicates.document_number"
-        :message-error="
-          errors.document_number || duplicates.document_number || undefined
-        "
-        v-keyfilter="documentRule.numericOnly ? /^\d+$/ : /^[A-Za-z0-9]+$/"
-        @update:model-value="clearDuplicate('document_number')"
-        @focusout="checkDocument(fields.document_number.value)"
-      />
-      <InputPhoneCore
-        v-model="fields.phone.value"
-        name="phone"
-        label="Teléfono"
-        :invalid="!!errors.phone"
-        :message-error="errors.phone"
-      />
-    </FieldGroup>
-  </FormSection>
-
-  <!-- Ficha de docente -->
-  <FormSection v-if="isTeacher" title="Perfil de docente">
-    <FieldGroup>
-      <InputTextCore
-        v-model="fields.specialty.value"
-        label="Especialidad"
-        :invalid="!!errors.specialty"
-        :message-error="errors.specialty"
-      />
-      <InputNumberCore
-        v-model="fields.experience_years.value"
-        label="Años de experiencia"
-        :min="EXPERIENCE_YEARS_LIMIT.min"
-        :max="EXPERIENCE_YEARS_LIMIT.max"
-        :invalid="!!errors.experience_years"
-        :message-error="errors.experience_years"
-      />
-    </FieldGroup>
-    <SelectCore
-      v-model="fields.academic_degree.value"
-      label="Título académico"
-      :options="ACADEMIC_DEGREE_OPTIONS"
-      option-label="label"
-      option-value="value"
-      placeholder="Selecciona un título"
-      :invalid="!!errors.academic_degree"
-      :message-error="errors.academic_degree"
-    />
-    <InputTextCore
-      v-if="fields.academic_degree.value === 'other'"
-      v-model="fields.other_academic_degree.value"
-      label="Especifica el título académico"
-      :invalid="!!errors.other_academic_degree"
-      :message-error="errors.other_academic_degree"
-    />
-    <TextAreaCore
-      v-model="fields.description.value"
-      label="Descripción"
-      :rows="3"
-      :invalid="!!errors.description"
-      :message-error="errors.description"
+    <CommonProfileFields
+      v-if="isTeacher || isStudent"
+      :fields="fields"
+      :errors="errors"
+      :is-teacher="isTeacher"
+      :is-student="isStudent"
+      :document-rule="documentRule"
+      :skip-document-check="skipDocumentCheck"
+      @document-type-change="emit('document-type-change', $event)"
     />
   </FormSection>
 
-  <!-- Ficha de alumno -->
-  <FormSection v-if="isStudent" title="Perfil de alumno">
-    <FieldGroup>
-      <SelectCore
-        v-model="fields.education_level.value"
-        label="Nivel educativo"
-        :options="EDUCATION_LEVEL_OPTIONS"
-        option-label="label"
-        option-value="value"
-        placeholder="Selecciona un nivel"
-        :invalid="!!errors.education_level"
-        :message-error="errors.education_level"
-      />
-      <SelectCore
-        v-model="fields.career.value"
-        label="Carrera"
-        :options="CAREER_OPTIONS"
-        option-label="label"
-        option-value="value"
-        placeholder="Selecciona una carrera"
-        :invalid="!!errors.career"
-        :message-error="errors.career"
-      />
-    </FieldGroup>
-    <InputTextCore
-      v-if="fields.career.value === 'other'"
-      v-model="fields.other_career.value"
-      label="Especifica la carrera"
-      :invalid="!!errors.other_career"
-      :message-error="errors.other_career"
-    />
-    <FieldGroup>
-      <DatePicketCore
-        v-model="fields.birth_date.value"
-        label="Fecha de nacimiento"
-        dayjs-format-value="YYYY-MM-DD"
-        :min-date="birthDateMin()"
-        :max-date="birthDateMax()"
-        :hint-label="`Entre ${AGE_LIMIT.min} y ${AGE_LIMIT.max} años`"
-        :invalid="!!errors.birth_date"
-        :message-error="errors.birth_date"
-      />
-      <InputTextCore
-        v-model="fields.address.value"
-        label="Dirección"
-        :invalid="!!errors.address"
-        :message-error="errors.address"
-      />
-    </FieldGroup>
-  </FormSection>
+  <TeacherProfileFields v-if="isTeacher" :fields="fields" :errors="errors" />
+
+  <StudentProfileFields v-if="isStudent" :fields="fields" :errors="errors" />
 </template>
