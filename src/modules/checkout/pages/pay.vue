@@ -64,7 +64,15 @@ const pay = async () => {
   // Se bloquea ANTES del primer await: un doble clic llega mientras se valida.
   paying.value = true;
 
-  const ok = await cart.validate();
+  let ok = false;
+  try {
+    ok = await cart.validate();
+  } catch {
+    // Red o 5xx al validar: se libera el botón para poder reintentar.
+    paying.value = false;
+    toast.showToastError({ detail: "No pudimos validar tu carrito. Inténtalo de nuevo." });
+    return;
+  }
   if (!ok) {
     paying.value = false;
     toast.showToastError({ detail: "Revisa tu carrito: hay programas que ya no se pueden comprar." });

@@ -35,7 +35,7 @@ setSessionExpiredHandler((redirect) => {
       : "login";
 
   router.replace({ name, query: { redirect } });
-});
+}, () => Boolean(router.currentRoute.value.meta.auth));
 
 /*
  * Pantalla de estado ante un error irrecuperable (429, 5xx). Se inyecta igual

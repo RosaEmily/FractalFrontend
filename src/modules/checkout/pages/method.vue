@@ -57,7 +57,14 @@ const goToPayment = async () => {
 
   // Revalida antes de avanzar: el cupo pudo llenarse mientras elegía el método.
   paying.value = true;
-  const ok = await cart.validate();
+  let ok = false;
+  try {
+    ok = await cart.validate();
+  } catch {
+    paying.value = false;
+    toast.showToastError({ detail: "No pudimos validar tu carrito. Inténtalo de nuevo." });
+    return;
+  }
   paying.value = false;
 
   if (!ok) {
