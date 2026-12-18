@@ -8,8 +8,8 @@ const { receipt, reset } = useComplaintFormContext()
 <template>
   <!-- Constancia -->
   <div class="flex flex-col items-center text-center gap-4 py-8">
-    <div class="w-14 h-14 rounded-full bg-accent-soft flex items-center justify-center">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e94e1b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17L4 12"/></svg>
+    <div class="w-14 h-14 rounded-full bg-accent-soft text-primary-500 flex items-center justify-center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17L4 12"/></svg>
     </div>
     <p class="font-display font-bold text-[1.375rem] text-secondary-900">Hoja registrada</p>
     <template v-if="receipt">

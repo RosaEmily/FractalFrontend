@@ -55,7 +55,9 @@ watch(() => cart.ids.join(","), load);
         <LandingImage
           :src="offer.imageUrl"
           :alt="offer.name"
-          class="size-16 shrink-0 rounded-adm-md border border-line object-cover"
+          :fallback-text="offer.prefix"
+          img-class="size-16 shrink-0 rounded-adm-md border border-line object-cover"
+          fallback-class="grid size-16 shrink-0 place-items-center rounded-adm-md border border-line bg-surface-cream font-mono text-[0.5rem] text-secondary-400"
         />
 
         <div class="min-w-0 flex-1">

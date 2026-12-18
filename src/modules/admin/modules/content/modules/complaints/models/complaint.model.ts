@@ -14,6 +14,7 @@ export interface Complaint {
   address: string;
   isMinor: boolean;
   guardianName: string | null;
+  guardianDocumentType: string | null;
   guardianDocument: string | null;
   contractedLabel: string;
   goodDescription: string;

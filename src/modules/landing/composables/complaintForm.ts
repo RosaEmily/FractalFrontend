@@ -5,7 +5,7 @@ import { offerService } from '../services/offer.service'
 import { offerFiltersService } from '../services/offer-filters.service'
 import { complaintService } from '../services/complaint.service'
 import type { ComplaintReceiptDTO } from '../dto/complaint.dto'
-import { blankComplaintForm, complaintSchema, type ComplaintFieldName } from './complaintSchema'
+import { blankComplaintForm, complaintObject, crossIssues, type ComplaintFieldName } from './complaintSchema'
 
 export function useComplaintForm() {
   const form = ref(blankComplaintForm())
@@ -21,7 +21,7 @@ export function useComplaintForm() {
   const touched = ref<Partial<Record<ComplaintFieldName, boolean>>>({})
 
   function validate(only?: ComplaintFieldName): boolean {
-    const result = complaintSchema.safeParse(form.value)
+    const result = complaintObject.safeParse(form.value)
     const found: Partial<Record<ComplaintFieldName, string>> = {}
     if (!result.success) {
       for (const issue of result.error.issues) {
@@ -29,8 +29,14 @@ export function useComplaintForm() {
         if (!found[key]) found[key] = issue.message
       }
     }
+    // Las reglas cruzadas corren siempre, aunque otro campo esté mal.
+    const cross = crossIssues(form.value)
+    for (const issue of cross) {
+      const key = issue.path[0]!
+      if (!found[key]) found[key] = issue.message
+    }
     errors.value = only ? { ...errors.value, [only]: found[only] } : found
-    return result.success
+    return result.success && cross.length === 0
   }
   function onBlur(field: ComplaintFieldName) {
     touched.value[field] = true
@@ -47,7 +53,14 @@ export function useComplaintForm() {
     delete errors.value.documentNumber
   })
 
+  // Igual para el documento del tutor.
+  watch(() => form.value.guardianDocumentType, () => {
+    form.value.guardianDocument = ''
+    delete errors.value.guardianDocument
+  })
+
   const docRule = computed(() => getDocumentRule(form.value.documentType))
+  const guardianDocRule = computed(() => getDocumentRule(form.value.guardianDocumentType))
 
   /* ───────── Opciones ───────── */
   const offerOptions = ref<{ label: string; value: number }[]>([])
@@ -92,6 +105,7 @@ export function useComplaintForm() {
         address: f.address.trim(),
         is_minor: f.isMinor,
         guardian_name: f.isMinor ? f.guardianName.trim() : null,
+        guardian_document_type: f.isMinor ? f.guardianDocumentType : null,
         guardian_document: f.isMinor ? f.guardianDocument.trim() : null,
         contracted_type: f.contractedType,
         offer_id: f.offerId,
@@ -129,7 +143,7 @@ export function useComplaintForm() {
   }
 
   return {
-    form, website, sending, sendError, receipt, submitted, errors, docRule,
+    form, website, sending, sendError, receipt, submitted, errors, docRule, guardianDocRule,
     offerOptions, currencyOptions, onBlur, submit, reset,
   }
 }
