@@ -29,7 +29,7 @@ const emit = defineEmits<{ "change-password": [] }>();
       <div class="mt-4">
         <!--
           `secondary` del diseño (teacher.jsx:967): borde e ink principal, no
-          el gris de `outlined`. Vive en `style.css` como `.v3-btn-secondary`.
+          el gris de `outlined`. Vive en `styles/buttons.css` como `.v3-btn-secondary`.
         -->
         <ButtonCore
           label="Cambiar contraseña"

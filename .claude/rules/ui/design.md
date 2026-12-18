@@ -2,13 +2,14 @@
 paths:
   - "src/**/*.vue"
   - "src/style.css"
+  - "src/styles/**/*.css"
   - "tailwind.config.js"
 ---
 
 ## Sistema visual
 
 Tokens V3 (landing/aula/checkout) y ADM (admin) en el bloque `@theme` de
-`src/style.css`. **`tailwind.config.js` está vacío y así debe quedar** (Tailwind
+`src/styles/theme.css` (importado desde `src/style.css`). **`tailwind.config.js` está vacío y así debe quedar** (Tailwind
 4). Los valores deben contrastarse con la referencia vigente y con `getComputedStyle`; una coincidencia histórica no valida toda la pantalla actual.
 
 El preset de PrimeVue (`shared/constants/primevue.ts`) es `FractalPreset` sobre
@@ -67,7 +68,7 @@ Si el navegador muestra texto antiguo, comprobar fuente, recurso servido y error
 > píldora).
 
 > ⚠️ **Las variantes de `V3Button` que PrimeVue no cubre viven como clase en
-> `style.css`**: `.v3-btn-soft` (relleno tenue del acento, texto
+> `styles/buttons.css`**: `.v3-btn-soft` (relleno tenue del acento, texto
 > `primary-600`) y `.v3-btn-secondary` (transparente, borde/texto en el INK
 > principal, se invierte al hover). **Ninguna es `outlined` de PrimeVue**, que
 > da gris con borde gris — mirar siempre qué `variant` usa el `.jsx` antes de
@@ -81,7 +82,7 @@ Si el navegador muestra texto antiguo, comprobar fuente, recurso servido y error
 > aula).
 
 > ⚠️ **La barra de scroll es GLOBAL** (`::-webkit-scrollbar` sin ancestro en
-> `style.css`, incluida la de la ventana): el pulgar crema del aula se extendió
+> `styles/base.css`, incluida la de la ventana): el pulgar crema del aula se extendió
 > a landing, checkout, login y panel (27-sep-2026, pedido de Sandro). El
 > `background: transparent` del `-track` y las propiedades estándar para
 > Firefox NO están en el diseño pero hacen falta: `scrollbar-width` /

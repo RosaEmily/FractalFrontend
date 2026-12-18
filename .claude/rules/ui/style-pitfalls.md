@@ -41,7 +41,7 @@ Todas verificadas; cada una costó tiempo.
   el hueco. Ya está en `SectionList` y `GripUi` para las genéricas.
 
 - **Las clases interpoladas en runtime no las ve Tailwind**
-  (`adm-menu-item--${tone}`): esos estilos van en `style.css`, no como
+  (`adm-menu-item--${tone}`): esos estilos van en `src/styles/` (`admin-controls.css`), no como
   utilidades.
 
 - **Una clase fraccionaria inventada no existe**: `py-3.25` no genera CSS (sí

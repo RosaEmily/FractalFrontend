@@ -1,0 +1,47 @@
+/*
+ * Formulario de contacto: mismo campo de la landing, con foco de marca y las
+ * alturas igualadas (el selector de país del teléfono medía más que el resto).
+ */
+.contact-form .landing-field .p-inputtext,
+.contact-form .landing-field .p-select,
+.contact-form .landing-field .p-textarea {
+  padding: 0.8125rem 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.contact-form .landing-field .p-select .p-select-label {
+  padding: 0;
+}
+.contact-form .landing-field .phone-core__select.p-select {
+  align-items: center;
+  padding-right: 0.75rem;
+}
+.contact-form .landing-field .p-inputtext:enabled:hover,
+.contact-form .landing-field .p-textarea:enabled:hover,
+.contact-form .landing-field .p-select:not(.p-disabled):hover {
+  border-color: var(--color-secondary-300);
+}
+.contact-form .landing-field .p-inputtext:enabled:focus,
+.contact-form .landing-field .p-textarea:enabled:focus,
+.contact-form .landing-field .p-select.p-focus {
+  border-color: var(--color-primary-500);
+  background: var(--color-surface-paper);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  outline: none;
+}
+.contact-form .landing-field .p-inputtext.p-invalid {
+  border-color: var(--color-danger-DEFAULT);
+}
+.contact-form .landing-field .p-inputtext.p-invalid::placeholder,
+.contact-form .landing-field .p-textarea.p-invalid::placeholder {
+  color: var(--color-secondary-400);
+}
+.contact-form .step-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-secondary-500);
+}

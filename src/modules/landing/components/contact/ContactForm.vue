@@ -12,11 +12,18 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
 
 <template>
       <!-- Right: form card -->
-      <div class="bg-surface-paper border border-line rounded-lg p-10 self-start">
+      <div class="contact-form relative overflow-hidden bg-surface-paper border border-line rounded-lg shadow-md p-6 sm:p-10 self-start">
+        <!-- Filete de acento: ancla la tarjeta al color de marca -->
+        <div class="absolute inset-x-0 top-0 h-1 bg-primary-500" aria-hidden="true" />
+
         <!-- Form header -->
-        <div class="flex justify-between items-center pb-5 mb-7 border-b border-line">
-          <span class="font-display text-[1.375rem] font-bold text-secondary-900 tracking-tight">Envíanos un mensaje</span>
-          <span class="flex items-center gap-2 font-body text-[0.75rem] font-medium text-secondary-600 bg-surface-page border border-line px-3 py-1 rounded-full">
+        <div class="flex justify-between items-start gap-4 pb-6 mb-8 border-b border-line">
+          <div>
+            <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-2">Escríbenos</p>
+            <h2 class="font-display text-[1.625rem] font-bold text-secondary-900 tracking-tight leading-tight">Envíanos un mensaje</h2>
+            <p class="font-body text-[0.875rem] text-secondary-500 mt-1.5">Cuéntanos qué necesitas y te orientamos.</p>
+          </div>
+          <span class="shrink-0 flex items-center gap-2 font-body text-[0.75rem] font-medium text-secondary-600 bg-surface-page border border-line px-3 py-1 rounded-full">
             <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse-dot" />
             En línea
           </span>
@@ -24,8 +31,8 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
 
         <!-- Success state -->
         <div v-if="sent" class="flex flex-col items-center text-center gap-4 py-8">
-          <div class="w-14 h-14 rounded-full bg-accent-soft flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e94e1b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <div class="w-14 h-14 rounded-full bg-accent-soft text-primary-500 flex items-center justify-center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 6L9 17L4 12"/>
             </svg>
           </div>
@@ -37,14 +44,19 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
         </div>
 
         <!-- Form -->
-        <form v-else novalidate @submit.prevent="submit" class="flex flex-col gap-3.5">
+        <form v-else novalidate @submit.prevent="submit" class="flex flex-col gap-5">
           <!-- Señuelo anti-bots: fuera de pantalla y fuera del tabulador -->
           <div class="sr-only" aria-hidden="true">
             <label>No llenar este campo<input v-model="website" type="text" name="website" tabindex="-1" autocomplete="off" /></label>
           </div>
 
+          <p class="step-label">
+            <span class="text-primary-500">01</span> Tus datos
+            <span class="h-px flex-1 bg-line-soft" aria-hidden="true" />
+          </p>
+
           <!-- Name row -->
-          <div class="grid grid-cols-1 xs:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 xs:grid-cols-2 gap-5">
             <InputTextCore v-model="form.firstName" class="landing-field" label="Nombre" required name="firstName" autocomplete="given-name"
               placeholder="Diego" :invalid="!!errors.firstName" :message-error="errors.firstName" @blur="onBlur('firstName')" />
             <InputTextCore v-model="form.lastName" class="landing-field" label="Apellido" required name="lastName" autocomplete="family-name"
@@ -55,11 +67,16 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
             placeholder="diego@ejemplo.com" :invalid="!!errors.email" :message-error="errors.email" @blur="onBlur('email')" />
 
           <!-- Phone + Profession -->
-          <div class="grid grid-cols-1 xs:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 xs:grid-cols-2 gap-5">
             <InputPhoneCore v-model="form.phone" class="landing-field" name="phone" label="Celular" hint-label="opcional" :invalid="!!errors.phone" :message-error="errors.phone" @blur="onBlur('phone')" />
             <InputTextCore v-model="form.profession" class="landing-field" label="Profesión" hint-label="opcional" name="profession"
               placeholder="Arquitecto / Ing. Civil" :invalid="!!errors.profession" :message-error="errors.profession" @blur="onBlur('profession')" />
           </div>
+
+          <p class="step-label mt-2">
+            <span class="text-primary-500">02</span> Tu consulta
+            <span class="h-px flex-1 bg-line-soft" aria-hidden="true" />
+          </p>
 
           <!-- Program select -->
           <div>
@@ -83,18 +100,18 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
               label="Mensaje"
               required
               name="message"
-              :rows="4"
+              :rows="5"
               placeholder="Cuéntanos sobre tu meta profesional…"
               :invalid="!!errors.message"
               :message-error="errors.message"
               @blur="onBlur('message')"
             />
-            <p class="font-mono text-[0.625rem] text-secondary-400 text-right mt-1">{{ form.message.length }}/2000</p>
+            <p class="font-mono text-[0.625rem] text-secondary-400 text-right mt-1.5">{{ form.message.length }}/2000</p>
           </div>
 
           <!-- Consent -->
           <div>
-            <label class="flex items-start gap-2.5 font-body text-[0.781rem] text-secondary-600 leading-relaxed cursor-pointer">
+            <label class="flex items-start gap-3 font-body text-[0.8125rem] text-secondary-600 leading-relaxed cursor-pointer bg-surface-page border border-line-soft rounded-md px-4 py-3.5">
               <Checkbox v-model="form.consent" binary input-id="consent" :invalid="!!errors.consent" class="mt-0.5 shrink-0" />
               Acepto recibir información sobre programas, becas y novedades de Fractal Studio.
             </label>
@@ -109,15 +126,17 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
           <button
             type="submit"
             :disabled="sending"
-            class="w-full flex items-center justify-between px-6 py-4 bg-primary-500 text-white font-body text-[0.9375rem] font-semibold rounded-lg hover:opacity-90 transition-opacity mt-2 disabled:opacity-60 disabled:cursor-wait"
+            class="group w-full flex items-center justify-between pl-7 pr-2.5 py-2.5 bg-primary-500 text-white font-body text-[0.9375rem] font-semibold rounded-full shadow-accent hover:-translate-y-0.5 transition-transform duration-200 mt-1 disabled:opacity-60 disabled:cursor-wait disabled:hover:translate-y-0"
           >
             {{ sending ? 'Enviando…' : 'Enviar consulta' }}
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 8H13M9 4L13 8L9 12"/>
-            </svg>
+            <span class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 8H13M9 4L13 8L9 12"/>
+              </svg>
+            </span>
           </button>
 
-          <p class="font-body text-[0.719rem] text-secondary-400 text-center">
+          <p class="font-body text-[0.75rem] text-secondary-400 text-center">
             {{ formNote }}
           </p>
         </form>

@@ -19,7 +19,7 @@ Fuentes: `src/main.ts`, `src/App.vue`, routers de módulos y cliente de API. Est
 | `src/shared/helpers/axios/` | `ApiRequest`, errores/cancelación y cliente con cookies por zona |
 | `src/shared/utils/` | Sesión, validación, CSV, markdown, formato y helpers |
 | `src/shared/constants/primevue*.ts` | Preset Fractal y selección de tokens Aura por componente |
-| `src/style.css` | Tokens y estilos globales |
+| `src/style.css` + `src/styles/*.css` | Punto de entrada que importa los estilos globales por tema (tokens en `theme.css`) |
 | `src/modules/layouts/main.vue` | Router view, ToastCore, ConfirmationCore y AlertComponent del shell compartido |
 | `src/modules/admin/` | Shell, componentes CRUD, capas base y módulos del panel |
 | `src/modules/landing/` | Catálogo y páginas públicas, contenido/contacts desde API |

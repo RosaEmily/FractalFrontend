@@ -52,7 +52,7 @@ Node compatible con Vite 7: 20.19+ o 22.12+; el workflow fija 20.19.0. Instalar 
 - `src/shared/`: cliente HTTP, errores, componentes core/UI, validadores, stores y utilidades.
 - `src/modules/admin/`: `BaseRepository`, `BaseService`, `SectionList`, `CrudForm` y módulos funcionales.
 - `src/modules/{landing,auth,classroom,checkout,error}/`: páginas y capas propias.
-- `src/style.css`: tokens de diseño; `shared/constants/primevue.ts` y `primevue-preset.ts`: personalización y selección de componentes Aura.
+- `src/style.css` (importa `src/styles/*.css`, uno por tema; los tokens viven en `styles/theme.css`); `shared/constants/primevue.ts` y `primevue-preset.ts`: personalización y selección de componentes Aura.
 
 En CRUD: página → servicio → repositorio → API; el repositorio adapta DTO → modelo. Las agregaciones de aula, reportes y checkout tienen repositorios específicos. El servicio extrae `data` del sobre `{ success, error, data }`.
 

@@ -4,10 +4,10 @@ defineProps<{ address: string; mapsHref: string | null }>()
 
 <template>
         <!-- Map placeholder: ilustración; el enlace real es "Cómo llegar". -->
-        <div v-if="address" class="bg-surface-paper border border-line rounded-lg overflow-hidden relative" style="height: 220px">
-          <svg width="100%" height="100%" viewBox="0 0 600 220" class="absolute inset-0" style="background: #F4EBD9">
+        <div v-if="address" class="bg-surface-cream border border-line rounded-lg shadow-sm overflow-hidden relative" style="height: 220px">
+          <svg width="100%" height="100%" viewBox="0 0 600 220" class="absolute inset-0 text-line">
             <!-- Blocks -->
-            <g fill="#FFFFFF" stroke="#EBE2D0" stroke-width="1">
+            <g class="fill-surface-paper stroke-line" stroke-width="1">
               <rect x="40" y="30" width="80" height="50" rx="3"/>
               <rect x="140" y="20" width="60" height="40" rx="3"/>
               <rect x="40" y="100" width="60" height="40" rx="3"/>
@@ -26,7 +26,7 @@ defineProps<{ address: string; mapsHref: string | null }>()
               <rect x="470" y="140" width="80" height="70" rx="3"/>
             </g>
             <!-- Streets -->
-            <g stroke="#EBE2D0" stroke-width="6" stroke-opacity="0.6">
+            <g class="stroke-line" stroke-width="6" stroke-opacity="0.6">
               <line x1="0" y1="90" x2="600" y2="90"/>
               <line x1="0" y1="155" x2="600" y2="155"/>
               <line x1="125" y1="0" x2="125" y2="220"/>
@@ -48,12 +48,12 @@ defineProps<{ address: string; mapsHref: string | null }>()
             </div>
           </div>
 
-          <span class="absolute bottom-3 left-3.5 font-mono text-[0.594rem] tracking-widest uppercase text-secondary-400">
+          <span class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate px-3 py-1.5 bg-surface-paper/90 border border-line rounded-full font-mono text-[0.6875rem] tracking-wider uppercase text-secondary-600 backdrop-blur-sm">
             {{ address }}
           </span>
 
           <!-- Directions button -->
-          <a :href="mapsHref ?? undefined" target="_blank" rel="noopener" class="absolute top-3 right-3 px-3 py-1.5 bg-surface-paper border border-line rounded-full font-body text-[0.75rem] font-medium text-secondary-700 hover:bg-surface-cream transition-colors flex items-center gap-1.5">
+          <a :href="mapsHref ?? undefined" target="_blank" rel="noopener noreferrer" class="absolute top-3 right-3 px-3.5 py-1.5 bg-surface-paper border border-line rounded-full font-body text-[0.75rem] font-medium text-secondary-700 shadow-sm hover:border-primary-500/40 hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 transition-colors flex items-center gap-1.5">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 8H13M9 4L13 8L9 12"/>
             </svg>

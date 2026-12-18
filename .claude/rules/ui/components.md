@@ -34,6 +34,7 @@ Todos los componentes se exportan desde `src/shared/components/index.ts`:
 | `MessageCore` | Mensaje inline (error/info) |
 | `HeaderCore` | Header de sección |
 | `ConfirmationCore` | Modal de confirmación |
+| `RichTextCore` | Editor de texto enriquecido (Tiptap). Se guarda HTML; se muestra siempre con `sanitizeRichHtml`/`toRichHtml` (`shared/utils/rich-text.ts`) y la lista usa `richPlainText` |
 
 ## Componentes UI compuestos (`shared/components/ui/`)
 
@@ -224,7 +225,7 @@ Auto-trim en blur del input:
 
 La referencia de diseño del workspace, cuando esté disponible, define **dos capas**: `V3` (base compartida con la landing) y `ADM` (el admin redefine superficies y radios — *"admin UI shouldn't feel warm marketing"*).
 
-**Dónde van los tokens:** en el bloque `@theme` de `src/style.css`. Es Tailwind 4 — `tailwind.config.js` está vacío a propósito y debe quedarse así.
+**Dónde van los tokens:** en el bloque `@theme` de `src/styles/theme.css`. Es Tailwind 4 — `tailwind.config.js` está vacío a propósito y debe quedarse así.
 
 | Token admin | Clase | Valor |
 |---|---|---|
@@ -236,7 +237,7 @@ La referencia de diseño del workspace, cuando esté disponible, define **dos ca
 
 ⚠️ Los tokens con sufijo `-DEFAULT` **exigen escribirlo en la clase**: `text-danger-DEFAULT` funciona, `text-danger` no genera CSS.
 
-Micro-interacciones disponibles (definidas en `style.css`): `.adm-row` (hover de fila), `.adm-nav-item` (hover de navegación), `.adm-icon-btn`, `.animate-adm-fade`.
+Micro-interacciones disponibles (definidas en `styles/admin-grid.css` y `styles/admin-controls.css`): `.adm-row` (hover de fila), `.adm-nav-item` (hover de navegación), `.adm-icon-btn`, `.animate-adm-fade`.
 
 ### El preset de PrimeVue manda sobre las clases
 
@@ -253,7 +254,7 @@ Overrides por componente que ya viven ahí: botón tipo píldora, radio de `Card
 - `width` + `height`: salida EXACTA. `ratio` (+ `minWidth`/`maxWidth`): proporción fija, tamaño libre dentro del rango. Las medidas por tipo de contenido viven en `modules/admin/constants/image-specs.ts` y se aplican con `v-bind="IMAGE_SPECS.photo"`; no repetirlas por formulario.
 - La imagen se acepta tal cual si ya cumple, se reduce o amplía sola si tiene la misma proporción, y abre el recortador si difiere. Una imagen menor a lo pedido se amplía hasta 4x (`MAX_UPSCALE`); más pequeña se rechaza por quedar borrosa. El recortador avisa cuando amplía.
 - La imagen final siempre cabe en `maxKb` (baja calidad, reduce o cambia a otro formato aceptado). El archivo elegido puede pesar hasta `maxInputMb` (100 por defecto): el recortador muestra una copia reducida y el recorte final sale del archivo original (`utils/image-source.ts`), así que fotos de 50 MB+ no revientan la memoria. Probado hasta 162 MB / 58 MP.
-- El SVG no se recorta. El recorte vuelve a codificar la imagen y borra los metadatos (EXIF/GPS).
+- El SVG ya no se admite en los campos de imagen (la API tampoco: JPG/PNG/WEBP, máx. 4096 px por lado). El front ya no lo ofrece por defecto. El recorte vuelve a codificar la imagen y borra los metadatos (EXIF/GPS).
 - Interfaz: `image-field.vue` orquesta; `image-field/dropzone.vue` (vacío) y `image-field/preview-card.vue` (con imagen) la pintan; `image-cropper.vue` es el recortador. Cada formulario debe escuchar `@clear` además de `@select`, o la imagen quitada se sigue guardando.
 - Lógica: `composables/useImageCrop.ts`; reglas puras con pruebas en `tests/image-spec.test.ts` y `tests/image-encode.test.ts`. `cropperjs` se carga bajo demanda (chunk aparte).
 - El front se puede saltar: la API debe validar las mismas dimensiones.

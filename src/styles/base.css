@@ -1,0 +1,84 @@
+/* ── Cursor en elementos interactivos ──────────────────────── */
+/* Tailwind 4 pone cursor:default en button; restauramos la mano */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/*
+ * Barra de desplazamiento de TODO el sitio (la define `Aula Virtual Fractal.html`
+ * y se extiende a landing, checkout, login y panel para que no cambie entre
+ * pantallas).
+ *
+ * La del navegador sale gris y con flechas, que en el lienzo crema se ve como
+ * un elemento ajeno. El diseño la adelgaza y la tiñe del color de las líneas.
+ *
+ * Sin selector de ancestro: `::-webkit-scrollbar` a secas cubre también la
+ * barra de la VENTANA, que no pertenece a ningún elemento con clase.
+ *
+ * ⚠️ El `border: 3px solid transparent` + `background-clip: content-box` es lo
+ * que da el pulgar FINO dentro de un carril de 10px: sin eso el color ocupa
+ * todo el ancho y se ve como una barra maciza.
+ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+/*
+ * ⚠️ El CARRIL va transparente y hay que declararlo: el gris por defecto del
+ * navegador se ve como una banda ajena pegada al borde de las tarjetas crema.
+ */
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/*
+ * Firefox no entiende `::-webkit-scrollbar` y usa las propiedades estándar
+ * (heredables, por eso basta con `html`).
+ *
+ * ⚠️ Van en `@supports`, NO sueltas: Chrome da PRIORIDAD a las estándar sobre
+ * `::-webkit-scrollbar`, así que declararlas para todos desactivaría el pulgar
+ * redondeado del diseño y dejaría una barra fina genérica.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+  }
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+
+/* Popover del panel: fondo sólido (el del tema deja ver la tabla de abajo),
+   mismo borde, radio y sombra que el menú de usuario. Sin flecha. */
+.p-popover.adm-popover {
+  background: var(--color-surface-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-adm-md, 10px);
+  box-shadow: 0 12px 32px -8px rgb(31 26 20 / 0.18), 0 2px 6px rgb(31 26 20 / 0.06);
+  color: var(--color-secondary-900, #1f1a14);
+}
+.p-popover.adm-popover::before,
+.p-popover.adm-popover::after {
+  display: none;
+}
+.p-popover.adm-popover .p-popover-content {
+  padding: 0;
+}
