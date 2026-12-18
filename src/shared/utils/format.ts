@@ -4,56 +4,6 @@ import "dayjs/locale/es";
 import type { NormalizeUrlOptions } from "../interface/format";
 dayjs.locale("es");
 
-export const formatPaddedValue = (
-  value: number | string | undefined | null,
-  length: number = 2,
-  fill: string = "0",
-): string => {
-  return String(value ?? "").padStart(length, fill);
-};
-
-export function formatLengthLabel({
-  value,
-  max = 0,
-  text = "caracteres",
-  separator = "/",
-}: {
-  value?: string | null;
-  max?: number | null;
-  text?: string;
-  separator?: string;
-}): string {
-  const cleanValue = value?.trim() ?? "";
-  const min = cleanValue.length;
-  return `${min} ${separator} ${max} ${text}`;
-}
-
-export const convertTo24Hour = (timeStr: string): string | null => {
-  if (!timeStr) return null;
-
-  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return null;
-
-  const [, hourStr, minuteStr, meridian] = match;
-
-  let hours = Number(hourStr);
-  const minutes = Number(minuteStr);
-
-  if (minutes > 59 || hours < 1 || hours > 12) return null;
-
-  const isAM = meridian?.toUpperCase() === "AM";
-
-  if (hours === 12) {
-    hours = isAM ? 0 : 12;
-  } else if (!isAM) {
-    hours += 12;
-  }
-
-  return `${hours.toString().padStart(2, "0")}:${minutes
-    .toString()
-    .padStart(2, "0")}:00`;
-};
-
 function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
@@ -150,32 +100,6 @@ export const formatNumber = (
   const defaultOptions: Intl.NumberFormatOptions =
     num % 1 === 0 ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
   return num.toLocaleString("en-US", { ...defaultOptions, ...options });
-};
-
-export const formatNumberCompact = (
-  value?: number | string | null,
-  options?: Intl.NumberFormatOptions,
-): string => {
-  if (value === null || value === undefined || value === "") return "";
-
-  const num = Number(value);
-  if (Number.isNaN(num)) return "";
-
-  const abs = Math.abs(num);
-
-  const UNITS = [
-    { limit: 1_000_000_000, suffix: "B" },
-    { limit: 1_000_000, suffix: "M" },
-    { limit: 1_000, suffix: "k" },
-  ];
-
-  const unit = UNITS.find(({ limit }) => abs >= limit);
-
-  if (!unit) {
-    return formatNumber(num, options);
-  }
-
-  return `+${formatNumber(num / unit.limit, options)}${unit.suffix}`;
 };
 
 export const slugify = (input: string | number | boolean | unknown): string => {
