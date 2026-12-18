@@ -15,6 +15,8 @@ export interface ClassSessionDTO {
   course_name: string | null;
   offer_name: string | null;
   offer_prefix: string | null;
+  /** Nombre del feriado si la clase cae en uno, la calcula el servidor. */
+  holiday?: string | null;
   status: number;
   created_at: string;
   updated_at: string;

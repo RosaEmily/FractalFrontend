@@ -1,11 +1,12 @@
 import type { Complaint } from "../models/complaint.model";
 import type { ComplaintDTO } from "../dto/complaint.dto";
 import { COMPLAINT_TYPE_LABEL, CONTRACTED_TYPE_LABEL } from "../constants/complaint.constant";
+import { todayLima } from "@/shared/utils/lima-date";
 
 /** `due_at` llega como `YYYY-MM-DD…`; se compara por día, sin hora. */
 const isPast = (iso: string | null): boolean => {
   if (!iso) return false;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLima();
   return iso.slice(0, 10) < today;
 };
 

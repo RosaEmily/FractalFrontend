@@ -23,6 +23,8 @@ export interface ClassSession {
   /** Programa (oferta) al que pertenece la clase, y su prefijo de cohorte. */
   offerName: string | null;
   offerPrefix: string | null;
+  /** Feriado en que cae la clase (null si es día laborable). */
+  holiday: string | null;
   status: number;
   updated_at: string;
 }

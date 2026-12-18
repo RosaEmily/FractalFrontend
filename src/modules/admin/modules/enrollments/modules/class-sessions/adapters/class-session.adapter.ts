@@ -23,6 +23,7 @@ export const ClassSessionAdapter = {
     courseName: dto.course_name ?? null,
     offerName: dto.offer_name ?? null,
     offerPrefix: dto.offer_prefix ?? null,
+    holiday: dto.holiday ?? null,
     status: dto.status,
     updated_at: dto.updated_at,
   }),

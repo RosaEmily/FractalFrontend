@@ -12,6 +12,7 @@ import {
   joinWeekDays,
   type TeacherPendingItem,
 } from "../utils/teacher-labels";
+import { todayLima } from "@/shared/utils/lima-date";
 
 export type { TeacherPendingItem };
 
@@ -31,7 +32,7 @@ export function useTeacherHome() {
   const sessionsSummary = computed(() => sessions.value?.summary ?? null);
 
   const today = computed(
-    () => sessionsSummary.value?.today ?? new Date().toLocaleDateString("en-CA"),
+    () => sessionsSummary.value?.today ?? todayLima(),
   );
 
   const activeCourses = computed(() => summary.value?.active_courses ?? 0);

@@ -22,8 +22,15 @@ export const useToastStore = defineStore("toast-store", () => {
   };
   const toastOptions = ref<ToastOptions>(defaultOptions);
 
+  // Una misma operación repetida (doble clic compartiendo resultado) avisa una sola vez.
+  let lastToast = { key: "", at: 0 };
+
   const showToast = (options: Partial<ToastOptions> = {}): void => {
     toastOptions.value = { ...defaultOptions, ...options };
+    const key = `${toastOptions.value.severity}|${toastOptions.value.summary}|${toastOptions.value.detail}`;
+    const now = Date.now();
+    if (key === lastToast.key && now - lastToast.at < 1000) return;
+    lastToast = { key, at: now };
     nextTick(() => {
       if (toast) {
         toast.add(toastOptions.value);

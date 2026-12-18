@@ -11,6 +11,7 @@ import {
   minutesOf,
   mondayOf,
 } from "../utils/format";
+import { todayLima } from "@/shared/utils/lima-date";
 
 /** Rejilla horaria: de 8:00 a 22:00, 46px por hora. */
 const HOUR_FROM = 8;
@@ -26,7 +27,7 @@ export function useStudentAgenda() {
   const loading = ref(true);
   const view = ref<"week" | "month" | "list">("week");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayLima();
   const weekStart = ref(mondayOf(today));
   /** Mes visible en la vista Mes, como `YYYY-MM`. */
   const monthRef = ref(today.slice(0, 7));

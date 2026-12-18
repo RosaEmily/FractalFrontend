@@ -31,7 +31,7 @@ export interface CartLine {
 /** Motivo por el que una línea del carrito no se puede comprar. */
 export interface CartProblem {
   offer_id: number | null;
-  code: "not_found" | "sold_out" | "already_enrolled" | "mixed_currency";
+  code: "not_found" | "sold_out" | "already_enrolled" | "mixed_currency" | "enrollment_not_open" | "enrollment_closed";
   message: string;
 }
 

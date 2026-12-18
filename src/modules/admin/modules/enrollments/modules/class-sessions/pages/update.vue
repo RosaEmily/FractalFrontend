@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import Message from "primevue/message";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -30,6 +31,9 @@ const formSchema = classSessionSchema;
 
 const loadingData = ref<boolean>(true);
 
+/** Feriado en que cae la clase guardada, para avisar al administrador. */
+const holiday = ref<string | null>(null);
+
 onMounted(async () => {
   const resp = await classSessionService.edit(identifier.value);
   loadingData.value = false;
@@ -37,6 +41,7 @@ onMounted(async () => {
 
   offerId.value = resp.offerId;
   offerCourseId.value = resp.offerCourseId;
+  holiday.value = resp.holiday;
 
   initialValues.value = {
     schedule_id: resp.scheduleId,
@@ -63,6 +68,11 @@ onMounted(async () => {
     submit-label="Actualizar"
   >
     <template #default="{ fields, errors }">
+      <Message v-if="holiday" severity="warn" :closable="false">
+        Esta clase cae en feriado ({{ holiday }}). Déjala así si se dicta ese
+        día, o cambia la fecha para reprogramarla.
+      </Message>
+
       <ScheduleSelect
         v-model="fields.schedule_id.value"
         :offer-id="offerId"
