@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { ErrorCode } from "@/shared/constants/error-code";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { mdiCheck } from "@mdi/js";
 
 import { HeroCore, ButtonCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import studentService from "../services/student.service";
 import teacherService from "../services/teacher.service";
 import coordinatorService from "../services/coordinator.service";
@@ -59,6 +61,8 @@ const router = useRouter();
 
 const items = ref<NotificationDTO[]>([]);
 const loading = ref(true);
+const loadFailed = ref(false);
+const latest = useLatestRequest();
 const tab = ref<"all" | "unread">("all");
 
 const TONES: Record<string, string> = {
@@ -92,13 +96,22 @@ const toggleRead = async (notification: NotificationDTO) => {
 };
 
 const load = async () => {
+  const isCurrent = latest.begin();
   loading.value = true;
-  const { data } = await safeRequest(
+  loadFailed.value = false;
+  const { data, error } = await safeRequest(
     () => fetchNotifications(tab.value === "unread"),
     { showAlert: false },
   );
-  items.value = data?.items ?? [];
-  unread.value = data?.unread ?? 0;
+  if (!isCurrent()) return;
+
+  // Cancelada por una petición idéntica (la campana): llega por esa otra.
+  if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
+  loadFailed.value = !!error;
+  if (!error) {
+    items.value = data?.items ?? [];
+    unread.value = data?.unread ?? 0;
+  }
   loading.value = false;
 };
 
@@ -130,6 +143,7 @@ const goTo = async (notification: NotificationDTO) => {
 
 onMounted(load);
 watch(tab, load);
+onBeforeUnmount(latest.cancel);
 </script>
 
 <template>
@@ -183,6 +197,16 @@ watch(tab, load);
       El texto del vacío depende del filtro: "no tienes avisos sin leer" dice
       algo muy distinto de "aún no tienes avisos".
     -->
+    <AulaEmpty
+      v-else-if="loadFailed"
+      title="No pudimos cargar tus avisos"
+      sub="Revisa tu conexión e inténtalo de nuevo."
+    >
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
+        Reintentar
+      </button>
+    </AulaEmpty>
+
     <AulaEmpty
       v-else-if="!items.length"
       :title="
@@ -281,7 +305,7 @@ watch(tab, load);
       </div>
     </AulaCard>
 
-    <AulaNotice v-if="!loading" tone="info" class="mt-4">
+    <AulaNotice v-if="!loading && !loadFailed" tone="info" class="mt-4">
       Los avisos se derivan de tus cursos: solo se guarda si los leíste, no el
       aviso en sí. Por eso aparecen y desaparecen con tu avance.
     </AulaNotice>

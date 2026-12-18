@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
-import { h } from "vue";
+import { computed, h } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -17,7 +17,7 @@ import courseService from "@/modules/admin/modules/catalog/modules/courses/servi
 
 const toastStore = useToastStore();
 // Destacar es un permiso aparte de editar: sin él la estrella solo se mira.
-const canFeature = useUserStore().can("TESTIMONIALS_FEATURE");
+const canFeature = computed(() => useUserStore().can("TESTIMONIALS_FEATURE"));
 
 /**
  * Curación editorial inline: clic en la estrella alterna `is_featured` sin
@@ -28,7 +28,7 @@ const canFeature = useUserStore().can("TESTIMONIALS_FEATURE");
  * (relleno/contorno) se resuelve solo con ese cambio.
  */
 async function toggleFeatured(row: Testimonial) {
-  if (!canFeature) return;
+  if (!canFeature.value) return;
   const nextValue = !row.isFeatured;
   const { status } = await safeRequest(
     () => testimonialService.featured([row.id], nextValue),
@@ -205,7 +205,7 @@ const columns: GridUiColumnProps<Testimonial>[] = [
           title: row.isFeatured
             ? "Quitar de la landing"
             : "Destacar en la landing",
-          disabled: !canFeature,
+          disabled: !canFeature.value,
           onClick: () => toggleFeatured(row),
         },
         [h(HeroCore, { path: row.isFeatured ? mdiStar : mdiStarOutline, class: "size-4" })],

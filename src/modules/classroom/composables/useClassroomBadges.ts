@@ -1,4 +1,5 @@
 import { ref, watch } from "vue";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import coordinatorService from "../services/coordinator.service";
 import teacherService from "../services/teacher.service";
@@ -11,6 +12,7 @@ import { useClassroomRole } from "./useClassroomRole";
 export function useClassroomBadges() {
   const { activeRole } = useClassroomRole();
   const badges = ref<Record<string, number>>({});
+  const latest = useLatestRequest();
 
   /**
    * Carga los contadores del rol activo.
@@ -20,12 +22,16 @@ export function useClassroomBadges() {
    * rol anterior se quedaría pegado en el menú del nuevo.
    */
   const loadBadges = async () => {
+    const isCurrent = latest.begin();
     badges.value = {};
 
     if (activeRole.value === "COORDINATOR") {
       const { data } = await safeRequest(() => coordinatorService.attention(), {
         showAlert: false,
       });
+      // Si fue cancelada por la misma consulta de la página, `data` es null y
+      // no hay que pintar un 0 falso; la página ya trae el dato.
+      if (!isCurrent() || !data) return;
       badges.value = { attention: (data ?? []).length };
       return;
     }
@@ -37,6 +43,7 @@ export function useClassroomBadges() {
         { showAlert: false },
       );
 
+      if (!isCurrent() || !data) return;
       badges.value = { grading: data?.summary.pending_scores ?? 0 };
     }
   };

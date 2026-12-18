@@ -1,3 +1,4 @@
+import { ErrorCode } from "@/shared/constants/error-code";
 import { BusinessError } from "@/shared/errors/business.error";
 import { isUncertainFailure } from "@/shared/utils/uncertain-failure";
 import { useAlertStore } from "@/shared/stores/useAlertStore";
@@ -45,7 +46,7 @@ export async function safeRequest<T>(
         status: false,
         data: null,
         error: {
-          code: "REQUEST_CANCELLED",
+          code: ErrorCode.REQUEST_CANCELLED,
           message: "",
           details: {},
         },

@@ -7,6 +7,7 @@ import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
 import CreateBulk from "./create-bulk.vue";
 import { InputTextCore, DatePicketCore } from "@/shared/components";
 import ScheduleSelect from "@/modules/admin/components/ui/schedule-select.vue";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import classSessionService from "../services/class-session.service";
 import { classSessionSchema } from "../utils/class-session-form";
 import type { ClassSessionBodyDTO } from "../dto/class-session.dto";
@@ -51,11 +52,14 @@ const existingDates = ref<(string | null)[]>([]);
  * ⚠️ Sin clases previas no se propone fecha: `ScheduleSelect` emite solo el id
  * del horario y el día de la semana (`nextDateForDay`) no llega hasta acá.
  */
+const latest = useLatestRequest();
+
 const onScheduleChange = async (
   scheduleId: number | null,
   name: { value: string | null },
   date: { value: string | null },
 ) => {
+  const isCurrent = latest.begin();
   existingNames.value = [];
   existingDates.value = [];
   if (!scheduleId) return;
@@ -66,6 +70,7 @@ const onScheduleChange = async (
         schedule_id: { value: scheduleId, matchMode: FilterMatchMode.EQUALS },
       },
     });
+    if (!isCurrent()) return;
     existingNames.value = sessions.map((s) => s.name);
     existingDates.value = sessions.map((s) => s.sessionDateRaw);
   } catch {

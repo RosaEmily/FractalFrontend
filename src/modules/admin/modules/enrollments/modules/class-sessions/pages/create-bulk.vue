@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { shortTime } from "@/shared/utils/format";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { mdiClose } from "@mdi/js";
@@ -8,23 +7,21 @@ import { SelectCore, InputTextCore, HeroCore } from "@/shared/components";
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
-import { DAY_OF_WEEK_OPTIONS } from "@/modules/admin/modules/catalog/modules/offers/constants/offer.constant";
 import classSessionService from "../services/class-session.service";
-import { nextDateForDay } from "../utils/class-session-form";
 import {
-  isDuplicateDate,
-  nextSessionDate,
-  nextSessionName,
-} from "@/shared/utils/catalog-ux";
+  buildBulkRows,
+  validateBulkRows,
+  type BulkRow,
+  type ExistingBySchedule,
+} from "../utils/class-session-bulk";
+import { isDuplicateDate } from "@/shared/utils/catalog-ux";
 import { FilterMatchMode } from "@primevue/core";
-
-/** Nombre del día en español; si llega uno desconocido, se muestra tal cual. */
-const dayLabel = (value: string): string =>
-  DAY_OF_WEEK_OPTIONS.find((d) => d.value === value)?.label ?? value;
 
 /**
  * Alta MASIVA de clases: se elige un programa y se genera una clase por cada
@@ -36,20 +33,6 @@ const dayLabel = (value: string): string =>
  * tarjetas visibles, así que sincronizar borraría clases existentes con su
  * asistencia.
  */
-interface BulkRow {
-  scheduleId: number;
-  courseName: string;
-  /** Texto del horario, solo informativo. */
-  scheduleLabel: string;
-  sessionDate: string;
-  startTime: string | null;
-  endTime: string | null;
-  name: string;
-  topic: string;
-  meetLink: string;
-  /** Fechas de las clases que el horario ya tiene guardadas. */
-  existingDates: (string | null)[];
-}
 
 /** El modo lo controla la página `create`: acá solo se emite para volver. */
 const mode = defineModel<string>("mode", { required: true });
@@ -66,6 +49,8 @@ const offerId = ref<number | null>(null);
 const rows = ref<BulkRow[]>([]);
 const loadingCourses = ref(false);
 const saving = ref(false);
+const loadError = ref(false);
+const latest = useLatestRequest();
 
 /*
  * ⚠️ La exclusión es PERSISTENTE, como en el diseño: quitar una tarjeta excluye
@@ -79,33 +64,36 @@ const loadOffers = async (): Promise<Offer[]> =>
   await offerService.all({ status: 1 });
 
 const onOfferChange = async () => {
+  const isCurrent = latest.begin();
+  loadError.value = false;
+  loadingCourses.value = false;
   if (!offerId.value) {
     rows.value = [];
     return;
   }
 
+  const currentOffer = offerId.value;
   loadingCourses.value = true;
-  const { data } = await safeRequest(
-    () => offerService.edit(offerId.value as number),
+  const { data, status } = await safeRequest(
+    () => offerService.edit(currentOffer),
     { showAlert: false },
   );
-  loadingCourses.value = false;
-
-  const excludedHere = excluded.value[offerId.value] ?? new Set<number>();
-  const already = new Set(rows.value.map((r) => r.scheduleId));
+  if (!isCurrent()) return;
+  if (!status || !data) {
+    loadingCourses.value = false;
+    loadError.value = true;
+    return;
+  }
 
   /*
    * Clases ya guardadas por horario, para seguir la numeración ("Sesión N+1") y
    * la fecha (una semana después de la última). Una sola petición para todo el
    * programa; si falla, las tarjetas salen con los valores por defecto.
    */
-  const scheduleIds = (data?.courseItems ?? []).flatMap((item) =>
+  const scheduleIds = data.courseItems.flatMap((item) =>
     (item.schedules ?? []).map((s) => s.id).filter((id): id is number => !!id),
   );
-  const existing = new Map<
-    number,
-    { names: string[]; dates: (string | null)[] }
-  >();
+  const existing: ExistingBySchedule = new Map();
   if (scheduleIds.length) {
     try {
       const sessions = await classSessionService.all({
@@ -127,35 +115,16 @@ const onOfferChange = async () => {
       existing.clear();
     }
   }
+  if (!isCurrent()) return;
+  loadingCourses.value = false;
 
-  const nuevas: BulkRow[] = [];
-  for (const item of data?.courseItems ?? []) {
-    // Una clase cuelga del HORARIO, no del curso: un curso con dos horarios
-    // (lunes y miércoles) genera una tarjeta por cada uno.
-    for (const schedule of item.schedules ?? []) {
-      const scheduleId = schedule.id;
-      if (!scheduleId) continue;
-      if (already.has(scheduleId) || excludedHere.has(scheduleId)) continue;
-
-      nuevas.push({
-        scheduleId,
-        courseName: item.name,
-        // El día va TRADUCIDO: `schedules.day_of_week` guarda la clave en
-        // inglés (`monday`) y en pantalla salía así.
-        scheduleLabel: `${dayLabel(schedule.dayOfWeek)} ${shortTime(schedule.startTime)}–${shortTime(schedule.endTime)}`,
-        sessionDate: nextSessionDate(
-          existing.get(scheduleId)?.dates ?? [],
-          nextDateForDay(schedule.dayOfWeek),
-        ),
-        startTime: schedule.startTime,
-        endTime: schedule.endTime,
-        name: nextSessionName(existing.get(scheduleId)?.names ?? []),
-        topic: "",
-        meetLink: item.meetLink ?? "",
-        existingDates: existing.get(scheduleId)?.dates ?? [],
-      });
-    }
-  }
+  const excludedHere = excluded.value[currentOffer] ?? new Set<number>();
+  const already = new Set(rows.value.map((r) => r.scheduleId));
+  const nuevas = buildBulkRows(
+    data.courseItems,
+    existing,
+    (id) => already.has(id) || excludedHere.has(id),
+  );
 
   rows.value = [...rows.value, ...nuevas];
 };
@@ -176,6 +145,16 @@ const submitLabel = computed(() => {
 
 const onSubmit = async () => {
   if (!rows.value.length) return;
+
+  // Mismas reglas del alta individual, fila por fila, antes de gastar el viaje.
+  const invalid = validateBulkRows(rows.value);
+  if (invalid.length) {
+    toastStore.showToastError({
+      summary: `${invalid.length} clase(s) con datos inválidos`,
+      detail: invalid.join(" · "),
+    });
+    return;
+  }
 
   saving.value = true;
   const { data, error } = await safeRequest(() =>
@@ -254,6 +233,12 @@ const onSubmit = async () => {
     <p v-if="loadingCourses" class="text-sm text-secondary-400">
       Cargando los cursos del programa…
     </p>
+
+    <BulkLoadError
+      v-else-if="loadError"
+      message="No se pudieron cargar los cursos del programa."
+      @retry="onOfferChange"
+    />
 
     <div
       v-else-if="offerId && !rows.length"

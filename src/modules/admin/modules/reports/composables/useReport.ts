@@ -1,7 +1,17 @@
-import { computed, onMounted, ref } from "vue";
+import { ErrorCode } from "@/shared/constants/error-code";
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, type InjectionKey, type Ref } from "vue";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { useFileExport, type ExportFormat } from "@/shared/composables/useFileExport";
 import type { ReportFilters } from "../dto/report.dto";
+
+/** Estado de error del reporte de la página, para que `report-layout` lo muestre sin tocar cada pantalla. */
+export interface ReportErrorState {
+  error: Ref<boolean>;
+  retry: () => void;
+}
+const REPORT_ERROR: InjectionKey<ReportErrorState> = Symbol("report-error");
+export const useReportError = () => inject(REPORT_ERROR, null);
 
 /**
  * Carga de un reporte con filtros. Las 6 pantallas comparten el mismo ciclo
@@ -14,14 +24,23 @@ export const useReport = <T>(
 ) => {
   const data = ref<T | null>(null);
   const loading = ref<boolean>(true);
+  const error = ref<boolean>(false);
   const filters = ref<ReportFilters>({});
+  const latest = useLatestRequest();
 
   const load = async () => {
+    const isCurrent = latest.begin();
     loading.value = true;
-    const { data: resp } = await safeRequest(() => fetcher(filters.value), {
-      showAlert: false,
-    });
-    data.value = resp ?? null;
+    error.value = false;
+    const { data: resp, error: failed } = await safeRequest(
+      () => fetcher(filters.value),
+      { showAlert: false },
+    );
+    // Una respuesta lenta de filtros anteriores no pisa a la más nueva.
+    if (!isCurrent()) return;
+    // Si falla se avisa del error (con reintento) sin borrar lo ya cargado.
+    if (failed) error.value = failed.code !== ErrorCode.REQUEST_CANCELLED;
+    else data.value = resp ?? null;
     loading.value = false;
   };
 
@@ -41,7 +60,9 @@ export const useReport = <T>(
       ? exportFile(`/reports/${reportKey}/export`, { ...filters.value }, format, reportKey)
       : Promise.resolve();
 
+  provide(REPORT_ERROR, { error, retry: load });
   onMounted(load);
+  onBeforeUnmount(latest.cancel);
 
   /*
    * Esqueleto solo en la primera carga. Al aplicar filtros el reporte anterior
@@ -54,6 +75,7 @@ export const useReport = <T>(
   return {
     data,
     loading,
+    error,
     initializing,
     refreshing,
     filters,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h } from "vue";
+import { computed, h } from "vue";
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import AvatarCell from "@/modules/admin/components/ui/avatar-cell.vue";
@@ -77,7 +77,7 @@ const columns: GridUiColumnProps<Teacher>[] = [
 ];
 
 // El alta crea un usuario: sin USERS_CREATE la API respondería 403.
-const canCreateUser = useUserStore().can("USERS_CREATE");
+const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
 </script>
 <template>
   <!--

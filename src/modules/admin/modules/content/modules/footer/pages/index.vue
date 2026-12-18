@@ -148,30 +148,61 @@ const save = async (form: FooterBodyDTO) => {
   return footerService.update(form, columns.value);
 };
 
-onMounted(async () => {
+const loadError = ref(false);
+
+const load = async () => {
   const loading = useLoadingStore();
   loading.start();
-  let footer, pages;
+  loadError.value = false;
   try {
-    [footer, pages] = await Promise.all([
+    // Por separado: si falla la lista de páginas, el formulario igual se carga.
+    const [footerResult, pagesResult] = await Promise.allSettled([
       footerService.show(),
       pageService.all(),
     ]);
+    if (footerResult.status === "fulfilled") {
+      initialValues.value = footerResult.value.form;
+      columns.value = footerResult.value.columns;
+    } else {
+      loadError.value = true;
+    }
+    if (pagesResult.status === "fulfilled") {
+      pageOptions.value = (pagesResult.value ?? []).map((p) => ({
+        slug: p.slug,
+        title: p.title,
+      }));
+    } else {
+      toast.showToastError({
+        detail: "No se pudo cargar la lista de páginas para los enlaces.",
+      });
+    }
   } finally {
     loading.finish();
   }
+};
 
-  initialValues.value = footer.form;
-  columns.value = footer.columns;
-  pageOptions.value = (pages ?? []).map((p) => ({
-    slug: p.slug,
-    title: p.title,
-  }));
-});
+onMounted(load);
 </script>
 
 <template>
+  <div
+    v-if="loadError"
+    role="alert"
+    class="flex flex-col items-center gap-3 rounded-adm-md border border-line bg-white p-8 text-center"
+  >
+    <p class="text-adm-base text-secondary-500">
+      No se pudo cargar el pie de página. Guardar ahora borraría su contenido.
+    </p>
+    <button
+      type="button"
+      class="px-4 py-1.5 rounded-full border border-line text-adm-sm cursor-pointer hover:border-primary-500"
+      @click="load"
+    >
+      Reintentar
+    </button>
+  </div>
   <CrudForm
+    v-else
     title="Pie de página"
     :schema="formSchema"
     :initialValues="initialValues"

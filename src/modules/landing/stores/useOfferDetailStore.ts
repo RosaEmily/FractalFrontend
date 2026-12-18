@@ -1,3 +1,4 @@
+import { ErrorCode } from "@/shared/constants/error-code";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
@@ -23,7 +24,7 @@ export const useOfferDetailStore = defineStore("landing-offer-detail", () => {
       { showAlert: false },
     );
     if (status) data.value = result;
-    else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar el programa.";
+    else if (failure?.code !== ErrorCode.REQUEST_CANCELLED) error.value = "No se pudo cargar el programa.";
     // Una petición cancelada la reemplazó otra más nueva: esa es la que cierra el loading.
     if (isCurrent()) loading.value = false;
   }

@@ -12,8 +12,10 @@ import {
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { WEIGHT_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { splitEvenly } from "@/shared/utils/catalog-ux";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
@@ -61,12 +63,17 @@ const offerId = ref<number | null>(null);
 const cards = ref<CourseCard[]>([]);
 const loading = ref(false);
 const saving = ref(false);
+const loadError = ref(false);
+const latest = useLatestRequest();
 
 const loadOffers = async (): Promise<Offer[]> =>
   await offerService.all({ status: 1 });
 
 const onOfferChange = async () => {
+  const isCurrent = latest.begin();
   cards.value = [];
+  loadError.value = false;
+  loading.value = false;
   if (!offerId.value) return;
 
   loading.value = true;
@@ -80,7 +87,13 @@ const onOfferChange = async () => {
       showAlert: false,
     }),
   ]);
+  if (!isCurrent()) return;
   loading.value = false;
+
+  if (!offerRes.status || !typesRes.status) {
+    loadError.value = true;
+    return;
+  }
 
   const types = typesRes.data ?? [];
 
@@ -234,6 +247,12 @@ const onSubmit = async () => {
     <p v-if="loading" class="text-sm text-secondary-400">
       Cargando los cursos del programa…
     </p>
+
+    <BulkLoadError
+      v-else-if="loadError"
+      message="No se pudieron cargar los cursos del programa."
+      @retry="onOfferChange"
+    />
 
     <div
       v-else-if="offerId && !cards.length"

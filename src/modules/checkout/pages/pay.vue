@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ErrorCode } from "@/shared/constants/error-code";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
@@ -48,7 +49,7 @@ onMounted(async () => {
 
   if (!data) {
     // Fallo de red: se avisa en vez de mandar a elegir otro método.
-    if (error?.code !== "REQUEST_CANCELLED") {
+    if (error?.code !== ErrorCode.REQUEST_CANCELLED) {
       toast.showToastError({ detail: "No pudimos cargar los métodos de pago. Inténtalo de nuevo." });
       router.replace({ name: "checkout-method" });
     }
@@ -96,7 +97,7 @@ const pay = async () => {
   );
 
   // Copia ignorada o cancelada: la compra en curso decide el resultado.
-  if (error?.code === "REQUEST_CANCELLED") return;
+  if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
   paying.value = false;
 
   if (!data) {

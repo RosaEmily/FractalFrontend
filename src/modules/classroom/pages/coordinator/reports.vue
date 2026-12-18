@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { ErrorCode } from "@/shared/constants/error-code";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import {
   mdiCashClock,
   mdiCertificateOutline,
@@ -24,6 +26,8 @@ import { formatMoney, formatPercent } from "../../utils/format";
 const stats = ref<StatsDTO | null>(null);
 const attention = ref<AttentionItemDTO[]>([]);
 const loading = ref(true);
+const loadFailed = ref(false);
+const latest = useLatestRequest();
 
 /** Los avisos de cierre (certificados sin emitir y pagos pendientes): la API los filtra con `scope=reports`. */
 const items = attention;
@@ -34,16 +38,30 @@ const items = attention;
  */
 const revenue = computed(() => stats.value?.revenue.current ?? []);
 
-onMounted(async () => {
+const load = async () => {
+  const isCurrent = latest.begin();
+  loading.value = true;
+  loadFailed.value = false;
   const [statsRes, attentionRes] = await Promise.all([
     safeRequest(() => coordinatorService.stats(), { showAlert: false }),
     safeRequest(() => coordinatorService.attention("reports"), { showAlert: false }),
   ]);
+  if (!isCurrent()) return;
 
-  stats.value = statsRes.data;
-  attention.value = attentionRes.data ?? [];
+  // Una petición cancelada por duplicada no es un fallo.
+  const failed = [statsRes, attentionRes].some(
+    (res) => res.error && res.error.code !== ErrorCode.REQUEST_CANCELLED,
+  );
+  loadFailed.value = failed;
+  if (!failed) {
+    stats.value = statsRes.data ?? stats.value;
+    attention.value = attentionRes.data ?? attention.value;
+  }
   loading.value = false;
-});
+};
+
+onMounted(load);
+onBeforeUnmount(latest.cancel);
 </script>
 
 <template>
@@ -55,6 +73,16 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
+
+    <AulaEmpty
+      v-else-if="loadFailed"
+      title="No pudimos cargar los cierres"
+      sub="Revisa tu conexión e inténtalo de nuevo."
+    >
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
+        Reintentar
+      </button>
+    </AulaEmpty>
 
     <template v-else>
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3 mb-6">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, ref } from "vue";
+import { computed, h, ref } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -16,7 +16,7 @@ import { FilterMatchMode } from "@primevue/core";
 const listRef = ref<{ refresh?: () => void } | null>(null);
 const revoking = ref<number | null>(null);
 // Revocar es un permiso aparte de ver: sin él la columna no se ofrece.
-const canRevoke = useUserStore().can("SESSIONS_REVOKE");
+const canRevoke = computed(() => useUserStore().can("SESSIONS_REVOKE"));
 
 /**
  * La API revoca de a una sesión (sin bulk-delete), y rechaza cerrar la
@@ -119,7 +119,7 @@ const columns: GridUiColumnProps<SystemSession>[] = [
         row.expiresAt,
       ),
   },
-  ...(canRevoke
+  ...(canRevoke.value
     ? [
     {
       field: "actions" as const,

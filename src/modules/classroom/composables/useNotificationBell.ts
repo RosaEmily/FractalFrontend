@@ -1,7 +1,9 @@
-import { computed, onMounted, ref, type Ref } from "vue";
+import { ErrorCode } from "@/shared/constants/error-code";
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 import { useRouter } from "vue-router";
 import { useClickOutsideMulti } from "@/shared/composables/useClickOutside";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import studentService from "../services/student.service";
 import teacherService from "../services/teacher.service";
 import coordinatorService from "../services/coordinator.service";
@@ -52,13 +54,23 @@ export function useNotificationBell(
     return coordinatorService.notifications();
   };
 
+  const latest = useLatestRequest();
+
   const load = async () => {
+    const isCurrent = latest.begin();
     loading.value = true;
-    const { data } = await safeRequest(fetchNotifications, {
+    const { data, error } = await safeRequest(fetchNotifications, {
       showAlert: false,
     });
-    items.value = data?.items ?? [];
-    unread.value = data?.unread ?? 0;
+    if (!isCurrent()) return;
+
+    // Cancelada por una petición idéntica: la respuesta llega por esa otra.
+    if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
+    // Si falla se conserva lo último que se mostró en vez de vaciar el panel.
+    if (data) {
+      items.value = data.items ?? [];
+      unread.value = data.unread ?? 0;
+    }
     loading.value = false;
   };
 
@@ -120,6 +132,12 @@ export function useNotificationBell(
   };
 
   onMounted(load);
+  onBeforeUnmount(latest.cancel);
+
+  // Sin polling: se refresca al abrir el panel, que es cuando se mira.
+  watch(open, (isOpen) => {
+    if (isOpen) load();
+  });
 
   return {
     open,

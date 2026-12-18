@@ -1,3 +1,4 @@
+import { ErrorCode } from "@/shared/constants/error-code";
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
@@ -23,7 +24,7 @@ export const useOfferStore = defineStore("landing-offers", () => {
     );
     if (status) data.value = result;
     // Cancelada = otra consulta más nueva la reemplazó: no es un error ni cierra el loading.
-    else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar los programas.";
+    else if (failure?.code !== ErrorCode.REQUEST_CANCELLED) error.value = "No se pudo cargar los programas.";
     if (isCurrent()) loading.value = false;
   }
 
