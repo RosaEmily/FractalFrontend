@@ -9,7 +9,7 @@ import {
   setSessionUser,
 } from "@/shared/utils/session";
 import { ErrorCode } from "@/shared/constants/error-code";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { safeJsonStringify } from "@/shared/utils/safe-json";
 import meService from "@/modules/admin/services/auth.service";
@@ -113,16 +113,44 @@ export const useLogin = () => {
     pendingRoles.value = [];
   };
 
-  const { fields, handleSubmit, errors } = useFormFields<{
+  /**
+   * Si el usuario llega desde la otra puerta (`LoginFormPanel` lo manda en el
+   * estado de navegación, no en la URL, para no dejar el correo en el historial
+   * ni en los logs), el correo ya viene escrito. La contraseña nunca viaja.
+   */
+  function emailFromOtherDoor(): string {
+    const value = (history.state as { loginEmail?: unknown } | null)?.loginEmail;
+    return typeof value === "string" && value.length <= 254 ? value.trim() : "";
+  }
+
+  const { fields, handleSubmit, errors, resetForm } = useFormFields<{
     email: string;
     password: string;
   }>({
     initialValues: {
-      email: "",
+      email: emailFromOtherDoor(),
       password: "",
     },
     schema: loginSchema,
   });
+
+  /**
+   * Panel y aula comparten esta pantalla: al saltar de una puerta a la otra
+   * Vue reutiliza el componente y el formulario conservaría lo escrito. Se
+   * descarta la contraseña (no debe seguir en memoria en otra zona), se
+   * arrastra solo el correo y se apaga el aviso de "puerta equivocada".
+   */
+  watch(
+    () => route.name,
+    () => {
+      // `resetForm` vacía la contraseña sin dejar el error "Ingresa tu contraseña".
+      resetForm({
+        values: { email: emailFromOtherDoor() || fields.email.value, password: "" },
+      });
+      messageError.value = null;
+      wrongDoor.value = false;
+    },
+  );
 
   /**
    * Descarta una sesión que se creó pero no se pudo completar.

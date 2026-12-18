@@ -7,7 +7,12 @@ import {
   HeroCore,
   ImageCore,
 } from "@/shared/components";
-import { mdiArrowRight, mdiDevices, mdiInformationOutline } from "@mdi/js";
+import {
+  mdiAccountSwitchOutline,
+  mdiArrowRight,
+  mdiDevices,
+  mdiInformationOutline,
+} from "@mdi/js";
 import Logo from "@/assets/fractal.png";
 import {
   CLASSROOM_ACCESS_NOTE,
@@ -57,17 +62,31 @@ const password = defineModel<string>("password", { required: true });
       -->
       <div
         v-if="wrongDoor"
-        class="mb-5 px-3.5 py-3 bg-danger-soft border border-danger-DEFAULT/25 rounded-adm-sm"
+        role="alert"
+        class="mb-6 rounded-adm-md border border-line bg-surface-page p-4"
       >
-        <p class="text-adm-sm text-danger-DEFAULT leading-relaxed">
-          {{ variant.wrongDoorMessage }}
-        </p>
+        <div class="flex items-start gap-3">
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary-500"
+          >
+            <HeroCore :path="mdiAccountSwitchOutline" class="size-5" />
+          </span>
+          <div class="min-w-0">
+            <p class="text-adm-md font-semibold leading-snug text-secondary-900">
+              {{ variant.wrongDoorTitle }}
+            </p>
+            <p class="mt-1 text-adm-sm leading-relaxed text-secondary-500">
+              {{ variant.wrongDoorMessage }}
+            </p>
+          </div>
+        </div>
         <RouterLink
           :to="{ name: variant.wrongDoorLink.to }"
-          class="inline-flex items-center gap-1.5 mt-2 font-mono text-adm-xs text-danger-DEFAULT underline underline-offset-2"
+          :state="{ loginEmail: email.trim() }"
+          class="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-pill bg-secondary-900 px-4 py-2.5 text-adm-sm font-semibold text-white transition-colors hover:bg-secondary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
           {{ variant.wrongDoorLink.label }}
-          <HeroCore :path="mdiArrowRight" class="size-3" />
+          <HeroCore :path="mdiArrowRight" class="size-3.5" />
         </RouterLink>
       </div>
 
