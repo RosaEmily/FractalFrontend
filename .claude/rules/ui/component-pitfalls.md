@@ -39,7 +39,7 @@ Todas verificadas; cada una costó tiempo.
   ese slot MIENTRAS carga, así que sin distinguir los dos casos la tabla afirma
   "No se encontraron registros" antes de que llegue la respuesta. Los anchos de
   las barras se derivan de las columnas reales: un esqueleto que no calza hace
-  el salto más evidente, no menos. El shimmer es `.adm-skeleton` en `style.css`
+  el salto más evidente, no menos. El shimmer es `.adm-skeleton` en `styles/animations.css`
   (no es utilidad de Tailwind: necesita `background-size: 200%` y animar
   `background-position`).
 

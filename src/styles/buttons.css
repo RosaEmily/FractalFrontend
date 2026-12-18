@@ -1,0 +1,37 @@
+/*
+ * Botón `soft` del diseño (`V3Button` variant soft, v3/components.jsx:76).
+ *
+ * Es la acción presente pero NO ofrecida como el paso natural: relleno tenue
+ * del acento, no transparente. `outlined` de PrimeVue no sirve —sobre el fondo
+ * de un aviso pierde el contraste— y clavarlo con utilidades sueltas en cada
+ * sitio repite cuatro `!` y se olvida el hover.
+ */
+.v3-btn-soft {
+  background: var(--color-accent-soft) !important;
+  border-color: var(--color-accent-tint) !important;
+  color: var(--color-primary-600) !important;
+  box-shadow: none !important;
+}
+
+.v3-btn-soft:hover:not(:disabled) {
+  background: var(--color-accent-tint) !important;
+}
+
+/*
+ * Botón `secondary` del diseño (`V3Button`, v3/components.jsx:75).
+ *
+ * Transparente con borde y texto en el INK principal, no el gris de PrimeVue:
+ * es una acción seria pero no destacada — "Cambiar contraseña", no "Guardar".
+ * Al pasar el cursor se invierte, que es lo que lo distingue de un `ghost`.
+ */
+.v3-btn-secondary {
+  background: transparent !important;
+  border-color: var(--color-secondary-900) !important;
+  color: var(--color-secondary-900) !important;
+  box-shadow: none !important;
+}
+
+.v3-btn-secondary:hover:not(:disabled) {
+  background: var(--color-secondary-900) !important;
+  color: var(--color-surface-paper) !important;
+}

@@ -1,0 +1,38 @@
+/* ── Animaciones globales ──────────────────────────────────── */
+@keyframes marquee  { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes fadeup   { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-dot{ 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.animate-marquee  { animation: marquee 24s linear infinite; }
+.animate-fadeup   { animation: fadeup .3s ease both; }
+.animate-pulse-dot{ animation: pulse-dot 2s ease-in-out infinite; }
+
+/* ── Micro-interacciones del admin ─────────────────────────── */
+/* Definidas en el diseño: Fractal Admin V3.html */
+@keyframes adm-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-adm-fade { animation: adm-fade .2s ease; }
+
+/*
+ * Esqueleto de carga del admin: un brillo que recorre la barra de izquierda a
+ * derecha. El degradado y la duración salen del diseño (`AdmSkeletonBar`).
+ *
+ * Va en CSS y no en clases de Tailwind porque necesita `background-size: 200%`
+ * y una animación sobre `background-position`, que no tienen utilidad directa.
+ */
+@keyframes adm-skeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+.adm-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-admin-bg) 25%,
+    var(--color-line-soft) 50%,
+    var(--color-admin-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: adm-skeleton 1.3s ease-in-out infinite;
+}
+
+/* Respeta a quien pidió menos movimiento: el bloque se ve, pero no recorre. */
+@media (prefers-reduced-motion: reduce) {
+  .adm-skeleton { animation: none; }
+}

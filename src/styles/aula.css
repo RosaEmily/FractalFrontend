@@ -1,0 +1,169 @@
+/*
+ * Esqueleto de carga del aula.
+ *
+ * Un brillo que recorre la barra de izquierda a derecha. Se prefiere al
+ * spinner porque el esqueleto tiene la forma de lo que va a llegar: el ojo ya
+ * sabe dónde mirar cuando aparecen los datos.
+ */
+@keyframes aula-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+.aula-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton) 25%,
+    var(--color-skeleton-shine) 50%,
+    var(--color-skeleton) 75%
+  );
+  background-size: 200% 100%;
+  animation: aula-shimmer 1.25s linear infinite;
+}
+
+/*
+ * Entrada del contenido cuando termina de cargar. Un fade con desplazamiento
+ * corto: sin él, los datos aparecen de golpe donde estaba el esqueleto.
+ */
+@keyframes aula-fadeup {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+.aula-fade {
+  animation: aula-fadeup 0.28s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* Quien pide menos movimiento ve la barra quieta, no parpadeando. */
+@media (prefers-reduced-motion: reduce) {
+  .aula-shimmer { animation: none; }
+  .aula-fade { animation: none; }
+}
+
+/*
+ * Celdas editables de la grilla de notas del aula.
+ *
+ * Son campos densos dentro de una tabla: sin ancho propio ni padding de
+ * formulario, y centrados como el número que muestran. `is-edited` marca la
+ * celda con cambios sin guardar — antes se hacía alternando clases de borde
+ * sobre el input nativo.
+ */
+.aula-score .p-inputtext {
+  width: 100%;
+  /* 8px 10px del diseño: con menos, el número queda pegado al borde. */
+  padding: 0.5rem 0.625rem;
+  text-align: center;
+  font-weight: 700;
+  border-color: var(--color-line);
+  color: var(--color-secondary-900);
+}
+
+/*
+ * Evaluación YA RENDIDA pero sin nota puesta: borde y fondo rosados.
+ *
+ * Es la celda que el docente viene a llenar, y en una grilla de 30×5 tiene que
+ * distinguirse de un vistazo tanto de la que ya tiene nota como de la que aún
+ * no se rinde (crema).
+ */
+.aula-score.is-missing .p-inputtext {
+  border-color: #e8b4ae;
+  background: #fdf1ef;
+}
+
+.aula-score.is-edited .p-inputtext {
+  border-color: var(--color-primary-500);
+  background: var(--color-accent-soft);
+  color: var(--color-primary-600);
+}
+
+.aula-feedback .p-inputtext {
+  width: 4rem;
+  padding: 0.125rem 0.375rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-secondary-500);
+  border-color: var(--color-line);
+  transition: width 0.15s;
+}
+
+/* El comentario se ensancha al escribirlo: en reposo solo cabe un vistazo. */
+.aula-feedback .p-inputtext:focus {
+  width: 9rem;
+  text-align: left;
+}
+
+.aula-feedback.is-edited .p-inputtext {
+  border-color: var(--color-primary-500);
+  background: var(--color-accent-soft);
+}
+
+/* Campo compacto dentro de las tablas del aula (editor del cuadro). */
+.aula-field .p-inputtext,
+.aula-field .p-select {
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+  border-color: var(--color-line);
+  font-size: 0.875rem;
+}
+
+/*
+ * Nota máxima y mínima aprobatoria del cuadro: el diseño las muestra grandes
+ * (24px, display bold), porque son la escala de todo el curso y no un campo más
+ * del formulario.
+ */
+.aula-scale .p-inputtext {
+  width: 100%;
+  padding: 0.563rem 0.625rem;
+  text-align: center;
+  font-family: var(--font-display, inherit);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-secondary-900);
+  border-color: var(--color-line);
+}
+
+.aula-scale .p-inputtext:disabled {
+  opacity: 1;
+  color: var(--color-secondary-400);
+}
+
+/*
+ * Celda de una evaluación que aún no se rinde: fondo crema y sin cursor de
+ * edición. El diseño la distingue así para que el docente vea de un vistazo
+ * qué columnas todavía no puede cargar.
+ */
+.aula-score.is-pending .p-inputtext {
+  background: var(--color-surface-cream);
+  color: var(--color-secondary-400);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Celda fuera del modo edición: se lee, no se toca. */
+.aula-score.is-readonly .p-inputtext {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+  opacity: 1;
+}
+
+/*
+ * Giro del spinner de guardado. Va acá y no como utilidad de Tailwind porque
+ * necesita su propio @keyframes.
+ */
+@keyframes aula-spin {
+  to { transform: rotate(360deg); }
+}
+
+.aula-spin {
+  animation: aula-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aula-spin { animation-duration: 2s; }
+}
+
+/* Nota por debajo de la mínima: se ve al escribirla, no al guardar. */
+.aula-score.is-failing .p-inputtext {
+  color: var(--color-danger-DEFAULT);
+}

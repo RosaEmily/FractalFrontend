@@ -1,0 +1,18 @@
+/*
+ * Campos del checkout: mismo control compacto del aula, con el radio `adm-md`.
+ * Los del paso de pago van deshabilitados a propósito mientras no haya pasarela
+ * integrada, así que el estado disabled tiene que leerse como tal.
+ */
+.checkout-field .p-inputtext {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border-color: var(--color-line);
+  background: var(--color-surface-page);
+  font-size: 0.906rem;
+}
+
+.checkout-field .p-inputtext:disabled {
+  cursor: not-allowed;
+  color: var(--color-secondary-400);
+  opacity: 1;
+}

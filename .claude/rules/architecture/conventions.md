@@ -173,7 +173,7 @@ Un `reduce`, un bucle o un `sort` sobre datos de negocio en un `.vue`/composable
 
 ## Regla: nada de valores crudos en componentes
 
-**Ningún color, tamaño, radio o espaciado se escribe literal en un `.vue`.** Todo valor reutilizable se declara con nombre en el bloque `@theme` de `src/style.css` y se usa por su clase.
+**Ningún color, tamaño, radio o espaciado se escribe literal en un `.vue`.** Todo valor reutilizable se declara con nombre en el bloque `@theme` de `src/styles/theme.css` y se usa por su clase.
 
 | Prohibido | Correcto |
 |---|---|

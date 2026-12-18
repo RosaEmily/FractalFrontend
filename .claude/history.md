@@ -3,6 +3,21 @@
 Bitácora de lo hecho y decidido por tanda (sep–oct 2026). **No se carga sola**: léelo cuando
 preguntes por qué algo está como está o qué se hizo antes.
 
+**18-dic-2026 — recorte de imágenes, FAQ enriquecido, franja superior y estilos por tema (PR #61 y siguiente).**
+`ImageField` recorta dentro del campo (cropperjs, ampliación hasta 4x, medidas por
+tipo en `constants/image-specs.ts`, pendientes de confirmar con Sandro) y todos los
+formularios con imagen escuchan `@clear`. SVG fuera de los formatos admitidos.
+FAQ con texto enriquecido (admin y web) y `richPlainText` separa bloques con
+espacio. Nuevo campo «Texto de la franja superior» en Sitio web → Configuración.
+Formulario de contacto rediseñado (grupos numerados, foco de marca, alturas
+iguales, botón píldora). `src/style.css` pasó de 1145 líneas a un punto de entrada
+que importa `src/styles/*.css` (theme, animations, base, admin-grid,
+admin-controls, aula, buttons, landing-forms, contact-form, landing-range,
+checkout, tooltip); el CSS compilado conserva las mismas 1968 reglas. `vue-tsc`,
+`eslint`, `vitest` 174/174 y `vite build` en verde. Sin verificar: Safari/táctil/EXIF
+en el recortador, campo de imagen de ofertas (requiere el Select de origen) y
+plantillas de certificado.
+
 **4-dic-2026 (2ª) — revisión de bugs y validación como QA.**
 `vue-tsc` 58 → 0, `eslint src tests` en 0 (salvo 6 `no-deprecated-filter` de
 `banner-form-fields.vue`), `vitest` 80/80, build OK. Bugs reales: `usePrograms`

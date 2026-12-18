@@ -53,6 +53,10 @@ Hasta 1.000 registros/2 MB (XLSX descomprimido hasta 20 MB); primera hoja XLSX. 
 
 Programas reciben `items/meta` y se adaptan a `offers` en UI. `price_raw` sirve para el carrito. Docentes destacados son la consulta por defecto; la pantalla completa puede pedir `favorites_only=0`. Testimonios públicos son los activos destacados de la BD. Contacto y reclamaciones envían a endpoints públicos con validación y límites del servidor.
 
+Contacto: `ContactForm` (formulario con los grupos «Tus datos» y «Tu consulta», estilos en `styles/contact-form.css`) y `ContactIntro`/`ContactMap` leen los canales del panel (Sitio web → Contactos). La franja superior de la web (`NavbarTopStrip`) muestra el teléfono y el correo de Contactos y un texto editable en Sitio web → Configuración (`top_strip_text`, máx. 80; vacío = texto por defecto).
+
+Las respuestas de FAQ son texto enriquecido: se editan con `RichTextCore`, se guardan como HTML saneado por la API y `FaqItem` las pinta con `sanitizeRichHtml`. Las antiguas en texto plano se siguen mostrando (`toRichHtml`). Los enlaces que abren pestaña nueva llevan `rel="noopener noreferrer"`.
+
 `LandingImage` ofrece imagen, placeholder o contenido de fallback. Mantener carga diferida donde corresponda y respetar los tokens del tema.
 
 ## Aula y checkout

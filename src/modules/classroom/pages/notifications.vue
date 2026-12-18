@@ -143,7 +143,7 @@ watch(tab, load);
         <!--
           `soft` del diseño (notify.jsx:130), no `outlined`: relleno tenue del
           acento. La misma variante del botón "Editar" del perfil y de "Marcar
-          como dictada" — vive en `style.css` como `.v3-btn-soft`.
+          como dictada" — vive en `styles/buttons.css` como `.v3-btn-soft`.
         -->
         <ButtonCore
           class="!w-auto v3-btn-soft"
