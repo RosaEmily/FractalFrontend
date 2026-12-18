@@ -2,6 +2,7 @@
 import { h } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import faqService from "../services/faq.service";
+import { richPlainText } from "@/shared/utils/rich-text";
 import type { Faq } from "../models/faq.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
@@ -24,15 +25,18 @@ const columns: GridUiColumnProps<Faq>[] = [
      * con un ancho mínimo; el texto completo está en el título y en Editar.
      */
     type: "custom",
-    render: (row: Faq) =>
-      h(
+    render: (row: Faq) => {
+      // La respuesta es HTML del editor: en la tabla se muestra solo su texto.
+      const text = richPlainText(row.answer);
+      return h(
         "p",
         {
           class: "min-w-64 line-clamp-3 text-adm-base text-secondary-500",
-          title: row.answer,
+          title: text,
         },
-        row.answer,
-      ),
+        text,
+      );
+    },
   },
 ];
 </script>

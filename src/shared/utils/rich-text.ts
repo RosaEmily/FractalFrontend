@@ -116,3 +116,15 @@ export function toRichHtml(content: string | null | undefined): string {
   if (!content) return "";
   return sanitizeRichHtml(isRichHtml(content) ? content : renderMarkdown(content));
 }
+
+/** Texto visible de un HTML del editor (sin etiquetas), para exigir contenido real. */
+export const richPlainText = (html: string | null | undefined): string => {
+  // Un espacio al cerrar cada bloque: sin él "uno</p><p>dos" se lee "unodos".
+  const spaced = sanitizeRichHtml(html).replace(
+    /<\/(p|li|h[1-6]|blockquote|tr|div)>|<br\s*\/?>/gi,
+    " $&",
+  );
+  const text = new DOMParser().parseFromString(spaced, "text/html").body
+    .textContent;
+  return (text ?? "").replace(/\s+/g, " ").trim();
+};

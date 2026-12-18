@@ -177,6 +177,14 @@ export function useBannerForm(options: UseBannerFormOptions) {
     desktopIsSuggested.value = false;
     desktopError.value = null;
   };
+  const onClearDesktop = () => {
+    desktop.value = null;
+    desktopIsSuggested.value = false;
+  };
+  const onClearMobile = () => {
+    mobile.value = null;
+    mobileIsSuggested.value = false;
+  };
   const onSelectMobile = (file: File) => {
     mobile.value = file;
     mobileIsSuggested.value = false;
@@ -223,6 +231,8 @@ export function useBannerForm(options: UseBannerFormOptions) {
     onOfferChange,
     onSelectDesktop,
     onSelectMobile,
+    onClearDesktop,
+    onClearMobile,
     submitBanner,
   };
 }

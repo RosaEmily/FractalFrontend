@@ -100,6 +100,7 @@ function specialtyList(t: Teacher): string[] {
           v-if="teacher.social_networks?.linkedin"
           :href="teacher.social_networks.linkedin"
           target="_blank"
+          rel="noopener noreferrer"
           class="w-7.5 h-7.5 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
         >
           <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor">
@@ -110,6 +111,7 @@ function specialtyList(t: Teacher): string[] {
           v-if="teacher.social_networks?.other"
           :href="teacher.social_networks.other"
           target="_blank"
+          rel="noopener noreferrer"
           class="w-7.5 h-7.5 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -120,6 +122,7 @@ function specialtyList(t: Teacher): string[] {
           v-if="teacher.cv"
           :href="teacher.cv"
           target="_blank"
+          rel="noopener noreferrer"
           class="w-7.5 h-7.5 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">

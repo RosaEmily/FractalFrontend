@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { z } from "zod";
 import { strongPassword } from "@/shared/utils/password-schema";
 import {
@@ -181,6 +182,7 @@ const onSubmit = (body: Record<string, unknown>) =>
         </FieldGroup>
 
         <ImageField
+          v-bind="IMAGE_SPECS.photo"
           label="Foto de perfil"
           variant="avatar"
           :fallback-text="initials"

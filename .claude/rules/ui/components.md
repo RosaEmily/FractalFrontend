@@ -245,3 +245,15 @@ Micro-interacciones disponibles (definidas en `style.css`): `.adm-row` (hover de
 Esto importa: antes se usaba **Aura sin personalizar**, cuyo primary esmeralda y superficies frías teñían todos los componentes (tablas, botones, inputs, modales) sin importar qué clases Tailwind se pusieran encima. **Para cualquier ajuste visual global, empezar por el preset**; las clases sueltas no alcanzan.
 
 Overrides por componente que ya viven ahí: botón tipo píldora, radio de `Card` y color de cabecera de `DataTable`.
+
+### `ImageField` — recorte y medidas de imagen
+
+`modules/admin/components/ui/image-field.vue` es el campo de imagen de todos los formularios. Sin medidas se comporta como siempre (valida formato y `maxKb`). Con medidas **recorta dentro del propio campo** (sin modal):
+
+- `width` + `height`: salida EXACTA. `ratio` (+ `minWidth`/`maxWidth`): proporción fija, tamaño libre dentro del rango. Las medidas por tipo de contenido viven en `modules/admin/constants/image-specs.ts` y se aplican con `v-bind="IMAGE_SPECS.photo"`; no repetirlas por formulario.
+- La imagen se acepta tal cual si ya cumple, se reduce o amplía sola si tiene la misma proporción, y abre el recortador si difiere. Una imagen menor a lo pedido se amplía hasta 4x (`MAX_UPSCALE`); más pequeña se rechaza por quedar borrosa. El recortador avisa cuando amplía.
+- La imagen final siempre cabe en `maxKb` (baja calidad, reduce o cambia a otro formato aceptado). El archivo elegido puede pesar hasta `maxInputMb` (100 por defecto): el recortador muestra una copia reducida y el recorte final sale del archivo original (`utils/image-source.ts`), así que fotos de 50 MB+ no revientan la memoria. Probado hasta 162 MB / 58 MP.
+- El SVG no se recorta. El recorte vuelve a codificar la imagen y borra los metadatos (EXIF/GPS).
+- Interfaz: `image-field.vue` orquesta; `image-field/dropzone.vue` (vacío) y `image-field/preview-card.vue` (con imagen) la pintan; `image-cropper.vue` es el recortador. Cada formulario debe escuchar `@clear` además de `@select`, o la imagen quitada se sigue guardando.
+- Lógica: `composables/useImageCrop.ts`; reglas puras con pruebas en `tests/image-spec.test.ts` y `tests/image-encode.test.ts`. `cropperjs` se carga bajo demanda (chunk aparte).
+- El front se puede saltar: la API debe validar las mismas dimensiones.

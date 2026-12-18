@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 /* eslint-disable vue/no-mutating-props -- `fields` son los Ref de vee-validate del slot de CrudForm: se escribe en `.value`, no se reasigna la prop. */
 import type { Ref } from "vue";
 import {
@@ -161,6 +162,7 @@ const checkDocument = async (value: string | null | undefined) => {
     </FieldGroup>
 
     <ImageField
+      v-bind="IMAGE_SPECS.photo"
       label="Foto de perfil"
       variant="avatar"
       :current="currentPhoto"

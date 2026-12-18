@@ -174,6 +174,7 @@ const pick = (kind: "background" | "signature", file: File | null) => {
           accept="image/jpeg,image/png,image/webp"
           :current="currentBackground"
           @select="(file) => pick('background', file)"
+          @clear="pick('background', null)"
         />
         <ImageField
           label="Imagen de firma"
@@ -181,6 +182,7 @@ const pick = (kind: "background" | "signature", file: File | null) => {
           accept="image/jpeg,image/png,image/webp"
           :current="currentSignature"
           @select="(file) => pick('signature', file)"
+          @clear="pick('signature', null)"
         />
       </div>
     </div>

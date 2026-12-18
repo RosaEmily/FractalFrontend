@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { computed, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
@@ -66,6 +67,7 @@ const onSelect = async (file: File) => {
 
 <template>
   <ImageField
+    v-bind="IMAGE_SPECS.photo"
     label="Foto de perfil"
     variant="avatar"
     :current="preview ?? current"

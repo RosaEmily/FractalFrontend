@@ -142,6 +142,7 @@ onMounted(loadTeacher);
                 v-if="teacher.social_networks.linkedin"
                 :href="teacher.social_networks.linkedin"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="w-10 h-10 rounded-full bg-surface-paper border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
               >
                 <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
@@ -152,6 +153,7 @@ onMounted(loadTeacher);
                 v-if="teacher.social_networks.other"
                 :href="teacher.social_networks.other"
                 target="_blank"
+                rel="noopener noreferrer"
                 class="w-10 h-10 rounded-full bg-surface-paper border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">

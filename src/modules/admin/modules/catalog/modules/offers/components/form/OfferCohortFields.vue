@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 /**
  * Campos del paso "Datos de la cohorte" (nombre, cupos, precio, moneda y
  * opciones avanzadas). Los cambios suben por `field` y `image`; el padre es
@@ -102,6 +103,7 @@ const emit = defineEmits<{
       @update:model-value="emit('field', 'prefix', $event)"
     />
     <ImageField
+      v-bind="IMAGE_SPECS.cover"
       label="Imagen"
       :current="currentImage"
       :hint="imageHint"

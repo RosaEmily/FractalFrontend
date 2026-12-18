@@ -117,6 +117,7 @@ export const GeneralAdapter = {
     footer: footerOf(dto.footer, dto.pages ?? []),
     whatsapp: dto.whatsapp ?? null,
     site_name: dto.site_name ?? null,
+    top_strip_text: dto.top_strip_text ?? null,
     meta_title: dto.meta_title ?? null,
     meta_description: dto.meta_description ?? null,
   }),
