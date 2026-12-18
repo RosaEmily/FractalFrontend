@@ -55,6 +55,7 @@ export function useSiteContact() {
     mailHref,
     socialNetworks: computed(() => store.data?.social_networks ?? []),
     faqs: computed(() => store.data?.faqs ?? []),
+    topStripText: computed(() => store.data?.top_strip_text || null),
     complaintsBook: computed(() => store.data?.complaints_book ?? null),
     footer: computed(() => store.data?.footer ?? null),
   };

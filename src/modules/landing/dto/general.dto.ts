@@ -104,6 +104,7 @@ export interface GeneralDTO {
   footer?: FooterDTO | null;
   whatsapp?: string | null;
   site_name?: string | null;
+  top_strip_text?: string | null;
   meta_title?: string | null;
   meta_description?: string | null;
 }

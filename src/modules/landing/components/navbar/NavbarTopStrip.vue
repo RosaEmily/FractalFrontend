@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useSiteContact } from "../../composables/useSiteContact";
 
-const { phone, email, telHref, mailHref } = useSiteContact();
+const { phone, email, telHref, mailHref, topStripText } = useSiteContact();
+
+/** Texto por defecto mientras el panel no configure uno. */
+const DEFAULT_TEXT = "AUTODESK AUTHORIZED TRAINING CENTER · PERÚ";
 </script>
 
 <template>
@@ -10,7 +13,7 @@ const { phone, email, telHref, mailHref } = useSiteContact();
   >
     <span class="flex items-center gap-2.5">
       <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse-dot" />
-      AUTODESK AUTHORIZED TRAINING CENTER · PERÚ
+      {{ topStripText ?? DEFAULT_TEXT }}
     </span>
     <span class="flex gap-6 opacity-70">
       <a

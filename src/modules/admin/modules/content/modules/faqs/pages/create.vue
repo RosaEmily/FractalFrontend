@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { z } from "zod";
-import { ref } from "vue";
+import { defineAsyncComponent, ref } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { InputTextCore, TextAreaCore } from "@/shared/components";
+import { InputTextCore } from "@/shared/components";
 import FieldPreview from "../../../components/field-preview.vue";
 import FaqPreview from "../components/faq-preview.vue";
+import { faqSchema } from "../schemas/faq.schema";
 import faqService from "../services/faq.service";
 import type { FaqBodyDTO } from "../dto/faq.dto";
 
@@ -14,26 +14,16 @@ const initialValues = ref<FaqBodyDTO>({
   answer: null,
 });
 
-const ANSWER_MAX = 2000;
-
-const formSchema = z.object({
-  question: z
-    .string({ message: "La pregunta es obligatoria" })
-    .min(6, { message: "Debe tener al menos 6 caracteres" })
-    .max(255, { message: "No puede tener más de 255 caracteres" }),
-  answer: z
-    .string({ message: "La respuesta es obligatoria" })
-    .min(6, { message: "Debe tener al menos 6 caracteres" })
-    .max(ANSWER_MAX, {
-      message: `No puede tener más de ${ANSWER_MAX} caracteres`,
-    }),
-});
+// El editor (Tiptap/ProseMirror) se descarga solo al abrir este formulario.
+const RichTextCore = defineAsyncComponent(
+  () => import("@/shared/components/core/rich-text/index.vue"),
+);
 </script>
 
 <template>
   <CrudForm
     title="Crear FAQ"
-    :schema="formSchema"
+    :schema="faqSchema"
     :initialValues="initialValues"
     redirect="faqs.list"
     :service="(body) => faqService.create(body)"
@@ -45,13 +35,11 @@ const formSchema = z.object({
         :invalid="!!errors.question"
         :message-error="errors.question"
       />
-      <TextAreaCore
-        v-model="fields.answer.value"
+      <RichTextCore
+        v-model="fields.answer.value as string"
         label="Respuesta"
-        :rows="5"
-        :messages-info="[
-          `${String(fields.answer.value ?? '').length} de ${ANSWER_MAX} caracteres.`,
-        ]"
+        placeholder="Escribe la respuesta…"
+        :min-height="180"
         :invalid="!!errors.answer"
         :message-error="errors.answer"
       />

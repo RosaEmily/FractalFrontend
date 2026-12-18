@@ -41,9 +41,10 @@ const formSchema = z.object({
       />
       <ImageField
         label="Logo"
-        hint="JPG, PNG, WEBP o SVG. Máximo 100 KB."
+        hint="JPG, PNG o WEBP. Máximo 100 KB."
         :max-kb="100"
         @select="(file) => (image = file)"
+        @clear="image = null"
       />
 
       <FieldPreview hint="así se ve en el home → Patrocinadores">

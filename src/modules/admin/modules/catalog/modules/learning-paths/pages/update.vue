@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { z } from "zod";
 import {
   InputTextCore,
@@ -104,12 +105,14 @@ onMounted(async () => {
   >
     <template #default="{ fields, errors }">
       <ImageField
+        v-bind="IMAGE_SPECS.cover"
         label="Imagen"
         hint="JPG, PNG o WEBP. Máximo 500 KB."
         accept="image/jpeg,image/png,image/webp"
         :max-kb="500"
         :current="currentImage"
         @select="(file) => (image = file)"
+        @clear="image = null"
       />
 
       <InputTextCore

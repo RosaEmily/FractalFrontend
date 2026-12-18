@@ -34,12 +34,16 @@ const SITE_URL = "proyectofractal.com";
 /** Los que Google recorta; el contador avisa antes de pasarse. */
 const META_TITLE_MAX = 60;
 const META_DESCRIPTION_MAX = 160;
+const TOP_STRIP_MAX = 80;
 /** Desde este porcentaje del máximo el contador se pone en rojo. */
 const COUNTER_WARN_RATIO = 0.9;
 
 /** Fuera del template: un `//` dentro de un atributo rompe el análisis de vue-tsc. */
 const COMPLAINTS_HINT =
   "Enlace externo del pie de página. Debe empezar con https://.";
+
+const TOP_STRIP_HINT =
+  "Aparece arriba de la web, junto al teléfono y el correo. Vacío = texto por defecto.";
 
 const counterClass = (length: number, max: number) =>
   length >= max * COUNTER_WARN_RATIO
@@ -64,6 +68,7 @@ const onSiteNameChange = (
 
 const initialValues = ref<SiteConfigBodyDTO>({
   site_name: null,
+  top_strip_text: null,
   whatsapp: null,
   meta_title: null,
   meta_description: null,
@@ -78,6 +83,12 @@ const formSchema = z.object({
     .string({ message: "El nombre del sitio es obligatorio" })
     .min(2, { message: "Debe tener al menos 2 caracteres" })
     .max(100, { message: "No puede tener más de 100 caracteres" }),
+  // Opcional: vacío = la web usa el texto por defecto.
+  top_strip_text: z
+    .string()
+    .max(TOP_STRIP_MAX, { message: `No puede tener más de ${TOP_STRIP_MAX} caracteres` })
+    .nullable()
+    .optional(),
   whatsapp: z
     .string({ message: "El WhatsApp es obligatorio" })
     .refine((v) => isValidPhone(v), {
@@ -144,6 +155,7 @@ onMounted(async () => {
 
   initialValues.value = {
     site_name: resp.siteName,
+    top_strip_text: resp.topStripText,
     whatsapp: resp.whatsapp,
     meta_title: resp.metaTitle,
     meta_description: resp.metaDescription,
@@ -184,6 +196,14 @@ onMounted(async () => {
           @update:model-value="current.whatsapp = $event"
         />
       </div>
+
+      <InputTextCore
+        v-model="fields.top_strip_text.value"
+        label="Texto de la franja superior"
+        :hint-label="TOP_STRIP_HINT"
+        :invalid="!!errors.top_strip_text"
+        :message-error="errors.top_strip_text"
+      />
 
       <InputTextCore
         v-model="fields.meta_title.value"

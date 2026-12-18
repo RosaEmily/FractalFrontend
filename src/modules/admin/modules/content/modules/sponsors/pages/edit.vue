@@ -65,6 +65,7 @@ onMounted(async () => {
         :max-kb="100"
         :current="currentImage"
         @select="(file) => (image = file)"
+        @clear="image = null"
       />
 
       <FieldPreview hint="así se ve en el home → Patrocinadores">

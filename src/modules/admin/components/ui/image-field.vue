@@ -1,7 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { LabelCore, ImageCore, MessageCore } from "@/shared/components";
+import { computed, onBeforeUnmount, ref } from "vue";
+import { LabelCore, MessageCore } from "@/shared/components";
 import { useToastStore } from "@/shared/stores/useToastStore";
+import ImageCropper from "./image-cropper.vue";
+import ImageFieldDropzone from "./image-field/dropzone.vue";
+import ImageFieldPreviewCard from "./image-field/preview-card.vue";
+import { useImageCrop } from "@/shared/composables/useImageCrop";
+import { specAspect, specChips, type ImageSpec } from "@/shared/utils/image-spec";
+import { formatLabels, formatSize } from "@/shared/utils/image-format";
+import type { CropRect } from "@/shared/utils/image-source";
 
 interface Props {
   label: string;
@@ -26,15 +33,33 @@ interface Props {
    */
   invalid?: boolean;
   messageError?: string | null;
-  /** Ancho recomendado en px: por debajo se avisa (no se bloquea). */
-  minWidth?: number;
-  /** Proporción recomendada (ancho / alto, p. ej. 16 / 9): si difiere se avisa (no se bloquea). */
+  /**
+   * Medidas EXACTAS de salida (px). Van las dos. La imagen se recorta y se
+   * reduce hasta quedar justo así. Tiene prioridad sobre `ratio`.
+   */
+  width?: number;
+  height?: number;
+  /**
+   * Proporción (ancho / alto, p. ej. 16 / 9). Con ella la imagen se recorta a
+   * esa proporción y se queda con el tamaño que el usuario elija, entre
+   * `minWidth` y `maxWidth`.
+   */
   ratio?: number;
+  /** Ancho mínimo de la imagen final en px (con `ratio`). Una menor se rechaza. */
+  minWidth?: number;
+  /** Ancho máximo de la imagen final en px (con `ratio`): una mayor se reduce. */
+  maxWidth?: number;
+  /**
+   * Peso máximo del archivo ELEGIDO, en MB, cuando el campo recorta. La imagen
+   * final sí debe caber en `maxKb`: se comprime sola.
+   */
+  maxInputMb?: number;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   maxKb: 800,
-  accept: "image/jpeg,image/png,image/webp,image/svg+xml",
+  maxInputMb: 100,
+  accept: "image/jpeg,image/png,image/webp",
   variant: "wide",
   invalid: false,
   messageError: null,
@@ -50,50 +75,74 @@ const isAvatar = computed(() => props.variant === "avatar");
 /** Quita la selección para volver a la imagen guardada (o al hueco vacío). */
 const onClear = () => {
   preview.value = null;
-  warning.value = null;
+  meta.value = null;
   emit("clear");
 };
 
 const fileInput = ref<HTMLInputElement | null>(null);
 const preview = ref<string | null>(null);
-const dragging = ref<boolean>(false);
-/** Aviso de medidas; la imagen se acepta igual. */
-const warning = ref<string | null>(null);
 
-/** Diferencia relativa de proporción que se tolera antes de avisar. */
-const RATIO_TOLERANCE = 0.1;
+/** Medidas que pide el formulario. Sin ninguna, el campo no recorta. */
+const spec = computed<ImageSpec>(() => ({
+  width: props.width,
+  height: props.height,
+  ratio: props.ratio,
+  minWidth: props.minWidth,
+  maxWidth: props.maxWidth,
+}));
 
-const checkDimensions = (url: string) => {
-  warning.value = null;
-  if (!props.minWidth && !props.ratio) return;
-  const img = new Image();
-  img.onload = () => {
-    const { naturalWidth: w, naturalHeight: h } = img;
-    if (!w || !h) return;
-    const notes: string[] = [];
-    if (props.minWidth && w < props.minWidth) {
-      notes.push(
-        `mide ${w} px de ancho y se recomiendan al menos ${props.minWidth} px`,
-      );
-    }
-    if (
-      props.ratio &&
-      Math.abs(w / h - props.ratio) / props.ratio > RATIO_TOLERANCE
-    ) {
-      notes.push(
-        `su proporción (${w}×${h}) se aleja de la recomendada y podría verse recortada o con bordes`,
-      );
-    }
-    if (notes.length)
-      warning.value = `La imagen ${notes.join(" y ")}. Puedes usarla igual.`;
-  };
-  img.src = url;
+const crop = useImageCrop(() => ({
+  spec: spec.value,
+  allowed: props.accept.split(","),
+  maxKb: props.maxKb,
+  maxInputMb: props.maxInputMb,
+}));
+
+/** Datos de la imagen elegida, para que quien edita vea qué va a guardar. */
+const meta = ref<{ name: string; size: string; dims: string | null } | null>(null);
+
+/** Formatos aceptados, en mayúsculas y sin repetir: «JPG · PNG · WEBP». */
+const formats = computed(() => formatLabels(props.accept));
+
+const hasImage = computed(() => !!(preview.value || props.current));
+
+const chips = computed(() => specChips(spec.value));
+
+const cropping = computed(() => specAspect(spec.value) !== null);
+
+/** Muestra la imagen elegida y la entrega al formulario. */
+const deliver = (file: File) => {
+  if (preview.value) URL.revokeObjectURL(preview.value);
+  preview.value = URL.createObjectURL(file);
+  meta.value = { name: file.name, size: formatSize(file.size), dims: null };
+  emit("select", file);
+  readDimensions(file);
 };
 
-const validateAndEmit = (file: File | undefined) => {
-  if (!file) return;
-  const toastStore = useToastStore();
+/** Medidas de la imagen ya procesada (pesa poco: se decodifica al instante). */
+const readDimensions = async (file: File) => {
+  if (file.type === "image/svg+xml") return;
+  try {
+    const bitmap = await createImageBitmap(file);
+    if (meta.value?.name === file.name) {
+      meta.value = { ...meta.value, dims: `${bitmap.width}×${bitmap.height} px` };
+    }
+    bitmap.close();
+  } catch {
+    /* sin medidas: se muestra solo nombre y peso */
+  }
+};
 
+const validateAndEmit = async (file: File | undefined) => {
+  if (!file || crop.busy.value) return;
+
+  if (cropping.value) {
+    const ready = await crop.start(file);
+    if (ready) deliver(ready);
+    return;
+  }
+
+  const toastStore = useToastStore();
   if (!props.accept.split(",").includes(file.type)) {
     toastStore.showToastError({ detail: "Formato de imagen no permitido." });
     return;
@@ -104,10 +153,12 @@ const validateAndEmit = (file: File | undefined) => {
     });
     return;
   }
+  deliver(file);
+};
 
-  preview.value = URL.createObjectURL(file);
-  checkDimensions(preview.value);
-  emit("select", file);
+const onCropConfirm = async (rect: CropRect) => {
+  const file = await crop.confirm(rect);
+  if (file) deliver(file);
 };
 
 const onChange = (event: Event) => {
@@ -117,90 +168,65 @@ const onChange = (event: Event) => {
   target.value = "";
 };
 
-const onDrop = (event: DragEvent) => {
-  dragging.value = false;
-  validateAndEmit(event.dataTransfer?.files?.[0]);
-};
+onBeforeUnmount(() => {
+  if (preview.value) URL.revokeObjectURL(preview.value);
+});
 </script>
 
 <template>
   <div>
     <LabelCore :text="label" />
 
-    <div
-      class="border-2 border-dashed rounded-adm-md px-6 py-5 flex flex-col items-center gap-2.5 bg-admin-bg transition-colors"
-      :class="
-        dragging
-          ? 'border-primary-500'
-          : props.invalid
-            ? 'border-danger-DEFAULT'
-            : 'border-line'
-      "
-      @dragover.prevent="dragging = true"
-      @dragleave.prevent="dragging = false"
-      @drop.prevent="onDrop"
-    >
-      <!--
-        `ImageCore` con `preview`: la vista previa del recuadro es pequeña y no
-        deja comprobar lo que se está subiendo (si el texto de un banner se lee,
-        si la foto está recortada). Con `preview` el clic la abre a tamaño
-        completo con zoom, sin sacar al usuario del formulario.
-      -->
+    <ImageCropper
+      v-if="crop.pending.value"
+      :image="crop.pending.value.image"
+      :aspect="crop.pending.value.plan.aspect"
+      :min-crop-width="crop.pending.value.plan.minCropWidth"
+      :describe-output="crop.describeOutput"
+      :chips="chips"
+      :enlarges="crop.enlarges"
+      :busy="crop.busy.value"
+      @confirm="onCropConfirm"
+      @cancel="crop.cancel"
+    />
 
-      <!-- Foto de persona: círculo, y con iniciales cuando aún no hay imagen. -->
-      <template v-if="isAvatar">
-        <ImageCore
-          v-if="preview || current"
-          :src="preview ?? current ?? ''"
-          preview
-          image-class="size-23 rounded-pill object-cover"
-          class="cursor-zoom-in"
-        />
-        <span
-          v-else
-          class="grid size-23 place-items-center rounded-pill bg-surface-cream font-display text-2xl font-bold text-secondary-400"
-        >
-          {{ fallbackText || "—" }}
-        </span>
-      </template>
+    <!--
+      Mismo patrón que Polaris, Visa o eBay: sin imagen, una zona para soltar o
+      elegir (toda ella es clicable); con imagen, una tarjeta con la miniatura
+      y las acciones «Reemplazar» y «Quitar». Ambas aceptan archivos arrastrados.
+    -->
+    <ImageFieldDropzone
+      v-else-if="!hasImage && !isAvatar"
+      :label="label"
+      :invalid="props.invalid"
+      :cropping="cropping"
+      :busy="crop.busy.value"
+      :formats="formats"
+      :max-kb="maxKb"
+      :chips="chips"
+      :hint="hint"
+      @pick="fileInput?.click()"
+      @drop="validateAndEmit"
+    />
 
-      <ImageCore
-        v-else-if="preview || current"
-        :src="preview ?? current ?? ''"
-        preview
-        image-class="max-h-24 object-contain"
-        class="cursor-zoom-in"
-      />
-
-      <span class="text-adm-base text-secondary-900 font-semibold">
-        {{ isAvatar ? "Arrastra la foto aquí" : "Arrastra una imagen aquí" }}
-      </span>
-      <span class="text-adm-sm text-secondary-400">o</span>
-
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="px-4 py-2 bg-secondary-900 text-white border-none rounded-pill text-adm-sm font-semibold cursor-pointer"
-          @click="fileInput?.click()"
-        >
-          Seleccionar archivo
-        </button>
-        <!-- Solo tras elegir una: quitar la que ya estaba guardada es otra
-             operación (exige mandar el campo vacío al servidor). -->
-        <button
-          v-if="preview"
-          type="button"
-          class="px-3 py-2 text-adm-sm font-medium text-secondary-400 underline cursor-pointer hover:text-danger-DEFAULT"
-          @click="onClear"
-        >
-          Quitar
-        </button>
-      </div>
-
-      <span v-if="hint" class="text-adm-sm text-secondary-400">
-        {{ hint }}
-      </span>
-    </div>
+    <ImageFieldPreviewCard
+      v-else
+      :preview="preview"
+      :current="current"
+      :is-avatar="isAvatar"
+      :fallback-text="fallbackText"
+      :meta="meta"
+      :hint="hint"
+      :invalid="props.invalid"
+      :busy="crop.busy.value"
+      :cropping="cropping"
+      :formats="formats"
+      :max-kb="maxKb"
+      :chips="chips"
+      @pick="fileInput?.click()"
+      @clear="onClear"
+      @drop="validateAndEmit"
+    />
 
     <input
       ref="fileInput"
@@ -209,14 +235,6 @@ const onDrop = (event: DragEvent) => {
       class="hidden"
       @change="onChange"
     />
-
-    <p
-      v-if="warning"
-      class="mt-1.5 text-adm-sm text-amber-DEFAULT"
-      role="status"
-    >
-      {{ warning }}
-    </p>
 
     <MessageCore
       v-if="props.invalid && props.messageError"

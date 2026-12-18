@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeRichHtml, toRichHtml } from "@/shared/utils/rich-text";
+import { richPlainText, sanitizeRichHtml, toRichHtml } from "@/shared/utils/rich-text";
 
 describe("sanitizeRichHtml", () => {
   it.each([
@@ -63,5 +63,15 @@ describe("toRichHtml", () => {
   });
   it("deja pasar HTML saneado", () => {
     expect(toRichHtml("<p>Hola</p><script>x</script>")).toBe("<p>Hola</p>");
+  });
+});
+
+describe("richPlainText", () => {
+  it("separa los bloques con un espacio", () => {
+    expect(richPlainText("<p>uno</p><ul><li><p>dos</p></li></ul>")).toBe("uno dos");
+  });
+
+  it("devuelve vacío si solo hay etiquetas", () => {
+    expect(richPlainText("<p><br></p>")).toBe("");
   });
 });

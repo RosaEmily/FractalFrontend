@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ImageField from "@/modules/admin/components/ui/image-field.vue";
 import {
@@ -79,6 +80,7 @@ const {
         </FieldGroup>
 
         <ImageField
+          v-bind="IMAGE_SPECS.photo"
           label="Foto de perfil"
           variant="avatar"
           :fallback-text="initials"

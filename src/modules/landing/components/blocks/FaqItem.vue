@@ -3,7 +3,13 @@
  * Una pregunta frecuente (acordeón). Compartida por la página de contacto de
  * la landing y la vista previa del panel (Sitio web → FAQ).
  */
-defineProps<{ question: string; answer: string; open: boolean }>();
+import { computed } from "vue";
+import { toRichHtml } from "@/shared/utils/rich-text";
+
+const props = defineProps<{ question: string; answer: string; open: boolean }>();
+
+/** La respuesta es HTML del editor del panel (o texto antiguo): se sanea antes de pintarla. */
+const html = computed(() => toRichHtml(props.answer));
 defineEmits<{ (e: "toggle"): void }>();
 </script>
 
@@ -28,8 +34,10 @@ defineEmits<{ (e: "toggle"): void }>();
         </svg>
       </span>
     </button>
-    <p v-if="open" class="font-body text-[0.906rem] text-secondary-500 leading-relaxed mt-3.5 max-w-3xl">
-      {{ answer }}
-    </p>
+    <div
+      v-if="open"
+      class="font-body text-[0.906rem] text-secondary-500 leading-relaxed mt-3.5 max-w-3xl space-y-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1 [&_blockquote]:border-l-4 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:font-display [&_h2]:text-[1.125rem] [&_h2]:font-bold [&_h2]:text-secondary-900 [&_h3]:font-display [&_h3]:font-bold [&_h3]:text-secondary-900 [&_h4]:font-bold [&_h4]:text-secondary-900 [&_a]:text-primary-500 [&_a]:underline [&_strong]:text-secondary-900 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-line [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_td]:border [&_td]:border-line [&_td]:px-2 [&_td]:py-1 [&_td>p]:m-0 [&_th>p]:m-0"
+      v-html="html"
+    />
   </div>
 </template>

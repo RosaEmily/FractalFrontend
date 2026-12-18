@@ -55,6 +55,8 @@ const form = useBannerForm({
         @offer-change="(value) => form.onOfferChange(value, fields)"
         @select-desktop="form.onSelectDesktop"
         @select-mobile="form.onSelectMobile"
+        @clear-desktop="form.onClearDesktop"
+        @clear-mobile="form.onClearMobile"
       />
     </template>
   </CrudForm>
