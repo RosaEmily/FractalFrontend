@@ -49,7 +49,7 @@ const TONES: Record<string, string> = {
         class="size-8.5 shrink-0 rounded-adm-sm inline-flex items-center justify-center"
         :class="TONES[notification.tone] ?? (roomy ? TONES.accent : TONES.info)"
       >
-        <HeroCore :path="notificationIcon(notification)" class="size-4" />
+        <HeroCore :path="notificationIcon(notification)" :class="roomy ? 'size-4.5' : 'size-4'" />
       </span>
       <div class="min-w-0 flex-1">
         <!-- Título y hora en la MISMA línea, como el diseño (jsx:65). -->
