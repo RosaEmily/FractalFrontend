@@ -1,5 +1,8 @@
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
-import { formatMoney as formatMoneyBase } from "@/shared/utils/format";
+import {
+  formatMoney as formatMoneyBase,
+  shortTime,
+} from "@/shared/utils/format";
 
 const MONTHS_SHORT = [
   "ene",
@@ -41,6 +44,14 @@ const MONTHS_LONG = [
 export const toDay = (value: string | null | undefined): string =>
   value ? (String(value).split(/[ T]/)[0] ?? "") : "";
 
+/*
+ * `formatDate`/`formatMonth` NO delegan en `shared/utils/format.ts`: allá
+ * `formatDate` es un objeto dayjs (`es`, "Junio", "Ago,") y acá es una cadena
+ * sobre el día calendario sin `new Date` ("set", sin desfase UTC). La salida
+ * difiere, así que se mantienen separadas. `formatTime` y `formatMoney` sí
+ * delegan (salida idéntica).
+ */
+
 /** `2026-09-01` → `1 set` (o `1 set 2026` con `withYear`). */
 export const formatDate = (
   value: string | null | undefined,
@@ -69,7 +80,7 @@ export const formatMonth = (value: string | null | undefined): string => {
 
 /** `19:00:00` → `19:00`. */
 export const formatTime = (value: string | null | undefined): string =>
-  value ? String(value).slice(0, 5) : "—";
+  value ? shortTime(value) : "—";
 
 /**
  * Rango horario de una clase: `19:00–21:00`.

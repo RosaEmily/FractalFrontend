@@ -85,10 +85,7 @@ const col = computed(() => ({
               preview
             />
 
-            <span
-              v-else-if="col.type === 'image'"
-              class="text-secondary-400"
-            >
+            <span v-else-if="col.type === 'image'" class="text-secondary-400">
               —
             </span>
 

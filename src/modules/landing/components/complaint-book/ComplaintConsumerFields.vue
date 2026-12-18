@@ -57,8 +57,7 @@ const { form, errors, docRule, guardianDocRule, onBlur } = useComplaintFormConte
     </div>
 
     <label
-      class="choice flex items-center gap-2.5 border rounded-md px-3.5 py-2.5 cursor-pointer transition-colors font-body text-[0.75rem] text-secondary-600"
-      :class="form.isMinor ? 'border-primary-500 bg-accent-soft/40' : 'border-line-soft bg-surface-page hover:border-secondary-300'"
+      class="choice flex items-center gap-2.5 border rounded-md px-3.5 py-2.5 cursor-pointer transition-colors font-body text-[0.75rem] text-secondary-600 border-line-soft bg-surface-page not-has-checked:hover:border-secondary-300 has-checked:border-primary-500 has-checked:bg-accent-soft/40"
     >
       <Checkbox v-model="form.isMinor" binary input-id="isMinor" />
       Soy menor de edad (la hoja la presenta mi padre, madre o tutor)

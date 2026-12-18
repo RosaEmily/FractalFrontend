@@ -18,8 +18,7 @@ const { form, errors, offerOptions, currencyOptions, onBlur } = useComplaintForm
       <label
         v-for="c in CONTRACTED"
         :key="c.value"
-        class="choice flex-1 flex items-center justify-center gap-2 border rounded-full px-4 py-2 cursor-pointer font-body text-[0.8125rem] font-medium transition-colors"
-        :class="form.contractedType === c.value ? 'border-primary-500 bg-accent-soft/40 text-secondary-900' : 'border-line bg-surface-page text-secondary-600 hover:border-primary-500/40'"
+        class="choice flex-1 flex items-center justify-center gap-2 border rounded-full px-4 py-2 cursor-pointer font-body text-[0.8125rem] font-medium transition-colors border-line bg-surface-page text-secondary-600 not-has-checked:hover:border-primary-500/40 has-checked:border-primary-500 has-checked:bg-accent-soft/40 has-checked:text-secondary-900"
       >
         <RadioButton v-model="form.contractedType" :value="c.value" name="contractedType" />
         {{ c.title }}

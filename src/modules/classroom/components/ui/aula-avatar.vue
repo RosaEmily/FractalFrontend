@@ -37,16 +37,16 @@ const showPhoto = computed(() => !!props.photo && !failed.value);
 
 /*
  * Seis acentos rotativos. Van como clases literales (fondo al 12% + texto) para
- * que Tailwind las genere. El diseño usa además un violeta y un rosa que el
- * tema no tiene: se sustituyen por los tonos existentes más cercanos.
+ * que Tailwind las genere. Violeta y rosa salen de `accent-violet` y
+ * `accent-rose` del tema.
  */
 const ACCENTS = [
   "bg-primary-500/12 text-primary-500",
   "bg-info-DEFAULT/12 text-info-DEFAULT",
   "bg-success-DEFAULT/12 text-success-DEFAULT",
   "bg-amber-DEFAULT/12 text-amber-DEFAULT",
-  "bg-info-deep/12 text-info-deep",
-  "bg-danger-DEFAULT/12 text-danger-DEFAULT",
+  "bg-accent-violet/12 text-accent-violet",
+  "bg-accent-rose/12 text-accent-rose",
 ] as const;
 
 const accent = computed(

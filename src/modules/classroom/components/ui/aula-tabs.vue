@@ -9,31 +9,23 @@
  * cerrar"—, que es el caso de las actas: lo que importa no es qué curso sino
  * cuál se puede cerrar.
  */
+import { computed } from "vue";
+import { TabsCore } from "@/shared/components/core";
+
 export interface AulaTabItem {
   key: number | string;
   label: string;
 }
 
-defineProps<{ tabs: AulaTabItem[] }>();
+const props = defineProps<{ tabs: AulaTabItem[] }>();
 
 const model = defineModel<number | string | null>({ default: null });
+
+const items = computed(() =>
+  props.tabs.map((t) => ({ value: t.key, label: t.label })),
+);
 </script>
 
 <template>
-  <div class="flex gap-1 border-b border-line overflow-x-auto mt-5.5">
-    <button
-      v-for="tab in tabs"
-      :key="tab.key"
-      type="button"
-      class="cursor-pointer px-4 py-2.5 whitespace-nowrap text-[0.906rem] font-semibold border-b-2 transition-colors"
-      :class="
-        tab.key === model
-          ? 'text-secondary-900 border-primary-500'
-          : 'text-secondary-400 border-transparent hover:text-secondary-700'
-      "
-      @click="model = tab.key"
-    >
-      {{ tab.label }}
-    </button>
-  </div>
+  <TabsCore v-model="model" :items="items" class="mt-5.5" />
 </template>

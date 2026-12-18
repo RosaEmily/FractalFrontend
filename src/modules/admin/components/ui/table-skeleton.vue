@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 /**
  * Esqueleto de carga de un listado (`AdmTableSkeleton` del diseño).
  *
@@ -37,14 +38,13 @@ const barWidth = (width: string, index: number) =>
     :class="row === props.rows ? '' : 'border-b border-line-soft'"
     :style="{ gridTemplateColumns: props.columns.join(' ') }"
   >
-    <span
+    <SkeletonCore
       v-for="(width, index) in props.columns"
       :key="index"
-      class="adm-skeleton block rounded-[0.313rem]"
-      :style="{
-        width: barWidth(width, index),
-        height: isCheckbox(width) ? '18px' : '13px',
-      }"
+      class="bg-admin-bg!"
+      border-radius="0.313rem"
+      :width="barWidth(width, index)"
+      :height="isCheckbox(width) ? '18px' : '13px'"
     />
   </div>
 </template>

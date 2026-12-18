@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import LandingSectionHeader from './ui/LandingSectionHeader.vue'
 import ProgramOfferCard from './ProgramOfferCard.vue'
 import type { Offer } from '@/modules/landing/models/offer.model'
@@ -26,13 +27,13 @@ const props = defineProps<{ offers: Offer[]; skeleton: boolean }>()
         </template>
       </LandingSectionHeader>
 
-      <div v-if="props.skeleton" class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 animate-pulse">
+      <div v-if="props.skeleton" class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div v-for="i in 4" :key="i" class="bg-surface-paper border border-line rounded-lg overflow-hidden shadow-sm flex flex-col">
-          <div class="h-50 bg-secondary-900/10" />
+          <SkeletonCore class="bg-secondary-900/10!" border-radius="0" height="12.5rem" />
           <div class="p-5 flex flex-col gap-3">
-            <div class="h-3 w-20 bg-secondary-900/10 rounded" />
-            <div class="h-5 w-3/4 bg-secondary-900/10 rounded" />
-            <div class="h-4 w-1/2 bg-secondary-900/10 rounded" />
+            <SkeletonCore class="bg-secondary-900/10!" border-radius="0.25rem" width="5rem" height="0.75rem" />
+            <SkeletonCore class="bg-secondary-900/10!" border-radius="0.25rem" width="75%" height="1.25rem" />
+            <SkeletonCore class="bg-secondary-900/10!" border-radius="0.25rem" width="50%" height="1rem" />
           </div>
         </div>
       </div>

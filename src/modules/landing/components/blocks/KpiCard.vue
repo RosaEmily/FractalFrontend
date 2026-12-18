@@ -30,7 +30,7 @@ defineProps<{
         'w-13 h-13 rounded-xl flex items-center justify-center mb-6',
         accent ? 'bg-white/18' : 'bg-accent-soft',
       ]"
-      :style="{ color: accent ? 'white' : '#e94e1b' }"
+      :style="{ color: accent ? 'white' : 'var(--color-primary-500)' }"
       v-html="svgIcon"
     />
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { ErrorCode } from "@/shared/constants/error-code";
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -107,7 +108,7 @@ const goToPayment = async () => {
       @back="router.push({ name: 'checkout-buyer' })"
     >
       <div v-if="loading" class="space-y-3">
-        <div v-for="n in 4" :key="n" class="h-[4.5rem] animate-pulse rounded-adm-md bg-surface-cream" />
+        <SkeletonCore v-for="n in 4" :key="n" class="bg-surface-cream! rounded-adm-md!" height="4.5rem" />
       </div>
 
       <div v-else-if="loadFailed" class="max-w-160 rounded-adm-lg border border-line bg-surface-paper p-7 text-center">

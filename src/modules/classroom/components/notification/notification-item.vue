@@ -9,6 +9,8 @@ import { formatDate } from "../../utils/format";
 defineProps<{
   notification: NotificationDTO;
   marking: string | null;
+  /** Variante de la página completa: más aire y cuerpo en tamaño base. */
+  roomy?: boolean;
 }>();
 
 defineEmits<{
@@ -32,8 +34,11 @@ const TONES: Record<string, string> = {
     dejaba el círculo sin poder clicarse en la campana.
   -->
   <div
-    class="flex w-full items-start gap-3 border-b border-line-soft px-4 py-3 last:border-0"
-    :class="notification.read ? '' : 'bg-accent-soft/40'"
+    class="flex w-full items-start gap-3 border-b border-line-soft last:border-0"
+    :class="[
+      roomy ? 'px-4.5 py-4' : 'px-4 py-3',
+      notification.read ? '' : roomy ? 'bg-accent-soft/30' : 'bg-accent-soft/40',
+    ]"
   >
     <button
       type="button"
@@ -42,7 +47,7 @@ const TONES: Record<string, string> = {
     >
       <span
         class="size-8.5 shrink-0 rounded-adm-sm inline-flex items-center justify-center"
-        :class="TONES[notification.tone] ?? TONES.info"
+        :class="TONES[notification.tone] ?? (roomy ? TONES.accent : TONES.info)"
       >
         <HeroCore :path="notificationIcon(notification)" class="size-4" />
       </span>
@@ -63,7 +68,8 @@ const TONES: Record<string, string> = {
         </div>
         <p
           v-if="notification.body"
-          class="text-adm-sm text-secondary-500 mt-1 leading-relaxed"
+          class="mt-1 leading-relaxed text-secondary-500"
+          :class="roomy ? 'text-adm-base' : 'text-adm-sm'"
         >
           {{ notification.body }}
         </p>
@@ -83,7 +89,7 @@ const TONES: Record<string, string> = {
     -->
     <button
       type="button"
-      class="mt-1.5 grid size-5 shrink-0 place-items-center rounded-pill border-[1.5px] transition-colors"
+      class="relative mt-1.5 grid size-5 shrink-0 place-items-center rounded-pill border-[1.5px] transition-colors before:absolute before:-inset-2.5"
       :class="
         notification.read
           ? 'border-success-DEFAULT bg-success-DEFAULT'
@@ -91,6 +97,7 @@ const TONES: Record<string, string> = {
       "
       :disabled="notification.read"
       :title="notification.read ? 'Leída' : 'Marcar como leída'"
+      :aria-label="notification.read ? 'Leída' : 'Marcar como leída'"
       @click="$emit('toggle-read', notification)"
     >
       <AulaSpinner

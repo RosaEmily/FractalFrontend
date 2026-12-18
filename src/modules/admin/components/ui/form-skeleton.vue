@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 /**
  * Esqueleto de carga de un formulario de edición.
  *
@@ -31,19 +32,23 @@ const labelWidth = (index: number) => `${22 + ((index * 17) % 26)}%`;
 <template>
   <div class="space-y-4" aria-hidden="true">
     <div v-for="field in props.fields" :key="field" class="space-y-2">
-      <span
-        class="adm-skeleton block rounded-[0.313rem]"
-        :style="{ width: labelWidth(field), height: '12px' }"
+      <SkeletonCore
+        class="bg-admin-bg!"
+        border-radius="0.313rem"
+        :width="labelWidth(field)"
+        height="12px"
       />
-      <span class="adm-skeleton block h-10 w-full rounded-adm-sm" />
+      <SkeletonCore class="bg-admin-bg! rounded-adm-sm!" height="2.5rem" />
     </div>
 
     <div v-if="props.textarea" class="space-y-2">
-      <span
-        class="adm-skeleton block rounded-[0.313rem]"
-        :style="{ width: '30%', height: '12px' }"
+      <SkeletonCore
+        class="bg-admin-bg!"
+        border-radius="0.313rem"
+        width="30%"
+        height="12px"
       />
-      <span class="adm-skeleton block h-24 w-full rounded-adm-sm" />
+      <SkeletonCore class="bg-admin-bg! rounded-adm-sm!" height="6rem" />
     </div>
   </div>
 </template>

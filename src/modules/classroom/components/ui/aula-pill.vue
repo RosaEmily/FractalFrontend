@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { TagCore } from "@/shared/components";
 
 const props = withDefaults(
   defineProps<{
@@ -18,16 +19,9 @@ const props = withDefaults(
  * texto del mismo tono. El borde que tenía antes engordaba la píldora y la
  * hacía competir con los botones.
  */
-const TONES: Record<string, string> = {
-  neutral: "bg-surface-cream text-secondary-500",
-  accent: "bg-accent-soft text-primary-600",
-  success: "bg-success-soft text-success-DEFAULT",
-  warning: "bg-amber-soft text-amber-DEFAULT",
-  danger: "bg-danger-soft text-danger-DEFAULT",
-  info: "bg-info-soft text-info-DEFAULT",
-};
-
-const toneClass = computed(() => TONES[props.tone] ?? TONES.neutral);
+const toneProp = computed(() =>
+  props.tone === "neutral" ? undefined : props.tone,
+);
 
 /* Medidas del diseño: sm = 3px 8px / 10.5px · md = 5px 11px / 11.5px. */
 const sizeClass = computed(() =>
@@ -38,10 +32,15 @@ const sizeClass = computed(() =>
 </script>
 
 <template>
-  <span
+  <TagCore
+    :tone="toneProp"
+    :unstyled="props.tone === 'neutral'"
     class="inline-flex items-center gap-1.5 rounded-pill font-mono font-semibold uppercase tracking-[0.03em] whitespace-nowrap"
-    :class="[toneClass, sizeClass]"
+    :class="[
+      sizeClass,
+      { 'bg-surface-cream text-secondary-500': props.tone === 'neutral' },
+    ]"
   >
     <slot />
-  </span>
+  </TagCore>
 </template>

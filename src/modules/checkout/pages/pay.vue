@@ -3,7 +3,7 @@ import { ErrorCode } from "@/shared/constants/error-code";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
-import { InputTextCore } from "@/shared/components";
+import { InputTextCore, SkeletonCore } from "@/shared/components";
 import { isUncertainFailure, safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import CheckoutLayout from "../layouts/main.vue";
@@ -145,7 +145,7 @@ const pay = async () => {
       :sub="method ? SUB[method.type].replace('{name}', method.name) : ''"
       @back="router.push({ name: 'checkout-method' })"
     >
-      <div v-if="loading" class="h-64 max-w-140 animate-pulse rounded-adm-lg bg-surface-cream" />
+      <SkeletonCore v-if="loading" class="max-w-140 bg-surface-cream! rounded-adm-lg!" height="16rem" />
 
       <div v-else-if="method" class="max-w-140">
         <!-- ── Tarjeta ──────────────────────────────────────────────── -->

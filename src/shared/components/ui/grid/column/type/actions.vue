@@ -21,7 +21,10 @@ const toastStore = useToastStore();
 const confirmStore = useConfirmStore();
 
 const props = withDefaults(
-  defineProps<{ col: GridUiColumnProps<T>; data: Record<string, number | string> }>(),
+  defineProps<{
+    col: GridUiColumnProps<T>;
+    data: Record<string, number | string>;
+  }>(),
   {},
 );
 
@@ -148,41 +151,43 @@ const onClick = async (action: Action) => {
   <div class="flex w-full gap-2 items-center justify-center">
     <template v-for="(rawAction, index) in col.actions" :key="index">
       <template v-if="!rawAction.hideWhen?.(data)">
-      <ButtonCore
-        v-if="rawAction.type == 'delete' || rawAction.type == 'button'"
-        v-bind="normalizeAction(rawAction).buttonProps"
-        :aria-label="actionLabel(normalizeAction(rawAction))"
-        v-tooltip.top="actionLabel(normalizeAction(rawAction))"
-        @click="onClick(normalizeAction(rawAction))"
-        class="!p-1"
-      >
-        <template #icon v-if="normalizeAction(rawAction).icon">
-          <HeroCore :path="normalizeAction(rawAction).icon" size="20" />
-        </template>
-      </ButtonCore>
-      <ButtonCore
-        v-if="rawAction.type == 'redirect' || rawAction.type == 'edit'"
-        v-bind="normalizeAction(rawAction).buttonProps"
-        :aria-label="actionLabel(normalizeAction(rawAction))"
-        v-tooltip.top="actionLabel(normalizeAction(rawAction))"
-        :to="getRedirectHref(normalizeAction(rawAction))"
-        :as="RouterLink"
-        class="!p-1"
-      >
-        <template #icon v-if="normalizeAction(rawAction).icon">
-          <HeroCore :path="normalizeAction(rawAction).icon" size="20" />
-        </template>
-      </ButtonCore>
-      <ToggleCore
-        v-if="rawAction.type == 'state'"
-        :model-value="
-          String(data[normalizeAction(rawAction).columnKey ?? 'status'])
-        "
-        @update:model-value="onChangeState(normalizeAction(rawAction), $event)"
-        :aria-label="actionLabel(normalizeAction(rawAction))"
-        :true-value="'1'"
-        :false-value="'0'"
-      />
+        <ButtonCore
+          v-if="rawAction.type == 'delete' || rawAction.type == 'button'"
+          v-bind="normalizeAction(rawAction).buttonProps"
+          :aria-label="actionLabel(normalizeAction(rawAction))"
+          v-tooltip.top="actionLabel(normalizeAction(rawAction))"
+          @click="onClick(normalizeAction(rawAction))"
+          class="!p-1"
+        >
+          <template #icon v-if="normalizeAction(rawAction).icon">
+            <HeroCore :path="normalizeAction(rawAction).icon" size="20" />
+          </template>
+        </ButtonCore>
+        <ButtonCore
+          v-if="rawAction.type == 'redirect' || rawAction.type == 'edit'"
+          v-bind="normalizeAction(rawAction).buttonProps"
+          :aria-label="actionLabel(normalizeAction(rawAction))"
+          v-tooltip.top="actionLabel(normalizeAction(rawAction))"
+          :to="getRedirectHref(normalizeAction(rawAction))"
+          :as="RouterLink"
+          class="!p-1"
+        >
+          <template #icon v-if="normalizeAction(rawAction).icon">
+            <HeroCore :path="normalizeAction(rawAction).icon" size="20" />
+          </template>
+        </ButtonCore>
+        <ToggleCore
+          v-if="rawAction.type == 'state'"
+          :model-value="
+            String(data[normalizeAction(rawAction).columnKey ?? 'status'])
+          "
+          @update:model-value="
+            onChangeState(normalizeAction(rawAction), $event)
+          "
+          :aria-label="actionLabel(normalizeAction(rawAction))"
+          :true-value="'1'"
+          :false-value="'0'"
+        />
       </template>
     </template>
   </div>

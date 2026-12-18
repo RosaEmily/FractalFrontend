@@ -11,7 +11,7 @@
   padding: 0.4rem 0.7rem;
   border-radius: 0.5rem;
   background: var(--color-secondary-900);
-  color: #fff;
+  color: var(--color-surface-paper);
   font-size: 0.75rem;
   line-height: 1.4;
   font-weight: 500;

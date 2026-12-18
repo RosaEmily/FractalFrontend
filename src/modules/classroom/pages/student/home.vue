@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
-import { safeRequest } from "@/shared/utils/request";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import {
   mdiBookOpenPageVariantOutline,
   mdiCalendarCheckOutline,
@@ -11,7 +11,6 @@ import {
   mdiArrowRight,
 } from "@mdi/js";
 import studentService from "../../services/student.service";
-import type { StudentCoursesOverview } from "../../models/classroom.model";
 import { useClassroomRole } from "../../composables/useClassroomRole";
 import {
   AulaCard,
@@ -34,9 +33,12 @@ const router = useRouter();
 const { user } = useClassroomRole();
 
 /** Cursos en marcha y el resumen global: todo lo calcula la API. */
-const overview = ref<StudentCoursesOverview | null>(null);
-const loading = ref(true);
-const loadFailed = ref(false);
+const {
+  data: overview,
+  loading,
+  failed: loadFailed,
+  run: load,
+} = useAsyncLoad(() => studentService.overview("in_progress"));
 
 const summary = computed(() => overview.value?.summary ?? null);
 const nextSession = computed(() => summary.value?.nextSession ?? null);
@@ -48,14 +50,6 @@ const goToNextSession = () => {
     params: { sessionId: nextSession.value.id },
     query: { from: "classroom.home" },
   });
-};
-
-const load = async () => {
-  loading.value = true;
-  const { data, error } = await safeRequest(() => studentService.overview("in_progress"));
-  loadFailed.value = !!error;
-  if (!error) overview.value = data;
-  loading.value = false;
 };
 
 onMounted(load);
@@ -80,7 +74,7 @@ onMounted(load);
       title="No pudimos cargar tu aula"
       sub="Revisa tu conexión e inténtalo de nuevo."
     >
-      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load()">
         Reintentar
       </button>
     </AulaEmpty>

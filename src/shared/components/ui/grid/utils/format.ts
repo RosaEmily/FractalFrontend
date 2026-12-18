@@ -66,7 +66,8 @@ export const buildFiltersFromColumns = <T>(
 ): DataTableFilterMeta => {
   return columns.reduce<DataTableFilterMeta>((acc, column) => {
     if (!column.field || !column.filter) return acc;
-    acc[String(column.field)] = column.filter as DataTableOperatorFilterMetaData;
+    acc[String(column.field)] =
+      column.filter as DataTableOperatorFilterMetaData;
     return acc;
   }, {});
 };

@@ -4,9 +4,9 @@
     <!-- Loading skeleton -->
     <div v-if="loading" class="space-y-4 py-2">
       <div v-for="n in 4" :key="n" class="space-y-2">
-        <div class="h-3 w-24 rounded bg-line-soft animate-pulse" />
-        <div class="h-4 w-full rounded bg-line-soft animate-pulse" />
-        <div class="h-4 w-3/4 rounded bg-line-soft animate-pulse" />
+        <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="6rem" height="0.75rem" />
+        <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" height="1rem" />
+        <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="75%" height="1rem" />
       </div>
     </div>
 
@@ -122,6 +122,7 @@
 
 <script setup lang="ts">
   import { computed, onMounted, ref } from 'vue'
+  import { SkeletonCore } from '@/shared/components'
   import RangeSlider from '../RangeSlider.vue'
   import ProgramFilterRow from './ProgramFilterRow.vue'
   import { offerFiltersService } from '@/modules/landing/services/offer-filters.service'

@@ -66,8 +66,8 @@
  * no se rinde (crema).
  */
 .aula-score.is-missing .p-inputtext {
-  border-color: #e8b4ae;
-  background: #fdf1ef;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-tint);
 }
 
 .aula-score.is-edited .p-inputtext {

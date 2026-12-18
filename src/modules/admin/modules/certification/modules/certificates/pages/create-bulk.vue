@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { FilterMatchMode } from "@primevue/core/api";
 
 import { SelectCore, DatePicketCore } from "@/shared/components";
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
@@ -11,38 +10,13 @@ import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import { safeRequest } from "@/shared/utils/request";
-import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
-import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
-import finalGradeService from "@/modules/admin/modules/evaluations/modules/final-grades/services/final-grade.service";
-import templateService from "../../templates/services/template.service";
 import certificateService from "../services/certificate.service";
+import { useBulkCertificateCards } from "../composables/use-bulk-certificate-cards";
 
-/**
- * Emisión MASIVA de certificados: se elige una cohorte y se listan todos sus
- * cursos, cada uno con SU plantilla y SU fecha de emisión.
- *
- * Plantilla y fecha son por curso, no globales: un curso puede certificarse
- * "con Mención" y otro con la estándar, y las fechas de cierre no coinciden.
- *
- * Solo se listan alumnos con nota final APROBATORIA. El servidor lo revalida:
- * este filtro es comodidad, no la regla.
- */
-interface StudentRow {
-  enrollmentCourseId: number;
-  studentName: string;
-  score: number | null;
-  include: boolean;
-}
-
-interface CourseCard {
-  courseName: string;
-  templateId: number | null;
-  issuedDate: string | null;
-  students: StudentRow[];
-}
-
+/** Emisión MASIVA de certificados: ver `useBulkCertificateCards`. */
 const mode = defineModel<string>("mode", { required: true });
 
 const MODE_OPTIONS = [
@@ -52,90 +26,18 @@ const MODE_OPTIONS = [
 
 const router = useRouter();
 const toastStore = useToastStore();
-
-const offerId = ref<number | null>(null);
-const offerName = ref<string>("");
-const cards = ref<CourseCard[]>([]);
-const loading = ref(false);
 const saving = ref(false);
-const loadError = ref(false);
-const latest = useLatestRequest();
+const {
+  offerId,
+  cards,
+  loading,
+  loadError,
+  templates,
+  onOfferChange,
+  selectedOf,
+} = useBulkCertificateCards();
 
-const loadOffers = async (): Promise<Offer[]> =>
-  await loadActiveOffers();
-
-/*
- * Las plantillas se piden una sola vez para todas las tarjetas: un `service`
- * por tarjeta lanzaba N peticiones idénticas y cada una abortaba a la anterior.
- */
-const templates = ref<Awaited<ReturnType<typeof templateService.all>>>([]);
-onMounted(async () => {
-  const { data } = await safeRequest(() => templateService.all({ status: 1 }), {
-    showAlert: false,
-  });
-  templates.value = data ?? [];
-});
-
-const onOfferChange = async () => {
-  const isCurrent = latest.begin();
-  cards.value = [];
-  loadError.value = false;
-  loading.value = false;
-  offerName.value = "";
-  if (!offerId.value) return;
-
-  loading.value = true;
-  const [offerRes, gradesRes] = await Promise.all([
-    safeRequest(() => offerService.edit(offerId.value as number), {
-      showAlert: false,
-    }),
-    // Las notas finales aprobadas de toda la cohorte, en una sola petición.
-    safeRequest(
-      () =>
-        finalGradeService.all({
-          filters: {
-            approved: { value: 1, matchMode: FilterMatchMode.EQUALS },
-            status: { value: 1, matchMode: FilterMatchMode.EQUALS },
-          },
-        }),
-      { showAlert: false },
-    ),
-  ]);
-  if (!isCurrent()) return;
-  loading.value = false;
-
-  if (!offerRes.status || !gradesRes.status) {
-    loadError.value = true;
-    return;
-  }
-
-  offerName.value = offerRes.data?.name ?? "";
-  const grades = gradesRes.data ?? [];
-
-  cards.value = (offerRes.data?.courseItems ?? []).map((item) => ({
-    courseName: item.name,
-    templateId: null,
-    issuedDate: null,
-    /*
-     * `final_grades` no expone `offer_course_id`, así que el cruce se hace por
-     * nombre de curso + nombre del programa, que es lo que el Resource sí
-     * resuelve. Si algún día expone el id, cambiar por él.
-     */
-    students: grades
-      .filter(
-        (g) =>
-          g.courseName === item.name && g.offerName === offerRes.data?.name,
-      )
-      .map((g) => ({
-        enrollmentCourseId: g.enrollmentCourseId,
-        studentName: g.studentName ?? "—",
-        score: g.finalScore,
-        include: true,
-      })),
-  }));
-};
-
-const selectedOf = (card: CourseCard) => card.students.filter((s) => s.include);
+const loadOffers = async (): Promise<Offer[]> => await loadActiveOffers();
 
 const total = computed(() =>
   cards.value.reduce((acc, card) => acc + selectedOf(card).length, 0),

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { ref, computed, watch, onMounted } from 'vue'
 import { useIntersectionObserver } from '../composables/useIntersectionObserver'
 import { useCountUp } from '../composables/useCountUp'
@@ -60,8 +61,9 @@ const ACCENT_INDEX = 1
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Skeleton -->
         <template v-if="skeleton">
-          <div v-for="i in 4" :key="i"
-            :class="['rounded-lg p-8 animate-pulse min-h-48', i === ACCENT_INDEX + 1 ? 'bg-primary-500/20' : 'bg-line-soft']" />
+          <SkeletonCore v-for="i in 4" :key="i"
+            border-radius="0.5rem" height="12rem"
+            :class="i === ACCENT_INDEX + 1 ? 'bg-primary-500/20!' : 'bg-line-soft!'" />
         </template>
 
         <!-- Real data -->

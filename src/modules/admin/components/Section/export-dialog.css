@@ -65,7 +65,7 @@
 }
 .export-format--on .export-format__icon {
   background: var(--color-primary-500);
-  color: #fff;
+  color: var(--color-surface-paper);
 }
 .export-format__text {
   display: flex;
@@ -93,7 +93,7 @@
 }
 .export-format--on .export-format__radio {
   border: 5px solid var(--color-primary-500);
-  background: #fff;
+  background: var(--color-surface-paper);
 }
 .export-link {
   padding: 3px 8px;

@@ -5,7 +5,7 @@ import LandingEyebrow from "./ui/LandingEyebrow.vue";
 
 const props = defineProps<{ partners: Partner[]; skeleton: boolean }>();
 
-const SPONSOR_COLORS = ["#E94E1B", "#F5A623", "#2D9A7D", "#2D6FCF"];
+const SPONSOR_COLORS = ["var(--color-primary-500)", "var(--color-amber-DEFAULT)", "var(--color-success-DEFAULT)", "var(--color-info-DEFAULT)"];
 
 /*
  * 2 columnas en móvil, 3 en tablet y hasta 4 en escritorio (diseño v4), sin

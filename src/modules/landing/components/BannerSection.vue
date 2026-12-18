@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useMediaQuery } from '@/shared/composables/useMediaQuery'
@@ -64,11 +65,11 @@ onUnmounted(() => clearInterval(timer))
     <!-- Contenido -->
     <div class="relative px-6 md:px-16 pt-18 pb-10 md:pb-0 grid grid-cols-1 md:grid-cols-[1.05fr_1fr] gap-12 md:gap-16 items-center min-h-125 md:min-h-135">
       <!-- Texto -->
-      <div v-if="props.skeleton" class="animate-pulse">
-        <div class="h-6 w-40 bg-secondary-900/10 rounded-full mb-7" />
-        <div class="h-16 w-full bg-secondary-900/10 rounded-lg mb-4" />
-        <div class="h-16 w-3/4 bg-secondary-900/10 rounded-lg mb-9" />
-        <div class="h-12 w-48 bg-secondary-900/10 rounded-full" />
+      <div v-if="props.skeleton">
+        <SkeletonCore class="bg-secondary-900/10! mb-7" border-radius="9999px" width="10rem" height="1.5rem" />
+        <SkeletonCore class="bg-secondary-900/10! mb-4" border-radius="0.5rem" height="4rem" />
+        <SkeletonCore class="bg-secondary-900/10! mb-9" border-radius="0.5rem" width="75%" height="4rem" />
+        <SkeletonCore class="bg-secondary-900/10!" border-radius="9999px" width="12rem" height="3rem" />
       </div>
       <div v-else-if="slide">
         <div v-if="slide.tag || slide.kicker" class="flex items-center gap-3 mb-7">

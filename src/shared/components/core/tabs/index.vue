@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import Tabs from "primevue/tabs";
+import TabList from "primevue/tablist";
+import Tab from "primevue/tab";
+import type { TabsCoreProps, TabsCoreValue } from "./type";
+
+const props = withDefaults(defineProps<TabsCoreProps>(), {
+  variant: "underline",
+  ariaLabel: undefined,
+  errorLabel: "Hay campos por revisar",
+});
+
+const model = defineModel<TabsCoreValue | null>({ default: null });
+
+/** Estilo propio (unstyled): cada variante replica un diseño del proyecto. */
+const VARIANTS = {
+  underline: {
+    content: "w-full overflow-x-auto border-b border-line",
+    list: "flex gap-1",
+    tab: "cursor-pointer px-4 py-2.5 whitespace-nowrap text-[0.906rem] font-semibold border-b-2 transition-colors",
+    active: "text-secondary-900 border-primary-500",
+    idle: "text-secondary-400 border-transparent hover:text-secondary-700",
+  },
+  pill: {
+    content: "",
+    list: "flex gap-1",
+    tab: "cursor-pointer rounded-adm-sm px-3 py-1.5 text-adm-sm",
+    active: "bg-accent-soft font-semibold text-primary-500",
+    idle: "text-secondary-500",
+  },
+  segmented: {
+    content: "",
+    list: "inline-flex gap-1 p-1 rounded-adm-md bg-admin-bg border border-line",
+    tab: "px-3 py-1 rounded-adm-sm text-adm-sm transition-colors cursor-pointer",
+    active: "bg-white text-primary-500 font-semibold shadow-sm",
+    idle: "text-secondary-500 hover:text-secondary-900",
+  },
+  "segmented-round": {
+    content: "",
+    list: "inline-flex p-1 rounded-full bg-secondary-100 border border-line",
+    tab: "px-4 py-1.5 rounded-full text-adm-sm font-medium cursor-pointer transition-colors inline-flex items-center gap-2",
+    active: "bg-white text-secondary-900 shadow-sm",
+    idle: "text-secondary-500 hover:text-secondary-900",
+  },
+} as const;
+
+const styles = () => VARIANTS[props.variant];
+</script>
+
+<template>
+  <Tabs
+    :value="model as TabsCoreValue"
+    unstyled
+    @update:value="model = $event"
+  >
+    <TabList
+      :show-navigators="false"
+      unstyled
+      :pt="{
+        root: { class: 'flex' },
+        content: { class: styles().content || 'flex' },
+        tabList: { class: styles().list, 'aria-label': ariaLabel },
+        activeBar: { class: 'hidden' },
+      }"
+    >
+      <Tab
+        v-for="item in items"
+        :key="item.value"
+        :value="item.value"
+        :disabled="item.disabled"
+        unstyled
+        :class="[
+          styles().tab,
+          model === item.value ? styles().active : styles().idle,
+        ]"
+      >
+        {{ item.label
+        }}<template v-if="item.count != null"> ({{ item.count }})</template>
+        <span
+          v-if="item.error"
+          class="size-2 rounded-full bg-red-500"
+          :title="errorLabel"
+        />
+      </Tab>
+    </TabList>
+  </Tabs>
+</template>
