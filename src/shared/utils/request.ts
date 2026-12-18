@@ -50,6 +50,7 @@ export async function safeRequest<T>(
       error.message = e.message;
       error.code = e.code;
       error.details = e.errors;
+      error.httpCode = e.httpCode;
     }
     if (showAlert) {
       const alertStore = useAlertStore();

@@ -42,8 +42,9 @@ const course = computed(() => detail.value?.course ?? null);
 const around = computed(() => detail.value?.neighbors ?? []);
 
 const copyLink = async () => {
-  if (!session.value?.meetLink) return;
-  await navigator.clipboard.writeText(session.value.meetLink);
+  const link = safeWebUrl(session.value?.meetLink);
+  if (!link) return;
+  await navigator.clipboard.writeText(link);
   toastStore.showToastSuccess({ detail: "Enlace copiado." });
 };
 
@@ -99,7 +100,7 @@ onMounted(async () => {
 
       <!-- Clase en vivo: el enlace es lo único que el alumno viene a buscar -->
       <AulaCard
-        v-if="!session.isDone && session.meetLink"
+        v-if="!session.isDone && safeWebUrl(session.meetLink)"
         tone="ink"
         class="mb-5"
       >

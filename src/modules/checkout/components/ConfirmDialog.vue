@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, watch } from "vue";
+import { onBeforeUnmount, onMounted, watch } from "vue";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
 
 const props = withDefaults(
@@ -33,9 +33,13 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
+// El foco sigue en el botón que abrió el diálogo, así que Escape se escucha en el documento.
 const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === "Escape") emit("dismiss");
+  if (props.open && event.key === "Escape") emit("dismiss");
 };
+
+onMounted(() => document.addEventListener("keydown", onKeydown));
+onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>
@@ -48,7 +52,6 @@ const onKeydown = (event: KeyboardEvent) => {
       :aria-label="title"
       tabindex="-1"
       @click="emit('dismiss')"
-      @keydown="onKeydown"
     >
       <!-- El clic dentro de la tarjeta no debe cerrar: solo el del fondo. -->
       <div

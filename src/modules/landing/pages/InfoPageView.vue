@@ -29,7 +29,7 @@ async function load(slug: string) {
   // Una respuesta tardía de otra página no debe pisar la actual.
   if (version !== loadVersion) return
   page.value = data
-  failed.value = !data && error?.code === "UNKNOWN_ERROR"
+  failed.value = !data && (error?.code === "UNKNOWN_ERROR" || (error?.httpCode ?? 0) >= 500)
   loading.value = false
   if (data) document.title = `${data.title} | Fractal Studio`
 }

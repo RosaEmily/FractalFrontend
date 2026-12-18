@@ -230,7 +230,7 @@ export class ApiRequest {
       }
 
       if (error instanceof RequestError) {
-        throw new BusinessError(error.message, error.code, error.errors);
+        throw new BusinessError(error.message, error.code, error.errors, error.httpCode);
       }
 
       throw error;
@@ -297,7 +297,7 @@ export class ApiRequest {
       return response.data;
     } catch (error) {
       if (error instanceof RequestError) {
-        throw new BusinessError(error.message, error.code, error.errors);
+        throw new BusinessError(error.message, error.code, error.errors, error.httpCode);
       }
       throw error;
     }
@@ -325,7 +325,7 @@ export class ApiRequest {
       };
     } catch (error) {
       if (error instanceof RequestError) {
-        throw new BusinessError(error.message, error.code, error.errors);
+        throw new BusinessError(error.message, error.code, error.errors, error.httpCode);
       }
       throw error;
     }
@@ -345,7 +345,7 @@ export class ApiRequest {
       return response.data;
     } catch (error) {
       if (error instanceof RequestError) {
-        throw new BusinessError(error.message, error.code, error.errors);
+        throw new BusinessError(error.message, error.code, error.errors, error.httpCode);
       }
       throw error;
     }
