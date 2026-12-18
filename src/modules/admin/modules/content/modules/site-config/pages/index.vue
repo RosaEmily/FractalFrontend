@@ -20,9 +20,9 @@ import {
   TextAreaCore,
 } from "@/shared/components";
 import { isValidPhone } from "@/shared/components/core/input/phone/countries";
-import FieldPreview from "../../../components/field-preview.vue";
-import LandingFrame from "../../../components/landing-frame.vue";
-import FinalCtaBlock from "@/modules/landing/components/blocks/FinalCtaBlock.vue";
+import BrowserTabPreview from "../components/browser-tab-preview.vue";
+import SearchResultPreview from "../components/search-result-preview.vue";
+import WhatsappButtonPreview from "../components/whatsapp-button-preview.vue";
 import { useLoadingStore } from "@/shared/stores/useLoadingStore";
 import { normalizeUrl } from "../../../utils/content-ux";
 import siteConfigService from "../services/site-config.service";
@@ -250,61 +250,19 @@ onMounted(async () => {
         {{ META_DESCRIPTION_MAX }} caracteres.
       </p>
 
-      <!-- Pestaña del navegador -->
-      <FieldPreview
-        label="Pestaña del navegador"
-        hint="así se ve al abrir la web"
-      >
-        <div class="w-full max-w-100">
-          <div class="flex items-end gap-1">
-            <div
-              class="flex items-center gap-2 rounded-t-adm-md bg-surface-paper border border-line border-b-0 px-3 py-2 max-w-72"
-            >
-              <span
-                class="size-4 shrink-0 rounded-adm-sm bg-primary-500 text-surface-paper font-display text-[0.5rem] font-bold grid place-items-center"
-              >
-                F
-              </span>
-              <span class="truncate text-adm-xs text-secondary-900">
-                {{ titlePreview }}
-              </span>
-            </div>
-          </div>
-          <div
-            class="rounded-adm-md rounded-tl-none border border-line bg-surface-paper px-3 py-2"
-          >
-            <span class="font-mono text-adm-xs text-secondary-400">
-              {{ SITE_URL }}
-            </span>
-          </div>
-        </div>
-      </FieldPreview>
+      <BrowserTabPreview :title="titlePreview" :site-url="SITE_URL" />
 
-      <!-- Resultado de búsqueda -->
-      <FieldPreview label="Resultado en Google" hint="así aparece al buscarte">
-        <div class="w-full max-w-150 text-left">
-          <p class="font-mono text-adm-xs text-secondary-400">
-            {{ SITE_URL }}
-          </p>
-          <p class="text-adm-lg text-info-DEFAULT mt-0.5 truncate">
-            {{ titlePreview }}
-          </p>
-          <p class="text-adm-sm text-secondary-500 mt-1 line-clamp-2">
-            {{ descriptionPreview }}
-          </p>
-        </div>
-      </FieldPreview>
+      <SearchResultPreview
+        :title="titlePreview"
+        :description="descriptionPreview"
+        :site-url="SITE_URL"
+      />
 
-      <!-- Botón flotante -->
-      <FieldPreview
-        label="Botón de WhatsApp"
-        hint="así se ve en el cierre del home"
-      >
-        <LandingFrame :width="1280">
-          <FinalCtaBlock :phone="whatsappLabel" :whatsapp-href="whatsappUrl" />
-        </LandingFrame>
-        <span class="sr-only">{{ whatsappLink }}</span>
-      </FieldPreview>
+      <WhatsappButtonPreview
+        :phone="whatsappLabel"
+        :href="whatsappUrl"
+        :link-label="whatsappLink"
+      />
     </template>
   </CrudForm>
 </template>

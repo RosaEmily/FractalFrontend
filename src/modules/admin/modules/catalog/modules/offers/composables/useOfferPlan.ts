@@ -1,4 +1,5 @@
-import { onBeforeUnmount, ref, watch, type Ref } from "vue";
+import { ref, watch, type Ref } from "vue";
+import { useDebouncedCall } from "@/shared/composables/useDebouncedCall";
 
 import offerService from "../services/offer.service";
 import { OfferPlanAdapter } from "../adapters/offer-plan.adapter";
@@ -27,7 +28,6 @@ export function useOfferPlan(options: {
   const planning = ref(false);
 
   let seq = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let recalcing = false;
   let lastSignature = "";
 
@@ -55,7 +55,7 @@ export function useOfferPlan(options: {
   };
 
   const recalc = async (): Promise<OfferPlan | null> => {
-    clearTimeout(timer);
+    summaryDebounce.cancel();
     if (!options.items.value.length) {
       plan.value = null;
       return null;
@@ -89,16 +89,15 @@ export function useOfferPlan(options: {
     if (result && !recalcing) plan.value = result;
   };
 
+  const summaryDebounce = useDebouncedCall(refreshSummary, SUMMARY_DEBOUNCE_MS);
+
   watch(
     [options.items, options.classStart, options.sequential, options.daysBefore],
     () => {
-      clearTimeout(timer);
-      timer = setTimeout(refreshSummary, SUMMARY_DEBOUNCE_MS);
+      summaryDebounce.schedule();
     },
     { deep: true },
   );
-
-  onBeforeUnmount(() => clearTimeout(timer));
 
   return { plan, planning, recalc, refreshSummary };
 }

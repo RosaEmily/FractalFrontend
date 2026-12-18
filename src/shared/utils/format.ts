@@ -224,3 +224,32 @@ export const normalizeUrl = (
  */
 export const shortTime = (value: string | null | undefined): string =>
   value ? String(value).slice(0, 5) : "";
+
+export interface FormatMoneyOptions {
+  /** Símbolo antepuesto; sin él devuelve solo el número. */
+  symbol?: string | null;
+  decimals?: number;
+  locale?: string;
+  /** Texto para `null`/`undefined`. Sin definir, se formatea como 0. */
+  empty?: string;
+}
+
+/** Importe con símbolo y decimales fijos: "S/ 1,250.00". Base de los wrappers por módulo. */
+export const formatMoney = (
+  amount: number | string | null | undefined,
+  {
+    symbol,
+    decimals = 2,
+    locale = "es-PE",
+    empty,
+  }: FormatMoneyOptions = {},
+): string => {
+  if ((amount === null || amount === undefined) && empty !== undefined) {
+    return empty;
+  }
+  const number = Number(amount).toLocaleString(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return symbol ? `${symbol} ${number}` : number;
+};

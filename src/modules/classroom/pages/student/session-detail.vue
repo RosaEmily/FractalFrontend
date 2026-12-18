@@ -6,25 +6,21 @@ import { useRoute, useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
-import {
-  mdiArrowLeft,
-  mdiVideoOutline,
-  mdiContentCopy,
-  mdiCalendarBlankOutline,
-} from "@mdi/js";
+import { mdiArrowLeft } from "@mdi/js";
 import studentService from "../../services/student.service";
 import type { StudentSessionDetail } from "../../models/classroom.model";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import {
-  AulaCard,
   AulaEmpty,
   AulaPageHeader,
   AulaSkeleton,
-  AulaPill,
 } from "../../components/ui";
+import SessionLiveCard from "../../components/session-detail/session-live-card.vue";
+import SessionTaughtCard from "../../components/session-detail/session-taught-card.vue";
+import SessionNeighboursCard from "../../components/session-detail/session-neighbours-card.vue";
+import SessionDataCard from "../../components/session-detail/session-data-card.vue";
 import {
   formatDate,
-  formatTime,
   formatTimeRange,
   joinMeta,
   weekdayLabel,
@@ -59,6 +55,18 @@ const goBack = () => {
     return;
   }
   router.push({ name: "classroom-agenda" });
+};
+
+const openSession = (id: number) =>
+  router.push({
+    name: "classroom-session",
+    params: { sessionId: id },
+    query: route.query,
+  });
+
+const openCourse = () => {
+  if (!course.value) return;
+  router.push({ name: "classroom-course", params: { id: course.value.id } });
 };
 
 const load = async () => {
@@ -124,178 +132,26 @@ onBeforeUnmount(latest.cancel);
         "
       />
 
-      <!-- Clase en vivo: el enlace es lo único que el alumno viene a buscar -->
-      <AulaCard
+      <SessionLiveCard
         v-if="!session.isDone && safeWebUrl(session.meetLink)"
-        tone="ink"
-        class="mb-5"
-      >
-        <span
-          class="font-mono text-adm-xs text-white/60 tracking-[0.08em] uppercase"
-        >
-          Clase en vivo
-        </span>
-        <p class="text-adm-base text-white/70 mt-2 mb-4">
-          La tolerancia de ingreso es de 10 minutos. Después de ese margen el
-          docente puede marcarte tardanza.
-        </p>
-        <div class="flex flex-wrap gap-2">
-          <a
-            :href="safeWebUrl(session.meetLink) ?? undefined"
-            target="_blank"
-            rel="noopener"
-            class="v3-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-pill bg-primary-500 text-white text-adm-base font-semibold"
-          >
-            <HeroCore :path="mdiVideoOutline" class="size-4" />
-            Entrar a la videollamada
-          </a>
-          <button
-            type="button"
-            class="v3-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-pill border border-white/25 text-white text-adm-base cursor-pointer"
-            @click="copyLink"
-          >
-            <HeroCore :path="mdiContentCopy" class="size-4" />
-            Copiar enlace
-          </button>
-        </div>
-      </AulaCard>
+        :meet-link="session.meetLink"
+        @copy="copyLink"
+      />
 
-      <!-- Clase dictada: lo relevante pasa a ser la asistencia -->
-      <AulaCard v-else-if="session.isDone" class="mb-5">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span
-              class="font-mono text-adm-xs text-secondary-400 tracking-[0.06em] uppercase"
-            >
-              Clase dictada
-            </span>
-            <p class="text-adm-base text-secondary-500 mt-2">
-              El docente cerró esta clase y registró la asistencia.
-            </p>
-          </div>
-          <div class="text-right">
-            <span
-              class="font-mono text-adm-xs text-secondary-400 uppercase block mb-1"
-            >
-              Mi asistencia
-            </span>
-            <AulaPill
-              v-if="session.attendedLabel"
-              :tone="session.attendedTone as never"
-            >
-              {{ session.attendedLabel }}
-            </AulaPill>
-            <span v-else class="text-adm-sm text-secondary-400">
-              Sin registro
-            </span>
-          </div>
-        </div>
-        <p
-          v-if="session.attendedAt"
-          class="font-mono text-adm-xs text-secondary-400 mt-3 pt-3 border-t border-line-soft"
-        >
-          REGISTRADA EL {{ formatDate(session.attendedAt, true) }} A LAS
-          {{ formatTime(String(session.attendedAt).split(" ")[1]) }}
-        </p>
-      </AulaCard>
+      <SessionTaughtCard v-else-if="session.isDone" :session="session" />
 
       <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-[1fr_20rem]">
-        <!-- Clases alrededor -->
-        <AulaCard v-if="around.length" pad="sm">
-          <p
-            class="font-mono text-adm-xs text-secondary-400 uppercase tracking-[0.06em] px-2 pt-1 pb-2"
-          >
-            Clases del curso
-          </p>
-          <button
-            v-for="item in around"
-            :key="item.id"
-            type="button"
-            class="adm-row w-full flex items-center justify-between gap-4 px-2 py-2.5 border-t border-line-soft text-left cursor-pointer"
-            :class="item.id === session.id ? 'bg-accent-soft rounded-adm-sm' : ''"
-            @click="
-              router.push({
-                name: 'classroom-session',
-                params: { sessionId: item.id },
-                query: route.query,
-              })
-            "
-          >
-            <div class="min-w-0">
-              <p class="text-secondary-900 truncate">
-                {{ item.name ?? "Sesión" }}
-              </p>
-              <p class="text-adm-sm text-secondary-500 truncate mt-0.5">
-                {{ item.topic ?? "—" }}
-              </p>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-adm-sm text-secondary-900">
-                {{ formatDate(item.date) }}
-              </div>
-              <AulaPill
-                :tone="item.isDone ? 'success' : 'neutral'"
-                size="sm"
-                class="mt-1"
-              >
-                {{ item.isDone ? "Dictada" : "Pendiente" }}
-              </AulaPill>
-            </div>
-          </button>
-        </AulaCard>
-
-        <!-- Datos de la sesión -->
-        <AulaCard pad="sm">
-          <p
-            class="font-mono text-adm-xs text-secondary-400 uppercase tracking-[0.06em] px-2 pt-1 pb-2"
-          >
-            Datos de la clase
-          </p>
-          <dl class="text-adm-sm">
-            <div
-              v-for="row in [
-                { label: 'Curso', value: session.courseName ?? '—' },
-                { label: 'Programa', value: session.offerName ?? '—' },
-                { label: 'Docente', value: course?.teacherName ?? '—' },
-                {
-                  label: 'Fecha',
-                  value: `${weekdayLabel(session.date)} ${formatDate(session.date, true)}`,
-                },
-                {
-                  label: 'Horario',
-                  value: formatTimeRange(session.startTime, session.endTime),
-                },
-                { label: 'Estado', value: session.isDone ? 'Dictada' : 'Pendiente' },
-              ]"
-              :key="row.label"
-              class="flex items-start justify-between gap-3 px-2 py-2 border-t border-line-soft"
-            >
-              <dt class="text-secondary-500 shrink-0">{{ row.label }}</dt>
-              <dd class="text-secondary-900 text-right">{{ row.value }}</dd>
-            </div>
-          </dl>
-          <div
-            v-if="course"
-            class="flex items-center gap-1.5 px-2 pt-3 mt-1 border-t border-line-soft"
-          >
-            <HeroCore
-              :path="mdiCalendarBlankOutline"
-              class="size-3.5 text-secondary-400"
-            />
-            <button
-              type="button"
-              class="text-adm-sm text-primary-500 cursor-pointer"
-              @click="
-                router.push({
-                  name: 'classroom-course',
-                  params: { id: course.id },
-                })
-              "
-            >
-              Ir al curso
-            </button>
-          </div>
-        </AulaCard>
+        <SessionNeighboursCard
+          v-if="around.length"
+          :items="around"
+          :current-id="session.id"
+          @select="openSession"
+        />
+        <SessionDataCard
+          :session="session"
+          :course="course"
+          @open-course="openCourse"
+        />
       </div>
     </template>
   </div>

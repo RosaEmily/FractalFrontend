@@ -7,6 +7,7 @@
 import { onBeforeUnmount, ref, watch } from "vue";
 import TemplatePreviewFrame from "./template-preview-frame.vue";
 import apiFractal from "@/shared/helpers/axios/api-fractal";
+import { useDebouncedCall } from "@/shared/composables/useDebouncedCall";
 
 export interface PreviewSettings {
   design?: string | null;
@@ -30,7 +31,6 @@ const url = ref<string | null>(null);
 const loading = ref(true);
 const failed = ref(false);
 
-let timer: ReturnType<typeof setTimeout> | undefined;
 let sequence = 0;
 
 const body = (): FormData => {
@@ -66,9 +66,10 @@ const load = async () => {
 
 const schedule = () => {
   loading.value = true;
-  clearTimeout(timer);
-  timer = setTimeout(load, DELAY_MS);
+  debounced.schedule();
 };
+
+const debounced = useDebouncedCall(load, DELAY_MS);
 
 watch(
   () => [props.templateId, { ...props.settings }, props.background, props.signature],
@@ -77,7 +78,6 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  clearTimeout(timer);
   sequence++;
   if (url.value) URL.revokeObjectURL(url.value);
 });

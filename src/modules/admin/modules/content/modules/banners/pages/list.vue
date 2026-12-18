@@ -8,7 +8,7 @@ import bannerService from "../services/banner.service";
 import type { Banner } from "../models/banner.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import dayjs from "dayjs";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { FilterMatchMode } from "@primevue/core";
 
 /** Quita el `**acento**` del título para el listado: es marcado, no contenido. */
@@ -86,7 +86,7 @@ const columns: GridUiColumnProps<Banner>[] = [
         optionLabel: "name",
         optionValue: "id",
         placeholder: "Selecciona un programa",
-        service: () => offerService.all({ status: 1 }),
+        service: loadActiveOffers,
         autoLoad: true,
       },
     },

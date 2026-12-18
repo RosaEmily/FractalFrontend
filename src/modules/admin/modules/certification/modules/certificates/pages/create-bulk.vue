@@ -13,7 +13,7 @@ import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 import finalGradeService from "@/modules/admin/modules/evaluations/modules/final-grades/services/final-grade.service";
 import templateService from "../../templates/services/template.service";
@@ -62,7 +62,7 @@ const loadError = ref(false);
 const latest = useLatestRequest();
 
 const loadOffers = async (): Promise<Offer[]> =>
-  await offerService.all({ status: 1 });
+  await loadActiveOffers();
 
 /*
  * Las plantillas se piden una sola vez para todas las tarjetas: un `service`

@@ -1,4 +1,5 @@
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
+import { formatMoney as formatMoneyBase } from "@/shared/utils/format";
 
 const MONTHS_SHORT = [
   "ene",
@@ -156,10 +157,7 @@ export const formatMoney = (
   decimals = 2,
 ): string => {
   if (amount === null || amount === undefined) return "—";
-  return `${symbol} ${amount.toLocaleString("es-PE", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  })}`;
+  return `${symbol} ${formatMoneyBase(amount, { decimals })}`;
 };
 
 /** Peso de archivo legible: 6291456 → `6 MB`. */

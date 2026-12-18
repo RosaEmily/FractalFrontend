@@ -7,7 +7,7 @@ import enrollmentService from "../services/enrollment.service";
 import type { Enrollment } from "../models/enrollment.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { dateRangeFilter } from "@/modules/admin/utils/column-filters";
 
 /** Mismos estados que `Payment::STATUS` de la API. */
@@ -80,7 +80,7 @@ const columns: GridUiColumnProps<Enrollment>[] = [
         optionLabel: "name",
         optionValue: "id",
         placeholder: "Selecciona un programa",
-        service: () => offerService.all({ status: 1 }),
+        service: loadActiveOffers,
         autoLoad: true,
       },
     },

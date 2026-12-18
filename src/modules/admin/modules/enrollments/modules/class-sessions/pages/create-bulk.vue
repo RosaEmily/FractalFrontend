@@ -11,7 +11,7 @@ import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 import classSessionService from "../services/class-session.service";
 import {
@@ -61,7 +61,7 @@ const latest = useLatestRequest();
 const excluded = ref<Record<number, Set<number>>>({});
 
 const loadOffers = async (): Promise<Offer[]> =>
-  await offerService.all({ status: 1 });
+  await loadActiveOffers();
 
 const onOfferChange = async () => {
   const isCurrent = latest.begin();

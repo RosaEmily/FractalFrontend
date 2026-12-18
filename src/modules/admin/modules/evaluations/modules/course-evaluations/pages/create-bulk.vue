@@ -18,7 +18,7 @@ import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { splitEvenly } from "@/shared/utils/catalog-ux";
 import { useToastStore } from "@/shared/stores/useToastStore";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 import evaluationTypeService from "../../evaluation-types/services/evaluation-type.service";
 import courseEvaluationService from "../services/course-evaluation.service";
@@ -67,7 +67,7 @@ const loadError = ref(false);
 const latest = useLatestRequest();
 
 const loadOffers = async (): Promise<Offer[]> =>
-  await offerService.all({ status: 1 });
+  await loadActiveOffers();
 
 const onOfferChange = async () => {
   const isCurrent = latest.begin();

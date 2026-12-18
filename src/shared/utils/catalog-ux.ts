@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { formatMoney as formatMoneyBase } from "./format";
 
 /**
  * Helpers de SUGERENCIA de UI del admin (nombre/fecha de la siguiente clase,
@@ -70,9 +71,5 @@ export const formatMoney = (
   if (amount === null || amount === undefined || Number.isNaN(amount)) {
     return "";
   }
-  const number = amount.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-  return symbol ? `${symbol} ${number}` : number;
+  return formatMoneyBase(amount, { symbol, decimals, locale: "en-US" });
 };

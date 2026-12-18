@@ -1,3 +1,5 @@
+import { formatMoney as formatMoneyBase } from "@/shared/utils/format";
+
 /**
  * Formatea un importe en soles.
  *
@@ -11,7 +13,4 @@ export const formatMoney = (
   symbol = "S/",
   decimals = 2,
 ): string =>
-  `${symbol} ${Number(amount).toLocaleString("es-PE", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  })}`;
+  `${symbol} ${formatMoneyBase(amount, { decimals })}`;

@@ -7,7 +7,7 @@ import finalGradeService from "../services/final-grade.service";
 import type { FinalGrade } from "../models/final-grade.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 
 /*
  * Los filtros viajan a la API como `filters[<campo>]`, y ahí el campo es una
@@ -53,7 +53,7 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
         optionLabel: "name",
         optionValue: "id",
         placeholder: "Selecciona un programa",
-        service: () => offerService.all({ status: 1 }),
+        service: loadActiveOffers,
         autoLoad: true,
       },
     },

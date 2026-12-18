@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { SelectCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
-import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
+import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { DAY_OF_WEEK_OPTIONS } from "@/modules/admin/modules/catalog/modules/offers/constants/offer.constant";
 import type {
   Offer,
@@ -44,7 +44,7 @@ const courseItems = ref<OfferCourseItem[]>([]);
 const loadingCourses = ref<boolean>(false);
 
 const loadOffers = async (): Promise<Offer[]> =>
-  await offerService.all({ status: 1 });
+  await loadActiveOffers();
 
 const courses = computed(() =>
   courseItems.value.map((item) => ({ id: item.id, name: item.name })),
