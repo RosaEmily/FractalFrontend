@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { useLatestRequest } from "@/shared/composables/useLatestRequest";
-import { safeRequest } from "@/shared/utils/request";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import studentService from "../../services/student.service";
 import type { CourseStatusFilter } from "../../repositories/student.repository";
-import type { StudentCoursesOverview } from "../../models/classroom.model";
 import { AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
 import CourseCard from "../../components/course-card.vue";
 
-const overview = ref<StudentCoursesOverview | null>(null);
-const loading = ref(true);
-const loadFailed = ref(false);
-const latest = useLatestRequest();
+const {
+  data: overview,
+  loading,
+  failed: loadFailed,
+  run: load,
+} = useAsyncLoad((status: CourseStatusFilter) => studentService.overview(status));
 const tab = ref<"active" | "closed" | "all">("active");
 
 /** El conteo en la pestaña evita entrar a una lista vacía para descubrirlo. */
@@ -39,17 +39,6 @@ const emptyState = computed(() =>
 
 /** El filtro y el orden (clase más próxima) los resuelve la API. */
 const visible = computed(() => overview.value?.items ?? []);
-
-const load = async (status: CourseStatusFilter) => {
-  const isCurrent = latest.begin();
-  loading.value = true;
-  const { data, error } = await safeRequest(() => studentService.overview(status));
-  // Una respuesta lenta de otra pestaña no debe pisar la actual.
-  if (!isCurrent()) return;
-  loadFailed.value = !!error;
-  if (!error) overview.value = data;
-  loading.value = false;
-};
 
 onMounted(() => load(tab.value));
 watch(tab, (status) => load(status));

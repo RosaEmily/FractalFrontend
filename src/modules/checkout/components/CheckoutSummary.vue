@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { useCartStore } from "../stores/useCartStore";
 import { formatMoney } from "../utils/money";
 
@@ -36,7 +37,7 @@ const cart = useCartStore();
         {{ formatMoney(cart.totals.total) }}
       </span>
       <!-- El importe solo lo da el servidor: sin él, esqueleto en vez de una cifra local. -->
-      <span v-else class="h-9 w-32 animate-pulse rounded-adm-sm bg-surface-cream" aria-label="Calculando total" />
+      <SkeletonCore v-else class="bg-surface-cream! rounded-adm-sm!" width="8rem" height="2.25rem" aria-label="Calculando total" />
     </div>
 
     <p

@@ -5,6 +5,7 @@
  * para no montar dos bloques completos de la landing en el formulario.
  */
 import { ref } from "vue";
+import { TabsCore } from "@/shared/components/core";
 import FieldPreview from "./field-preview.vue";
 import FooterPreview from "./footer-preview.vue";
 import ContactIntroPreview from "./contact-intro-preview.vue";
@@ -12,26 +13,15 @@ import ContactIntroPreview from "./contact-intro-preview.vue";
 defineProps<{ contact: { type: string | null; value: string | null } }>();
 
 const VIEWS = [
-  { id: "footer", label: "Pie de página", hint: "así se ve al pie de la web" },
-  { id: "contact", label: "Página de Contacto", hint: "así se ve en las tarjetas de contacto" },
+  { value: "footer", label: "Pie de página", hint: "así se ve al pie de la web" },
+  { value: "contact", label: "Página de Contacto", hint: "así se ve en las tarjetas de contacto" },
 ] as const;
-const view = ref<(typeof VIEWS)[number]["id"]>("footer");
+const view = ref<(typeof VIEWS)[number]["value"]>("footer");
 </script>
 
 <template>
   <div class="space-y-2">
-    <div class="inline-flex gap-1 p-1 rounded-adm-md bg-admin-bg border border-line" role="tablist">
-      <button
-        v-for="v in VIEWS"
-        :key="v.id"
-        type="button"
-        role="tab"
-        :aria-selected="view === v.id"
-        class="px-3 py-1 rounded-adm-sm text-adm-sm transition-colors cursor-pointer"
-        :class="view === v.id ? 'bg-white text-primary-500 font-semibold shadow-sm' : 'text-secondary-500 hover:text-secondary-900'"
-        @click="view = v.id"
-      >{{ v.label }}</button>
-    </div>
+    <TabsCore v-model="view" :items="VIEWS" variant="segmented" />
     <FieldPreview v-if="view === 'footer'" label="Vista previa" :hint="VIEWS[0].hint">
       <FooterPreview :contact="contact" />
     </FieldPreview>

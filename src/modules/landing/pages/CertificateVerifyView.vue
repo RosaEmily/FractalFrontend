@@ -6,7 +6,7 @@
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { mdiAlertOctagonOutline, mdiCloseOctagonOutline, mdiShieldCheckOutline } from "@mdi/js";
-import { HeroCore } from "@/shared/components";
+import { HeroCore, SkeletonCore } from "@/shared/components";
 import { isUncertainFailure, safeRequest } from "@/shared/utils/request";
 import LandingLayout from "../layouts/LandingLayout.vue";
 import VerifyCard from "../components/certificate-verify/verify-card.vue";
@@ -60,8 +60,8 @@ watch(code, load, { immediate: true });
           </p>
         </div>
 
-        <div v-if="loading" class="animate-pulse" aria-busy="true">
-          <div class="h-80 rounded-xl bg-surface-sand" />
+        <div v-if="loading" aria-busy="true">
+          <SkeletonCore class="bg-surface-sand!" border-radius="0.75rem" height="20rem" />
         </div>
 
         <div

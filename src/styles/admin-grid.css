@@ -93,7 +93,7 @@
 .adm-pg-btn--num.is-current {
   background: var(--color-primary-500);
   border-color: transparent;
-  color: #fff;
+  color: var(--color-surface-paper);
 }
 
 .adm-pagination__rows {

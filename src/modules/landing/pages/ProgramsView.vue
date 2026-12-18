@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import LandingLayout from '../layouts/LandingLayout.vue'
 import ProgramCard from '../components/programs/ProgramCard.vue'
 import ProgramListRow from '../components/programs/ProgramListRow.vue'
@@ -76,10 +77,12 @@ const {
             v-if="offerStore.loading"
             :class="viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5' : 'flex flex-col gap-3.5'"
           >
-            <div
+            <SkeletonCore
               v-for="n in PAGE_SIZE" :key="n"
-              class="rounded-lg bg-line-soft animate-pulse"
-              :class="viewMode === 'grid' ? 'aspect-video' : 'h-28'"
+              class="bg-line-soft!"
+              border-radius="0.5rem"
+              :class="viewMode === 'grid' ? 'aspect-video h-auto!' : ''"
+              :height="viewMode === 'grid' ? undefined : '7rem'"
             />
           </div>
 

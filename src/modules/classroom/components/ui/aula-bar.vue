@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 /**
  * Barra del esqueleto de carga.
  *
@@ -22,9 +23,11 @@ const size = (value: string | number) =>
 </script>
 
 <template>
-  <span
-    class="aula-shimmer block"
-    :style="{ width: size(w), height: size(h), borderRadius: size(r) }"
+  <SkeletonCore
+    class="bg-skeleton!"
+    :width="size(w)"
+    :height="size(h)"
+    :border-radius="size(r)"
     aria-hidden="true"
   />
 </template>

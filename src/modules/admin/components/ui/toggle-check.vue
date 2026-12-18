@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { CheckboxCore } from "@/shared/components";
+
 /**
- * Casilla del sistema.
- *
- * El diseño la define en `aula/shell.jsx` como `AulaCheck` y prohíbe
- * explícitamente `<input type="checkbox">`: el nativo no se puede estilar de
- * forma consistente entre navegadores. Es un `<button role="checkbox">`.
+ * Casilla del sistema con etiqueta y pista (`AulaCheck` del diseño).
+ * Usa el Checkbox de PrimeVue (`CheckboxCore`): input nativo accesible con la
+ * caja estilada por tokens.
  */
 const props = withDefaults(
   defineProps<{
@@ -21,38 +21,16 @@ defineEmits<{ toggle: [value: boolean] }>();
 </script>
 
 <template>
-  <button
-    type="button"
-    role="checkbox"
-    :aria-checked="on"
-    :disabled="props.disabled"
+  <label
     class="inline-flex items-start gap-2.5 text-left"
     :class="props.disabled ? 'cursor-default opacity-60' : 'cursor-pointer'"
-    @click="!props.disabled && $emit('toggle', !on)"
   >
-    <span
-      class="mt-px grid size-[1.188rem] shrink-0 place-items-center rounded-[0.313rem] border-[1.5px] transition-colors"
-      :class="
-        on
-          ? 'border-primary-500 bg-primary-500'
-          : 'border-line bg-surface-paper'
-      "
-    >
-      <svg
-        v-if="on"
-        width="12"
-        height="12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#fff"
-        stroke-width="3.2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M5 12.5L10 17.5L19 7" />
-      </svg>
-    </span>
+    <CheckboxCore
+      class="mt-px shrink-0"
+      :model-value="props.on"
+      :disabled="props.disabled"
+      @update:model-value="$emit('toggle', $event)"
+    />
 
     <span>
       <span class="block text-adm-sm text-secondary-900">{{ label }}</span>
@@ -60,5 +38,5 @@ defineEmits<{ toggle: [value: boolean] }>();
         {{ hint }}
       </span>
     </span>
-  </button>
+  </label>
 </template>

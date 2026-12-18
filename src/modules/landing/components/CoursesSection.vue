@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import LandingSectionHeader from './ui/LandingSectionHeader.vue'
@@ -66,12 +67,12 @@ const select = (type: string | null) => {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Skeleton -->
         <template v-if="skeleton">
-          <div v-for="i in 4" :key="i" class="bg-surface-paper border border-line rounded-lg overflow-hidden animate-pulse flex flex-col">
-            <div class="h-50 bg-accent-soft" />
+          <div v-for="i in 4" :key="i" class="bg-surface-paper border border-line rounded-lg overflow-hidden flex flex-col">
+            <SkeletonCore class="bg-accent-soft!" border-radius="0" height="12.5rem" />
             <div class="p-5 flex flex-col gap-3">
-              <div class="h-3 w-20 bg-line rounded" />
-              <div class="h-5 w-3/4 bg-line rounded" />
-              <div class="h-4 w-1/2 bg-line-soft rounded" />
+              <SkeletonCore class="bg-line!" border-radius="0.25rem" width="5rem" height="0.75rem" />
+              <SkeletonCore class="bg-line!" border-radius="0.25rem" width="75%" height="1.25rem" />
+              <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="50%" height="1rem" />
             </div>
           </div>
         </template>

@@ -3,9 +3,8 @@ import { onMounted, ref } from "vue";
 import { mdiFolderZipOutline } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
 import { useFileDownload } from "@/shared/composables/useFileDownload";
-import { safeRequest } from "@/shared/utils/request";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import coordinatorService from "../../services/coordinator.service";
-import type { PendingCertificatesDTO } from "../../dto/coordinator.dto";
 import {
   AulaEmpty,
   AulaNotice,
@@ -14,16 +13,12 @@ import {
 } from "../../components/ui";
 import CertificateOfferCard from "../../components/certificates/certificate-offer-card.vue";
 
-const pending = ref<PendingCertificatesDTO | null>(null);
-const loading = ref(true);
-
-const load = async () => {
-  const { data } = await safeRequest(() =>
-    coordinatorService.pendingCertificates(),
-  );
-  pending.value = data;
-  loading.value = false;
-};
+const {
+  data: pending,
+  loading,
+  run: load,
+  refresh,
+} = useAsyncLoad(() => coordinatorService.pendingCertificates());
 
 /*
  * Tras emitir se ofrece bajar justo lo emitido. La API limita el ZIP a 50, así
@@ -35,7 +30,7 @@ const lastIssued = ref<number[]>([]);
 
 const onIssued = (ids: number[]) => {
   lastIssued.value = [...lastIssued.value, ...ids];
-  load();
+  refresh();
 };
 
 const downloadIssued = async () => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 /**
  * Página informativa o legal (privacidad, términos, becas...) cuyo contenido
  * administra el panel en Sitio web → Páginas.
@@ -68,11 +69,11 @@ function onContentClick(event: MouseEvent) {
   <LandingLayout>
     <section class="bg-surface-page px-6 md:px-16 py-16 md:py-24 min-h-[60vh]">
       <div class="max-w-3xl mx-auto">
-        <div v-if="loading" class="animate-pulse space-y-4" aria-busy="true">
-          <div class="h-10 w-2/3 bg-surface-sand rounded-md" />
-          <div class="h-4 w-full bg-surface-sand rounded-md" />
-          <div class="h-4 w-5/6 bg-surface-sand rounded-md" />
-          <div class="h-4 w-4/6 bg-surface-sand rounded-md" />
+        <div v-if="loading" class="space-y-4" aria-busy="true">
+          <SkeletonCore class="bg-surface-sand!" border-radius="0.375rem" width="66.666667%" height="2.5rem" />
+          <SkeletonCore class="bg-surface-sand!" border-radius="0.375rem" height="1rem" />
+          <SkeletonCore class="bg-surface-sand!" border-radius="0.375rem" width="83.333333%" height="1rem" />
+          <SkeletonCore class="bg-surface-sand!" border-radius="0.375rem" width="66.666667%" height="1rem" />
         </div>
 
         <InfoArticle v-else-if="page" :title="page.title" :html="html" @content-click="onContentClick" />

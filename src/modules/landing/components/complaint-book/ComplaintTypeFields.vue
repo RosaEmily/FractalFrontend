@@ -14,8 +14,7 @@ const { form } = useComplaintFormContext()
       <label
         v-for="t in TYPES"
         :key="t.value"
-        class="choice flex gap-3 items-start border rounded-md px-3.5 py-3 cursor-pointer transition-colors"
-        :class="form.type === t.value ? 'border-primary-500 bg-accent-soft/40' : 'border-line bg-surface-page hover:border-primary-500/40'"
+        class="choice flex gap-3 items-start border rounded-md px-3.5 py-3 cursor-pointer transition-colors border-line bg-surface-page not-has-checked:hover:border-primary-500/40 has-checked:border-primary-500 has-checked:bg-accent-soft/40"
       >
         <RadioButton v-model="form.type" :value="t.value" name="type" class="mt-0.5 shrink-0" />
         <span>

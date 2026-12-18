@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { RouterLink } from 'vue-router'
 import LandingSectionHeader from './ui/LandingSectionHeader.vue'
 import LandingButton from './ui/LandingButton.vue'
@@ -29,14 +30,14 @@ defineProps<{ teachers: Teacher[]; skeleton: boolean }>()
       <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- Skeleton -->
         <template v-if="skeleton">
-          <div v-for="i in 4" :key="i" class="bg-surface-paper border border-line rounded-lg overflow-hidden shadow-sm animate-pulse">
-            <div class="aspect-4/5 bg-line-soft" />
+          <div v-for="i in 4" :key="i" class="bg-surface-paper border border-line rounded-lg overflow-hidden shadow-sm">
+            <SkeletonCore class="aspect-4/5 h-auto! bg-line-soft!" border-radius="0" />
             <div class="p-5 flex flex-col gap-3">
-              <div class="h-4 w-3/4 bg-line rounded" />
-              <div class="h-3 w-1/2 bg-line-soft rounded" />
+              <SkeletonCore class="bg-line!" border-radius="0.25rem" width="75%" height="1rem" />
+              <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="50%" height="0.75rem" />
               <div class="flex gap-2 mt-2">
-                <div class="h-5 w-12 bg-line-soft rounded" />
-                <div class="h-5 w-16 bg-line-soft rounded" />
+                <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="3rem" height="1.25rem" />
+                <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="4rem" height="1.25rem" />
               </div>
             </div>
           </div>

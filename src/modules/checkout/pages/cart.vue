@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
 import { hasSession } from "@/shared/utils/session";
@@ -137,10 +138,11 @@ const openAdvisor = () =>
           />
           <!-- Las líneas llegan del servidor: mientras responde, esqueleto. -->
           <template v-if="!cart.lines.length && cart.validating">
-            <div
+            <SkeletonCore
               v-for="id in cart.ids"
               :key="id"
-              class="h-32 animate-pulse rounded-adm-lg bg-surface-cream"
+              class="bg-surface-cream! rounded-adm-lg!"
+              height="8rem"
             />
           </template>
         </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import { initialsFromParts } from "@/shared/utils/initials";
 import { computed, onMounted, watch } from "vue";
 import { useRoute, RouterLink } from "vue-router";
@@ -41,15 +42,15 @@ onMounted(loadTeacher);
   <LandingLayout>
     <!-- SKELETON -->
     <template v-if="store.loading">
-      <div class="bg-surface-page px-6 md:px-16 py-10 animate-pulse">
-        <div class="h-4 w-48 bg-line rounded mb-8" />
+      <div class="bg-surface-page px-6 md:px-16 py-10">
+        <SkeletonCore class="bg-line! mb-8" border-radius="0.25rem" width="12rem" height="1rem" />
         <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-12">
-          <div class="aspect-4/5 bg-line rounded-xl" />
+          <SkeletonCore class="aspect-4/5 h-auto! bg-line!" border-radius="0.75rem" />
           <div class="flex flex-col gap-4">
-            <div class="h-6 w-56 bg-line rounded-full" />
-            <div class="h-16 w-3/4 bg-line rounded" />
-            <div class="h-4 w-full bg-line rounded" />
-            <div class="h-4 w-5/6 bg-line rounded" />
+            <SkeletonCore class="bg-line!" border-radius="9999px" width="14rem" height="1.5rem" />
+            <SkeletonCore class="bg-line!" border-radius="0.25rem" width="75%" height="4rem" />
+            <SkeletonCore class="bg-line!" border-radius="0.25rem" height="1rem" />
+            <SkeletonCore class="bg-line!" border-radius="0.25rem" width="83.333333%" height="1rem" />
           </div>
         </div>
       </div>

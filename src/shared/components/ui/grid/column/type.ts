@@ -124,9 +124,7 @@ export interface GridUiColumnProps<T> {
 }
 
 export type Filter =
-  | string
-  | DataTableFilterMetaData
-  | DataTableOperatorFilterMetaData;
+  string | DataTableFilterMetaData | DataTableOperatorFilterMetaData;
 
 export interface FilterConfig {
   component: "input" | "datepicker" | "select" | "multiselect";

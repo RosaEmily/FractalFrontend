@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkeletonCore } from "@/shared/components";
 import LandingLayout from '../layouts/LandingLayout.vue'
 import InstructorsHeader from '../components/instructors/InstructorsHeader.vue'
 import InstructorsFilters from '../components/instructors/InstructorsFilters.vue'
@@ -28,11 +29,11 @@ const {
 
       <!-- Skeleton -->
       <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-        <div v-for="i in 8" :key="i" class="animate-pulse rounded-lg overflow-hidden bg-surface-paper border border-line">
-          <div class="aspect-4/5 bg-line-soft" />
+        <div v-for="i in 8" :key="i" class="rounded-lg overflow-hidden bg-surface-paper border border-line">
+          <SkeletonCore class="aspect-4/5 h-auto! bg-line-soft!" border-radius="0" />
           <div class="p-5 flex flex-col gap-3">
-            <div class="h-4 w-3/4 bg-line rounded" />
-            <div class="h-3 w-1/2 bg-line-soft rounded" />
+            <SkeletonCore class="bg-line!" border-radius="0.25rem" width="75%" height="1rem" />
+            <SkeletonCore class="bg-line-soft!" border-radius="0.25rem" width="50%" height="0.75rem" />
           </div>
         </div>
       </div>

@@ -125,6 +125,14 @@
   --color-success-deep: #1f6b56;
   --color-success-line: #b9e0d3;
 
+  /* Acentos del avatar del aula (AulaAvatar, shell.jsx:78). */
+  --color-accent-violet: #8a4fd3;
+  --color-accent-rose:   #d6336c;
+
+  /* Estado de error en bloques del aula (borde y fondo suave). */
+  --color-danger-border: #e8b4ae;
+  --color-danger-tint:   #fdf1ef;
+
   /* Pulgar de la barra de desplazamiento del aula. */
   --color-scrollbar-thumb: #e0d6c4;
 
