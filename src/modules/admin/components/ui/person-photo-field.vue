@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsOf } from "@/shared/utils/initials";
 import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { computed, ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
@@ -30,14 +31,7 @@ const toast = useToastStore();
 const saving = ref(false);
 const preview = ref<string | null>(null);
 
-const initials = computed(() =>
-  props.fullName
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join(""),
-);
+const initials = computed(() => initialsOf(props.fullName));
 
 const onSelect = async (file: File) => {
   if (!props.userId || saving.value) return;

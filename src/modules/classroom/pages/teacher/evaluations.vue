@@ -25,6 +25,8 @@ const {
   selectedCourse,
   loading,
   loadingTable,
+  loadFailed,
+  reload,
   rows,
   draftOk,
   draftWeight,
@@ -56,6 +58,16 @@ const {
       />
 
       <AulaSkeleton v-if="loadingTable" kind="table" :rows="4" />
+
+      <AulaEmpty
+        v-else-if="loadFailed"
+        title="No pudimos cargar el cuadro"
+        sub="Revisa tu conexión e inténtalo de nuevo. No se puede editar hasta que cargue."
+      >
+        <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="reload">
+          Reintentar
+        </button>
+      </AulaEmpty>
 
       <template v-else>
         <!-- Acciones arriba, como el diseño: el cuadro SIEMPRE es editable. -->

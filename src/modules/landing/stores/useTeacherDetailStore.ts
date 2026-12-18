@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { teacherService } from "../services/teacher.service";
 import type { TeacherDetail } from "../models/teacher.model";
@@ -9,10 +10,10 @@ export const useTeacherDetailStore = defineStore("landing-teacher-detail", () =>
   const loading = ref(false);
   const error = ref<string | null>(null);
 
-  let version = 0;
+  const latest = useLatestRequest();
 
   async function fetch(documentNumber: string) {
-    const mine = ++version;
+    const isCurrent = latest.begin();
     loading.value = true;
     error.value = null;
     // Sin esto, un fallo dejaría a la vista el detalle anterior bajo la URL nueva.
@@ -24,7 +25,7 @@ export const useTeacherDetailStore = defineStore("landing-teacher-detail", () =>
     if (status) data.value = result;
     else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar el docente.";
     // Una petición cancelada la reemplazó otra más nueva: esa es la que cierra el loading.
-    if (mine === version) loading.value = false;
+    if (isCurrent()) loading.value = false;
   }
 
   return { data, loading, error, fetch };

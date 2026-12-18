@@ -14,7 +14,9 @@
  * sanitizers (`utils/rich-text.ts` y `HtmlSanitizer.php`), o se perdería al guardar.
  * El valor viejo en Markdown se convierte al abrirlo (`toRichHtml`).
  */
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, ref, watch } from "vue";
+import { useBodyScrollLock } from "@/shared/composables/useBodyScrollLock";
+import { useEscapeKey } from "@/shared/composables/useEscapeKey";
 import { EditorContent, useEditor } from "@tiptap/vue-3";
 import LabelCore from "../label/index.vue";
 import MessageCore from "../message/index.vue";
@@ -80,16 +82,9 @@ watch(
 const rootEl = ref<HTMLElement | null>(null);
 const fullscreen = ref(false);
 const toggleFullscreen = () => (fullscreen.value = !fullscreen.value);
-watch(fullscreen, (on) => {
-  document.body.style.overflow = on ? "hidden" : "";
-});
-const onKey = (e: KeyboardEvent) => {
-  if (e.key === "Escape" && fullscreen.value) fullscreen.value = false;
-};
-onMounted(() => document.addEventListener("keydown", onKey));
+useBodyScrollLock(fullscreen);
+useEscapeKey(() => (fullscreen.value = false), fullscreen);
 onBeforeUnmount(() => {
-  document.removeEventListener("keydown", onKey);
-  document.body.style.overflow = "";
   clearTimeout(noticeTimer);
   editor.value?.destroy();
 });

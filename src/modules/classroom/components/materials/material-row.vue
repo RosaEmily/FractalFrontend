@@ -2,6 +2,7 @@
 import { HeroCore } from "@/shared/components";
 import { mdiClose, mdiTrayArrowDown } from "@mdi/js";
 import type { MaterialDTO } from "../../dto/classroom.dto";
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { AulaPill } from "../ui";
 import { formatBytes, formatDate } from "../../utils/format";
 
@@ -48,7 +49,7 @@ defineEmits<{ remove: [id: number] }>();
     </AulaPill>
     <a
       v-else
-      :href="material.url"
+      :href="safeWebUrl(material.url) ?? undefined"
       target="_blank"
       rel="noopener"
       class="inline-flex items-center gap-1.5 shrink-0 text-adm-base font-semibold text-primary-600"

@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
 import { InputTextCore } from "@/shared/components";
-import { safeRequest } from "@/shared/utils/request";
+import { isUncertainFailure, safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import CheckoutLayout from "../layouts/main.vue";
 import StepLayout from "../components/StepLayout.vue";
@@ -102,7 +102,7 @@ const pay = async () => {
   if (!data) {
     // Sin respuesta (red, 5xx): el cobro puede haberse confirmado en el servidor.
     // No se declara rechazo ni se limpia el carrito: se pide revisar antes de reintentar.
-    if (!error || error.code === "UNKNOWN_ERROR" || (error.httpCode ?? 500) >= 500) {
+    if (!error || isUncertainFailure(error)) {
       toast.showToastError({
         detail:
           "No pudimos confirmar el resultado de tu pago. Revisa tus cursos en el aula antes de intentarlo de nuevo.",
@@ -239,7 +239,8 @@ const pay = async () => {
           size="lg"
           :arrow="false"
           class="mt-[1.375rem] w-full justify-center"
-          :class="paying ? 'pointer-events-none opacity-55' : ''"
+          :disabled="paying"
+          :aria-busy="paying"
           @click="pay"
         >
           {{ paying ? "Procesando…" : `Registrar matrícula — ${totalLabel}` }}

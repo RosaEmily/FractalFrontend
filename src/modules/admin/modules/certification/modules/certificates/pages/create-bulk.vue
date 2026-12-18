@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { FilterMatchMode } from "@primevue/core/api";
 
@@ -60,7 +60,17 @@ const saving = ref(false);
 const loadOffers = async (): Promise<Offer[]> =>
   await offerService.all({ status: 1 });
 
-const loadTemplates = () => templateService.all({ status: 1 });
+/*
+ * Las plantillas se piden una sola vez para todas las tarjetas: un `service`
+ * por tarjeta lanzaba N peticiones idénticas y cada una abortaba a la anterior.
+ */
+const templates = ref<Awaited<ReturnType<typeof templateService.all>>>([]);
+onMounted(async () => {
+  const { data } = await safeRequest(() => templateService.all({ status: 1 }), {
+    showAlert: false,
+  });
+  templates.value = data ?? [];
+});
 
 const onOfferChange = async () => {
   cards.value = [];
@@ -241,8 +251,7 @@ const onSubmit = async () => {
               option-label="name"
               option-value="id"
               placeholder="Selecciona una plantilla"
-              :service="loadTemplates"
-              auto-load
+              :options="templates"
             />
             <DatePicketCore
               v-model="card.issuedDate"

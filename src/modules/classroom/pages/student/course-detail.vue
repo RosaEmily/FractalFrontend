@@ -146,7 +146,7 @@ onMounted(async () => {
         <AulaStat
           label="Clases dictadas"
           :value="`${course.sessionsDone}/${course.sessionsTotal}`"
-          :delta="`${course.sessionsPercent}% del curso`"
+          :delta="`${formatPercent(course.sessionsPercent)} del curso`"
         />
         <AulaStat
           label="Mi nota"

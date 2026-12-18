@@ -27,6 +27,27 @@ const readBlobError = async (error: unknown): Promise<void> => {
   }
 };
 
+/** Un nombre con `%` suelto haría fallar la descarga que ya llegó: se usa tal cual. */
+const safeDecode = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
+/** Valor de un parámetro como texto estable: los objetos (`filters`) no pueden ser `[object Object]`. */
+const stableValue = (value: unknown): string => {
+  if (value === null || typeof value !== "object") return String(value);
+  if (Array.isArray(value)) return `[${value.map(stableValue).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort()
+    .map((key) => `${key}:${stableValue(record[key])}`)
+    .join(",")}}`;
+};
+
 export class ApiRequest {
   private readonly axios: AxiosInstance;
   private controllers = new Map<string, AbortController>();
@@ -62,6 +83,26 @@ export class ApiRequest {
           (error instanceof DOMException && error.name === "AbortError")
         ) {
           return Promise.reject(null);
+        }
+
+        if (isAxiosError(error) && !error.response) {
+          /*
+           * 📡 Sin respuesta del servidor (sin red, CORS, timeout): no es un 500
+           * y no hay nada que la pantalla de error completa pueda resolver.
+           * Se devuelve un error propio, con mensaje en español, para que cada
+           * pantalla lo muestre en su sitio y conserve lo que el usuario
+           * escribió. `httpCode` 0 = "no hubo respuesta".
+           */
+          const timedOut = error.code === "ECONNABORTED" || error.code === "ETIMEDOUT";
+          return Promise.reject(
+            new RequestError(
+              timedOut
+                ? "La solicitud tardó demasiado. Revisa tu conexión e inténtalo de nuevo."
+                : "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+              ErrorCode.NETWORK_ERROR,
+              0,
+            ),
+          );
         }
 
         if (isAxiosError(error)) {
@@ -101,7 +142,7 @@ export class ApiRequest {
           // ⛔ Otros errores → flujo normal
           return Promise.reject(
             new RequestError(
-              data.message ?? "Unknown error",
+              data.message ?? "No pudimos completar la solicitud.",
               data.code ?? httpCode,
               httpCode,
               data.details ?? null
@@ -139,7 +180,7 @@ export class ApiRequest {
     const query = Object.keys(params)
       .filter((name) => params[name] !== undefined && params[name] !== null)
       .sort()
-      .map((name) => `${name}=${String(params[name])}`)
+      .map((name) => `${name}=${stableValue(params[name])}`)
       .join("&");
 
     return query ? `${method}:${url}?${query}` : `${method}:${url}`;
@@ -321,7 +362,7 @@ export class ApiRequest {
 
       return {
         blob: response.data,
-        filename: match?.[1] ? decodeURIComponent(match[1]) : null,
+        filename: match?.[1] ? safeDecode(match[1]) : null,
       };
     } catch (error) {
       if (error instanceof RequestError) {

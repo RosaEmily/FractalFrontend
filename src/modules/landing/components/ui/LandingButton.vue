@@ -9,7 +9,7 @@ withDefaults(defineProps<{
 
 <template>
   <button :type="type" :class="[
-    'inline-flex items-center justify-center gap-2 rounded-full font-body font-semibold tracking-tight cursor-pointer transition-all duration-150 hover:-translate-y-px active:translate-y-0 whitespace-nowrap',
+    'inline-flex items-center justify-center gap-2 rounded-full font-body font-semibold tracking-tight cursor-pointer transition-all duration-150 hover:-translate-y-px active:translate-y-0 whitespace-nowrap disabled:pointer-events-none disabled:opacity-50',
     size === 'sm' ? 'px-4 py-2.5 text-[0.8125rem]'   : size === 'lg' ? 'px-7 py-4 text-[0.969rem]' : 'px-5 py-3 text-[0.906rem]',
     variant === 'primary'      && 'bg-primary-500 text-white border-[0.094rem] border-primary-500 shadow-accent hover:bg-primary-600',
     variant === 'secondary'    && 'bg-transparent text-secondary-900 border-[0.094rem] border-secondary-900 hover:bg-secondary-900 hover:text-white',

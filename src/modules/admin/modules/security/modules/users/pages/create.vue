@@ -15,7 +15,6 @@ const {
   isStudent,
   photo,
   initialValues,
-  initials,
   documentType,
   documentRule,
   onRolesChange,
@@ -54,7 +53,6 @@ const formSchema = useUserFormSchema({ isTeacher, isStudent, documentType });
         :is-teacher="isTeacher"
         :is-student="isStudent"
         :document-rule="documentRule"
-        :initials="initials"
         photo-hint="JPG o PNG, hasta 500 KB. Opcional."
         @select-photo="photo = $event"
         @clear-photo="photo = null"

@@ -29,6 +29,8 @@ export const useCartStore = defineStore("cart", () => {
   const problems = ref<CartProblem[]>([]);
   const totals = ref<CartTotals | null>(null);
   const validating = ref(false);
+  /** La última validación no llegó al servidor: no hay totales fiables y no se debe poder pagar. */
+  const validateFailed = ref(false);
   let validateRequestId = 0;
 
   /** Acepta también el formato anterior (objetos con `offerId`). */
@@ -126,6 +128,7 @@ export const useCartStore = defineStore("cart", () => {
     }
 
     validating.value = true;
+    validateFailed.value = false;
     const requestId = ++validateRequestId;
     try {
       const result = await checkoutService.validate(
@@ -138,6 +141,11 @@ export const useCartStore = defineStore("cart", () => {
       problems.value = result?.problems ?? [];
       totals.value = result?.totals ?? null;
       return result?.valid ?? false;
+    } catch {
+      // Una validación más nueva reemplazó a esta (la vieja se cancela): no es un fallo.
+      if (requestId !== validateRequestId) return false;
+      validateFailed.value = true;
+      return false;
     } finally {
       if (requestId === validateRequestId) validating.value = false;
     }
@@ -149,6 +157,7 @@ export const useCartStore = defineStore("cart", () => {
     problems,
     totals,
     validating,
+    validateFailed,
     offerIds,
     count,
     isEmpty,

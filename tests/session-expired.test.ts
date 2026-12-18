@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearSession,
   handleSessionExpired,
@@ -7,7 +7,10 @@ import {
 } from "../src/shared/utils/session";
 
 describe("sesión caducada", () => {
+  beforeEach(() => vi.stubEnv("BASE_URL", "/FractalFrontend/"));
+
   afterEach(() => {
+    vi.unstubAllEnvs();
     clearSession("classroom");
     clearSession("admin");
     window.history.replaceState({}, "", "/");

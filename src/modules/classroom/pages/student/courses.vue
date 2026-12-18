@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../../services/student.service";
 import type { CourseStatusFilter } from "../../repositories/student.repository";
@@ -10,7 +11,7 @@ import CourseCard from "../../components/course-card.vue";
 const overview = ref<StudentCoursesOverview | null>(null);
 const loading = ref(true);
 const loadFailed = ref(false);
-let requestVersion = 0;
+const latest = useLatestRequest();
 const tab = ref<"active" | "closed" | "all">("active");
 
 /** El conteo en la pestaña evita entrar a una lista vacía para descubrirlo. */
@@ -40,11 +41,11 @@ const emptyState = computed(() =>
 const visible = computed(() => overview.value?.items ?? []);
 
 const load = async (status: CourseStatusFilter) => {
-  const mine = ++requestVersion;
+  const isCurrent = latest.begin();
   loading.value = true;
   const { data, error } = await safeRequest(() => studentService.overview(status));
   // Una respuesta lenta de otra pestaña no debe pisar la actual.
-  if (mine !== requestVersion) return;
+  if (!isCurrent()) return;
   loadFailed.value = !!error;
   if (!error) overview.value = data;
   loading.value = false;

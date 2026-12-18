@@ -69,8 +69,10 @@ const loadingData = ref<boolean>(true);
 
 onMounted(async () => {
   const resp = await courseService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
+  if (!resp) {
+    loadingData.value = false;
+    return;
+  }
 
   /*
    * La API rechaza (422) tags desactivados y el selector solo ofrece los
@@ -78,6 +80,9 @@ onMounted(async () => {
    * tag que el usuario ni ve.
    */
   const activeTags = await tagService.all(activeOnly).catch(() => null);
+  // El formulario se muestra después: así el selector de tags no repite esta
+  // misma petición y la cancela (peticiones idénticas se abortan entre sí).
+  loadingData.value = false;
   const activeIds = activeTags ? new Set(activeTags.map((tag) => tag.id)) : null;
   const tagIds = (resp.tagIds ?? []).filter(
     (id) => !activeIds || activeIds.has(id),

@@ -145,7 +145,7 @@ const summary = computed(() => {
         <h1
           class="font-display text-[2.375rem] font-bold leading-tight tracking-tight mt-2.5 text-secondary-900"
         >
-          Hola, <span class="text-primary-500">{{ firstName }}</span
+          Hola<template v-if="firstName">, <span class="text-primary-500">{{ firstName }}</span></template
           >.
         </h1>
         <p class="text-adm-md text-secondary-500 mt-2.5 max-w-155">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsFromParts } from "@/shared/utils/initials";
 import { computed } from "vue";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -21,11 +22,9 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const initials = computed(() => {
-  const p = props.profile;
-  if (!p) return "";
-  return `${p.first_name?.[0] ?? ""}${p.last_name?.[0] ?? ""}`.toUpperCase();
-});
+const initials = computed(() =>
+  initialsFromParts(props.profile?.first_name, props.profile?.last_name),
+);
 
 const mainRole = computed(() => props.profile?.roles?.[0] ?? null);
 

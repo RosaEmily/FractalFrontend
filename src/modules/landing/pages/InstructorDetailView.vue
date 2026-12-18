@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsFromParts } from "@/shared/utils/initials";
 import { computed, onMounted, watch } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import LandingLayout from "../layouts/LandingLayout.vue";
@@ -13,11 +14,7 @@ const toastStore = useToastStore();
 
 const teacher = computed(() => store.data);
 
-function initials() {
-  const t = teacher.value;
-  if (!t) return "";
-  return `${t.first_name?.[0] ?? ""}${t.last_name?.[0] ?? ""}`.toUpperCase();
-}
+const initials = () => initialsFromParts(teacher.value?.first_name, teacher.value?.last_name);
 
 /** `specialty` es texto libre separado por coma en la BD, no una lista. */
 const specialtyList = computed(() => {

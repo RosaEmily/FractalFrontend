@@ -75,7 +75,12 @@ export function useGrading() {
   const load = async (offerCourseId: number) => {
     const version = ++loadVersion;
     loadingTable.value = true;
+    // Todo lo pendiente era del curso anterior: arrastrarlo lo enviaría al nuevo.
     edits.value = {};
+    feedbackEdits.value = {};
+    editing.value = null;
+    selectedRows.value = [];
+    openFeedback.value = null;
     const { data: result } = await safeRequest(() =>
       teacherService.gradebook(offerCourseId),
     );

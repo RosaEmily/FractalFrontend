@@ -1,4 +1,5 @@
-import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue";
+import { computed, onUnmounted, ref, shallowRef } from "vue";
+import { useEventListener } from "@/shared/composables/useEventListener";
 import { downloadCsv } from "@/shared/utils/csv";
 import { createImportWorker } from "./worker-client";
 import { importService } from "./service";
@@ -203,10 +204,9 @@ export function usePeopleImport(props: {
     processed.value = created.value = failed.value = nextOffset = 0;
   }
 
-  onMounted(() => window.addEventListener("beforeunload", warnBeforeLeaving));
+  useEventListener(window, "beforeunload", warnBeforeLeaving);
   onUnmounted(() => {
     alive = false;
-    window.removeEventListener("beforeunload", warnBeforeLeaving);
     worker?.dispose();
   });
 

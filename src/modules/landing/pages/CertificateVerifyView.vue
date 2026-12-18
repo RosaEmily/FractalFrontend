@@ -7,7 +7,7 @@ import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { mdiAlertOctagonOutline, mdiCloseOctagonOutline, mdiShieldCheckOutline } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
-import { safeRequest } from "@/shared/utils/request";
+import { isUncertainFailure, safeRequest } from "@/shared/utils/request";
 import LandingLayout from "../layouts/LandingLayout.vue";
 import VerifyCard from "../components/certificate-verify/verify-card.vue";
 import CodeSearch from "../components/certificate-verify/code-search.vue";
@@ -34,7 +34,7 @@ const load = async (value: string) => {
   });
   if (version !== loadVersion) return;
   certificate.value = data;
-  failed.value = error?.code === "UNKNOWN_ERROR" || (error?.httpCode ?? 0) >= 500;
+  failed.value = !!error && isUncertainFailure(error);
   loading.value = false;
 };
 

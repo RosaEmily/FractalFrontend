@@ -8,8 +8,9 @@ export const useUserStore = defineStore("user-store", () => {
   // ================================
   // 🔹 STATE
   // ================================
-  const firstName = ref("Sandro Daniel "); // Nombre del usuario
-  const lastName = ref("Quispe Salinas"); // Apellido del usuario
+  // Vacíos hasta que llega el perfil: un valor por defecto se vería en la cabecera de cualquier usuario.
+  const firstName = ref("");
+  const lastName = ref("");
   /*
    * Rol principal, el que se muestra en la UI. Vacío hasta que llega el perfil:
    * antes decía "Role" y ese texto en inglés se veía en la cabecera mientras

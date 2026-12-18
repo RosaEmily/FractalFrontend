@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsOf } from '@/shared/utils/initials'
 import { RouterLink } from 'vue-router'
 import LandingImage from './ui/LandingImage.vue'
 import type { Offer } from '@/modules/landing/models/offer.model'
@@ -10,9 +11,7 @@ import type { Offer } from '@/modules/landing/models/offer.model'
 defineProps<{ offer: Offer }>()
 
 /** Iniciales del programa cuando no tiene `image_url` (dato NULL en BD, no es raro). */
-function initials(name: string) {
-  return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
-}
+const initials = initialsOf
 
 </script>
 

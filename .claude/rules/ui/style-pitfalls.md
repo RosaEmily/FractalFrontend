@@ -100,3 +100,10 @@ Todas verificadas; cada una costó tiempo.
   pese al z-index enorme está encerrado en esa caja y compite solo dentro de
   ella, no contra el resto de la página. La corrección va en el ANCESTRO
   (`relative z-50`), no subiendo más el z-index del panel.
+
+- **CSS antes que JS**: si algo se resuelve con CSS (breakpoints con `sm:`/`lg:`,
+  `hover:`/`focus-visible:`/`group-*`, `prefers-reduced-motion` con `motion-reduce:`,
+  grillas, truncado, sticky, `:has()`), va en CSS. `matchMedia`, listeners de
+  `resize` o estados reactivos para layout son el último recurso: solo cuando
+  el DOM mismo cambia (p. ej. agrupar filas) o hay que decidir lógica, como
+  pausar un `setInterval`.

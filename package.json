@@ -13,6 +13,8 @@
     "deploy:dev": "gh-pages -d dist -b gh-pages-dev",
     "deploy:prod": "gh-pages -d dist -b gh-pages",
     "lint": "eslint \"src/**/*.{ts,vue,js}\" --fix",
+    "lint:ci": "eslint \"src/**/*.{ts,vue,js}\"",
+    "typecheck": "vue-tsc -b",
     "test": "vitest run --passWithNoTests",
     "mock": "json-server --watch mock/db.json --routes mock/routes.json --port 4000"
   },

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsFromParts } from '@/shared/utils/initials'
 /**
  * Tarjeta de docente (`V3TeacherCard` del diseño): foto —o iniciales sobre
  * color si no hay—, especialidad y años arriba, grado y nombre sobre la foto,
@@ -37,9 +38,7 @@ const PALETTES = [
 
 const palette = computed(() => PALETTES[props.index % PALETTES.length]!)
 
-const initials = computed(() =>
-  `${props.teacher.first_name?.[0] ?? ''}${props.teacher.last_name?.[0] ?? ''}`.toUpperCase(),
-)
+const initials = computed(() => initialsFromParts(props.teacher.first_name, props.teacher.last_name))
 
 const specialtyList = computed<string[]>(() => {
   const value = props.teacher.specialty

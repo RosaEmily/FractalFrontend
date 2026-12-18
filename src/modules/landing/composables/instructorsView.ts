@@ -1,4 +1,5 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useLatestRequest } from '@/shared/composables/useLatestRequest'
 import { safeRequest } from '@/shared/utils/request'
 import { teacherService } from '@/modules/landing/services/teacher.service'
 import type { Teacher } from '@/modules/landing/models/teacher.model'
@@ -31,17 +32,17 @@ export function useInstructorsView() {
   const totalPages = computed(() => Math.max(1, pageCount.value))
   const paginated = computed(() => teachers.value)
   let searchTimer: ReturnType<typeof setTimeout> | undefined
-  let requestVersion = 0
+  const latest = useLatestRequest()
 
   async function loadTeachers() {
-    const version = ++requestVersion
+    const isCurrent = latest.begin()
     loading.value = true
     const { data, status } = await safeRequest(() => teacherService.get(false, {
       page: currentPage.value, limit: PAGE_SIZE,
       search: search.value.trim() || undefined,
       specialty: activeFilter.value === 'Todos' ? undefined : activeFilter.value,
     }), { showAlert: false })
-    if (version !== requestVersion) return
+    if (!isCurrent()) return
     if (status && data) {
       teachers.value = data.teachers
       totalRecords.value = data.meta?.total ?? data.teachers.length
@@ -60,7 +61,7 @@ export function useInstructorsView() {
     clearTimeout(searchTimer)
     searchTimer = setTimeout(() => { currentPage.value = 1; loadTeachers() }, 300)
   })
-  onBeforeUnmount(() => { clearTimeout(searchTimer); requestVersion++ })
+  onBeforeUnmount(() => { clearTimeout(searchTimer); latest.cancel() })
 
   const pageNumbers = computed(() => {
     const total = totalPages.value

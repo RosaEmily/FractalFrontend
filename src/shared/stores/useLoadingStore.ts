@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { lockBodyScroll, unlockBodyScroll } from "@/shared/utils/scroll-lock";
 import type { LoadingDetails } from "@/shared/interface/loading";
 export const useLoadingStore = defineStore("loading-store", () => {
   // Estado
@@ -13,13 +14,14 @@ export const useLoadingStore = defineStore("loading-store", () => {
 
   function start(detail: LoadingDetails = { type: "spinner" }) {
     loadingDetails.value = detail;
+    // Un `start` repetido sin `finish` no debe sumar otro bloqueo.
+    if (!loading.value) lockBodyScroll();
     setLoading(true);
-    document.body.style.overflow = "hidden";
   }
 
   function finish() {
+    if (loading.value) unlockBodyScroll();
     setLoading(false);
-    document.body.style.overflow = "";
     loadingDetails.value = { type: "spinner" };
   }
 

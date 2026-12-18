@@ -2,6 +2,7 @@
 import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 /* eslint-disable vue/no-mutating-props -- `fields` son los Ref de vee-validate del slot de CrudForm: se escribe en `.value`, no se reasigna la prop. */
 import type { Ref } from "vue";
+import { initialsFromParts } from "@/shared/utils/initials";
 import {
   InputPhoneCore,
   InputTextCore,
@@ -53,7 +54,6 @@ const props = defineProps<{
   isTeacher: boolean;
   isStudent: boolean;
   documentRule: DocumentRule;
-  initials: string;
   photoHint: string;
   currentPhoto?: string | null;
   passwordPlaceholder?: string;
@@ -166,7 +166,7 @@ const checkDocument = async (value: string | null | undefined) => {
       label="Foto de perfil"
       variant="avatar"
       :current="currentPhoto"
-      :fallback-text="initials"
+      :fallback-text="initialsFromParts(fields.first_name.value, fields.last_name.value)"
       :max-kb="500"
       accept="image/jpeg,image/png"
       :hint="photoHint"

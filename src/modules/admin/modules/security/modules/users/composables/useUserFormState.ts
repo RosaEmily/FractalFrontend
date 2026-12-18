@@ -66,12 +66,6 @@ export function useUserFormState() {
   });
 
   /** Iniciales para el hueco del avatar mientras no hay foto elegida. */
-  const initials = computed(() => {
-    const first = (initialValues.value.first_name ?? "") as string;
-    const last = (initialValues.value.last_name ?? "") as string;
-    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
-  });
-
   /*
    * El tipo de documento elegido. Se sigue aparte de `CrudForm` porque de él
    * dependen la longitud válida, el tope de caracteres y el texto de ayuda.
@@ -92,7 +86,6 @@ export function useUserFormState() {
     isStudent,
     photo,
     initialValues,
-    initials,
     documentType,
     documentRule,
     onRolesChange,

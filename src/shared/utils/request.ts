@@ -1,10 +1,21 @@
 import { BusinessError } from "@/shared/errors/business.error";
+import { isUncertainFailure } from "@/shared/utils/uncertain-failure";
 import { useAlertStore } from "@/shared/stores/useAlertStore";
 import type {
   SafeRequest,
   SafeRequestOptions,
   SafeRequestError,
 } from "@/shared/interface/request";
+
+/**
+ * ¿El mensaje de la API/red sirve para mostrárselo al usuario tal cual?
+ *
+ * Sí en 4xx (validación, negocio: "supera el máximo…") y cuando no hubo
+ * respuesta (código 0, con texto propio en español). No en 401/429/5xx: esos
+ * los atiende la redirección o la pantalla de estado, y su texto es técnico.
+ */
+const showsOwnMessage = (httpCode?: number): boolean =>
+  httpCode === undefined || httpCode === 0 || (httpCode >= 400 && httpCode < 500 && httpCode !== 401 && httpCode !== 429);
 
 export async function safeRequest<T>(
   action: () => Promise<T>,
@@ -54,8 +65,8 @@ export async function safeRequest<T>(
     }
     if (showAlert) {
       const alertStore = useAlertStore();
-      if (error instanceof BusinessError && error.message) {
-        alertStore.showError({ title: error.message });
+      if (e instanceof BusinessError && e.message && showsOwnMessage(e.httpCode)) {
+        alertStore.showError({ title: e.message });
       } else {
         alertStore.showGlobalError();
       }
@@ -64,3 +75,5 @@ export async function safeRequest<T>(
     return { status: false, error, data: null };
   }
 }
+
+export { isUncertainFailure };

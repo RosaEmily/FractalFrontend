@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsOf } from "@/shared/utils/initials";
 import { computed, ref, watch } from "vue";
 import { ImageCore } from "@/shared/components";
 
@@ -32,15 +33,7 @@ watch(
 
 const showPhoto = computed(() => !!props.photo && !failed.value);
 
-const initials = computed(() =>
-  props.name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0] ?? "")
-    .join("")
-    .toUpperCase(),
-);
+const initials = computed(() => initialsOf(props.name));
 </script>
 
 <template>
