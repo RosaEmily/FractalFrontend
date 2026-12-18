@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from "vue";
+import { toRef } from "vue";
+import { useBodyScrollLock } from "@/shared/composables/useBodyScrollLock";
+import { useEscapeKey } from "@/shared/composables/useEscapeKey";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
 
 const props = withDefaults(
@@ -16,30 +18,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{ confirm: []; dismiss: [] }>();
 
-/*
- * El fondo no debe poder scrollearse mientras el diálogo está abierto: en móvil
- * el usuario arrastra la página y pierde de vista los botones.
- */
-watch(
-  () => props.open,
-  (open) => {
-    document.body.style.overflow = open ? "hidden" : "";
-  },
-);
-
-// Si el componente se desmonta con el diálogo abierto (navegación), el scroll
-// del body se quedaría bloqueado para siempre.
-onBeforeUnmount(() => {
-  document.body.style.overflow = "";
-});
-
-// El foco sigue en el botón que abrió el diálogo, así que Escape se escucha en el documento.
-const onKeydown = (event: KeyboardEvent) => {
-  if (props.open && event.key === "Escape") emit("dismiss");
-};
-
-onMounted(() => document.addEventListener("keydown", onKeydown));
-onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
+// El fondo no debe scrollearse con el diálogo abierto; Escape lo cierra.
+useBodyScrollLock(toRef(props, "open"));
+useEscapeKey(() => emit("dismiss"), toRef(props, "open"));
 </script>
 
 <template>

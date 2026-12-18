@@ -116,8 +116,11 @@ export function downloadCsv(filename: string, rows: string[][]): void {
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+  // Revocar de inmediato cancela la descarga en Firefox/Safari.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** Minúsculas y sin tildes: "Género" y "genero" son la misma cabecera. */

@@ -59,7 +59,6 @@ const save = async () => {
   <ButtonCore
     class="!w-auto"
     label="Reordenar"
-    icon="pi pi-sort-alt"
     severity="contrast"
     outlined
     @click="open"

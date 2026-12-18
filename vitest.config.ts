@@ -8,6 +8,5 @@ export default defineConfig({
     environment: "jsdom",
     include: ["tests/**/*.test.ts"], // busca tus tests
     passWithNoTests: true, // evita fallar si no hay tests
-    threads: false, // evita problemas de fork en Windows
   },
 });

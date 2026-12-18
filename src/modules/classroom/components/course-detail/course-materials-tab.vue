@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { HeroCore } from "@/shared/components";
 import { mdiDownloadOutline, mdiFileDocumentOutline } from "@mdi/js";
 import { AulaCard, AulaEmpty, AulaStat } from "../ui";
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { formatBytes } from "../../utils/format";
 import type { Material, StudentCourse } from "../../models/classroom.model";
 
@@ -56,7 +57,7 @@ const materialsSize = computed(() =>
     <a
       v-for="material in materials"
       :key="material.id"
-      :href="material.url"
+      :href="safeWebUrl(material.url) ?? undefined"
       target="_blank"
       rel="noopener"
       class="adm-row flex items-center justify-between gap-4 px-2 py-2.5 border-b border-line-soft last:border-0"

@@ -26,7 +26,7 @@ const confirmStore = useConfirmStore();
 const RESPONSE_MAX = 5000;
 const response = ref("");
 // Responder es un permiso aparte de ver las hojas.
-const canRespond = useUserStore().can("COMPLAINTS_RESPOND");
+const canRespond = computed(() => useUserStore().can("COMPLAINTS_RESPOND"));
 const saving = ref(false);
 const error = ref<string | null>(null);
 

@@ -20,7 +20,6 @@ const {
   isStudent,
   photo,
   initialValues,
-  initials,
   documentType,
   documentRule,
   onRolesChange,
@@ -43,11 +42,14 @@ const onSubmit = (body: Record<string, unknown>) =>
 const loadingData = ref<boolean>(true);
 
 onMounted(async () => {
+  // Si la lista de roles falla, el formulario igual abre (los ids vienen en `resp.roleIds`);
+  // sin esto un rechazo dejaba el esqueleto para siempre.
   const [resp] = await Promise.all([
     userService.edit(identifier.value),
-    loadRoles(),
-  ]);
-  loadingData.value = false;
+    loadRoles().catch(() => []),
+  ]).finally(() => {
+    loadingData.value = false;
+  });
   if (!resp) return;
 
   /*
@@ -107,7 +109,6 @@ const formSchema = useUserFormSchema({
         :is-teacher="isTeacher"
         :is-student="isStudent"
         :document-rule="documentRule"
-        :initials="initials"
         :current-photo="currentPhoto"
         :original-email="originalEmail"
         skip-document-check

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { sanitizeRichHtml } from "@/shared/utils/rich-text";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { mdiClose } from "@mdi/js";
 import {
   arrow,
@@ -101,6 +101,12 @@ watch(floating, async (el) => {
   stop = autoUpdate(reference.value, el, place);
   await place();
   ready.value = true;
+});
+
+// Desmontar con el tooltip abierto: el watch de arriba ya no corre, y quedarían scroll/resize/observer vivos.
+onBeforeUnmount(() => {
+  stop?.();
+  stop = null;
 });
 
 watch(

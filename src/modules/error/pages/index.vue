@@ -74,8 +74,17 @@ const onPrimary = () => {
     });
   }
   if ([400, 422].includes(code)) return router.back();
-  if ([408, 409, 429, 500, 502, 503, 504].includes(code))
-    return window.location.reload();
+  if ([408, 409, 429, 500, 502, 503, 504].includes(code)) {
+    /*
+     * Reintentar = volver a donde falló (el interceptor deja la ruta en `from`).
+     * Recargar ESTA pantalla solo la repintaba: el 429 quedaba en bucle.
+     * Se valida que sea una ruta interna y que no sea otra pantalla de error.
+     */
+    const from = route.query.from;
+    if (typeof from === "string" && /^\/(?![/\\])/.test(from) && !/^\/\d{3}(\?|$)/.test(from)) {
+      return router.replace(from);
+    }
+  }
 
   return router.push({ name: "home" });
 };

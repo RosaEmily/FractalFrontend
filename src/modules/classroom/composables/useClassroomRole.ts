@@ -1,3 +1,4 @@
+import { initialsOf } from "@/shared/utils/initials";
 import { computed, ref } from "vue";
 import {
   getActiveRole,
@@ -170,14 +171,7 @@ export function useClassroomRole() {
   const firstName = computed(() => user.value?.first_name?.trim() ?? "");
 
   /** Iniciales para el avatar: el diseño no depende de `photo_url`. */
-  const initials = computed(() =>
-    fullName.value
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0]?.toUpperCase() ?? "")
-      .join(""),
-  );
+  const initials = computed(() => initialsOf(fullName.value));
 
   const isStudent = computed(() => activeRole.value === "STUDENT");
   const isTeacher = computed(() => activeRole.value === "TEACHER");

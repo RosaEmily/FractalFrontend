@@ -3,6 +3,13 @@ import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../../services/teacher.service";
 
+/** `0` es una nota válida: solo vacío o no numérico es "sin nota". */
+const toNumberOrNull = (value: number | string | null | undefined): number | null => {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+
 /** Nota aprobatoria propia de la cohorte y su guardado. */
 export function usePassingScore(selectedCourse: Ref<number | null>) {
   const toastStore = useToastStore();
@@ -26,9 +33,9 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
     isCustom: boolean | undefined,
     inherited?: number | string | null,
   ) => {
-    customScore.value = Number(score) || null;
+    customScore.value = toNumberOrNull(score);
     useCustomScore.value = Boolean(isCustom);
-    if (inherited !== undefined) inheritedScore.value = Number(inherited) || null;
+    if (inherited !== undefined) inheritedScore.value = toNumberOrNull(inherited);
   };
 
   /** Vuelve a la nota heredada del curso, sin guardar todavía. */

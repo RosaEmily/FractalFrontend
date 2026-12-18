@@ -23,6 +23,9 @@ const onDrop = (event: DragEvent) => {
 <template>
   <!-- Dropzone -->
   <div
+    role="button"
+    tabindex="0"
+    aria-label="Elegir archivos para subir"
     class="mx-2 mb-2 flex flex-col items-center justify-center py-5.5 px-5 border-[1.5px] border-dashed rounded-adm-md cursor-pointer transition-colors"
     :class="
       dragging
@@ -30,6 +33,8 @@ const onDrop = (event: DragEvent) => {
         : 'border-line bg-surface-page'
     "
     @click="fileInput?.click()"
+    @keydown.enter.prevent="fileInput?.click()"
+    @keydown.space.prevent="fileInput?.click()"
     @dragover.prevent="dragging = true"
     @dragleave="dragging = false"
     @drop.prevent="onDrop"

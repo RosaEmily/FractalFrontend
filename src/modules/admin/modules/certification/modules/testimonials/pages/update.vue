@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -41,7 +41,7 @@ const formSchema = z.object({
  * se muestra.
  */
 const toastStore = useToastStore();
-const canFeature = useUserStore().can("TESTIMONIALS_FEATURE");
+const canFeature = computed(() => useUserStore().can("TESTIMONIALS_FEATURE"));
 const featured = ref<boolean>(false);
 
 const toggleFeatured = async (value: boolean) => {

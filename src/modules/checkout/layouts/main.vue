@@ -138,7 +138,8 @@ const cancelPurchase = () => {
           v-if="props.primary"
           variant="primary"
           size="md"
-          :class="props.primaryDisabled || props.loading ? 'pointer-events-none opacity-50' : ''"
+          :disabled="props.primaryDisabled || props.loading"
+          :aria-busy="props.loading"
           @click="$emit('primary')"
         >
           {{ props.loading ? "Procesando…" : props.primary }}

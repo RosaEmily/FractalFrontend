@@ -15,6 +15,7 @@ import {
   WEIGHT_LIMIT,
   SCORE_LIMIT,
 } from "@/modules/admin/constants/numeric-limits";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import courseEvaluationService from "../services/course-evaluation.service";
 import evaluationTypeService from "../../evaluation-types/services/evaluation-type.service";
 import type { CourseEvaluationBodyDTO } from "../dto/course-evaluation.dto";
@@ -40,15 +41,21 @@ const mode = ref<string>("individual");
 const summary = ref<WeightsSummaryDTO | null>(null);
 let courseId: number | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
+const latest = useLatestRequest();
 
 const loadSummary = async (weight: number | null) => {
+  const isCurrent = latest.begin();
   if (!courseId) return null;
   try {
-    summary.value = await courseEvaluationService.weightsSummary(
+    const result = await courseEvaluationService.weightsSummary(
       courseId,
       weight,
     );
+    // Respuesta de un curso/peso anterior: no pisa la del vigente.
+    if (!isCurrent()) return null;
+    summary.value = result;
   } catch {
+    if (!isCurrent()) return null;
     summary.value = null;
   }
   return summary.value;
@@ -64,7 +71,9 @@ const onCourseChange = async (
 ) => {
   summary.value = null;
   courseId = offerCourseId;
+  clearTimeout(timer);
   const result = await loadSummary(weight.value);
+  if (offerCourseId !== courseId) return;
   if (result && weight.value === null) weight.value = result.remaining;
 };
 

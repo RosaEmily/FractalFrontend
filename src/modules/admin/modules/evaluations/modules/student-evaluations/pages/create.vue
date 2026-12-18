@@ -14,6 +14,7 @@ import {
 } from "@/shared/components";
 import EnrollmentCourseSelect from "@/modules/admin/components/ui/enrollment-course-select.vue";
 import { SCORE_LIMIT } from "@/modules/admin/constants/numeric-limits";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import studentEvaluationService from "../services/student-evaluation.service";
 import courseEvaluationService from "../../course-evaluations/services/course-evaluation.service";
 import enrollmentService from "@/modules/admin/modules/enrollments/modules/enrollments/services/enrollment.service";
@@ -49,20 +50,25 @@ const offerCourseOf = async (
   return null;
 };
 
+const latest = useLatestRequest();
+
 const onEnrollmentCourseChange = async (
   enrollmentCourseId: number | null,
   evaluation: { value: number | null },
 ) => {
+  const isCurrent = latest.begin();
   evaluations.value = [];
   maxScore.value = null;
   evaluation.value = null;
+  loadingEvaluations.value = false;
   if (!enrollmentCourseId) return;
 
   loadingEvaluations.value = true;
   try {
     const offerCourseId = await offerCourseOf(enrollmentCourseId);
+    if (!isCurrent()) return;
     if (offerCourseId) {
-      evaluations.value = await courseEvaluationService.all({
+      const result = await courseEvaluationService.all({
         filters: {
           offer_course_id: {
             value: offerCourseId,
@@ -70,11 +76,13 @@ const onEnrollmentCourseChange = async (
           },
         },
       });
+      if (!isCurrent()) return;
+      evaluations.value = result;
     }
   } catch {
-    evaluations.value = [];
+    if (isCurrent()) evaluations.value = [];
   } finally {
-    loadingEvaluations.value = false;
+    if (isCurrent()) loadingEvaluations.value = false;
   }
 };
 

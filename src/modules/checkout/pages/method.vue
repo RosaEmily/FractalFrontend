@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ErrorCode } from "@/shared/constants/error-code";
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
@@ -28,7 +29,7 @@ const loadFailed = ref(false);
 
 const loadMethods = async () => {
   const { data, error } = await safeRequest(() => checkoutService.methods(), { showAlert: false });
-  loadFailed.value = !data && error?.code !== "REQUEST_CANCELLED";
+  loadFailed.value = !data && error?.code !== ErrorCode.REQUEST_CANCELLED;
   methods.value = data ?? [];
   // Preselecciona el primero: negocio ya decidió el orden con `sort_order`.
   selected.value = methods.value[0]?.id ?? null;

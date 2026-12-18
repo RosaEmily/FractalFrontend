@@ -13,7 +13,10 @@ export function createImportWorker() {
       timer: ReturnType<typeof setTimeout>;
     }
   >();
+  // Tras `dispose` el worker está muerto: llamar de nuevo debe fallar al instante, no esperar el timeout.
+  let dead = false;
   const dispose = () => {
+    dead = true;
     worker.terminate();
     for (const request of pending.values()) {
       clearTimeout(request.timer);
@@ -33,6 +36,10 @@ export function createImportWorker() {
   return {
     call<T>(command: ImportCommand): Promise<T> {
       return new Promise((resolve, reject) => {
+        if (dead) {
+          reject(new Error("La lectura fue interrumpida. Vuelve a cargar el archivo."));
+          return;
+        }
         const id = ++nextId;
         const timer = setTimeout(() => {
           dispose();

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { mdiChartBoxOutline } from "@mdi/js";
-import { EmptyStateUi } from "@/shared/components";
+import { ButtonCore, EmptyStateUi } from "@/shared/components";
+import { useReportError } from "../composables/useReport";
 
 defineProps<{
   title: string;
@@ -17,6 +18,8 @@ defineProps<{
   /** `success` cuando vacío es buena noticia (nada pendiente). */
   emptyTone?: "neutral" | "success";
 }>();
+
+const failure = useReportError();
 </script>
 
 <template>
@@ -73,6 +76,17 @@ defineProps<{
           <span class="adm-skeleton block h-3.5 w-2/3 rounded-[0.313rem] ml-auto" />
           <span class="adm-skeleton block h-3.5 w-full rounded-pill" />
         </div>
+      </div>
+
+      <div
+        v-else-if="failure?.error.value"
+        role="alert"
+        class="flex flex-col items-center gap-3 border-t border-line-soft px-5.5 py-10 text-center"
+      >
+        <p class="text-adm-base text-secondary-500">
+          No se pudo cargar el reporte. Revisa tu conexión e inténtalo de nuevo.
+        </p>
+        <ButtonCore class="!w-auto" severity="secondary" variant="outlined" label="Reintentar" @click="failure.retry()" />
       </div>
 
       <EmptyStateUi

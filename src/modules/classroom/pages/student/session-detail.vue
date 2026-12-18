@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { ErrorCode } from "@/shared/constants/error-code";
 import { safeWebUrl } from "@/shared/utils/safe-url";
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import {
   mdiArrowLeft,
   mdiVideoOutline,
@@ -36,6 +38,8 @@ const toastStore = useToastStore();
 /** La clase, su curso y las vecinas del curso: todo lo resuelve la API. */
 const detail = ref<StudentSessionDetail | null>(null);
 const loading = ref(true);
+const loadFailed = ref(false);
+const latest = useLatestRequest();
 
 const session = computed(() => detail.value?.session ?? null);
 const course = computed(() => detail.value?.course ?? null);
@@ -57,14 +61,26 @@ const goBack = () => {
   router.push({ name: "classroom-agenda" });
 };
 
-onMounted(async () => {
-  const { data } = await safeRequest(
+const load = async () => {
+  const isCurrent = latest.begin();
+  loading.value = true;
+  loadFailed.value = false;
+  const { data, error } = await safeRequest(
     () => studentService.session(props.sessionId),
     { showAlert: false },
   );
-  detail.value = data;
+  if (!isCurrent()) return;
+
+  // Cancelada por duplicada: la respuesta buena llega por la otra petición.
+  if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
+  loadFailed.value = !!error;
+  detail.value = error ? null : data;
   loading.value = false;
-});
+};
+
+onMounted(load);
+watch(() => props.sessionId, load);
+onBeforeUnmount(latest.cancel);
 </script>
 
 <template>
@@ -79,6 +95,16 @@ onMounted(async () => {
     </button>
 
     <AulaSkeleton v-if="loading" kind="panel" />
+
+    <AulaEmpty
+      v-else-if="loadFailed"
+      title="No pudimos cargar la clase"
+      sub="Revisa tu conexión e inténtalo de nuevo."
+    >
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
+        Reintentar
+      </button>
+    </AulaEmpty>
 
     <AulaEmpty
       v-else-if="!session"

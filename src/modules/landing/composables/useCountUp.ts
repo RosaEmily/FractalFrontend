@@ -5,8 +5,12 @@ export function useCountUp(target: number, format: string, duration = 2000) {
   const currentValue = ref(formatKpi(0, format))
   const hasAnimated = ref(false)
 
+  let running = false
+
   const start = () => {
-    if (hasAnimated.value) return // evita reiniciar el conteo
+    // Evita reiniciar el conteo, o lanzar un segundo bucle mientras corre el primero.
+    if (hasAnimated.value || running) return
+    running = true
     const startTime = performance.now()
 
     const animate = (now: number) => {
@@ -20,6 +24,7 @@ export function useCountUp(target: number, format: string, duration = 2000) {
       } else {
         currentValue.value = formatKpi(target, format)
         hasAnimated.value = true
+        running = false
       }
     }
 

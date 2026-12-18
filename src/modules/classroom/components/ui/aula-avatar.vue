@@ -36,20 +36,20 @@ watch(
 const showPhoto = computed(() => !!props.photo && !failed.value);
 
 /*
- * Los 6 del diseño (`AULA_ACCENTS`, aula/data.jsx:41). Van literales porque
- * se componen en runtime con alfa: un token de Tailwind no serviría, ya que
- * la clase resultante no existiría en el CSS compilado.
+ * Seis acentos rotativos. Van como clases literales (fondo al 12% + texto) para
+ * que Tailwind las genere. El diseño usa además un violeta y un rosa que el
+ * tema no tiene: se sustituyen por los tonos existentes más cercanos.
  */
 const ACCENTS = [
-  "#E94E1B",
-  "#2D6FCF",
-  "#2D9A7D",
-  "#F5A623",
-  "#8A4FD3",
-  "#D6336C",
+  "bg-primary-500/12 text-primary-500",
+  "bg-info-DEFAULT/12 text-info-DEFAULT",
+  "bg-success-DEFAULT/12 text-success-DEFAULT",
+  "bg-amber-DEFAULT/12 text-amber-DEFAULT",
+  "bg-info-deep/12 text-info-deep",
+  "bg-danger-DEFAULT/12 text-danger-DEFAULT",
 ] as const;
 
-const color = computed(
+const accent = computed(
   () => ACCENTS[props.index % ACCENTS.length] ?? ACCENTS[0],
 );
 
@@ -67,7 +67,6 @@ const initials = computed(() => {
 </script>
 
 <template>
-  <!-- `1F` es el alfa del fondo en el diseño: el mismo color al 12%. -->
   <img
     v-if="showPhoto"
     :src="photo ?? undefined"
@@ -79,12 +78,11 @@ const initials = computed(() => {
   <span
     v-else
     class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-extrabold leading-none tracking-[-0.02em]"
+    :class="accent"
     :style="{
       width: `${size}px`,
       height: `${size}px`,
       fontSize: `${size * 0.38}px`,
-      background: `${color}1F`,
-      color,
       /*
        * ⚠️ `letter-spacing` se aplica también DESPUÉS de la última letra, así
        * que con un valor negativo el contenido queda corrido a la izquierda.

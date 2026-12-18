@@ -1,12 +1,11 @@
 <script setup lang="ts">
+import { initialsFromParts } from '@/shared/utils/initials'
 import { RouterLink } from 'vue-router'
 import type { Teacher } from '@/modules/landing/models/teacher.model'
 
 defineProps<{ teacher: Teacher; palette: { readonly bg: string; readonly fg: string } }>()
 
-function initials(t: Teacher) {
-  return `${t.first_name?.[0] ?? ''}${t.last_name?.[0] ?? ''}`.toUpperCase()
-}
+const initials = (t: Teacher) => initialsFromParts(t.first_name, t.last_name)
 
 function specialtyList(t: Teacher): string[] {
   if (Array.isArray(t.specialty)) return t.specialty as unknown as string[]

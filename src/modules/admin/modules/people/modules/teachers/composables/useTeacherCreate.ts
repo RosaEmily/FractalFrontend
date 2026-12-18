@@ -1,3 +1,4 @@
+import { useToastStore } from "@/shared/stores/useToastStore";
 import { computed, ref } from "vue";
 
 import { getDocumentRule } from "@/modules/admin/constants/documents";
@@ -45,28 +46,27 @@ export function useTeacherCreate() {
     address: null,
   });
 
-  const initials = computed(() => {
-    const first = initialValues.value.first_name ?? "";
-    const last = initialValues.value.last_name ?? "";
-    return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
-  });
-
   const formSchema = computed(() => teacherCreateSchema(documentType.value));
 
   /** Manda el rol y la foto junto al resto: `BaseRepository` arma el multipart. */
-  const onSubmit = (body: Record<string, unknown>) =>
-    userService.create({
+  const onSubmit = (body: Record<string, unknown>) => {
+    // El rol llega por una petición aparte: sin él se enviaría `roles: [null]`.
+    if (!roleId.value) {
+      useToastStore().showToastError({ detail: "Aún se está cargando el rol. Inténtalo de nuevo en un momento." });
+      return Promise.resolve(null as never);
+    }
+    return userService.create({
       ...body,
       roles: [roleId.value],
       ...(photo.value ? { photo_url: photo.value } : {}),
     } as never);
+  };
 
   return {
     photo,
     documentType,
     documentRule,
     initialValues,
-    initials,
     formSchema,
     onSubmit,
   };

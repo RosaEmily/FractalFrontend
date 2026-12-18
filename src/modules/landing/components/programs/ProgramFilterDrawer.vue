@@ -21,7 +21,7 @@
       leave-from-class="translate-x-0"
       leave-to-class="translate-x-full"
     >
-      <div v-if="open"
+      <div v-if="open" role="dialog" aria-modal="true" aria-label="Filtros"
         class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-70 lg:hidden flex flex-col shadow-xl">
         <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
           <span class="text-sm font-semibold uppercase tracking-wider text-gray-700">Filtros</span>
@@ -38,8 +38,12 @@
 </template>
 
 <script setup lang="ts">
+  import { toRef } from 'vue'
   import { XMarkIcon } from '@heroicons/vue/24/solid'
+  import { useEscapeKey } from '@/shared/composables/useEscapeKey'
 
-  defineProps<{ open: boolean }>()
-  defineEmits<{ 'update:open': [value: boolean] }>()
+  const props = defineProps<{ open: boolean }>()
+  const emit = defineEmits<{ 'update:open': [value: boolean] }>()
+
+  useEscapeKey(() => emit('update:open', false), toRef(props, 'open'))
 </script>

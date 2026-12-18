@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FinalsStudentDTO } from "../../dto/teacher.dto";
 import { AulaAvatar, AulaCard, AulaPill } from "../ui";
-import { formatScore } from "../../utils/format";
+import { formatPercent, formatScore } from "../../utils/format";
 
 defineProps<{
   students: FinalsStudentDTO[];
@@ -115,7 +115,7 @@ defineProps<{
             v-if="student.attendance_percent !== null"
             class="font-mono text-adm-sm text-secondary-500"
           >
-            {{ student.attendance_percent }}%
+            {{ formatPercent(student.attendance_percent) }}
           </span>
           <span v-else class="text-secondary-300">—</span>
         </div>

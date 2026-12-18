@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useMediaQuery } from '@/shared/composables/useMediaQuery'
 import LandingBadge from './ui/LandingBadge.vue'
 import LandingButton from './ui/LandingButton.vue'
 import IsoTower from './ui/IsoTower.vue'
@@ -14,13 +15,9 @@ const slide = computed(() => props.banner[idx.value] ?? null)
 const titleParts = computed(() => parseBannerTitle(slide.value?.title))
 const hasPhoto = computed(() => !!slide.value?.desktop)
 
-// Alt de la imagen móvil cuando el viewport usa ese <source> (<768px)
-const isMobile = ref(typeof window !== 'undefined' && window.matchMedia?.('(max-width:767px)').matches)
+// Un <img> solo admite un alt y CSS no puede cambiarlo: con la imagen móvil (<768px) se usa su propio alt.
+const isMobile = useMediaQuery('(max-width:767px)')
 const imgAlt = computed(() => (isMobile.value && slide.value?.mobile && slide.value.image_alt_mobile) || slide.value?.image_alt || '')
-let mq: MediaQueryList | null = null
-const onMq = (e: MediaQueryListEvent) => { isMobile.value = e.matches }
-onMounted(() => { mq = window.matchMedia?.('(max-width:767px)') ?? null; mq?.addEventListener('change', onMq) })
-onUnmounted(() => mq?.removeEventListener('change', onMq))
 
 const metaEntries = computed<[string, string][]>(() => {
   const meta = slide.value?.meta
@@ -37,9 +34,14 @@ const metaEntries = computed<[string, string][]>(() => {
 const prev = () => { idx.value = (idx.value - 1 + props.banner.length) % props.banner.length }
 const next = () => { idx.value = (idx.value + 1) % props.banner.length }
 
+// WCAG 2.2.2: el movimiento automático se pausa al apuntar o enfocar, y no corre con "reducir movimiento".
+const paused = ref(false)
+const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+
 let timer: ReturnType<typeof setInterval>
 onMounted(() => {
-  timer = setInterval(() => { if (props.banner.length > 1) next() }, 6000)
+  if (reduceMotion.value) return
+  timer = setInterval(() => { if (!paused.value && props.banner.length > 1) next() }, 6000)
 })
 onUnmounted(() => clearInterval(timer))
 </script>
@@ -47,6 +49,10 @@ onUnmounted(() => clearInterval(timer))
 <template>
   <section
     v-if="props.skeleton || slide"
+    @mouseenter="paused = true"
+    @mouseleave="paused = false"
+    @focusin="paused = true"
+    @focusout="paused = false"
     :class="['relative overflow-hidden transition-colors duration-500', slide?.dark ? 'bg-primary-500' : 'bg-surface-cream']"
   >
     <!-- Círculo decorativo de fondo -->

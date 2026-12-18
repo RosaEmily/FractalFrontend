@@ -6,9 +6,15 @@ on:
       - master
       - dev
       - 'feature/*'
+  # Lint, tipos y tests también en los PRs (el build y el deploy solo corren en dev/master).
+  pull_request:
+    branches:
+      - master
+      - dev
 
+# Mínimo por defecto: solo los jobs de deploy necesitan escribir en las ramas gh-pages.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
 
@@ -27,8 +33,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Sin `--fix`: en CI un error auto-corregible debe fallar, no modificar el árbol sin commit.
       - name: Run ESLint
-        run: npm run lint
+        run: npm run lint:ci
+
+      - name: Type check
+        run: npm run typecheck
 
   test:
     name: Run Unit Tests
@@ -93,6 +103,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: github.ref == 'refs/heads/dev'
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -115,6 +127,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5

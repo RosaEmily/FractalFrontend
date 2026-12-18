@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { initialsFromParts } from "@/shared/utils/initials";
 import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ImageField from "@/modules/admin/components/ui/image-field.vue";
@@ -39,7 +40,6 @@ const {
   documentType,
   documentRule,
   initialValues,
-  initials,
   formSchema,
   onSubmit,
 } = useTeacherCreate();
@@ -83,7 +83,7 @@ const {
           v-bind="IMAGE_SPECS.photo"
           label="Foto de perfil"
           variant="avatar"
-          :fallback-text="initials"
+          :fallback-text="initialsFromParts(fields.first_name.value, fields.last_name.value)"
           :max-kb="500"
           accept="image/jpeg,image/png"
           hint="JPG o PNG, hasta 500 KB. Opcional."

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { ErrorCode } from "@/shared/constants/error-code";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import {
   mdiAccountGroupOutline,
   mdiAlertOutline,
@@ -37,6 +39,8 @@ const attention = ref<AttentionItemDTO[]>([]);
 const quotas = ref<QuotaDTO[]>([]);
 const classes = ref<ClassTodayDTO[]>([]);
 const loading = ref(true);
+const loadFailed = ref(false);
+const latest = useLatestRequest();
 
 /** Alumnos activos: ya contados por la API. */
 const activeStudents = computed(() => stats.value?.active_students ?? 0);
@@ -50,7 +54,10 @@ const goTo = (item: AttentionItemDTO) => {
   if (route) router.push({ name: route });
 };
 
-onMounted(async () => {
+const load = async () => {
+  const isCurrent = latest.begin();
+  loading.value = true;
+  loadFailed.value = false;
   /*
    * Las cuatro consultas son independientes: en paralelo, y cada una con su
    * propio safeRequest para que una que falle no deje la pantalla en blanco.
@@ -61,13 +68,24 @@ onMounted(async () => {
     safeRequest(() => coordinatorService.quotas(), { showAlert: false }),
     safeRequest(() => coordinatorService.classesToday(), { showAlert: false }),
   ]);
+  if (!isCurrent()) return;
 
-  stats.value = statsRes.data;
-  attention.value = attentionRes.data ?? [];
-  quotas.value = quotasRes.data ?? [];
-  classes.value = classesRes.data ?? [];
+  // Una petición cancelada por duplicada (insignias del menú) no es un fallo.
+  const failed = [statsRes, attentionRes, quotasRes, classesRes].some(
+    (res) => res.error && res.error.code !== ErrorCode.REQUEST_CANCELLED,
+  );
+  loadFailed.value = failed;
+  if (!failed) {
+    stats.value = statsRes.data ?? stats.value;
+    attention.value = attentionRes.data ?? attention.value;
+    quotas.value = quotasRes.data ?? quotas.value;
+    classes.value = classesRes.data ?? classes.value;
+  }
   loading.value = false;
-});
+};
+
+onMounted(load);
+onBeforeUnmount(latest.cancel);
 </script>
 
 <template>
@@ -79,6 +97,16 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="page" :rows="5" />
+
+    <AulaEmpty
+      v-else-if="loadFailed"
+      title="No pudimos cargar el panel"
+      sub="Revisa tu conexión e inténtalo de nuevo."
+    >
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
+        Reintentar
+      </button>
+    </AulaEmpty>
 
     <template v-else>
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4 mb-6">

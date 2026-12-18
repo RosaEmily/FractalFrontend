@@ -56,7 +56,7 @@ const openAdvisor = () =>
   <CheckoutLayout
     step="cart"
     :primary="cart.isEmpty ? '' : 'Proceder al pago'"
-    :primary-disabled="cart.validating || cart.problems.length > 0"
+    :primary-disabled="cart.validating || cart.validateFailed || cart.problems.length > 0"
     :loading="cart.validating"
     @primary="goNext"
   >
@@ -114,6 +114,17 @@ const openAdvisor = () =>
           class="mb-3.5 rounded-adm-md border border-danger-DEFAULT/40 bg-danger-soft px-4 py-3 text-[0.875rem] text-danger-DEFAULT"
         >
           {{ problem.message }}
+        </div>
+
+        <div
+          v-if="cart.validateFailed"
+          role="alert"
+          class="mb-3.5 flex flex-wrap items-center justify-between gap-3 rounded-adm-md border border-danger-DEFAULT/40 bg-danger-soft px-4 py-3 text-[0.875rem] text-danger-DEFAULT"
+        >
+          <span>No pudimos validar tu carrito. Revisa tu conexión e inténtalo de nuevo.</span>
+          <button type="button" class="font-semibold underline cursor-pointer" @click="cart.validate()">
+            Reintentar
+          </button>
         </div>
 
         <div class="space-y-3.5">

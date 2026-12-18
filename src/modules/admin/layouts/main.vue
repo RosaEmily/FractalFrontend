@@ -71,6 +71,8 @@ const logout = async () => {
   // Solo la del panel: si el usuario tiene el aula abierta en otra pestaña, esa
   // sesión sigue siendo válida y el backend tampoco la cierra.
   clearSession("admin");
+  // El store sobrevive a la navegación: sin vaciarlo, el siguiente usuario heredaría los permisos.
+  userStore.setUserData({ firstName: "", lastName: "", role: "", roleDescription: "", roles: [], permissions: [], email: "", photo: null });
   router.push({ name: "login" });
   logoutLoading.value = false;
   logoutEnable.value = false;

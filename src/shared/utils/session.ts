@@ -69,8 +69,8 @@ const expiresCookie = (zone: AppZone): string =>
  */
 const roleCookie = `${COOKIE_NAME_USER}_role_aula`;
 
-/** Base del router, el subpath de GitHub Pages. */
-const ROUTER_BASE = "/FractalFrontend";
+/** Base del router, la misma que `base` de Vite (sin barra final). */
+const routerBase = (): string => import.meta.env.BASE_URL.replace(/\/$/, "");
 
 /**
  * A qué zona pertenece una ruta.
@@ -95,11 +95,10 @@ const ROUTER_BASE = "/FractalFrontend";
 const CLASSROOM_PREFIXES = ["/aula", "/checkout"];
 
 export const zoneFromPath = (path: string): AppZone => {
-  const normalized = path.startsWith(ROUTER_BASE)
-    ? path.slice(ROUTER_BASE.length)
-    : path;
+  const base = routerBase();
+  const normalized = path.startsWith(base) ? path.slice(base.length) : path;
 
-  return CLASSROOM_PREFIXES.some((prefix) => normalized.startsWith(prefix))
+  return CLASSROOM_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))
     ? "classroom"
     : "admin";
 };
@@ -185,10 +184,14 @@ export const setSessionUser = (
   user: string,
   expiresAt: string | Date,
 ) => {
-  const expires = new Date(expiresAt);
+  let expires = new Date(expiresAt);
+  // Una caducidad ausente o inválida lanzaba RangeError en `toISOString` y el login
+  // fallaba con la sesión ya abierta en el servidor. Se asume 1 hora; el 401 real
+  // cierra la sesión igual.
+  if (Number.isNaN(expires.getTime())) expires = new Date(Date.now() + 3_600_000);
   user = splitPermissions(zone, user);
 
-  Cookies.set(expiresCookie(zone), new Date(expiresAt).toISOString(), {
+  Cookies.set(expiresCookie(zone), expires.toISOString(), {
     expires,
     ...cookieOptions,
   });
@@ -354,7 +357,8 @@ export const handleSessionExpired = () => {
    * lo anteponía otra vez (`/FractalFrontend/FractalFrontend/aula` → 404).
    */
   const { pathname, search } = window.location;
-  const routerPath = pathname.startsWith(ROUTER_BASE) ? pathname.slice(ROUTER_BASE.length) || "/" : pathname;
+  const base = routerBase();
+  const routerPath = pathname.startsWith(base) ? pathname.slice(base.length) || "/" : pathname;
   redirectToLogin?.(routerPath + search);
 
   // Se libera en el siguiente tick: para entonces la navegación ya ocurrió y

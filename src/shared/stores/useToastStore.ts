@@ -26,14 +26,16 @@ export const useToastStore = defineStore("toast-store", () => {
   let lastToast = { key: "", at: 0 };
 
   const showToast = (options: Partial<ToastOptions> = {}): void => {
-    toastOptions.value = { ...defaultOptions, ...options };
-    const key = `${toastOptions.value.severity}|${toastOptions.value.summary}|${toastOptions.value.detail}`;
+    // Local: dos avisos en el mismo tick no deben leer el último del estado compartido.
+    const opts = { ...defaultOptions, ...options };
+    toastOptions.value = opts;
+    const key = `${opts.severity}|${opts.summary}|${opts.detail}`;
     const now = Date.now();
     if (key === lastToast.key && now - lastToast.at < 1000) return;
     lastToast = { key, at: now };
     nextTick(() => {
       if (toast) {
-        toast.add(toastOptions.value);
+        toast.add(opts);
       }
     });
   };

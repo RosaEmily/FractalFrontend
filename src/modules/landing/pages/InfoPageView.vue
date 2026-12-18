@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import LandingLayout from '../layouts/LandingLayout.vue'
 import InfoArticle from '../components/blocks/InfoArticle.vue'
-import { safeRequest } from '@/shared/utils/request'
+import { isUncertainFailure, safeRequest } from '@/shared/utils/request'
 import { toRichHtml } from '@/shared/utils/rich-text'
 import { pageService } from '../services/page.service'
 import type { PageDTO } from '../dto/page.dto'
@@ -29,7 +29,7 @@ async function load(slug: string) {
   // Una respuesta tardía de otra página no debe pisar la actual.
   if (version !== loadVersion) return
   page.value = data
-  failed.value = !data && (error?.code === "UNKNOWN_ERROR" || (error?.httpCode ?? 0) >= 500)
+  failed.value = !data && !!error && isUncertainFailure(error)
   loading.value = false
   if (data) document.title = `${data.title} | Fractal Studio`
 }

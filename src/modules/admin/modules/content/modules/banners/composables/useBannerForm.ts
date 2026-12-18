@@ -5,6 +5,7 @@ import offerService from "@/modules/admin/modules/catalog/modules/offers/service
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 import bannerService from "../services/banner.service";
 import type { BannerMeta } from "../models/banner.model";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { BusinessError } from "@/shared/errors/business.error";
 import type { BannerBodyDTO } from "../dto/banner.dto";
@@ -132,10 +133,13 @@ export function useBannerForm(options: UseBannerFormOptions) {
    * así que la sugerencia de Título/Etiqueta se aplica desde el template,
    * pasando `fields` como parámetro — acá solo se resuelve la oferta.
    */
+  const latest = useLatestRequest();
+
   const onOfferChange = async (
     offerId: string | number | null,
     fields?: { title: { value: unknown }; tag: { value: unknown } },
   ) => {
+    const isCurrent = latest.begin();
     selectedOfferTouched.value = true;
     selectedOffer.value = null;
     selectedMeta.value = null;
@@ -146,11 +150,14 @@ export function useBannerForm(options: UseBannerFormOptions) {
       () => bannerService.metaPreview(offerId),
       { showAlert: false },
     );
+    // Cambió de programa mientras llegaba: sus datos no deben aplicarse al nuevo.
+    if (!isCurrent()) return;
     selectedMeta.value = meta;
 
     const { data } = await safeRequest(() => offerService.edit(offerId), {
       showAlert: false,
     });
+    if (!isCurrent()) return;
     selectedOffer.value = data;
     if (!data || !fields) return;
 

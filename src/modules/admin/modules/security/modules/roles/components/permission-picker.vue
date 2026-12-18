@@ -19,10 +19,22 @@ const props = defineProps<{
 const model = defineModel<number[]>({ default: () => [] });
 const permissions = ref<Permission[]>([]);
 const search = ref<string | null>(null);
+const loading = ref(true);
+const failed = ref(false);
 
-onMounted(async () => {
-  permissions.value = await props.service();
-});
+const load = async () => {
+  loading.value = true;
+  failed.value = false;
+  try {
+    permissions.value = await props.service();
+  } catch {
+    failed.value = true;
+  } finally {
+    loading.value = false;
+  }
+};
+
+onMounted(load);
 
 const visibleGroups = computed(() => {
   const term = (search.value ?? "").trim().toLowerCase();
@@ -106,7 +118,11 @@ const toggleAll = (ids: number[]) => {
           />
         </div>
       </section>
-      <p v-if="!visibleGroups.length" class="text-adm-sm text-secondary-400">
+      <div v-if="failed" role="alert" class="flex items-center gap-3 text-adm-sm text-danger-DEFAULT">
+        No se pudieron cargar los permisos.
+        <ButtonCore class="!w-auto" type="button" severity="secondary" text label="Reintentar" @click="load" />
+      </div>
+      <p v-else-if="!loading && !visibleGroups.length" class="text-adm-sm text-secondary-400">
         No hay permisos que coincidan.
       </p>
     </div>

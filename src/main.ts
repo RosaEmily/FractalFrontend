@@ -42,7 +42,18 @@ setSessionExpiredHandler((redirect) => {
  * que la del 401: el interceptor no puede importar el router sin crear un ciclo.
  */
 setErrorScreenHandler((status) => {
-  router.push({ name: `error-${status}` });
+  // Se recuerda de dónde viene para que "Reintentar" vuelva ahí y no recargue la propia pantalla de error.
+  const current = router.currentRoute.value;
+  const from = String(current.name ?? "").startsWith("error-") ? current.query.from : current.fullPath;
+  router.push({ name: `error-${status}`, query: from ? { from: String(from) } : {} });
+});
+
+/*
+ * Una petición cancelada (deduplicación) rechaza con `null`: es flujo normal,
+ * no un error. Sin esto la consola se llena de "Uncaught (in promise) null".
+ */
+window.addEventListener("unhandledrejection", (event) => {
+  if (event.reason === null) event.preventDefault();
 });
 
 const app = createApp(App);

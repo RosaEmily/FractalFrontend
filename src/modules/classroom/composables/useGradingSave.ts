@@ -39,9 +39,12 @@ export function useGradingSave({
    * selección múltiple—: sin él, guardar a uno arrastraría los cambios a medias
    * de las demás filas que el docente dejó abiertas.
    */
-  const save = async (onlyStudents?: number[]) => {
-    if (!selectedCourse.value || !hasChanges.value) return;
+  const save = async (onlyStudents?: number[]): Promise<boolean> => {
+    if (!selectedCourse.value) return false;
+    // Nada que guardar no es un fallo: el docente puede salir del modo edición.
+    if (!hasChanges.value) return true;
 
+    const course = selectedCourse.value;
     saving.value = true;
     const { data: saved } = await safeRequest(() =>
       teacherService.saveGrades(
@@ -86,6 +89,9 @@ export function useGradingSave({
     );
     saving.value = false;
 
+    // Cambió de curso mientras guardaba: ese gradebook ya no es el que se ve.
+    if (course !== selectedCourse.value) return !!saved;
+
     if (saved) {
       /*
        * El POST devuelve el gradebook recalculado, así que se pinta con eso en
@@ -103,6 +109,7 @@ export function useGradingSave({
       );
       toastStore.showToastSuccess({ detail: "Notas guardadas." });
     }
+    return !!saved;
   };
 
   /** El `enrollment_course_id` de un alumno: las notas se guardan por ese id. */
@@ -116,8 +123,8 @@ export function useGradingSave({
       ? [studentIdOf(document)].filter((id): id is number => id !== null)
       : undefined;
 
-    await save(ids);
-    editing.value = null;
+    // Si falló, las notas siguen en edición para no perderlas de vista.
+    if (await save(ids)) editing.value = null;
   };
 
   /** Guarda solo las filas marcadas con el checkbox. */
@@ -126,9 +133,10 @@ export function useGradingSave({
       .map(studentIdOf)
       .filter((id): id is number => id !== null);
 
-    await save(ids);
-    selectedRows.value = [];
-    editing.value = null;
+    if (await save(ids)) {
+      selectedRows.value = [];
+      editing.value = null;
+    }
   };
 
   return { saveEditing, saveSelected };

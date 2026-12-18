@@ -64,10 +64,19 @@ class CheckoutRepository {
     offerIds: number[],
     paymentMethodId: number,
   ): Promise<ApiResponse<PurchaseResult>> {
-    return await apiClient.post<PurchaseResultDTO>(`${this.route}/purchase`, {
-      offer_id: offerIds,
-      payment_method_id: paymentMethodId,
-    });
+    return await apiClient.post<PurchaseResultDTO>(
+      `${this.route}/purchase`,
+      {
+        offer_id: offerIds,
+        payment_method_id: paymentMethodId,
+      },
+      /*
+       * `background`: un fallo no debe sacar al usuario a /500 con el cobro
+       * en duda; `pay.vue` decide qué mostrar. El timeout es mayor porque la
+       * pasarela puede tardar más que los 10 s globales.
+       */
+      { background: true, timeout: 60000 },
+    );
   }
 }
 

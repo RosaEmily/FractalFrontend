@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ErrorCode } from "@/shared/constants/error-code";
 import { safeWebUrl } from "@/shared/utils/safe-url";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -85,7 +86,7 @@ onMounted(async () => {
    * llega como `data: null` y se vería como "Curso no encontrado". Una petición
    * cancelada no es un curso inexistente: se reintenta una vez.
    */
-  if (result.error?.code === "REQUEST_CANCELLED") {
+  if (result.error?.code === ErrorCode.REQUEST_CANCELLED) {
     await new Promise((resolve) => setTimeout(resolve, 400));
     result = await safeRequest(() => studentService.course(props.id));
   }
@@ -146,7 +147,7 @@ onMounted(async () => {
         <AulaStat
           label="Clases dictadas"
           :value="`${course.sessionsDone}/${course.sessionsTotal}`"
-          :delta="`${course.sessionsPercent}% del curso`"
+          :delta="`${formatPercent(course.sessionsPercent)} del curso`"
         />
         <AulaStat
           label="Mi nota"

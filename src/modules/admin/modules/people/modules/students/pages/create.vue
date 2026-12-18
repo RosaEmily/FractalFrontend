@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { initialsFromParts } from "@/shared/utils/initials";
+import { useToastStore } from "@/shared/stores/useToastStore";
 import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { z } from "zod";
 import { strongPassword } from "@/shared/utils/password-schema";
@@ -91,12 +93,6 @@ const initialValues = ref<UserBodyDTO>({
   other_academic_degree: null,
 });
 
-const initials = computed(() => {
-  const first = initialValues.value.first_name ?? "";
-  const last = initialValues.value.last_name ?? "";
-  return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
-});
-
 /*
  * Tipo de documento elegido: de él dependen la longitud válida, el tope de
  * caracteres, el filtro de teclas y el texto de ayuda del número.
@@ -145,12 +141,18 @@ const formSchema = computed(() => z.object({
 }));
 
 /** Manda el rol y la foto junto al resto: `BaseRepository` arma el multipart. */
-const onSubmit = (body: Record<string, unknown>) =>
-  userService.create({
+const onSubmit = (body: Record<string, unknown>) => {
+  // El rol llega por una petición aparte: sin él se enviaría `roles: [null]`.
+  if (!roleId.value) {
+    useToastStore().showToastError({ detail: "Aún se está cargando el rol. Inténtalo de nuevo en un momento." });
+    return Promise.resolve(null as never);
+  }
+  return userService.create({
     ...body,
     roles: [roleId.value],
     ...(photo.value ? { photo_url: photo.value } : {}),
   } as never);
+};
 </script>
 
 <template>
@@ -185,7 +187,7 @@ const onSubmit = (body: Record<string, unknown>) =>
           v-bind="IMAGE_SPECS.photo"
           label="Foto de perfil"
           variant="avatar"
-          :fallback-text="initials"
+          :fallback-text="initialsFromParts(fields.first_name.value, fields.last_name.value)"
           :max-kb="500"
           accept="image/jpeg,image/png"
           hint="JPG o PNG, hasta 500 KB. Opcional."

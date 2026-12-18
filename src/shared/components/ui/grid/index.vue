@@ -247,6 +247,8 @@ const refreshData = async (init: boolean = false, force: boolean = false) => {
   } catch (e) {
     // `null` = ApiRequest abortó esta petición por una nueva: no es un error.
     if (e === null) return;
+    // Una carga vieja que falla tarde no debe borrar los datos de la nueva.
+    if (requestId !== requestSeq) return;
     console.error(e);
     error.value = true;
     data.value = [];
@@ -310,8 +312,11 @@ const changeRows = async (rows: number) => {
  * sin que orden ni filtros cambiaran, no se pide nada.
  */
 const resetPageAndRefresh = async () => {
+  // Si venía de otra página hay que pedir datos aunque orden y filtros no cambien:
+  // el paginador diría "página 1" con las filas de la N.
+  const wasElsewhere = pagination.page !== 1;
   pagination.page = 1;
-  await refreshData(false);
+  await refreshData(false, wasElsewhere);
 };
 
 const tableRef = ref<{ $el: HTMLElement } | null>(null);

@@ -13,7 +13,9 @@ import {
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import enrollmentService from "@/modules/admin/modules/enrollments/modules/enrollments/services/enrollment.service";
 import type { Enrollment } from "@/modules/admin/modules/enrollments/modules/enrollments/models/enrollment.model";
@@ -57,6 +59,8 @@ const enrollments = ref<Enrollment[]>([]);
 const cards = ref<CourseCard[]>([]);
 const loading = ref(false);
 const saving = ref(false);
+const loadError = ref(false);
+const latest = useLatestRequest();
 
 const loadEnrollments = async (): Promise<Enrollment[]> => {
   const { data } = await safeRequest(() => enrollmentService.all(), {
@@ -67,7 +71,10 @@ const loadEnrollments = async (): Promise<Enrollment[]> => {
 };
 
 const onEnrollmentChange = async () => {
+  const isCurrent = latest.begin();
   cards.value = [];
+  loadError.value = false;
+  loading.value = false;
   if (!enrollmentId.value) return;
 
   const enrollment = enrollments.value.find((e) => e.id === enrollmentId.value);
@@ -80,7 +87,7 @@ const onEnrollmentChange = async () => {
    * filtrando por sus `offer_course_id` con `in`: una petición por curso
    * multiplicaría las llamadas sin ganar nada.
    */
-  const { data } = await safeRequest(
+  const { data, status } = await safeRequest(
     () =>
       courseEvaluationService.all({
         filters: {
@@ -93,7 +100,13 @@ const onEnrollmentChange = async () => {
       }),
     { showAlert: false },
   );
+  if (!isCurrent()) return;
   loading.value = false;
+
+  if (!status) {
+    loadError.value = true;
+    return;
+  }
 
   const evaluations = data ?? [];
 
@@ -187,6 +200,12 @@ const onSubmit = async () => {
     <p v-if="loading" class="text-sm text-secondary-400">
       Cargando las evaluaciones de los cursos…
     </p>
+
+    <BulkLoadError
+      v-else-if="loadError"
+      message="No se pudieron cargar las evaluaciones de la matrícula."
+      @retry="onEnrollmentChange"
+    />
 
     <div
       v-else-if="enrollmentId && !cards.length"

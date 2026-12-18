@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { FilterMatchMode } from "@primevue/core/api";
 
@@ -7,9 +7,11 @@ import { SelectCore, DatePicketCore } from "@/shared/components";
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
@@ -56,14 +58,30 @@ const offerName = ref<string>("");
 const cards = ref<CourseCard[]>([]);
 const loading = ref(false);
 const saving = ref(false);
+const loadError = ref(false);
+const latest = useLatestRequest();
 
 const loadOffers = async (): Promise<Offer[]> =>
   await offerService.all({ status: 1 });
 
-const loadTemplates = () => templateService.all({ status: 1 });
+/*
+ * Las plantillas se piden una sola vez para todas las tarjetas: un `service`
+ * por tarjeta lanzaba N peticiones idénticas y cada una abortaba a la anterior.
+ */
+const templates = ref<Awaited<ReturnType<typeof templateService.all>>>([]);
+onMounted(async () => {
+  const { data } = await safeRequest(() => templateService.all({ status: 1 }), {
+    showAlert: false,
+  });
+  templates.value = data ?? [];
+});
 
 const onOfferChange = async () => {
+  const isCurrent = latest.begin();
   cards.value = [];
+  loadError.value = false;
+  loading.value = false;
+  offerName.value = "";
   if (!offerId.value) return;
 
   loading.value = true;
@@ -83,7 +101,13 @@ const onOfferChange = async () => {
       { showAlert: false },
     ),
   ]);
+  if (!isCurrent()) return;
   loading.value = false;
+
+  if (!offerRes.status || !gradesRes.status) {
+    loadError.value = true;
+    return;
+  }
 
   offerName.value = offerRes.data?.name ?? "";
   const grades = gradesRes.data ?? [];
@@ -209,6 +233,12 @@ const onSubmit = async () => {
       Buscando estudiantes aprobados…
     </p>
 
+    <BulkLoadError
+      v-else-if="loadError"
+      message="No se pudieron cargar los cursos ni los estudiantes aprobados."
+      @retry="onOfferChange"
+    />
+
     <div
       v-else-if="offerId && !cards.length"
       class="rounded-adm-sm border-[1.5px] border-dashed border-control-border px-3.5 py-5 text-center text-sm text-secondary-400"
@@ -241,8 +271,7 @@ const onSubmit = async () => {
               option-label="name"
               option-value="id"
               placeholder="Selecciona una plantilla"
-              :service="loadTemplates"
-              auto-load
+              :options="templates"
             />
             <DatePicketCore
               v-model="card.issuedDate"

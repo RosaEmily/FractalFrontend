@@ -4,6 +4,9 @@ import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
 import type { MaterialDTO } from "../dto/classroom.dto";
 
+/** Mismo tope que la API (`Classroom::MATERIAL_MAX_KB`): evita subir de más para que lo rechace. */
+const MAX_BYTES = 50 * 1024 * 1024;
+
 export function useSessionMaterials(props: {
   classSessionId: number;
   sessionDate?: string | null;
@@ -41,10 +44,14 @@ export function useSessionMaterials(props: {
   const addFiles = (files: FileList | null) => {
     if (!files?.length) return;
     const known = new Set(pending.value.map((f) => `${f.name}:${f.size}`));
-    pending.value = [
-      ...pending.value,
-      ...Array.from(files).filter((f) => !known.has(`${f.name}:${f.size}`)),
-    ];
+    const incoming = Array.from(files).filter((f) => !known.has(`${f.name}:${f.size}`));
+    const tooBig = incoming.filter((f) => f.size > MAX_BYTES);
+    if (tooBig.length) {
+      toastStore.showToastError({
+        detail: `Supera los 50 MB y no se agregó: ${tooBig.map((f) => f.name).join(", ")}.`,
+      });
+    }
+    pending.value = [...pending.value, ...incoming.filter((f) => f.size <= MAX_BYTES)];
   };
 
   const removePending = (index: number) => {

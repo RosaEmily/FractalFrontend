@@ -1,4 +1,5 @@
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed } from "vue";
+import { useMediaQuery } from "@/shared/composables/useMediaQuery";
 import dayjs from "dayjs";
 import reportService from "../services/report.service";
 import { useReport } from "./useReport";
@@ -66,15 +67,7 @@ export const useExecutiveReport = () => {
   });
 
   /* Dos monedas por tabla desde 1024px; una por tabla en pantallas más angostas. */
-  const wide = ref(true);
-  let media: MediaQueryList | null = null;
-  const onMedia = () => (wide.value = !!media?.matches);
-  onMounted(() => {
-    media = window.matchMedia("(min-width: 1024px)");
-    onMedia();
-    media.addEventListener("change", onMedia);
-  });
-  onBeforeUnmount(() => media?.removeEventListener("change", onMedia));
+  const wide = useMediaQuery("(min-width: 1024px)", true);
 
   const currencyGroups = computed(() => {
     const size = wide.value ? 2 : 1;

@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends GenericObject">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
+import { useEventListener } from "@/shared/composables/useEventListener";
 import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router";
 import type { GenericObject, Path } from "vee-validate";
 import type { PartialDeep } from "type-fest";
@@ -110,9 +111,14 @@ const onSubmit = handleSubmit(async (values: T) => {
 });
 
 /** Guarda y deja el formulario limpio para el siguiente registro. */
-const submitAndCreateAnother = () => {
+const submitAndCreateAnother = async () => {
   keepCreating.value = true;
-  return onSubmit();
+  try {
+    await onSubmit();
+  } finally {
+    // Si la validación falló, el callback no corrió: el siguiente "Guardar" no debe resetear.
+    keepCreating.value = false;
+  }
 };
 
 watch(
@@ -148,10 +154,7 @@ onBeforeRouteLeave(() => {
 const onBeforeUnload = (event: BeforeUnloadEvent) => {
   if (!saved.value && meta.value.dirty) event.preventDefault();
 };
-onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
-onBeforeUnmount(() =>
-  window.removeEventListener("beforeunload", onBeforeUnload),
-);
+useEventListener(window, "beforeunload", onBeforeUnload);
 </script>
 
 <template>

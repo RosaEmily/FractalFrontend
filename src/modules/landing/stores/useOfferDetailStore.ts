@@ -1,5 +1,7 @@
+import { ErrorCode } from "@/shared/constants/error-code";
 import { defineStore } from "pinia";
 import { ref } from "vue";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { offerService } from "../services/offer.service";
 import type { Offer } from "../models/offer.model";
@@ -9,10 +11,10 @@ export const useOfferDetailStore = defineStore("landing-offer-detail", () => {
   const loading = ref(false);
   const error = ref<string | null>(null);
 
-  let version = 0;
+  const latest = useLatestRequest();
 
   async function fetch(id: number) {
-    const mine = ++version;
+    const isCurrent = latest.begin();
     loading.value = true;
     error.value = null;
     // Sin esto, un fallo dejaría a la vista el detalle anterior bajo la URL nueva.
@@ -22,9 +24,9 @@ export const useOfferDetailStore = defineStore("landing-offer-detail", () => {
       { showAlert: false },
     );
     if (status) data.value = result;
-    else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar el programa.";
+    else if (failure?.code !== ErrorCode.REQUEST_CANCELLED) error.value = "No se pudo cargar el programa.";
     // Una petición cancelada la reemplazó otra más nueva: esa es la que cierra el loading.
-    if (mine === version) loading.value = false;
+    if (isCurrent()) loading.value = false;
   }
 
   return { data, loading, error, fetch };

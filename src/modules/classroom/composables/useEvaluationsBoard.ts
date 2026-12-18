@@ -8,6 +8,7 @@ import {
 } from "vue";
 import { useRoute } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
@@ -29,6 +30,9 @@ export function useEvaluationsBoard() {
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
   const loadingTable = ref(false);
+  /** La carga falló: no hay cuadro que editar ni guardar (guardar vacío borraría el real). */
+  const loadFailed = ref(false);
+  const latest = useLatestRequest();
 
   const {
     savingScore,
@@ -63,7 +67,7 @@ export function useEvaluationsBoard() {
   );
 
   const saveRows = async ({ silent = false } = {}) => {
-    if (!selectedCourse.value || rowsError.value) return;
+    if (!selectedCourse.value || rowsError.value || loadFailed.value) return false;
 
     /*
      * La nota aprobatoria se guarda SIEMPRE, incluso si el cuadro no cambió: es
@@ -71,9 +75,10 @@ export function useEvaluationsBoard() {
      * (check marcado y campo vacío) corte antes de escribir las evaluaciones.
      */
     const scoreOk = await savePassingScore({ silent: true });
-    if (!scoreOk) return;
+    if (!scoreOk) return false;
 
     savingRows.value = true;
+    const course = selectedCourse.value;
     const { data: saved } = await safeRequest(() =>
       teacherService.saveEvaluations(
         selectedCourse.value as number,
@@ -89,7 +94,8 @@ export function useEvaluationsBoard() {
     );
     savingRows.value = false;
 
-    if (!saved) return;
+    // Cambió de curso mientras guardaba: esa respuesta es de otro cuadro.
+    if (!saved || course !== selectedCourse.value) return !!saved;
 
     /*
      * El POST ya devuelve el cuadro guardado y sus totales, así que se pinta con
@@ -113,17 +119,23 @@ export function useEvaluationsBoard() {
     if (!silent) {
       toastStore.showToastSuccess({ detail: "Cuadro de evaluación guardado." });
     }
+    return true;
   };
 
   const load = async (offerCourseId: number) => {
+    const isCurrent = latest.begin();
     loadingTable.value = true;
-    const { data: result } = await safeRequest(() =>
+    loadFailed.value = false;
+    const { data: result, error } = await safeRequest(() =>
       teacherService.evaluations(offerCourseId),
     );
+    // Respuesta de un curso que ya no está seleccionado: guardarla mezclaría cuadros.
+    if (!isCurrent()) return;
+    loadFailed.value = !result && !!error;
     data.value = result;
     rows.value = toRows();
     // Un cuadro vacío abre en edición; uno ya definido, en lectura.
-    editing.value = rows.value.length === 0;
+    editing.value = !loadFailed.value && rows.value.length === 0;
 
     /*
      * La escala sale de lo guardado (todas las filas comparten `max_score`); un
@@ -156,7 +168,7 @@ export function useEvaluationsBoard() {
     const savedMax = Number(data.value?.evaluations[0]?.max_score) || null;
 
     if (rows.value.length && savedMax !== maxScore.value) {
-      await saveRows({ silent: true });
+      if (!(await saveRows({ silent: true }))) return;
     }
 
     editingScale.value = false;
@@ -193,6 +205,8 @@ export function useEvaluationsBoard() {
     selectedCourse,
     loading,
     loadingTable,
+    loadFailed,
+    reload: () => (selectedCourse.value ? load(selectedCourse.value) : undefined),
     savingScore,
     customScore,
     useCustomScore,

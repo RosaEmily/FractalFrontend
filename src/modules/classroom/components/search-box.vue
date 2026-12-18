@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, computed } from "vue";
+import { ref, computed } from "vue";
+import { useEventListener } from "@/shared/composables/useEventListener";
 import { useRouter } from "vue-router";
 import { HeroCore, InputTextCore } from "@/shared/components";
 import { useClickOutsideMulti } from "@/shared/composables/useClickOutside";
@@ -97,8 +98,7 @@ const go = (item: SearchItem) => {
   router.push(item.to);
 };
 
-onMounted(() => window.addEventListener("keydown", onKeydown));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+useEventListener(window, "keydown", onKeydown);
 </script>
 
 <template>
