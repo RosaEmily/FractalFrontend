@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { h } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
@@ -92,11 +93,11 @@ const columns: GridUiColumnProps<ClassSession>[] = [
     showFilterMenu: false,
     type: "custom",
     render: (row: ClassSession) =>
-      row.meetLink
+      safeWebUrl(row.meetLink)
         ? h(
             "a",
             {
-              href: row.meetLink,
+              href: safeWebUrl(row.meetLink) ?? undefined,
               target: "_blank",
               rel: "noopener noreferrer",
               class: "text-adm-sm text-primary-500 underline",
@@ -118,8 +119,6 @@ const columns: GridUiColumnProps<ClassSession>[] = [
     :columns="columns"
     :services="{ exportPath: classSessionService.exportPath,
       list: (params: unknown) => classSessionService.list(params),
-      status: (ids: (number | string)[], state?: 0 | 1) =>
-        classSessionService.status(ids, state ?? 1),
       delete: (ids: (number | string)[]) => classSessionService.delete(ids),
     }"
     :show-updated-at="false"

@@ -6,6 +6,7 @@ import { useToastStore } from "@/shared/stores/useToastStore";
 import CheckoutLayout from "../layouts/main.vue";
 import StepLayout from "../components/StepLayout.vue";
 import RadioButton from "primevue/radiobutton";
+import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
 import PayMark from "../components/PayMark.vue";
 import type { PaymentMethod } from "../models/checkout.model";
 import { checkoutService } from "../services/checkout.service";
@@ -23,6 +24,22 @@ const paying = ref(false);
 // Una tarjeta no es una marca: la fila muestra las que acepta, como el carrito.
 const CARD_BRANDS = ["visa", "mastercard", "amex"];
 
+const loadFailed = ref(false);
+
+const loadMethods = async () => {
+  const { data, error } = await safeRequest(() => checkoutService.methods(), { showAlert: false });
+  loadFailed.value = !data && error?.code !== "REQUEST_CANCELLED";
+  methods.value = data ?? [];
+  // Preselecciona el primero: negocio ya decidió el orden con `sort_order`.
+  selected.value = methods.value[0]?.id ?? null;
+  loading.value = false;
+};
+
+const reload = async () => {
+  loading.value = true;
+  await loadMethods();
+};
+
 onMounted(async () => {
   /*
    * Cada paso es una URL recargable, así que se puede llegar aquí sin haber
@@ -37,11 +54,7 @@ onMounted(async () => {
   // quedaría en S/ 0.00 hasta que el usuario volviera al carrito.
   cart.ensureValidated();
 
-  const { data } = await safeRequest(() => checkoutService.methods(), { showAlert: false });
-  methods.value = data ?? [];
-  // Preselecciona el primero: negocio ya decidió el orden con `sort_order`.
-  selected.value = methods.value[0]?.id ?? null;
-  loading.value = false;
+  await loadMethods();
 });
 
 /**
@@ -89,11 +102,16 @@ const goToPayment = async () => {
       :index="4"
       eyebrow="Método de pago"
       title="Elige cómo pagar."
-      sub="Procesamos tu pago con pasarelas certificadas. Tus datos viajan cifrados y no se almacenan en nuestros servidores."
+      sub="Elige el método con el que quieres completar tu matrícula."
       @back="router.push({ name: 'checkout-buyer' })"
     >
       <div v-if="loading" class="space-y-3">
         <div v-for="n in 4" :key="n" class="h-[4.5rem] animate-pulse rounded-adm-md bg-surface-cream" />
+      </div>
+
+      <div v-else-if="loadFailed" class="max-w-160 rounded-adm-lg border border-line bg-surface-paper p-7 text-center">
+        <p class="text-[0.938rem] text-secondary-500">No pudimos cargar los métodos de pago.</p>
+        <LandingButton variant="secondary" size="md" :arrow="false" class="mt-4" @click="reload">Reintentar</LandingButton>
       </div>
 
       <div v-else class="flex max-w-160 flex-col gap-3">
@@ -125,15 +143,6 @@ const goToPayment = async () => {
             />
           </span>
         </label>
-
-        <p class="mt-1 flex items-center gap-2 text-[0.781rem] text-secondary-400">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="shrink-0 text-success-DEFAULT" aria-hidden="true">
-            <rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" />
-            <path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            <circle cx="12" cy="15" r="1.6" fill="currentColor" />
-          </svg>
-          Certificado PCI-DSS · verificación 3D Secure
-        </p>
       </div>
     </StepLayout>
   </CheckoutLayout>

@@ -47,7 +47,7 @@ onMounted(async () => {
       :index="3"
       eyebrow="Datos del comprador"
       title="¿A nombre de quién va?"
-      sub="Usaremos estos datos para tu comprobante de pago, que quedará disponible para descargar en tu cuenta."
+      sub="Usaremos estos datos para registrar tu matrícula."
       @back="router.push({ name: 'checkout-cart' })"
     >
       <div class="rounded-adm-lg border border-line bg-surface-paper p-6">

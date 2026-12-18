@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sanitizeRichHtml } from "@/shared/utils/rich-text";
 import { computed, ref, watch } from "vue";
 import { mdiClose } from "@mdi/js";
 import {
@@ -137,7 +138,7 @@ function clear() {
       :data-state="ready ? 'open' : 'measuring'"
     >
       <span v-if="escape" class="fx-tooltip__text">{{ value }}</span>
-      <span v-else class="fx-tooltip__text" v-html="value" />
+      <span v-else class="fx-tooltip__text" v-html="sanitizeRichHtml(value)" />
       <button
         v-if="clearable"
         type="button"

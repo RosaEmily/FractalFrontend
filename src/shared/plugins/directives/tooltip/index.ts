@@ -1,3 +1,4 @@
+import { sanitizeRichHtml } from "@/shared/utils/rich-text";
 import type { Directive, DirectiveBinding } from "vue";
 import {
   arrow,
@@ -136,7 +137,7 @@ function show(target: HTMLElement) {
   if (current && current !== target) current.removeAttribute("aria-describedby");
   current = target;
 
-  if (state.html) text!.innerHTML = state.value;
+  if (state.html) text!.innerHTML = sanitizeRichHtml(state.value);
   else text!.textContent = state.value;
   target.setAttribute("aria-describedby", ID);
 

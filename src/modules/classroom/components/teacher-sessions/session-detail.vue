@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { HeroCore } from "@/shared/components";
 import { mdiLinkVariant, mdiVideoOutline } from "@mdi/js";
 import { SESSION_ATTENDANCE_STATE } from "../../services/teacher.service";
@@ -45,8 +46,8 @@ defineProps<{
       -->
       <div class="flex shrink-0 items-center gap-2.5">
         <a
-          v-if="session.meet_link && editable"
-          :href="session.meet_link"
+          v-if="safeWebUrl(session.meet_link) && editable"
+          :href="safeWebUrl(session.meet_link) ?? undefined"
           target="_blank"
           rel="noopener"
           class="v3-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-pill bg-primary-500 text-white text-adm-sm font-semibold"

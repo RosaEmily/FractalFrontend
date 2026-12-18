@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { mdiCalendarBlankOutline } from "@mdi/js";
 import { EmptyStateUi, HeroCore } from "@/shared/components";
 import { mdiLinkVariant } from "@mdi/js";
@@ -121,8 +122,8 @@ const shortTime = (time: string | null) => time?.slice(0, 5) ?? "--:--";
       </span>
 
       <a
-        v-if="item.meetLink && item.state !== 'done'"
-        :href="item.meetLink"
+        v-if="safeWebUrl(item.meetLink) && item.state !== 'done'"
+        :href="safeWebUrl(item.meetLink) ?? undefined"
         target="_blank"
         rel="noopener noreferrer"
         class="adm-icon-btn size-8 rounded-adm-sm inline-flex items-center justify-center text-secondary-500 shrink-0"

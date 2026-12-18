@@ -5,7 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
 import CheckoutLayout from "../layouts/main.vue";
 import { HeroCore } from "@/shared/components";
-import { mdiEmailOutline, mdiWhatsapp, mdiCalendarCheckOutline } from "@mdi/js";
+import { mdiWhatsapp, mdiCalendarCheckOutline } from "@mdi/js";
 
 const route = useRoute();
 const router = useRouter();
@@ -21,14 +21,6 @@ const { advisorHref } = useSiteContact();
  * aula es inmediato.
  */
 const NEXT_STEPS = computed(() => [
-  {
-    icon: mdiEmailOutline,
-    title: "Revisa tu correo",
-    description:
-      "Te enviamos el detalle de la matrícula y el comprobante del pago.",
-    href: null,
-    cta: null,
-  },
   {
     icon: mdiCalendarCheckOutline,
     title: "Tu acceso ya está activo",

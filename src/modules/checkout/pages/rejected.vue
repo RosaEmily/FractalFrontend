@@ -19,7 +19,20 @@ const methodId = route.query.method as string | undefined;
  * igual: cubren lo que una pasarela devolvería sin detalle, y le dan al usuario
  * algo que revisar en vez de un "error" a secas.
  */
-const reason = route.query.reason as string | undefined;
+const code = route.query.code as string | undefined;
+
+// Texto propio por código: la URL nunca aporta el mensaje que se muestra.
+const REASON_BY_CODE: Record<string, string> = {
+  sold_out: "Uno de los programas ya no tiene cupos disponibles.",
+  already_enrolled: "Ya estás matriculado en uno de los programas del carrito.",
+  enrollment_closed: "La matrícula de uno de los programas ya cerró.",
+  enrollment_not_open: "La matrícula de uno de los programas aún no abre.",
+};
+
+const reason = code ? REASON_BY_CODE[code] : undefined;
+
+// Los motivos de tarjeta solo aplican cuando la pasarela rechazó el cobro.
+const showPaymentReasons = !code || code === "declined";
 
 const REASONS = [
   "Fondos insuficientes o límite excedido",
@@ -67,7 +80,7 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
           </template>
         </p>
 
-        <div class="my-6 rounded-adm-md border border-line bg-surface-page p-[1.125rem] text-left">
+        <div v-if="showPaymentReasons" class="my-6 rounded-adm-md border border-line bg-surface-page p-[1.125rem] text-left">
           <p class="mb-3 font-mono text-[0.688rem] tracking-[0.12em] text-secondary-400 uppercase">
             Posibles motivos
           </p>

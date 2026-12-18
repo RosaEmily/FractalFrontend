@@ -12,12 +12,14 @@ export const useTeacherDetailStore = defineStore("landing-teacher-detail", () =>
   async function fetch(documentNumber: string) {
     loading.value = true;
     error.value = null;
-    const { data: result, status } = await safeRequest(
+    // Sin esto, un fallo dejaría a la vista el detalle anterior bajo la URL nueva.
+    data.value = null;
+    const { data: result, status, error: failure } = await safeRequest(
       () => teacherService.getByDocumentNumber(documentNumber),
       { showAlert: false },
     );
     if (status) data.value = result;
-    else error.value = "No se pudo cargar el docente.";
+    else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar el docente.";
     loading.value = false;
   }
 
