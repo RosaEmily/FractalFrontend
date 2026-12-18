@@ -40,6 +40,7 @@ export interface LoginVariant {
   /** Roles admitidos por esta puerta. */
   roles: string[];
   /** Mensaje cuando el rol no corresponde a esta puerta. */
+  wrongDoorTitle: string;
   wrongDoorMessage: string;
   /** Enlace que se ofrece junto a ese mensaje. */
   wrongDoorLink: { label: string; to: string };
@@ -65,9 +66,10 @@ export const LOGIN_VARIANTS: Record<LoginVariantKey, LoginVariant> = {
     formIntro: "Ingresa con la cuenta que te asignó administración.",
     redirectTo: "admin-home",
     roles: ["ADMIN", "COORDINATOR", "MANAGER"],
+    wrongDoorTitle: "Esta cuenta entra por el aula virtual",
     wrongDoorMessage:
-      "Esta cuenta no tiene acceso al panel administrativo. Ingresa por el aula virtual.",
-    wrongDoorLink: { label: "Ir al aula virtual", to: "classroom-login" },
+      "Tus datos son correctos. Tu cuenta es de alumno o docente y usa otro acceso.",
+    wrongDoorLink: { label: "Entrar por el aula virtual", to: "classroom-login" },
   },
 
   classroom: {
@@ -85,9 +87,10 @@ export const LOGIN_VARIANTS: Record<LoginVariantKey, LoginVariant> = {
     formIntro: "Usa el correo con el que te matriculaste.",
     redirectTo: "classroom-home",
     roles: ["STUDENT", "TEACHER", "COORDINATOR"],
+    wrongDoorTitle: "Esta cuenta entra por el panel administrativo",
     wrongDoorMessage:
-      "Esta cuenta es del personal de Fractal Studio. Ingresa por el panel administrativo.",
-    wrongDoorLink: { label: "Ir al panel administrativo", to: "login" },
+      "Tus datos son correctos. Tu cuenta es del personal de Fractal Studio y usa otro acceso.",
+    wrongDoorLink: { label: "Entrar por el panel administrativo", to: "login" },
   },
 };
 
