@@ -28,6 +28,7 @@ import {
   formatTimeRange,
   weekdayLabel,
 } from "../../utils/format";
+import { todayLima } from "@/shared/utils/lima-date";
 
 const router = useRouter();
 const { user } = useClassroomRole();
@@ -58,7 +59,7 @@ onMounted(async () => {
 <template>
   <div>
     <AulaPageHeader
-      :eyebrow="`${weekdayLabel(new Date().toISOString())} · Lima`"
+      :eyebrow="`${weekdayLabel(todayLima())} · Lima`"
       :title="`Hola, ${user?.first_name ?? ''}`"
       :sub="
         summary?.inProgress

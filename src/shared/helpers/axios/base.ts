@@ -3,6 +3,7 @@ import { RequestError } from "@/shared/errors/request.error";
 import { handleHttpError, handleSessionExpired } from "@/shared/utils/session";
 import { ErrorCode } from "@/shared/constants/error-code";
 import type { ApiResponse } from "@/shared/interface/api-response";
+import { bodyFingerprint } from "@/shared/utils/body-fingerprint";
 import axios, {
   isAxiosError,
   type AxiosInstance,
@@ -144,6 +145,8 @@ export class ApiRequest {
     return query ? `${method}:${url}?${query}` : `${method}:${url}`;
   }
 
+  private writes = new Map<string, Promise<unknown>>();
+
   private getController(key: string): AbortController {
     // Si existe una request previa → cancelar
     if (this.controllers.has(key)) {
@@ -180,8 +183,38 @@ export class ApiRequest {
     data?: unknown,
     config?: AxiosRequestConfig
   ): Promise<ApiResponse<T>> {
+    /*
+     * Escrituras (POST/PUT/PATCH/DELETE): si la MISMA ya está en curso (doble
+     * clic, Enter repetido) no se envía otra; la copia comparte el resultado de
+     * la primera. Abortar la primera no sirve: el servidor ya pudo recibirla y
+     * procesaría las dos. Compartir el resultado evita además que la copia
+     * llegue a quien llama como un fallo vacío.
+     */
+    const isWrite = method !== "GET";
+    if (isWrite) {
+      const writeKey = this.writeKey(method, url, data, config);
+      const running = this.writes.get(writeKey);
+      if (running) return running as Promise<ApiResponse<T>>;
+
+      const request = this.send<T>(method, url, data, config, true).finally(
+        () => this.writes.delete(writeKey),
+      );
+      this.writes.set(writeKey, request);
+      return request;
+    }
+
+    return this.send<T>(method, url, data, config, false);
+  }
+
+  private async send<T>(
+    method: Method,
+    url: string,
+    data: unknown,
+    config: AxiosRequestConfig | undefined,
+    isWrite: boolean
+  ): Promise<ApiResponse<T>> {
     const key = this.requestKey(method, url, config);
-    const controller = this.getController(key);
+    const controller = isWrite ? new AbortController() : this.getController(key);
     try {
       const response = await this.axios.request<ApiResponse<T>>({
         method,
@@ -202,8 +235,18 @@ export class ApiRequest {
 
       throw error;
     } finally {
-      this.releaseController(key, controller);
+      if (!isWrite) this.releaseController(key, controller);
     }
+  }
+
+  /** Identidad de una escritura: método, ruta, parámetros y contenido. */
+  private writeKey(
+    method: Method,
+    url: string,
+    data: unknown,
+    config?: AxiosRequestConfig
+  ): string {
+    return `${this.requestKey(method, url, config)}#${bodyFingerprint(data)}`;
   }
 
   // =======================================================

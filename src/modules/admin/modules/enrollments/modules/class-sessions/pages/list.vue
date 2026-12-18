@@ -66,11 +66,25 @@ const columns: GridUiColumnProps<ClassSession>[] = [
     sortField: "session_date",
     type: "custom",
     render: (row: ClassSession) =>
-      h(
-        "span",
-        { class: "font-mono text-adm-sm text-secondary-500" },
-        row.sessionDate,
-      ),
+      h("div", { class: "flex flex-col gap-1 items-start" }, [
+        h(
+          "span",
+          { class: "font-mono text-adm-sm text-secondary-500" },
+          row.sessionDate,
+        ),
+        // Aviso: la clase cae en feriado. Se mantiene o se mueve desde Editar.
+        row.holiday
+          ? h(
+              "span",
+              {
+                class:
+                  "rounded bg-amber-100 px-1.5 py-0.5 text-adm-xs font-medium text-amber-800",
+                title: "Cae en feriado: mantenla o cambia la fecha desde Editar.",
+              },
+              `Feriado: ${row.holiday}`,
+            )
+          : null,
+      ]),
   },
   {
     field: "meetLink",

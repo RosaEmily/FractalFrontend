@@ -61,18 +61,24 @@ onMounted(async () => {
 const pay = async () => {
   if (paying.value || !method.value) return;
 
+  // Se bloquea ANTES del primer await: un doble clic llega mientras se valida.
+  paying.value = true;
+
   const ok = await cart.validate();
   if (!ok) {
+    paying.value = false;
     toast.showToastError({ detail: "Revisa tu carrito: hay programas que ya no se pueden comprar." });
     router.push({ name: "checkout-cart" });
     return;
   }
 
-  paying.value = true;
   const { data, error } = await safeRequest(
     () => checkoutService.purchase(cart.offerIds, method.value!.id),
     { showAlert: false },
   );
+
+  // Copia ignorada o cancelada: la compra en curso decide el resultado.
+  if (error?.code === "REQUEST_CANCELLED") return;
   paying.value = false;
 
   if (!data || data.payment_status !== "paid") {
