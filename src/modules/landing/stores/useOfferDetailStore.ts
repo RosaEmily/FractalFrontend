@@ -12,12 +12,14 @@ export const useOfferDetailStore = defineStore("landing-offer-detail", () => {
   async function fetch(id: number) {
     loading.value = true;
     error.value = null;
-    const { data: result, status } = await safeRequest(
+    // Sin esto, un fallo dejaría a la vista el detalle anterior bajo la URL nueva.
+    data.value = null;
+    const { data: result, status, error: failure } = await safeRequest(
       () => offerService.get(id),
       { showAlert: false },
     );
     if (status) data.value = result;
-    else error.value = "No se pudo cargar el programa.";
+    else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar el programa.";
     loading.value = false;
   }
 

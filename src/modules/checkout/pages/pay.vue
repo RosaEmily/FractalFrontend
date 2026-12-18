@@ -30,7 +30,7 @@ const totalLabel = computed(() => (cart.totals ? formatMoney(cart.totals.total) 
 
 /** Qué explica la pantalla, según cómo cobra el método elegido. */
 const SUB: Record<PaymentMethod["type"], string> = {
-  card: "Ingresa los datos de tu tarjeta. La transacción se valida con 3D Secure.",
+  card: "Ingresa los datos de tu tarjeta.",
   wallet: "Escanea el código con tu app y confirma el pago desde tu celular.",
   redirect: "Serás redirigido a la pasarela segura de {name} para completar el pago.",
 };
@@ -43,9 +43,19 @@ onMounted(async () => {
 
   cart.ensureValidated();
 
-  const { data } = await safeRequest(() => checkoutService.methods(), { showAlert: false });
-  method.value = (data ?? []).find((m) => m.id === methodId) ?? null;
+  const { data, error } = await safeRequest(() => checkoutService.methods(), { showAlert: false });
   loading.value = false;
+
+  if (!data) {
+    // Fallo de red: se avisa en vez de mandar a elegir otro método.
+    if (error?.code !== "REQUEST_CANCELLED") {
+      toast.showToastError({ detail: "No pudimos cargar los métodos de pago. Inténtalo de nuevo." });
+      router.replace({ name: "checkout-method" });
+    }
+    return;
+  }
+
+  method.value = data.find((m) => m.id === methodId) ?? null;
 
   // Un método que ya no está activo no puede cobrar: se vuelve a elegir.
   if (!method.value) router.replace({ name: "checkout-method" });
@@ -89,11 +99,33 @@ const pay = async () => {
   if (error?.code === "REQUEST_CANCELLED") return;
   paying.value = false;
 
-  if (!data || data.payment_status !== "paid") {
-    // El rechazo tiene pantalla propia: explica los motivos y ofrece salidas.
+  if (!data) {
+    // Sin respuesta (red, 5xx): el cobro puede haberse confirmado en el servidor.
+    // No se declara rechazo ni se limpia el carrito: se pide revisar antes de reintentar.
+    if (!error || error.code === "UNKNOWN_ERROR") {
+      toast.showToastError({
+        detail:
+          "No pudimos confirmar el resultado de tu pago. Revisa tus cursos en el aula antes de intentarlo de nuevo.",
+      });
+      return;
+    }
+
+    // Validación del servidor (cupo, ventana, ya matriculado): se corrige en el carrito.
+    if (error.code === "VALIDATION_ERROR") {
+      toast.showToastError({ detail: error.message });
+      router.push({ name: "checkout-cart" });
+      return;
+    }
+
+    router.replace({ name: "checkout-rejected", query: { method: String(method.value.id), code: error.code } });
+    return;
+  }
+
+  if (data.payment_status !== "paid") {
+    // Rechazo real de la pasarela: pantalla propia con motivos y salidas.
     router.replace({
       name: "checkout-rejected",
-      query: { method: String(method.value.id), reason: error?.message ?? "" },
+      query: { method: String(method.value.id), code: "declined" },
     });
     return;
   }

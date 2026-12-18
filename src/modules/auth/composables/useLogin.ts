@@ -259,7 +259,10 @@ export const useLogin = () => {
          * Un `redirect` pendiente gana: si venía de una pantalla concreta, ahí es
          * donde quiere volver, y el guard ya ajusta la vista al rol de esa ruta.
          */
-        const redirect = route.query.redirect as string | undefined;
+        const raw = route.query.redirect;
+        // Solo rutas internas: un valor repetido (array) o con "//" o "\" se ignora.
+        const redirect =
+          typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : undefined;
         const mine = classroomRolesOf(userRoles);
 
         if (

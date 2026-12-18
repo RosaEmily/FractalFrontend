@@ -75,7 +75,11 @@ export function useGradingSave({
                 key in edits.value
                   ? (edits.value[key] ?? null)
                   : (current?.score ?? null),
-              feedback: feedbackEdits.value[key]?.trim() || null,
+              // Solo se tocó la nota: se conserva el comentario guardado.
+              feedback:
+                key in feedbackEdits.value
+                  ? feedbackEdits.value[key]?.trim() || null
+                  : (current?.feedback ?? null),
             };
           }),
       ),
@@ -88,8 +92,15 @@ export function useGradingSave({
        * vez de volver a pedirlo: eran dos peticiones seguidas al mismo endpoint.
        */
       data.value = saved;
-      edits.value = {};
-      feedbackEdits.value = {};
+      // Solo se descartan las ediciones enviadas: las de otras filas siguen pendientes.
+      const sent = (key: string) =>
+        !onlyStudents || onlyStudents.includes(Number(key.split(":")[0]));
+      edits.value = Object.fromEntries(
+        Object.entries(edits.value).filter(([key]) => !sent(key)),
+      );
+      feedbackEdits.value = Object.fromEntries(
+        Object.entries(feedbackEdits.value).filter(([key]) => !sent(key)),
+      );
       toastStore.showToastSuccess({ detail: "Notas guardadas." });
     }
   };

@@ -77,6 +77,11 @@ jobs:
             npm run build:prod
           fi
 
+      # GitHub Pages no reescribe rutas: sin esto, recargar o abrir un enlace
+      # directo (/aula/cursos) responde 404 en vez de cargar la SPA.
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v5
         with:

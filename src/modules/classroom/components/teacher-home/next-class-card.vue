@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { HeroCore } from "@/shared/components";
 import { mdiVideoOutline } from "@mdi/js";
 import type { TeacherSessionDTO } from "../../dto/teacher.dto";
@@ -66,8 +67,8 @@ defineEmits<{ go: [] }>();
         hace antes para preparar o pasar lista.
       -->
       <a
-        v-if="session.meet_link?.trim()"
-        :href="session.meet_link"
+        v-if="safeWebUrl(session.meet_link)"
+        :href="safeWebUrl(session.meet_link) ?? undefined"
         target="_blank"
         rel="noopener"
         class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-white px-4 py-2.5 text-adm-base font-semibold text-secondary-900"

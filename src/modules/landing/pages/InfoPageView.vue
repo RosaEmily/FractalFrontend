@@ -16,12 +16,20 @@ const route = useRoute()
 const router = useRouter()
 const page = ref<PageDTO | null>(null)
 const loading = ref(true)
+// Fallo de conexión: distinto de "la página no existe".
+const failed = ref(false)
+let loadVersion = 0
 
 async function load(slug: string) {
+  const version = ++loadVersion
   loading.value = true
+  failed.value = false
   page.value = null
-  const { data } = await safeRequest(() => pageService.get(slug), { showAlert: false })
+  const { data, error } = await safeRequest(() => pageService.get(slug), { showAlert: false })
+  // Una respuesta tardía de otra página no debe pisar la actual.
+  if (version !== loadVersion) return
   page.value = data
+  failed.value = !data && error?.code === "UNKNOWN_ERROR"
   loading.value = false
   if (data) document.title = `${data.title} | Fractal Studio`
 }
@@ -68,6 +76,20 @@ function onContentClick(event: MouseEvent) {
         </div>
 
         <InfoArticle v-else-if="page" :title="page.title" :html="html" @content-click="onContentClick" />
+
+        <div v-else-if="failed" class="text-center py-16">
+          <h1 class="font-display font-bold text-[2rem] text-secondary-900 mb-3">
+            No pudimos cargar la página
+          </h1>
+          <p class="font-body text-secondary-500 mb-6">Revisa tu conexión e inténtalo de nuevo.</p>
+          <button
+            type="button"
+            class="font-body font-semibold text-primary-500 hover:underline"
+            @click="load(String(route.params.slug))"
+          >
+            Reintentar
+          </button>
+        </div>
 
         <div v-else class="text-center py-16">
           <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">404</p>

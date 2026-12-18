@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
@@ -113,7 +114,7 @@ onMounted(async () => {
         </p>
         <div class="flex flex-wrap gap-2">
           <a
-            :href="session.meetLink"
+            :href="safeWebUrl(session.meetLink) ?? undefined"
             target="_blank"
             rel="noopener"
             class="v3-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-pill bg-primary-500 text-white text-adm-base font-semibold"
