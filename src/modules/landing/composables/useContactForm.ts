@@ -31,7 +31,7 @@ export function useContactForm() {
     profession:'',
     program:   '',
     message:   '',
-    consent:   true,
+    consent:   false,
   })
   const sent = ref(false)
   const sending = ref(false)
@@ -109,7 +109,7 @@ export function useContactForm() {
     sent.value = true
   }
   function resetForm() {
-    form.value = { firstName: '', lastName: '', email: '', phone: '', profession: '', program: '', message: '', consent: true }
+    form.value = { firstName: '', lastName: '', email: '', phone: '', profession: '', program: '', message: '', consent: false }
     errors.value = {}
     touched.value = {}
     sendError.value = null

@@ -77,7 +77,8 @@ export function crossIssues(v: ComplaintValues): ComplaintIssue[] {
         (len && n.length !== len) ||
         (!len && rule.min && n.length < rule.min) ||
         (!len && rule.max && n.length > rule.max) ||
-        (rule.numericOnly && !/^\d+$/.test(n))
+        (rule.numericOnly && !/^\d+$/.test(n)) ||
+        (!rule.numericOnly && !/^[A-Za-z0-9]+$/.test(n))
       return bad ? rule.hint : null
     }
     const ownIssue = docIssue(v.documentType, v.documentNumber)

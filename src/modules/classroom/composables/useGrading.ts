@@ -70,12 +70,18 @@ export function useGrading() {
     selectedRows,
   });
 
+  let loadVersion = 0;
+
   const load = async (offerCourseId: number) => {
+    const version = ++loadVersion;
     loadingTable.value = true;
     edits.value = {};
     const { data: result } = await safeRequest(() =>
       teacherService.gradebook(offerCourseId),
     );
+    // Si el docente ya cambió de curso, esta respuesta es de otro: no se muestra
+    // (guardar enviaría las notas de un curso al otro).
+    if (version !== loadVersion) return;
     data.value = result;
     loadingTable.value = false;
   };
