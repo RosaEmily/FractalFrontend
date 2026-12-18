@@ -34,7 +34,7 @@ const load = async (value: string) => {
   });
   if (version !== loadVersion) return;
   certificate.value = data;
-  failed.value = error?.code === "UNKNOWN_ERROR";
+  failed.value = error?.code === "UNKNOWN_ERROR" || (error?.httpCode ?? 0) >= 500;
   loading.value = false;
 };
 

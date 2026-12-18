@@ -1,5 +1,6 @@
 import { z } from "zod";
 import dayjs from "dayjs";
+import { safeWebUrl } from "@/shared/utils/safe-url";
 import { DAY_OF_WEEK_OPTIONS } from "@/modules/admin/modules/catalog/modules/offers/constants/offer.constant";
 
 /**
@@ -38,8 +39,8 @@ export const classSessionSchema = z
       .max(255, { message: "No puede tener más de 255 caracteres" }),
     meet_link: z
       .string()
-      .url({ message: "Debe ser una URL válida" })
       .max(255)
+      .refine((v) => safeWebUrl(v) !== null, { message: "Debe ser una URL válida (http o https)" })
       .nullable()
       .optional(),
   })

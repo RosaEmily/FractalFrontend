@@ -177,7 +177,7 @@ onUnmounted(() => clearInterval(timer))
       <div v-if="props.banner.length > 1" class="flex items-center gap-4">
         <!-- Dots -->
         <div class="flex gap-1.5">
-          <button v-for="(_, i) in props.banner" :key="i" @click="idx = i"
+          <button v-for="(_, i) in props.banner" :key="i" type="button" :aria-label="`Ir al banner ${i + 1}`" :aria-current="i === idx" @click="idx = i"
             :class="[
               'h-2 rounded-full transition-all duration-300',
               i === idx ? 'w-8' : 'w-2',
@@ -186,7 +186,7 @@ onUnmounted(() => clearInterval(timer))
         </div>
         <!-- Flechas -->
         <div class="flex gap-1.5">
-          <button @click="prev" :class="[
+          <button type="button" aria-label="Banner anterior" @click="prev" :class="[
             'w-10 h-10 rounded-full border-[0.094rem] inline-flex items-center justify-center transition-colors',
             slide.dark
               ? 'border-white text-white hover:bg-white hover:text-primary-500 active:bg-white/90'
@@ -194,7 +194,7 @@ onUnmounted(() => clearInterval(timer))
           ]">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3 M7 4L3 8L7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <button @click="next" :class="[
+          <button type="button" aria-label="Banner siguiente" @click="next" :class="[
             'w-10 h-10 rounded-full border-[0.094rem] inline-flex items-center justify-center transition-colors',
             slide.dark
               ? 'border-white text-white hover:bg-white hover:text-primary-500 active:bg-white/90'

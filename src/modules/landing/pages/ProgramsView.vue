@@ -16,7 +16,7 @@ const {
   offerStore, currentPage, drawerOpen, viewMode, sortBy,
   filters, onRangesLoaded, onOptionsLoaded,
   activeFilterChips, activeFilterCount, applyFilters, removeFilterValue, clearAllFilters,
-  programs, totalCount, totalPages, pageNumbers, onPageChange,
+  programs, totalCount, totalPages, pageNumbers, onPageChange, loadPrograms,
 } = usePrograms()
 </script>
 
@@ -81,6 +81,12 @@ const {
               class="rounded-lg bg-line-soft animate-pulse"
               :class="viewMode === 'grid' ? 'aspect-video' : 'h-28'"
             />
+          </div>
+
+          <div v-else-if="offerStore.error && !programs.length" class="flex flex-col items-center justify-center py-24">
+            <p class="font-display font-bold text-[1.25rem] text-secondary-700">No pudimos cargar los programas</p>
+            <p class="font-body text-[0.875rem] mt-2 text-secondary-400">Revisa tu conexión e inténtalo de nuevo</p>
+            <button type="button" class="mt-4 font-body text-[0.875rem] font-semibold text-primary-500 underline cursor-pointer" @click="loadPrograms">Reintentar</button>
           </div>
 
           <template v-else>

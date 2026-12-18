@@ -25,7 +25,7 @@
         class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white z-70 lg:hidden flex flex-col shadow-xl">
         <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
           <span class="text-sm font-semibold uppercase tracking-wider text-gray-700">Filtros</span>
-          <button @click="$emit('update:open', false)" class="text-gray-400 hover:text-gray-600 cursor-pointer">
+          <button type="button" aria-label="Cerrar filtros" @click="$emit('update:open', false)" class="text-gray-500 hover:text-gray-700 cursor-pointer">
             <XMarkIcon class="size-5" />
           </button>
         </div>

@@ -229,6 +229,6 @@ export function usePrograms() {
     offerStore, currentPage, drawerOpen, viewMode, sortBy,
     filters, appliedFilters, onRangesLoaded, onOptionsLoaded,
     activeFilterChips, activeFilterCount, applyFilters, removeFilterValue, clearAllFilters,
-    programs, totalCount, totalPages, pageNumbers, onPageChange,
+    programs, totalCount, totalPages, pageNumbers, onPageChange, loadPrograms,
   }
 }

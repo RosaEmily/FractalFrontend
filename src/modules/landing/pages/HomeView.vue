@@ -100,12 +100,12 @@ onMounted(async () => {
 
 <template>
   <LandingLayout>
-    <BannerSection :banner="banner" :skeleton="generalStore.loading || !!generalStore.error" />
-    <KpisSection :kpis="kpis" :skeleton="generalStore.loading || !!generalStore.error" />
-    <CoursesSection :offers="offers" :skeleton="offerStore.loading || !!offerStore.error" @select-type="fetchOffers" />
+    <BannerSection :banner="banner" :skeleton="generalStore.loading" />
+    <KpisSection :kpis="kpis" :skeleton="generalStore.loading" />
+    <CoursesSection :offers="offers" :skeleton="offerStore.loading" @select-type="fetchOffers" />
     <RoutesSection :offers="pathOffers" :skeleton="pathOffersLoading" />
     <TeachersSection :teachers="teachers" :skeleton="teachersLoading" />
-    <PartnersSection :partners="partners" :skeleton="generalStore.loading || !!generalStore.error" />
+    <PartnersSection :partners="partners" :skeleton="generalStore.loading" />
     <ReviewsSection v-if="reviews.length" :reviews="reviews" />
     <FinalCtaSection />
   </LandingLayout>

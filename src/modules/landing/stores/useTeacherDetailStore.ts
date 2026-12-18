@@ -9,7 +9,10 @@ export const useTeacherDetailStore = defineStore("landing-teacher-detail", () =>
   const loading = ref(false);
   const error = ref<string | null>(null);
 
+  let version = 0;
+
   async function fetch(documentNumber: string) {
+    const mine = ++version;
     loading.value = true;
     error.value = null;
     // Sin esto, un fallo dejaría a la vista el detalle anterior bajo la URL nueva.
@@ -20,7 +23,8 @@ export const useTeacherDetailStore = defineStore("landing-teacher-detail", () =>
     );
     if (status) data.value = result;
     else if (failure?.code !== "REQUEST_CANCELLED") error.value = "No se pudo cargar el docente.";
-    loading.value = false;
+    // Una petición cancelada la reemplazó otra más nueva: esa es la que cierra el loading.
+    if (mine === version) loading.value = false;
   }
 
   return { data, loading, error, fetch };

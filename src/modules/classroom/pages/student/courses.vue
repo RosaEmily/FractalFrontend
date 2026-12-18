@@ -9,6 +9,8 @@ import CourseCard from "../../components/course-card.vue";
 
 const overview = ref<StudentCoursesOverview | null>(null);
 const loading = ref(true);
+const loadFailed = ref(false);
+let requestVersion = 0;
 const tab = ref<"active" | "closed" | "all">("active");
 
 /** El conteo en la pestaña evita entrar a una lista vacía para descubrirlo. */
@@ -38,8 +40,13 @@ const emptyState = computed(() =>
 const visible = computed(() => overview.value?.items ?? []);
 
 const load = async (status: CourseStatusFilter) => {
-  const { data } = await safeRequest(() => studentService.overview(status));
-  overview.value = data;
+  const mine = ++requestVersion;
+  loading.value = true;
+  const { data, error } = await safeRequest(() => studentService.overview(status));
+  // Una respuesta lenta de otra pestaña no debe pisar la actual.
+  if (mine !== requestVersion) return;
+  loadFailed.value = !!error;
+  if (!error) overview.value = data;
   loading.value = false;
 };
 
@@ -82,6 +89,16 @@ watch(tab, (status) => load(status));
         from="classroom.courses"
       />
     </div>
+
+    <AulaEmpty
+      v-else-if="loadFailed"
+      title="No pudimos cargar tus cursos"
+      sub="Revisa tu conexión e inténtalo de nuevo."
+    >
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load(tab as never)">
+        Reintentar
+      </button>
+    </AulaEmpty>
 
     <AulaEmpty v-else :title="emptyState.title" :sub="emptyState.sub" />
   </div>

@@ -36,6 +36,7 @@ const { user } = useClassroomRole();
 /** Cursos en marcha y el resumen global: todo lo calcula la API. */
 const overview = ref<StudentCoursesOverview | null>(null);
 const loading = ref(true);
+const loadFailed = ref(false);
 
 const summary = computed(() => overview.value?.summary ?? null);
 const nextSession = computed(() => summary.value?.nextSession ?? null);
@@ -49,11 +50,15 @@ const goToNextSession = () => {
   });
 };
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.overview("in_progress"));
-  overview.value = data;
+const load = async () => {
+  loading.value = true;
+  const { data, error } = await safeRequest(() => studentService.overview("in_progress"));
+  loadFailed.value = !!error;
+  if (!error) overview.value = data;
   loading.value = false;
-});
+};
+
+onMounted(load);
 </script>
 
 <template>
@@ -69,6 +74,16 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
+
+    <AulaEmpty
+      v-else-if="loadFailed"
+      title="No pudimos cargar tu aula"
+      sub="Revisa tu conexión e inténtalo de nuevo."
+    >
+      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
+        Reintentar
+      </button>
+    </AulaEmpty>
 
     <template v-else>
       <!-- Próxima clase: lo primero que el alumno viene a mirar -->

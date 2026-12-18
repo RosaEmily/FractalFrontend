@@ -30,6 +30,7 @@ const REASON_BY_CODE: Record<string, string> = {
 };
 
 const reason = code ? REASON_BY_CODE[code] : undefined;
+const isKnownCode = !code || code === "declined" || code in REASON_BY_CODE;
 
 // Los motivos de tarjeta solo aplican cuando la pasarela rechazó el cobro.
 const showPaymentReasons = !code || code === "declined";
@@ -74,6 +75,9 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
         </h1>
         <p class="mx-auto mt-3.5 max-w-105 text-[0.969rem] leading-relaxed text-secondary-500">
           <template v-if="reason">{{ reason }}</template>
+          <template v-else-if="!isKnownCode">
+            No pudimos confirmar el resultado. Revisa tus cursos en el aula antes de intentarlo de nuevo.
+          </template>
           <template v-else>
             El pago no pudo completarse y <strong class="text-secondary-900">no se realizó ningún cargo</strong>.
             Verifica los datos o prueba con otro método.
