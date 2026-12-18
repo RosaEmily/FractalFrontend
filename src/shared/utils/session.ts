@@ -243,11 +243,11 @@ export const hasSession = (zone: AppZone): boolean =>
  * Duración por defecto del perfil cuando se reconstruye sin saber la caducidad
  * real. `auth/me` no devuelve `expires_at` — solo el login lo hace.
  *
- * 5 h es `API_TOKEN_EXPIRE_MINUTES` (300). Si la sesión real muere antes, la
+ * 1 h es `API_TOKEN_EXPIRE_MINUTES` (60). Si la sesión real muere antes, la
  * API responde 401 y el interceptor limpia: esta cookie es una señal, no la
  * autoridad.
  */
-const DEFAULT_SESSION_HOURS = 5;
+const DEFAULT_SESSION_HOURS = 1;
 
 /**
  * Rehace la cookie de perfil a partir de un `auth/me`, cuando el token sigue
@@ -313,10 +313,15 @@ export const handleHttpError = (status: number) => {
   return true;
 };
 
+/** Si la pantalla actual exige sesión (la inyecta main.ts: aquí no hay router). */
+let isOnProtectedRoute: (() => boolean) | null = null;
+
 export const setSessionExpiredHandler = (
   handler: (redirect: string) => void,
+  isProtectedRoute?: () => boolean,
 ) => {
   redirectToLogin = handler;
+  isOnProtectedRoute = isProtectedRoute ?? null;
 };
 
 /** Evita que N peticiones en paralelo disparen N redirecciones. */
@@ -332,9 +337,13 @@ export const handleSessionExpired = () => {
    */
   const zone = zoneFromPath(window.location.pathname);
 
-  // Sin rastro de sesión no hay nada que expirar: el 401 viene de una pantalla
-  // pública o de un login fallido, que muestra su propio error.
-  if (!hasSession(zone)) return;
+  /*
+   * Sin rastro de sesión el 401 viene de una pantalla pública o de un login
+   * fallido, que muestra su propio error. Excepción: en una pantalla privada la
+   * cookie de perfil caduca a la vez que el token, así que su ausencia también
+   * significa "sesión vencida" y hay que mandar al login.
+   */
+  if (!hasSession(zone) && !isOnProtectedRoute?.()) return;
 
   expiring = true;
   clearSession(zone);

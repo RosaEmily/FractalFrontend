@@ -29,6 +29,7 @@ export const useCartStore = defineStore("cart", () => {
   const problems = ref<CartProblem[]>([]);
   const totals = ref<CartTotals | null>(null);
   const validating = ref(false);
+  let validateRequestId = 0;
 
   /** Acepta también el formato anterior (objetos con `offerId`). */
   function readStorage(): number[] {
@@ -125,17 +126,20 @@ export const useCartStore = defineStore("cart", () => {
     }
 
     validating.value = true;
+    const requestId = ++validateRequestId;
     try {
       const result = await checkoutService.validate(
         ids.value,
         hasSession("classroom"),
       );
+      // Una respuesta vieja no pisa la del carrito más reciente.
+      if (requestId !== validateRequestId) return result?.valid ?? false;
       lines.value = result?.lines ?? [];
       problems.value = result?.problems ?? [];
       totals.value = result?.totals ?? null;
       return result?.valid ?? false;
     } finally {
-      validating.value = false;
+      if (requestId === validateRequestId) validating.value = false;
     }
   }
 
