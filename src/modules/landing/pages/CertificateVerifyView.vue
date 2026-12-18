@@ -17,17 +17,24 @@ import type { CertificateVerifyDTO } from "../dto/certificate-verify.dto";
 const route = useRoute();
 const certificate = ref<CertificateVerifyDTO | null>(null);
 const loading = ref(false);
+/** Falló la conexión: no es lo mismo que "el certificado no existe". */
+const failed = ref(false);
+let loadVersion = 0;
 
 const code = computed(() => String(route.params.code ?? "").trim());
 
 const load = async (value: string) => {
+  const version = ++loadVersion;
   certificate.value = null;
+  failed.value = false;
   if (!value) return;
   loading.value = true;
-  const { data } = await safeRequest(() => certificateVerifyService.get(value), {
+  const { data, error } = await safeRequest(() => certificateVerifyService.get(value), {
     showAlert: false,
   });
+  if (version !== loadVersion) return;
   certificate.value = data;
+  failed.value = error?.code === "UNKNOWN_ERROR";
   loading.value = false;
 };
 
@@ -74,6 +81,24 @@ watch(code, load, { immediate: true });
         </div>
 
         <VerifyCard v-else-if="certificate" :certificate="certificate" />
+
+        <div
+          v-else-if="failed"
+          class="rounded-xl border border-line bg-surface-paper p-8 text-center shadow-md"
+          role="alert"
+        >
+          <h2 class="mb-2 font-display text-xl font-bold text-secondary-900">No pudimos verificar el certificado</h2>
+          <p class="mb-4 text-secondary-500">
+            Hubo un problema de conexión. Esto no significa que el certificado sea inválido.
+          </p>
+          <button
+            type="button"
+            class="rounded-full bg-primary-500 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+            @click="load(code)"
+          >
+            Reintentar
+          </button>
+        </div>
 
         <div
           v-else-if="code"

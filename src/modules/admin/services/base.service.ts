@@ -48,8 +48,25 @@ export abstract class BaseService<
 
   // EDIT
   async edit(id: number | string): Promise<EditModel<T> | null> {
-    const resp = await this.repository.edit(id);
-    return resp.data;
+    try {
+      const resp = await this.repository.edit(id);
+      return resp.data;
+    } catch {
+      /*
+       * Registro borrado (404) o red caída: sin esto la promesa se rechazaba en
+       * el `onMounted` de la pantalla y el esqueleto de carga no se quitaba
+       * nunca. Se avisa y se vuelve a la pantalla anterior.
+       */
+      const [{ useToastStore }, { default: router }] = await Promise.all([
+        import("@/shared/stores/useToastStore"),
+        import("@/router"),
+      ]);
+      useToastStore().showToastError({
+        detail: "No pudimos cargar el registro. Puede que ya no exista.",
+      });
+      router.back();
+      return null;
+    }
   }
 
   // CREATE

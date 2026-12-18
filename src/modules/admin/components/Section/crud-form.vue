@@ -70,6 +70,8 @@ const { fields, handleSubmit, errors, setFieldError, resetForm, meta } =
   });
 
 const onSubmit = handleSubmit(async (values: T) => {
+  // Enter en un campo mientras guarda reenvía el form aunque el botón esté bloqueado.
+  if (loading.value) return;
   loading.value = true;
   const toastStore = useToastStore();
   const { status, error } = await safeRequest(
@@ -96,6 +98,8 @@ const onSubmit = handleSubmit(async (values: T) => {
     saved.value = true;
     router.replace({ name: props.redirectOnSuccess ?? props.redirect });
   } else if (error?.details && !Array.isArray(error.details)) {
+    // Si "Guardar y crear otro" falló, el siguiente "Guardar" no debe resetear el form.
+    keepCreating.value = false;
     Object.entries(error.details).forEach(([key, messages]) => {
       setFieldError(key as Path<T>, messages[0]);
     });
