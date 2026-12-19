@@ -16,6 +16,7 @@ import studentService from "../../services/student.service";
 import type { StudentCourse } from "../../models/classroom.model";
 import {
   AulaEmpty,
+  AulaLoadError,
   AulaPageHeader,
   AulaSkeleton,
   AulaPill,
@@ -33,6 +34,7 @@ const router = useRouter();
 
 const course = ref<StudentCourse | null>(null);
 const loading = ref(true);
+const failed = ref(false);
 const tab = ref<
   "sessions" | "materials" | "grades" | "attendance" | "closing"
 >("sessions");
@@ -78,7 +80,9 @@ const goToSession = (sessionId: number) => {
   });
 };
 
-onMounted(async () => {
+const load = async () => {
+  loading.value = true;
+  failed.value = false;
   let result = await safeRequest(() => studentService.course(props.id));
 
   /*
@@ -93,8 +97,11 @@ onMounted(async () => {
   }
 
   course.value = result.data;
+  failed.value = !!result.error;
   loading.value = false;
-});
+};
+
+onMounted(load);
 </script>
 
 <template>
@@ -109,6 +116,12 @@ onMounted(async () => {
     </button>
 
     <AulaSkeleton v-if="loading" kind="page" :rows="5" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar el curso"
+      @retry="load"
+    />
 
     <AulaEmpty
       v-else-if="!course"

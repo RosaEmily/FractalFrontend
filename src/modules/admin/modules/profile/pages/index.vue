@@ -12,6 +12,7 @@ import {
   mdiDevices,
 } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 
 import ProfileHeader from "../components/profile-header.vue";
 import PersonalInfo from "../components/personal-info.vue";
@@ -53,14 +54,18 @@ const sessionsCount = ref<number>(0);
 const lastAccess = ref<string | null>(null);
 const sessionsRef = ref<InstanceType<typeof ActiveSessions> | null>(null);
 
+const profileFailed = ref(false);
+
 const loadProfile = async () => {
   const loadingStore = useLoadingStore();
+  profileFailed.value = false;
   loadingStore.start();
   const { data } = await safeRequest(() => profileService.show(), {
     showAlert: false,
   });
   loadingStore.finish();
   if (data) profile.value = data;
+  else profileFailed.value = true;
 };
 
 /**
@@ -107,7 +112,13 @@ onMounted(loadProfile);
       :last-access="lastAccess"
     />
 
-    <Tabs v-model:value="activeTab">
+    <BulkLoadError
+      v-if="profileFailed && !profile"
+      message="No pudimos cargar tu perfil."
+      @retry="loadProfile"
+    />
+
+    <Tabs v-else v-model:value="activeTab">
       <TabList>
         <Tab value="info">
           <span class="inline-flex items-center gap-2">

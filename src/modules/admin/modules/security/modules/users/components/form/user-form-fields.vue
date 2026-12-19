@@ -33,6 +33,8 @@ defineProps<{
   fields: { [K in keyof UserBodyDTO]: Ref<UserBodyDTO[K]> };
   errors: Partial<Record<string, string | undefined>>;
   roles: Role[];
+  rolesLoading?: boolean;
+  rolesFailed?: boolean;
   isTeacher: boolean;
   isStudent: boolean;
   documentRule: DocumentRule;
@@ -49,6 +51,7 @@ const emit = defineEmits<{
   (e: "select-photo", file: File): void;
   (e: "clear-photo"): void;
   (e: "roles-change", value: unknown): void;
+  (e: "roles-retry"): void;
   (e: "document-type-change", value: string | null): void;
 }>();
 
@@ -91,6 +94,9 @@ const {
       v-model="fields.roles.value"
       label="Roles de acceso"
       :options="roles"
+      :loading="rolesLoading"
+      :failed="rolesFailed"
+      @retry="emit('roles-retry')"
       hint="Un usuario puede tener varios roles. TEACHER y STUDENT piden datos adicionales más abajo."
       :invalid="!!errors.roles"
       :message-error="errors.roles"

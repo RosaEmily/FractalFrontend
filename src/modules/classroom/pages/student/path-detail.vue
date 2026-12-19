@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
-import { safeRequest } from "@/shared/utils/request";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import {
   mdiArrowLeft,
   mdiCertificateOutline,
@@ -10,9 +10,9 @@ import {
   mdiSourceBranch,
 } from "@mdi/js";
 import studentService from "../../services/student.service";
-import type { LearningPath } from "../../models/classroom.model";
 import {
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -25,17 +25,16 @@ import { formatScore } from "../../utils/format";
 const props = defineProps<{ offerId: string }>();
 const router = useRouter();
 
-const group = ref<LearningPath | null>(null);
-const loading = ref(true);
-
-onMounted(async () => {
-  const { data } = await safeRequest(
-    () => studentService.learningPath(props.offerId),
-    { showAlert: false },
-  );
-  group.value = data;
-  loading.value = false;
+const {
+  data: group,
+  loading,
+  failed,
+  run: load,
+} = useAsyncLoad(() => studentService.learningPath(props.offerId), {
+  showAlert: false,
 });
+
+onMounted(load);
 </script>
 
 <template>
@@ -50,6 +49,12 @@ onMounted(async () => {
     </button>
 
     <AulaSkeleton v-if="loading" kind="page" :rows="3" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar la línea de carrera"
+      @retry="load"
+    />
 
     <AulaEmpty
       v-else-if="!group"

@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { mdiAccountGroupOutline } from "@mdi/js";
 import { EmptyStateUi } from "@/shared/components";
+import BlockError from "./block-error.vue";
 import dayjs from "dayjs";
 import type { Quota } from "../models/dashboard.model";
 
 defineProps<{
   items: Quota[];
   loading?: boolean;
+  failed?: boolean;
 }>();
+
+defineEmits<{ (e: "retry"): void }>();
 
 /** Clases literales por estado del cupo. */
 const STATE_TEXT = {
@@ -60,13 +64,19 @@ const closesAt = (date: string | null) =>
         :class="n < 3 ? 'border-b border-line-soft' : ''"
       >
         <div class="flex justify-between gap-2.5 mb-2">
-          <span class="adm-skeleton block h-3.5 w-3/5 rounded-[0.313rem]" />
-          <span class="adm-skeleton block h-3.5 w-10 rounded-[0.313rem]" />
+          <span class="adm-skeleton block h-3.5 w-3/5 rounded-adm-sm" />
+          <span class="adm-skeleton block h-3.5 w-10 rounded-adm-sm" />
         </div>
         <span class="adm-skeleton block h-1.5 w-full rounded-pill" />
-        <span class="adm-skeleton block h-3 w-2/5 rounded-[0.313rem] mt-2" />
+        <span class="adm-skeleton block h-3 w-2/5 rounded-adm-sm mt-2" />
       </div>
     </div>
+
+    <BlockError
+      v-else-if="failed"
+      message="No se pudieron cargar los cupos."
+      @retry="$emit('retry')"
+    />
 
     <EmptyStateUi
       v-else-if="!items.length"

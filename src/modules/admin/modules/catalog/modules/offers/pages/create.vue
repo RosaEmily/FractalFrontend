@@ -15,7 +15,7 @@ import { useOfferCreateForm } from "../composables/useOfferCreateForm";
 const {
   TYPE_OPTIONS, selectedType, isLearningPath, originId, originName, originImage, image,
   classStart, enrollmentDaysBefore, enrollmentDaysOpen, enrollmentOpen, enrollmentClose,
-  advancedOpen, courseItems, courses, teachers, learningPaths, currencies, initialValues,
+  advancedOpen, courseItems, courses, teachers, learningPaths, loadingLookups, currencies, initialValues,
   courseProblems, classStartError, currencySymbol, plan, onSubmit,
   onTypeChange, onOriginPick, onField, onClassStart, onDaysBefore, recalc,
 } = useOfferCreateForm();
@@ -53,6 +53,7 @@ const {
               optionLabel="name"
               optionValue="id"
               :options="isLearningPath ? learningPaths : courses"
+              :loading="loadingLookups"
               :invalid="!!errors.learning_path_id"
               :message-error="errors.learning_path_id"
               @update:model-value="onOriginPick($event, fields)"

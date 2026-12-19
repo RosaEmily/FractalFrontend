@@ -3,6 +3,8 @@ import { useRouter } from "vue-router";
 import { mdiArrowLeft, mdiAutoFix } from "@mdi/js";
 
 import { HeroCore, ButtonCore } from "@/shared/components";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
+import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import SessionsScheduleBlock from "../components/SessionsScheduleBlock.vue";
@@ -35,6 +37,8 @@ const {
   rows,
   schedules,
   loading,
+  loadFailed,
+  reload,
   saving,
   incomplete,
   groups,
@@ -71,16 +75,20 @@ const {
       :submit-label="submitLabel"
       redirect="offers.list"
       :loading="saving"
-      :disabled="!rows.length || incomplete"
+      :disabled="loading || loadFailed || !rows.length || incomplete"
       @submit="onSubmit"
     >
       <!--
         Orden del diseño: carga → vacío → datos. Nunca se afirma que no hay
         nada mientras todavía está cargando.
       -->
-      <p v-if="loading" class="text-sm text-secondary-400">
-        Cargando los cursos y las sesiones del programa…
-      </p>
+      <FormSkeleton v-if="loading" :fields="4" />
+
+      <BulkLoadError
+        v-else-if="loadFailed"
+        message="No pudimos cargar el programa ni sus sesiones."
+        @retry="reload"
+      />
 
       <div
         v-else-if="!schedules.length"

@@ -2,13 +2,20 @@
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import AvatarCell from "@/modules/admin/components/ui/avatar-cell.vue";
 import type { RosterDTO } from "../../dto/teacher.dto";
-import { AulaCard, AulaEmpty, AulaPill, AulaSkeleton } from "../ui";
+import {
+  AulaCard,
+  AulaEmpty,
+  AulaLoadError,
+  AulaPill,
+  AulaSkeleton,
+} from "../ui";
 import { CAREER_LABEL } from "../../constants/labels";
 import { ATTENDANCE_OPTIONS, OPTION_CLASS, entryTime } from "./attendance";
 
 defineProps<{
   roster: RosterDTO | null;
   loadingRoster: boolean;
+  rosterFailed?: boolean;
   editable: boolean;
   allSelected: boolean;
   selected: number[];
@@ -17,6 +24,7 @@ defineProps<{
 }>();
 
 defineEmits<{
+  retry: [];
   toggleAll: [];
   toggleOne: [id: number];
   mark: [id: number, value: number];
@@ -33,6 +41,12 @@ defineEmits<{
     <div v-if="loadingRoster" class="p-4">
       <AulaSkeleton kind="table" :rows="5" />
     </div>
+
+    <AulaLoadError
+      v-else-if="rosterFailed"
+      title="No pudimos cargar la lista de alumnos"
+      @retry="$emit('retry')"
+    />
 
     <AulaEmpty
       v-else-if="!roster?.students.length"

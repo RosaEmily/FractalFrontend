@@ -232,7 +232,8 @@ defineExpose<GridUiTableExpose>({
     no arma los números de página con elipsis ni el contador `1–10 de 47`.
   -->
   <AdmPagination
-    v-if="!paginator && !!reload"
+    v-if="!paginator && !!reload && !error"
+    :loading="isLoading"
     :total="pagination.total"
     :page="pagination.page"
     :rows="pagination.limit"

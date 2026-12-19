@@ -7,6 +7,7 @@ import { SelectCore, InputTextCore, HeroCore } from "@/shared/components";
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
+import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
@@ -237,9 +238,7 @@ const onSubmit = async () => {
       Orden del diseño: guard → carga → vacío → datos. Nunca se muestra "no hay
       nada" mientras todavía está cargando.
     -->
-    <p v-if="loadingCourses" class="text-sm text-secondary-400">
-      Cargando los cursos del programa…
-    </p>
+    <FormSkeleton v-if="loadingCourses" :fields="3" />
 
     <BulkLoadError
       v-else-if="loadError"

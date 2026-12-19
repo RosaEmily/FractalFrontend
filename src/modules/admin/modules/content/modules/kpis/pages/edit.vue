@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -38,19 +39,16 @@ const formSchema = z.object({
     }),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await kpiService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    description: resp.description,
-    number: resp.number,
-    format: resp.format,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => kpiService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      description: resp.description,
+      number: resp.number,
+      format: resp.format,
+    };
+  },
+);
 </script>
 
 <template>
@@ -61,6 +59,8 @@ onMounted(async () => {
     redirect="kpis.list"
     :service="(body) => kpiService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="3"
     submit-label="Actualizar"
   >

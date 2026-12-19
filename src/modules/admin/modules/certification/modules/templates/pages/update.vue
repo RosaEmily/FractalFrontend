@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -57,27 +58,24 @@ const formSchema = z.object({
     .optional(),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await templateService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    name: resp.name,
-    font_family: resp.fontFamily,
-    design: resp.design ?? DEFAULT_CERTIFICATE_DESIGN,
-    kicker: resp.kicker,
-    signer_name: resp.signerName,
-    signer_role: resp.signerRole,
-    city: resp.city,
-    accent: resp.accent,
-    is_default: resp.isDefault,
-  };
-  currentBackground.value = resp.backgroundImage;
-  currentSignature.value = resp.signatureImage;
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => templateService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      name: resp.name,
+      font_family: resp.fontFamily,
+      design: resp.design ?? DEFAULT_CERTIFICATE_DESIGN,
+      kicker: resp.kicker,
+      signer_name: resp.signerName,
+      signer_role: resp.signerRole,
+      city: resp.city,
+      accent: resp.accent,
+      is_default: resp.isDefault,
+    };
+    currentBackground.value = resp.backgroundImage;
+    currentSignature.value = resp.signatureImage;
+  },
+);
 </script>
 
 <template>
@@ -87,6 +85,8 @@ onMounted(async () => {
     :initialValues="initialValues"
     redirect="certificateTemplates.list"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="4"
     submit-label="Actualizar"
     :service="

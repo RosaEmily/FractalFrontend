@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import TableSkeleton from "@/modules/admin/components/ui/table-skeleton.vue";
 import { mdiArrowLeft } from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
@@ -31,6 +32,7 @@ const offerId = Number(route.params.id);
 const offer = ref<Offer | null>(null);
 const overview = ref<SessionsOverviewGroup[]>([]);
 const loading = ref(true);
+const loadFailed = ref(false);
 
 /** Un grupo por curso (lo que arma la API) junto con los datos del curso. */
 const groups = computed(() =>
@@ -57,7 +59,9 @@ const scheduleText = (course: OfferCourseItem): string =>
     })
     .join(" · ");
 
-onMounted(async () => {
+const load = async () => {
+  loading.value = true;
+  loadFailed.value = false;
   const [{ data: detail }, { data: grouped }] = await Promise.all([
     safeRequest(() => offerService.edit(offerId), { showAlert: false }),
     safeRequest(() => offerService.sessionsOverview(offerId), {
@@ -67,8 +71,11 @@ onMounted(async () => {
 
   offer.value = (detail as Offer | null) ?? null;
   overview.value = grouped ?? [];
+  loadFailed.value = !detail || !grouped;
   loading.value = false;
-});
+};
+
+onMounted(load);
 </script>
 
 <template>
@@ -108,6 +115,12 @@ onMounted(async () => {
           v-if="loading"
           :columns="['Clase', 'Fecha', 'Hora', 'Tema', 'Estado']"
           :rows="4"
+        />
+
+        <BulkLoadError
+          v-else-if="loadFailed"
+          message="No pudimos cargar las sesiones del programa."
+          @retry="load"
         />
 
         <div

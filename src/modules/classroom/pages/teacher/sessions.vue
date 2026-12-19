@@ -2,6 +2,7 @@
 import {
   AulaCourseSelect,
   AulaEmpty,
+  AulaLoadError,
   AulaPageHeader,
   AulaSkeleton,
 } from "../../components/ui";
@@ -24,6 +25,12 @@ const {
   selectedSession,
   loading,
   loadingRoster,
+  rosterFailed,
+  loadRoster,
+  loadingSessions,
+  sessionsFailed,
+  coursesFailed,
+  reload,
   saving,
   marks,
   selected,
@@ -52,6 +59,12 @@ const {
 
     <AulaSkeleton v-if="loading" kind="page" :rows="5" />
 
+    <AulaLoadError
+      v-else-if="coursesFailed"
+      title="No pudimos cargar tus cursos"
+      @retry="reload"
+    />
+
     <AulaEmpty
       v-else-if="!courses.length"
       title="No hay clases por dictar"
@@ -70,7 +83,15 @@ const {
         disabled-hint="Aún sin datos cargados"
       />
 
-      <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-[20rem_1fr]">
+      <AulaSkeleton v-if="loadingSessions" kind="page" :rows="5" />
+
+      <AulaLoadError
+        v-else-if="sessionsFailed"
+        title="No pudimos cargar las clases"
+        @retry="reload"
+      />
+
+      <div v-else class="grid grid-cols-1 gap-3.5 lg:grid-cols-[20rem_1fr]">
         <SessionList
           :sessions="sessions"
           :summary="summary"
@@ -112,6 +133,7 @@ const {
           <AttendanceTable
             :roster="roster"
             :loading-roster="loadingRoster"
+            :roster-failed="rosterFailed"
             :editable="editable"
             :all-selected="allSelected"
             :selected="selected"
@@ -120,6 +142,7 @@ const {
             @toggle-all="toggleAll"
             @toggle-one="toggleOne"
             @mark="markOne"
+            @retry="currentSession && loadRoster(currentSession.id)"
           />
 
           <BulkBar

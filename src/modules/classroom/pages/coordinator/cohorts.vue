@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { safeRequest } from "@/shared/utils/request";
+import { computed, onMounted } from "vue";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import coordinatorService, {
   QUOTA_STATE,
 } from "../../services/coordinator.service";
@@ -8,14 +8,17 @@ import type { QuotaDTO } from "../../dto/coordinator.dto";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaPageHeader,
   AulaSkeleton,
   AulaPill,
 } from "../../components/ui";
 import { formatDate } from "../../utils/format";
 
-const quotas = ref<QuotaDTO[]>([]);
-const loading = ref(true);
+const { data, loading, failed, run: load } = useAsyncLoad(() =>
+  coordinatorService.quotas(),
+);
+const quotas = computed<QuotaDTO[]>(() => data.value ?? []);
 
 /** Rojo sobre el cupo, ámbar bajo el mínimo, verde en rango. */
 const barClass = (quota: QuotaDTO) =>
@@ -25,11 +28,7 @@ const barClass = (quota: QuotaDTO) =>
       ? "bg-amber-DEFAULT"
       : "bg-success-DEFAULT";
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => coordinatorService.quotas());
-  quotas.value = data ?? [];
-  loading.value = false;
-});
+onMounted(load);
 </script>
 
 <template>
@@ -41,6 +40,12 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="table" :rows="4" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar los grupos"
+      @retry="load"
+    />
 
     <div v-else-if="quotas.length" class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
       <AulaCard v-for="quota in quotas" :key="quota.id">

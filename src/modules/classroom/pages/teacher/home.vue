@@ -11,6 +11,7 @@ import { useTeacherHome } from "../../composables/useTeacherHome";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaPageHeader,
   AulaSkeleton,
   AulaStat,
@@ -24,6 +25,8 @@ const { user } = useClassroomRole();
 const {
   courses,
   loading,
+  loadFailed,
+  load,
   today,
   activeCourses,
   students,
@@ -44,10 +47,20 @@ const {
     <AulaPageHeader
       :eyebrow="`${weekdayLabel(today)} ${formatDate(today, true)}`"
       :title="`Hola, ${user?.first_name ?? ''}`"
-      :sub="`${activeCourses} cursos activos en ${groupCount} grupos · ${students} alumnos a tu cargo.`"
+      :sub="
+        loading || loadFailed
+          ? ''
+          : `${activeCourses} cursos activos en ${groupCount} grupos · ${students} alumnos a tu cargo.`
+      "
     />
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
+
+    <AulaLoadError
+      v-else-if="loadFailed"
+      title="No pudimos cargar tu panel"
+      @retry="load"
+    />
 
     <template v-else>
       <!--

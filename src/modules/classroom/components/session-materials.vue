@@ -17,6 +17,8 @@ const props = defineProps<{
 const {
   materials,
   loading,
+  loadFailed,
+  load,
   uploading,
   scheduled,
   totalSize,
@@ -61,6 +63,20 @@ const {
         </span>
       </div>
     </div>
+
+    <p
+      v-else-if="loadFailed"
+      class="flex flex-wrap items-center gap-2 px-2 py-2 text-adm-sm text-secondary-500"
+    >
+      No pudimos cargar el material.
+      <button
+        type="button"
+        class="cursor-pointer font-semibold text-primary-500 underline"
+        @click="load()"
+      >
+        Reintentar
+      </button>
+    </p>
 
     <MaterialRow
       v-for="material in materials"

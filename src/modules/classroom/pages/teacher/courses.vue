@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { safeRequest } from "@/shared/utils/request";
-import teacherService from "../../services/teacher.service";
-import type {
-  TeacherCourseDTO,
-  TeacherCourseGroupDTO,
-} from "../../dto/teacher.dto";
+import { useTeacherCourseGroups } from "../../composables/useTeacherCourseGroups";
+import type { TeacherCourseDTO } from "../../dto/teacher.dto";
 import {
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -17,8 +14,8 @@ import { formatDate } from "../../utils/format";
 
 const router = useRouter();
 
-const courses = ref<TeacherCourseDTO[]>([]);
-const groups = ref<TeacherCourseGroupDTO[]>([]);
+const { courses, groups, coursesFailed, loadCourses } =
+  useTeacherCourseGroups();
 const loading = ref(true);
 
 /**
@@ -66,12 +63,13 @@ const withoutSessions = computed(() =>
   courses.value.filter((c) => !c.has_sessions),
 );
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => teacherService.coursesOverview("offer"));
-  courses.value = data?.items ?? [];
-  groups.value = data?.groups ?? [];
+const load = async () => {
+  loading.value = true;
+  await loadCourses();
   loading.value = false;
-});
+};
+
+onMounted(load);
 </script>
 
 <template>
@@ -83,6 +81,12 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="table" :rows="4" />
+
+    <AulaLoadError
+      v-else-if="coursesFailed"
+      title="No pudimos cargar tus cursos"
+      @retry="load"
+    />
 
     <div v-else-if="courses.length" class="flex flex-col gap-4">
       <!-- Una caja por GRUPO; sus cursos van dentro. -->

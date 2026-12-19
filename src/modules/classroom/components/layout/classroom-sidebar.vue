@@ -27,19 +27,18 @@ const { collapsed, toggle } = useSidebarCollapsed();
     iconos; la elección se recuerda.
   -->
   <aside
-    class="hidden shrink-0 flex-col border-r border-line bg-surface-paper transition-[width] duration-200 motion-reduce:transition-none lg:flex"
+    class="adm-sidebar hidden shrink-0 flex-col border-r border-line bg-surface-paper lg:flex"
     :class="collapsed ? 'w-19' : 'w-62'"
   >
-    <div
-      class="flex pt-6 pb-4"
-      :class="collapsed ? 'justify-center' : 'px-5'"
-    >
+    <div class="flex pt-6 pb-4 pl-6">
       <RouterLink :to="{ name: 'home' }" aria-label="Fractal Studio — ir al inicio">
-        <!-- Plegado: solo el isotipo (la parte izquierda del logo) -->
-        <span v-if="collapsed" class="block h-8 w-7 overflow-hidden">
+        <!-- Plegado: el recorte se cierra sobre el isotipo (parte izquierda del logo) -->
+        <span
+          class="block h-8 overflow-hidden transition-[max-width] duration-300 ease-out motion-reduce:transition-none"
+          :class="collapsed ? 'max-w-7' : 'max-w-40'"
+        >
           <ImageCore image-class="h-8 max-w-none" :src="Logo" />
         </span>
-        <ImageCore v-else image-class="h-8" :src="Logo" />
       </RouterLink>
     </div>
 
@@ -54,7 +53,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
         :href="CLASSROOM_SUPPORT.href"
         target="_blank"
         rel="noopener"
-        class="mx-auto inline-flex size-10 items-center justify-center rounded-adm-sm bg-success-soft text-success-DEFAULT transition-colors hover:bg-success-DEFAULT hover:text-white"
+        class="adm-fade-in mx-auto inline-flex size-10 items-center justify-center rounded-adm-sm bg-success-soft text-success-DEFAULT transition-colors hover:bg-success-DEFAULT hover:text-white"
         :title="CLASSROOM_SUPPORT.action"
         :aria-label="CLASSROOM_SUPPORT.action"
       >
@@ -62,7 +61,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
       </a>
       <div
         v-else
-        class="flex flex-col gap-3 rounded-adm-lg border border-line bg-surface-cream p-3.5"
+        class="adm-fade-in flex flex-col gap-3 rounded-adm-lg border border-line bg-surface-cream p-3.5"
       >
         <div class="flex items-start gap-3">
           <span
@@ -103,7 +102,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
           :path="collapsed ? mdiChevronDoubleRight : mdiChevronDoubleLeft"
           class="size-4 shrink-0"
         />
-        <span v-if="!collapsed">Contraer menú</span>
+        <span v-if="!collapsed" class="adm-fade-in whitespace-nowrap">Contraer menú</span>
       </button>
     </div>
   </aside>

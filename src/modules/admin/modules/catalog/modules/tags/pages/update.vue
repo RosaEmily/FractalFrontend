@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -29,18 +30,15 @@ const formSchema = z.object({
     }),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await tagService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    name: resp.name,
-    slug: resp.slug,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => tagService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      name: resp.name,
+      slug: resp.slug,
+    };
+  },
+);
 </script>
 
 <template>
@@ -51,6 +49,8 @@ onMounted(async () => {
     redirect="tags.list"
     :service="(body) => tagService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="2"
     submit-label="Actualizar"
   >

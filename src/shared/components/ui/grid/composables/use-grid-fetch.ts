@@ -22,7 +22,8 @@ interface GridFetchContext {
 /** Carga de datos del grid: peticiones, estado de carga/error y retroceso de página. */
 export function useGridFetch(props: GridProps, ctx: GridFetchContext) {
   const { data, rowsSelected, order, pagination, filters } = ctx;
-  const isLoading = ref(false);
+  // Arranca cargando si hay fuente de datos: el primer pintado no debe decir "sin registros".
+  const isLoading = ref(!!props.reload);
   // La última carga falló (no cuenta la cancelación por una petición nueva).
   const error = ref(false);
   const toastStore = useToastStore();

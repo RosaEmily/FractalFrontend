@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
+import { ref } from "vue";
 import Message from "primevue/message";
 import { useRoute } from "vue-router";
 
@@ -29,31 +30,28 @@ const offerCourseId = ref<number | null>(null);
 
 const formSchema = classSessionSchema;
 
-const loadingData = ref<boolean>(true);
-
 /** Feriado en que cae la clase guardada, para avisar al administrador. */
 const holiday = ref<string | null>(null);
 
-onMounted(async () => {
-  const resp = await classSessionService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => classSessionService.edit(identifier.value),
+  (resp) => {
+    offerId.value = resp.offerId;
+    offerCourseId.value = resp.offerCourseId;
+    holiday.value = resp.holiday;
 
-  offerId.value = resp.offerId;
-  offerCourseId.value = resp.offerCourseId;
-  holiday.value = resp.holiday;
-
-  initialValues.value = {
-    schedule_id: resp.scheduleId,
-    // La fecha cruda: el picker no parsea la formateada del listado.
-    session_date: resp.sessionDateRaw,
-    start_time: resp.startTime,
-    end_time: resp.endTime,
-    name: resp.name,
-    topic: resp.topic,
-    meet_link: resp.meetLink,
-  };
-});
+    initialValues.value = {
+      schedule_id: resp.scheduleId,
+      // La fecha cruda: el picker no parsea la formateada del listado.
+      session_date: resp.sessionDateRaw,
+      start_time: resp.startTime,
+      end_time: resp.endTime,
+      name: resp.name,
+      topic: resp.topic,
+      meet_link: resp.meetLink,
+    };
+  },
+);
 </script>
 
 <template>
@@ -64,6 +62,8 @@ onMounted(async () => {
     redirect="classSessions.list"
     :service="(body) => classSessionService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="7"
     submit-label="Actualizar"
   >

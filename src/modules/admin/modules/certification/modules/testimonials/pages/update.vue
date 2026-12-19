@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -63,24 +64,21 @@ const toggleFeatured = async (value: boolean) => {
   }
 };
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => testimonialService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      rating: resp.rating,
+      body: resp.body,
+    };
 
-onMounted(async () => {
-  const resp = await testimonialService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    rating: resp.rating,
-    body: resp.body,
-  };
-
-  featured.value = resp.isFeatured;
-  studentLabel.value = resp.studentName
-    ? `${resp.studentName} · ${resp.studentDocument ?? ""}`
-    : "—";
-  subjectLabel.value = `${resp.subjectTypeLabel}: ${resp.subjectName ?? "—"}`;
-});
+    featured.value = resp.isFeatured;
+    studentLabel.value = resp.studentName
+      ? `${resp.studentName} · ${resp.studentDocument ?? ""}`
+      : "—";
+    subjectLabel.value = `${resp.subjectTypeLabel}: ${resp.subjectName ?? "—"}`;
+  },
+);
 </script>
 
 <template>
@@ -91,6 +89,8 @@ onMounted(async () => {
     redirect="testimonials.list"
     :service="(body) => testimonialService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="3"
     submit-label="Actualizar"
   >

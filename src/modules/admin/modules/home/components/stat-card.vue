@@ -45,8 +45,8 @@ const TONES = {
 
     <template v-if="loading">
       <span class="adm-skeleton block h-8.5 w-3/5 rounded-adm-sm" />
-      <span class="adm-skeleton block h-3.5 w-2/5 rounded-[0.313rem] mt-3" />
-      <span class="adm-skeleton block h-3 w-4/5 rounded-[0.313rem] mt-2" />
+      <span class="adm-skeleton block h-3.5 w-2/5 rounded-adm-sm mt-3" />
+      <span class="adm-skeleton block h-3 w-4/5 rounded-adm-sm mt-2" />
     </template>
 
     <template v-else>

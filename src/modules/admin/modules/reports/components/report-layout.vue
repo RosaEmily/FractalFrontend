@@ -56,7 +56,7 @@ const failure = useReportError();
           {{ title }}
         </h2>
         <span
-          v-if="count !== undefined"
+          v-if="count !== undefined && !loading && !failure?.error.value"
           class="font-mono text-adm-label text-secondary-400 bg-admin-bg px-2 py-0.5 rounded-pill"
         >
           {{ count }}
@@ -70,10 +70,10 @@ const failure = useReportError();
           :key="n"
           class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] items-center gap-4 px-5.5 py-3.5 border-t border-line-soft"
         >
-          <span class="adm-skeleton block h-3.5 w-3/4 rounded-[0.313rem]" />
-          <span class="adm-skeleton block h-3.5 w-1/2 rounded-[0.313rem] ml-auto" />
-          <span class="adm-skeleton block h-3.5 w-2/3 rounded-[0.313rem] ml-auto" />
-          <span class="adm-skeleton block h-3.5 w-2/3 rounded-[0.313rem] ml-auto" />
+          <span class="adm-skeleton block h-3.5 w-3/4 rounded-adm-sm" />
+          <span class="adm-skeleton block h-3.5 w-1/2 rounded-adm-sm ml-auto" />
+          <span class="adm-skeleton block h-3.5 w-2/3 rounded-adm-sm ml-auto" />
+          <span class="adm-skeleton block h-3.5 w-2/3 rounded-adm-sm ml-auto" />
           <span class="adm-skeleton block h-3.5 w-full rounded-pill" />
         </div>
       </div>

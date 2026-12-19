@@ -45,6 +45,11 @@ export function useSearchBox(query: { value: string }) {
   const teacherGradebooks = ref<{ course: string; data: GradebookDTO }[]>([]);
   const cohorts = ref<QuotaDTO[]>([]);
 
+  /** Mientras se arma el índice el panel no debe decir «Sin resultados». */
+  const indexLoading = ref(false);
+  /** Falló la carga base del índice: se ofrece reintentar. */
+  const indexFailed = ref(false);
+
   /**
    * Índice de búsqueda armado en el cliente.
    *
@@ -117,6 +122,7 @@ export function useSearchBox(query: { value: string }) {
       safeRequest(() => teacherService.courses(), { showAlert: false }),
       safeRequest(() => teacherService.sessions(), { showAlert: false }),
     ]);
+    if (coursesResp.error || sessionsResp.error) indexFailed.value = true;
     teacherCourses.value = coursesResp.data ?? [];
     teacherSessions.value = sessionsResp.data?.items ?? [];
 
@@ -149,6 +155,22 @@ export function useSearchBox(query: { value: string }) {
     const role = isTeacher.value ? "teacher" : isStudent.value ? "student" : "coordinator";
     if (loadedFor === role) return;
     loadedFor = role;
+    indexLoading.value = true;
+    indexFailed.value = false;
+
+    try {
+      await loadIndex();
+    } finally {
+      // Si falló, se libera el rol para que reintentar vuelva a pedirlo.
+      if (indexFailed.value) loadedFor = null;
+      indexLoading.value = false;
+    }
+  };
+
+  /** Reintento manual tras un fallo del índice. */
+  const retryIndex = () => ensureLoaded();
+
+  const loadIndex = async () => {
 
     /*
      * Cada rol pide lo suyo: los endpoints del alumno son `authorize:STUDENT` y
@@ -159,9 +181,11 @@ export function useSearchBox(query: { value: string }) {
       return;
     }
     if (!isStudent.value) {
-      const { data } = await safeRequest(() => coordinatorService.quotas(), {
-        showAlert: false,
-      });
+      const { data, error } = await safeRequest(
+        () => coordinatorService.quotas(),
+        { showAlert: false },
+      );
+      indexFailed.value = !!error;
       cohorts.value = data ?? [];
       return;
     }
@@ -170,6 +194,7 @@ export function useSearchBox(query: { value: string }) {
       safeRequest(() => studentService.courses(), { showAlert: false }),
       safeRequest(() => studentService.learningPaths(), { showAlert: false }),
     ]);
+    if (coursesResp.error || pathsResp.error) indexFailed.value = true;
     const list = coursesResp.data ?? [];
     paths.value = pathsResp.data ?? [];
 
@@ -195,5 +220,14 @@ export function useSearchBox(query: { value: string }) {
     courses.value = list.map((c) => byId.get(c.id) ?? c);
   };
 
-  return { helpText, placeholder, suggestions, results, ensureLoaded };
+  return {
+    helpText,
+    placeholder,
+    suggestions,
+    results,
+    ensureLoaded,
+    indexLoading,
+    indexFailed,
+    retryIndex,
+  };
 }

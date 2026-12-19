@@ -10,7 +10,7 @@
  * y el resultado de búsqueda tipo Google (título + URL + descripción).
  */
 import { z } from "zod";
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import { STRING_REGEX } from "@/shared/constants/zod";
@@ -23,7 +23,7 @@ import { isValidPhone } from "@/shared/components/core/input/phone/countries";
 import BrowserTabPreview from "../components/browser-tab-preview.vue";
 import SearchResultPreview from "../components/search-result-preview.vue";
 import WhatsappButtonPreview from "../components/whatsapp-button-preview.vue";
-import { useLoadingStore } from "@/shared/stores/useLoadingStore";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { normalizeUrl } from "../../../utils/content-ux";
 import siteConfigService from "../services/site-config.service";
 import type { SiteConfigBodyDTO } from "../dto/site-config.dto";
@@ -142,28 +142,21 @@ const whatsappUrl = computed(() => {
   return digits ? `https://wa.me/${digits}` : null;
 });
 
-onMounted(async () => {
-  const loadingStore = useLoadingStore();
-  loadingStore.start();
-  let resp;
-  try {
-    resp = await siteConfigService.show();
-  } finally {
-    loadingStore.finish();
-  }
-  if (!resp) return;
-
-  initialValues.value = {
-    site_name: resp.siteName,
-    top_strip_text: resp.topStripText,
-    whatsapp: resp.whatsapp,
-    meta_title: resp.metaTitle,
-    meta_description: resp.metaDescription,
-    complaints_book: resp.complaintsBook,
-  };
-  current.value = { ...initialValues.value };
-  previousSiteName = (resp.siteName ?? "").slice(0, META_TITLE_MAX);
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => siteConfigService.show(),
+  (resp) => {
+    initialValues.value = {
+      site_name: resp.siteName,
+      top_strip_text: resp.topStripText,
+      whatsapp: resp.whatsapp,
+      meta_title: resp.metaTitle,
+      meta_description: resp.metaDescription,
+      complaints_book: resp.complaintsBook,
+    };
+    current.value = { ...initialValues.value };
+    previousSiteName = (resp.siteName ?? "").slice(0, META_TITLE_MAX);
+  },
+);
 </script>
 
 <template>
@@ -173,7 +166,12 @@ onMounted(async () => {
     :initialValues="initialValues"
     redirect="siteConfig"
     :service="(body) => siteConfigService.update(body as SiteConfigBodyDTO)"
+    :loading-data="loadingData"
+    :load-failed="loadFailed"
+    :skeleton-fields="5"
+    skeleton-textarea
     submit-label="Guardar"
+    @retry="load"
   >
     <template #default="{ fields, errors }">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">

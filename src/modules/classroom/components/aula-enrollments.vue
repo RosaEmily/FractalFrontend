@@ -4,7 +4,14 @@ import { RouterLink } from "vue-router";
 import { mdiArrowRight, mdiCertificateOutline } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
 import type { StudentCourse } from "../models/classroom.model";
-import { AulaCard, AulaEmpty, AulaPill, AulaProgress, AulaSkeleton } from "./ui";
+import {
+  AulaCard,
+  AulaEmpty,
+  AulaLoadError,
+  AulaPill,
+  AulaProgress,
+  AulaSkeleton,
+} from "./ui";
 import { formatDate } from "../utils/format";
 
 /**
@@ -12,7 +19,9 @@ import { formatDate } from "../utils/format";
  * con su portada, estado y avance. Es la pantalla a la que se vuelve para
  * "¿cómo voy?", así que el avance se ve sin entrar al detalle.
  */
-const props = defineProps<{ courses: StudentCourse[] | null }>();
+const props = defineProps<{ courses: StudentCourse[] | null; failed?: boolean }>();
+
+defineEmits<{ retry: [] }>();
 
 const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url).href;
 
@@ -69,6 +78,13 @@ const period = (course: StudentCourse) =>
 
 <template>
   <AulaSkeleton v-if="courses === null" kind="table" :rows="3" />
+
+  <AulaCard v-else-if="failed" pad="lg">
+    <AulaLoadError
+      title="No pudimos cargar tus matrículas"
+      @retry="$emit('retry')"
+    />
+  </AulaCard>
 
   <AulaCard v-else-if="!courses.length" pad="lg">
     <AulaEmpty

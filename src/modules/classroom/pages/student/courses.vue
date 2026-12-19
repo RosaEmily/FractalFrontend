@@ -16,8 +16,14 @@ const tab = ref<"active" | "closed" | "all">("active");
 
 /** El conteo en la pestaña evita entrar a una lista vacía para descubrirlo. */
 const tabs = computed(() => [
-  { key: "active", label: `Activos (${overview.value?.counts.active ?? 0})` },
-  { key: "closed", label: `Cerrados (${overview.value?.counts.closed ?? 0})` },
+  {
+    key: "active",
+    label: overview.value ? `Activos (${overview.value.counts.active})` : "Activos",
+  },
+  {
+    key: "closed",
+    label: overview.value ? `Cerrados (${overview.value.counts.closed})` : "Cerrados",
+  },
   { key: "all", label: "Todos" },
 ]);
 

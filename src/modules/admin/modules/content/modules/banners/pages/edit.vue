@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -34,48 +35,45 @@ const form = useBannerForm({
 });
 const { currentDesktop, currentMobile, initialMeta, selectedOffer } = form;
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => bannerService.edit(identifier.value),
+  async (resp) => {
+    initialValues.value = {
+      alt_desktop: resp.alt_desktop,
+      alt_mobile: resp.alt_mobile,
+      tag: resp.tag,
+      kicker: resp.kicker,
+      title: resp.title,
+      sub: resp.sub,
+      cta: resp.cta,
+      cta2: resp.cta2,
+      // `resp.dark` puede llegar `undefined` en un banner viejo, creado antes
+      // de que este campo existiera (confirmado en BD: hay banners con solo
+      // `id, desktop, mobile`). Zod (`z.boolean()`, sin `.optional()`) rechaza
+      // `undefined` en silencio — el submit fallaba sin mostrar ningún error
+      // porque la validación bloqueaba el envío antes de llegar al backend.
+      dark: resp.dark ?? false,
+      order: resp.order,
+      offer_id: resp.offerId,
+    };
+    currentDesktop.value = resp.desktop;
+    currentMobile.value = resp.mobile;
+    initialMeta.value = resp.meta;
 
-onMounted(async () => {
-  const resp = await bannerService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    alt_desktop: resp.alt_desktop,
-    alt_mobile: resp.alt_mobile,
-    tag: resp.tag,
-    kicker: resp.kicker,
-    title: resp.title,
-    sub: resp.sub,
-    cta: resp.cta,
-    cta2: resp.cta2,
-    // `resp.dark` puede llegar `undefined` en un banner viejo, creado antes
-    // de que este campo existiera (confirmado en BD: hay banners con solo
-    // `id, desktop, mobile`). Zod (`z.boolean()`, sin `.optional()`) rechaza
-    // `undefined` en silencio — el submit fallaba sin mostrar ningún error
-    // porque la validación bloqueaba el envío antes de llegar al backend.
-    dark: resp.dark ?? false,
-    order: resp.order,
-    offer_id: resp.offerId,
-  };
-  currentDesktop.value = resp.desktop;
-  currentMobile.value = resp.mobile;
-  initialMeta.value = resp.meta;
-
-  // La ficha de resumen ("Vigente desde/hasta") necesita la oferta completa,
-  // no solo el snapshot `meta`: se carga de entrada si el banner ya tiene una
-  // asociada, sin esperar a que el admin toque el select.
-  if (resp.offerId) {
-    const { data } = await safeRequest(
-      () => offerService.edit(resp.offerId as number),
-      {
-        showAlert: false,
-      },
-    );
-    selectedOffer.value = data;
-  }
-});
+    // La ficha de resumen ("Vigente desde/hasta") necesita la oferta completa,
+    // no solo el snapshot `meta`: se carga de entrada si el banner ya tiene una
+    // asociada, sin esperar a que el admin toque el select.
+    if (resp.offerId) {
+      const { data } = await safeRequest(
+        () => offerService.edit(resp.offerId as number),
+        {
+          showAlert: false,
+        },
+      );
+      selectedOffer.value = data;
+    }
+  },
+);
 </script>
 
 <template>
@@ -86,6 +84,8 @@ onMounted(async () => {
     redirect="banners.list"
     :service="form.submitBanner"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="10"
     submit-label="Actualizar"
   >

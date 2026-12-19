@@ -6,6 +6,7 @@ import { SelectCore, DatePicketCore } from "@/shared/components";
 import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
+import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -131,9 +132,7 @@ const onSubmit = async () => {
       @update:model-value="onOfferChange"
     />
 
-    <p v-if="loading" class="text-sm text-secondary-400">
-      Buscando estudiantes aprobados…
-    </p>
+    <FormSkeleton v-if="loading" :fields="3" />
 
     <BulkLoadError
       v-else-if="loadError"

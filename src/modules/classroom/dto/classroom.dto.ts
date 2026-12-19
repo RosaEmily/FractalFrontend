@@ -73,6 +73,8 @@ export interface NotificationDTO {
   /** Tabla e id que dispararon el aviso: con eso se marca como leído. */
   entity_type: string;
   entity_id: number;
+  /** Categoría legible del aviso (la arma el backend). */
+  category: string | null;
   title: string;
   body: string | null;
   at: string | null;

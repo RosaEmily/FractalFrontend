@@ -14,7 +14,9 @@ export function useSessionMaterials(props: {
   const toastStore = useToastStore();
 
   const materials = ref<MaterialDTO[]>([]);
-  const loading = ref(false);
+  // Arranca en true: se carga al montar, y sin esto un fotograma dice «sin material».
+  const loading = ref(true);
+  const loadFailed = ref(false);
   const uploading = ref(false);
 
   /** Difiere la publicación hasta el día de la clase. */
@@ -24,13 +26,17 @@ export function useSessionMaterials(props: {
     materials.value.reduce((total, m) => total + (m.size ?? 0), 0),
   );
 
-  const load = async () => {
-    loading.value = true;
-    const { data } = await safeRequest(
+  /** `silent`: recarga tras subir o quitar, sin volver al esqueleto. */
+  const load = async (silent = false) => {
+    if (!silent) loading.value = true;
+    loadFailed.value = false;
+    const { data, error } = await safeRequest(
       () => teacherService.materials(props.classSessionId),
       { showAlert: false },
     );
-    materials.value = data ?? [];
+    loadFailed.value = !data && !!error;
+    // Si falla se conserva lo que ya se veía en vez de vaciar la lista.
+    if (data || !error) materials.value = data ?? [];
     loading.value = false;
   };
 
@@ -80,7 +86,7 @@ export function useSessionMaterials(props: {
       toastStore.showToastSuccess({
         detail: saved === 1 ? "Material subido." : `${saved} archivos subidos.`,
       });
-      await load();
+      await load(true);
     }
   };
 
@@ -90,7 +96,7 @@ export function useSessionMaterials(props: {
     );
     if (data) {
       toastStore.showToastSuccess({ detail: "Material eliminado." });
-      await load();
+      await load(true);
     }
   };
 
@@ -102,11 +108,13 @@ export function useSessionMaterials(props: {
    * la misma prop se disparaba además del montaje: dos GET seguidos a
    * `materials` por cada cambio de sesión.
    */
-  onMounted(load);
+  onMounted(() => load());
 
   return {
     materials,
     loading,
+    loadFailed,
+    load,
     uploading,
     scheduled,
     totalSize,

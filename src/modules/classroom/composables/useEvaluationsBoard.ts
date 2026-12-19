@@ -25,7 +25,8 @@ export function useEvaluationsBoard() {
   const route = useRoute();
   const toastStore = useToastStore();
 
-  const { courses, groups, loadCourses } = useTeacherCourseGroups();
+  const { courses, groups, coursesFailed, loadCourses } =
+    useTeacherCourseGroups();
   const data = ref<EvaluationsDTO | null>(null);
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
@@ -182,7 +183,8 @@ export function useEvaluationsBoard() {
     if (id) await load(id);
   });
 
-  onMounted(async () => {
+  const init = async () => {
+    loading.value = true;
     const [, { data: typeList }] = await Promise.all([
       loadCourses(),
       safeRequest(() => teacherService.evaluationTypes(), { showAlert: false }),
@@ -197,7 +199,9 @@ export function useEvaluationsBoard() {
       null;
 
     loading.value = false;
-  });
+  };
+
+  onMounted(init);
 
   return {
     courses,
@@ -206,6 +210,8 @@ export function useEvaluationsBoard() {
     loading,
     loadingTable,
     loadFailed,
+    coursesFailed,
+    init,
     reload: () => (selectedCourse.value ? load(selectedCourse.value) : undefined),
     savingScore,
     customScore,

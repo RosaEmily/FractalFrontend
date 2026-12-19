@@ -3,6 +3,7 @@ import { provide } from "vue";
 import {
   AulaCourseSelect,
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -26,6 +27,8 @@ const {
   loading,
   loadingTable,
   loadFailed,
+  coursesFailed,
+  init,
   reload,
   rows,
   draftOk,
@@ -44,6 +47,12 @@ const {
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
 
+    <AulaLoadError
+      v-else-if="coursesFailed"
+      title="No pudimos cargar tus cursos"
+      @retry="init"
+    />
+
     <AulaEmpty
       v-else-if="!courses.length"
       title="Sin cursos asignados"
@@ -59,15 +68,12 @@ const {
 
       <AulaSkeleton v-if="loadingTable" kind="table" :rows="4" />
 
-      <AulaEmpty
+      <AulaLoadError
         v-else-if="loadFailed"
         title="No pudimos cargar el cuadro"
         sub="Revisa tu conexión e inténtalo de nuevo. No se puede editar hasta que cargue."
-      >
-        <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="reload">
-          Reintentar
-        </button>
-      </AulaEmpty>
+        @retry="reload"
+      />
 
       <template v-else>
         <!-- Acciones arriba, como el diseño: el cuadro SIEMPRE es editable. -->

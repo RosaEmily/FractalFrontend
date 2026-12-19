@@ -35,7 +35,7 @@ export function useOfferCreateForm() {
   type Fields = OfferFormFields;
   type OfferType = "course" | "learning_path";
 
-  const { courses, teachers, learningPaths, currencies, load, currencySymbol } = useOfferLookups();
+  const { courses, teachers, learningPaths, currencies, loadingLookups, load, currencySymbol } = useOfferLookups();
   const courseItems = ref<OfferCourseItem[]>([]);
 
   const TYPE_OPTIONS = [
@@ -230,6 +230,7 @@ export function useOfferCreateForm() {
     courses,
     teachers,
     learningPaths,
+    loadingLookups,
     currencies,
     initialValues,
     courseProblems,

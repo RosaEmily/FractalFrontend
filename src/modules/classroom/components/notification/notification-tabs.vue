@@ -6,8 +6,9 @@ export type NotificationTab = "all" | "unread";
 
 const props = defineProps<{
   modelValue: NotificationTab;
-  total: number;
-  unread: number;
+  /** `null` mientras carga: sin cifra en vez de un 0 falso. */
+  total: number | null;
+  unread: number | null;
 }>();
 
 const emit = defineEmits<{
@@ -16,8 +17,8 @@ const emit = defineEmits<{
 
 // El contador va en la etiqueta, como en el diseño.
 const items = computed(() => [
-  { value: "all", label: "Todas", count: props.total },
-  { value: "unread", label: "Sin leer", count: props.unread },
+  { value: "all", label: "Todas", count: props.total ?? undefined },
+  { value: "unread", label: "Sin leer", count: props.unread ?? undefined },
 ]);
 </script>
 

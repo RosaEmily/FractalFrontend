@@ -21,6 +21,7 @@ import type { StudentTestimonial } from "../../models/testimonial.model";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -87,16 +88,25 @@ function onTestimonialSaved(testimonial: StudentTestimonial) {
   }
 }
 const loading = ref(true);
+const failed = ref(false);
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.certificates());
+const load = async () => {
+  loading.value = true;
+  failed.value = false;
+  const { data, error } = await safeRequest(
+    () => studentService.certificates(),
+    { showAlert: false },
+  );
+  failed.value = !!error;
 
   certificates.value = data?.items ?? [];
   summary.value = data?.summary ?? null;
   loading.value = false;
 
   await loadTestimonials(certificates.value);
-});
+};
+
+onMounted(load);
 </script>
 
 <template>
@@ -108,6 +118,12 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="cards" :cards="3" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar tus certificados"
+      @retry="load"
+    />
 
     <template v-else>
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3 mb-5">

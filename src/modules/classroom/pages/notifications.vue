@@ -141,7 +141,11 @@ watch(tab, load);
       </template>
     </AulaPageHeader>
 
-    <NotificationTabs v-model="tab" :total="items.length" :unread="unread" />
+    <NotificationTabs
+      v-model="tab"
+      :total="loading ? null : items.length"
+      :unread="loading ? null : unread"
+    />
 
     <!-- Orden del diseño: carga → vacío → datos. -->
     <AulaSkeleton v-if="loading" kind="table" :rows="6" />

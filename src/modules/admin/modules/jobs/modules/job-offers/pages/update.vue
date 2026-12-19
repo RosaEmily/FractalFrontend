@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -29,31 +30,22 @@ const initialValues = ref<JobOfferBodyDTO>({
 
 const formSchema = jobOfferSchema;
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  // Sin id no hay nada que cargar: apagar el esqueleto o quedaría girando.
-  if (!route.params.id) {
-    loadingData.value = false;
-    return;
-  }
-
-  const resp = await jobOfferService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    title: resp.title,
-    company: resp.company,
-    location: resp.location,
-    url: resp.url,
-    source: resp.source,
-    description: resp.description,
-    salary: resp.salary,
-    employment_type: resp.employmentType,
-    posted_at: resp.postedAtRaw,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => jobOfferService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      title: resp.title,
+      company: resp.company,
+      location: resp.location,
+      url: resp.url,
+      source: resp.source,
+      description: resp.description,
+      salary: resp.salary,
+      employment_type: resp.employmentType,
+      posted_at: resp.postedAtRaw,
+    };
+  },
+);
 </script>
 
 <template>
@@ -64,6 +56,8 @@ onMounted(async () => {
     redirect="jobOffers.list"
     :service="(body) => jobOfferService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="8"
     skeleton-textarea
     submit-label="Actualizar"

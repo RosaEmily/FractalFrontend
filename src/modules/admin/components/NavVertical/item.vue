@@ -119,12 +119,12 @@ const menuClick = () => {
       class="flex justify-center pt-1.5 pb-0.5 opacity-50"
       v-tooltip.right="item.label"
     >
-      <HeroCore v-if="item.icon" :path="item.icon" class="size-3.5 text-secondary-500" />
+      <HeroCore v-if="item.icon" :path="item.icon" class="size-4.5 text-secondary-500" />
     </li>
 
     <li
       v-else
-      class="adm-nav-item relative size-10 mx-auto flex items-center justify-center rounded-adm-sm cursor-pointer border"
+      class="adm-nav-item adm-fade-in relative size-10 mx-auto flex items-center justify-center rounded-adm-sm cursor-pointer border"
       :class="
         isActive
           ? 'is-active bg-surface-paper border-line shadow-sm'
@@ -140,7 +140,7 @@ const menuClick = () => {
       <HeroCore
         v-if="item.icon"
         :path="item.icon"
-        size="20"
+        size="24"
         :class="isActive ? 'text-primary-500' : 'text-secondary-500'"
       />
     </li>
@@ -169,7 +169,7 @@ const menuClick = () => {
         size="20"
         :class="!hasChildren && isActive ? 'text-primary-500' : 'text-secondary-500'"
       />
-      <span class="text-adm-base">
+      <span class="adm-fade-in text-adm-base whitespace-nowrap">
         {{ item.label }}
       </span>
     </div>

@@ -4,7 +4,6 @@ import { computed, onMounted, ref } from "vue";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import { InputTextCore, InputNumberCore, SelectCore } from "@/shared/components";
-import { useLoadingStore } from "@/shared/stores/useLoadingStore";
 import { DECIMAL_PLACES_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import CurrencyHint from "../components/currency-hint.vue";
 import currencyService from "../services/currency.service";
@@ -73,11 +72,14 @@ const applyCountry = (
   });
 };
 
+const loadingCountries = ref(true);
+
 onMounted(async () => {
-  const loadingStore = useLoadingStore();
-  loadingStore.start();
-  countries.value = await currencyService.countries();
-  loadingStore.finish();
+  try {
+    countries.value = await currencyService.countries();
+  } finally {
+    loadingCountries.value = false;
+  }
 });
 </script>
 
@@ -95,6 +97,7 @@ onMounted(async () => {
           v-model="selectedKey"
           label="País"
           :options="countries"
+          :loading="loadingCountries"
           option-label="country"
           option-value="key"
           placeholder="Selecciona un país"

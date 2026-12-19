@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -14,6 +15,8 @@ const identifier = ref<string>(String(route.params.id));
 
 const {
   roles,
+  loadingRoles,
+  rolesFailed,
   selectedRoles,
   loadRoles,
   isTeacher,
@@ -39,47 +42,46 @@ const onSubmit = (body: Record<string, unknown>) =>
     ...(photo.value ? { photo_url: photo.value } : {}),
   } as never);
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  async () => {
+    // Si la lista de roles falla, el formulario igual abre (los ids vienen en `resp.roleIds`).
+    const [resp] = await Promise.all([
+      userService.edit(identifier.value),
+      loadRoles().catch(() => []),
+    ]);
+    return resp;
+  },
+  (resp) => {
 
-onMounted(async () => {
-  // Si la lista de roles falla, el formulario igual abre (los ids vienen en `resp.roleIds`);
-  // sin esto un rechazo dejaba el esqueleto para siempre.
-  const [resp] = await Promise.all([
-    userService.edit(identifier.value),
-    loadRoles().catch(() => []),
-  ]).finally(() => {
-    loadingData.value = false;
-  });
-  if (!resp) return;
+    /*
+     * Los ids vienen resueltos por la API (`role_ids`); el cruce por nombre
+     * queda como respaldo para no depender de que el Resource los exponga.
+     */
+    const roleIds = resp.roleIds?.length
+      ? resp.roleIds
+      : roles.value
+          .filter((role) => resp.roles.includes(role.description))
+          .map((role) => role.id);
 
-  /*
-   * Los ids vienen resueltos por la API (`role_ids`); el cruce por nombre
-   * queda como respaldo para no depender de que el Resource los exponga.
-   */
-  const roleIds = resp.roleIds?.length
-    ? resp.roleIds
-    : roles.value
-        .filter((role) => resp.roles.includes(role.description))
-        .map((role) => role.id);
-
-  selectedRoles.value = roleIds;
-  currentPhoto.value = resp.photo_url ?? null;
-  originalEmail.value = resp.email;
-  initialValues.value = {
-    ...initialValues.value,
-    first_name: resp.first_name,
-    last_name: resp.last_name,
-    email: resp.email,
-    // Vacía a propósito: la contraseña no se recupera, solo se reemplaza.
-    password: null,
-    // El select necesita la clave cruda, no el `gender_name` formateado: sin
-    // esto el campo salía vacío y pedía elegir el género otra vez.
-    gender: resp.gender,
-    // `?? 1` por si el usuario es anterior a que la API expusiera el campo.
-    max_sessions: resp.max_sessions ?? 1,
-    roles: roleIds,
-  };
-});
+    selectedRoles.value = roleIds;
+    currentPhoto.value = resp.photo_url ?? null;
+    originalEmail.value = resp.email;
+    initialValues.value = {
+      ...initialValues.value,
+      first_name: resp.first_name,
+      last_name: resp.last_name,
+      email: resp.email,
+      // Vacía a propósito: la contraseña no se recupera, solo se reemplaza.
+      password: null,
+      // El select necesita la clave cruda, no el `gender_name` formateado: sin
+      // esto el campo salía vacío y pedía elegir el género otra vez.
+      gender: resp.gender,
+      // `?? 1` por si el usuario es anterior a que la API expusiera el campo.
+      max_sessions: resp.max_sessions ?? 1,
+      roles: roleIds,
+    };
+  },
+);
 
 const formSchema = useUserFormSchema({
   isTeacher,
@@ -97,6 +99,8 @@ const formSchema = useUserFormSchema({
     redirect="users.list"
     :service="onSubmit"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="7"
     skeleton-textarea
     submit-label="Actualizar"
@@ -106,6 +110,8 @@ const formSchema = useUserFormSchema({
         :fields="fields"
         :errors="errors"
         :roles="roles"
+        :roles-loading="loadingRoles"
+        :roles-failed="rolesFailed"
         :is-teacher="isTeacher"
         :is-student="isStudent"
         :document-rule="documentRule"
@@ -117,6 +123,7 @@ const formSchema = useUserFormSchema({
         @select-photo="photo = $event"
         @clear-photo="photo = null"
         @roles-change="onRolesChange"
+        @roles-retry="loadRoles"
         @document-type-change="documentType = $event"
       />
     </template>

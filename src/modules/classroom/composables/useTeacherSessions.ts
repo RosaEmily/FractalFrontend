@@ -23,7 +23,8 @@ export function useTeacherSessions() {
   const route = useRoute();
   const toastStore = useToastStore();
 
-  const { courses, groups, loadCourses } = useTeacherCourseGroups();
+  const { courses, groups, coursesFailed, loadCourses } =
+    useTeacherCourseGroups();
   const sessions = ref<TeacherSessionDTO[]>([]);
   /** Total y dictadas de la lista: las calcula la API. */
   const summary = ref<TeacherSessionsSummaryDTO | null>(null);
@@ -33,7 +34,12 @@ export function useTeacherSessions() {
   const selectedSession = ref<number | null>(null);
 
   const loading = ref(true);
+  /** Clases del curso en carga: sin esto el listado dice «sin clases» de más. */
+  const loadingSessions = ref(false);
+  /** Las clases o la lista de asistencia no llegaron: se ofrece reintentar. */
+  const sessionsFailed = ref(false);
   const loadingRoster = ref(false);
+  const rosterFailed = ref(false);
   const saving = ref(false);
 
   /** Marcas en edición: alumno → 0/1/2. Se vuelca al guardar. */
@@ -187,12 +193,17 @@ export function useTeacherSessions() {
   const latestSessions = useLatestRequest();
   const latestRoster = useLatestRequest();
 
-  const loadSessions = async (offerCourseId: number) => {
+  /** `silent`: recarga tras cerrar una clase, sin volver al esqueleto. */
+  const loadSessions = async (offerCourseId: number, silent = false) => {
     const isCurrent = latestSessions.begin();
-    const { data } = await safeRequest(() =>
+    if (!silent) loadingSessions.value = true;
+    sessionsFailed.value = false;
+    const { data, error } = await safeRequest(() =>
       teacherService.sessions(offerCourseId),
     );
     if (!isCurrent()) return;
+    loadingSessions.value = false;
+    sessionsFailed.value = !data && !!error;
     sessions.value = data?.items ?? [];
     summary.value = data?.summary ?? null;
     // Se abre en la primera clase sin dictar, que es la que toca marcar.
@@ -205,11 +216,13 @@ export function useTeacherSessions() {
   const loadRoster = async (classSessionId: number) => {
     const isCurrent = latestRoster.begin();
     loadingRoster.value = true;
-    const { data } = await safeRequest(() =>
+    rosterFailed.value = false;
+    const { data, error } = await safeRequest(() =>
       teacherService.roster(classSessionId),
     );
     if (!isCurrent()) return;
     roster.value = data;
+    rosterFailed.value = !data && !!error;
 
     // Se parte de lo ya registrado para no pisar marcas previas al guardar.
     marks.value = Object.fromEntries(
@@ -231,7 +244,8 @@ export function useTeacherSessions() {
 
     if (data) {
       toastStore.showToastSuccess({ detail: "Clase marcada como dictada." });
-      if (selectedCourse.value) await loadSessions(selectedCourse.value);
+      if (selectedCourse.value)
+        await loadSessions(selectedCourse.value, true);
       if (currentSession.value) await loadRoster(currentSession.value.id);
     }
   };
@@ -240,6 +254,7 @@ export function useTeacherSessions() {
     // El curso nuevo puede no tener clases: no debe quedar la lista del anterior.
     latestRoster.cancel();
     loadingRoster.value = false;
+    rosterFailed.value = false;
     roster.value = null;
     marks.value = {};
     if (id) await loadSessions(id);
@@ -251,7 +266,8 @@ export function useTeacherSessions() {
     if (id) await loadRoster(id);
   });
 
-  onMounted(async () => {
+  const init = async () => {
+    loading.value = true;
     await loadCourses();
 
     // El curso puede venir preseleccionado desde "Mis cursos".
@@ -263,7 +279,13 @@ export function useTeacherSessions() {
       null;
 
     loading.value = false;
-  });
+  };
+
+  onMounted(init);
+
+  /** Reintenta las clases del curso elegido; si no hay ninguno, todo. */
+  const reload = () =>
+    selectedCourse.value ? loadSessions(selectedCourse.value) : init();
 
   return {
     courses,
@@ -275,6 +297,13 @@ export function useTeacherSessions() {
     selectedSession,
     loading,
     loadingRoster,
+    rosterFailed,
+    loadRoster,
+    loadingSessions,
+    sessionsFailed,
+    coursesFailed,
+    init,
+    reload,
     saving,
     marks,
     selected,

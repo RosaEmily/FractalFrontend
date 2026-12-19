@@ -25,6 +25,8 @@ const props = withDefaults(
     page: number;
     rows: number;
     rowsPerPageOptions?: number[];
+    /** Cargando: sin total conocido no se afirma "Sin registros". */
+    loading?: boolean;
   }>(),
   { rowsPerPageOptions: () => [5, 10, 25, 50] },
 );
@@ -105,7 +107,13 @@ const changeRows = (value: unknown) => {
 
 <template>
   <div class="adm-pagination">
-    <span class="adm-pagination__count">
+    <span
+      v-if="loading && total === 0"
+      class="adm-skeleton block h-3.5 w-24 rounded-adm-sm"
+      aria-busy="true"
+      aria-label="Cargando total"
+    />
+    <span v-else class="adm-pagination__count">
       {{ total === 0 ? "Sin registros" : `${from}–${to} de ${total}` }}
     </span>
 

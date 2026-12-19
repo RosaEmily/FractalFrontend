@@ -25,6 +25,7 @@ export function useStudentAgenda() {
   const agenda = ref<StudentAgenda | null>(null);
   const sessions = computed(() => agenda.value?.items ?? []);
   const loading = ref(true);
+  const failed = ref(false);
   const view = ref<"week" | "month" | "list">("week");
 
   const today = todayLima();
@@ -144,15 +145,24 @@ export function useStudentAgenda() {
     });
   };
 
-  onMounted(async () => {
-    const { data } = await safeRequest(() => studentService.agenda());
+  const load = async () => {
+    loading.value = true;
+    failed.value = false;
+    const { data, error } = await safeRequest(() => studentService.agenda(), {
+      showAlert: false,
+    });
     agenda.value = data;
+    failed.value = !!error;
     loading.value = false;
-  });
+  };
+
+  onMounted(load);
 
   return {
     sessions,
     loading,
+    failed,
+    load,
     view,
     today,
     weekStart,

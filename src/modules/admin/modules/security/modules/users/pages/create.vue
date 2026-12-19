@@ -10,6 +10,8 @@ import { useUserFormSchema } from "../composables/useUserFormSchema";
 
 const {
   roles,
+  loadingRoles,
+  rolesFailed,
   loadRoles,
   isTeacher,
   isStudent,
@@ -50,6 +52,8 @@ const formSchema = useUserFormSchema({ isTeacher, isStudent, documentType });
         :fields="fields"
         :errors="errors"
         :roles="roles"
+        :roles-loading="loadingRoles"
+        :roles-failed="rolesFailed"
         :is-teacher="isTeacher"
         :is-student="isStudent"
         :document-rule="documentRule"
@@ -57,6 +61,7 @@ const formSchema = useUserFormSchema({ isTeacher, isStudent, documentType });
         @select-photo="photo = $event"
         @clear-photo="photo = null"
         @roles-change="onRolesChange"
+        @roles-retry="loadRoles"
         @document-type-change="documentType = $event"
       />
     </template>

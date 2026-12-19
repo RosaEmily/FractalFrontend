@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -47,25 +48,22 @@ const formSchema = z.object({
 const courseLabel = ref<string>("—");
 const typeLabel = ref<string>("—");
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => courseEvaluationService.edit(identifier.value),
+  (resp) => {
+    courseLabel.value =
+      [resp.courseName, resp.offerName].filter(Boolean).join(" · ") || "—";
+    typeLabel.value = resp.evaluationTypeName ?? "—";
 
-onMounted(async () => {
-  const resp = await courseEvaluationService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  courseLabel.value =
-    [resp.courseName, resp.offerName].filter(Boolean).join(" · ") || "—";
-  typeLabel.value = resp.evaluationTypeName ?? "—";
-
-  initialValues.value = {
-    offer_course_id: resp.offerCourseId,
-    evaluation_type_id: resp.evaluationTypeId,
-    name: resp.name,
-    weight: resp.weight,
-    max_score: resp.maxScore,
-  };
-});
+    initialValues.value = {
+      offer_course_id: resp.offerCourseId,
+      evaluation_type_id: resp.evaluationTypeId,
+      name: resp.name,
+      weight: resp.weight,
+      max_score: resp.maxScore,
+    };
+  },
+);
 </script>
 
 <template>
@@ -76,6 +74,8 @@ onMounted(async () => {
     redirect="courseEvaluations.list"
     :service="(body) => courseEvaluationService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="5"
     submit-label="Actualizar"
   >
