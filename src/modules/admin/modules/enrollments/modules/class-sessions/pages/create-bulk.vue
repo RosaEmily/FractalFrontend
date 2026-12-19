@@ -265,9 +265,9 @@ const onSubmit = async () => {
           <button
             type="button"
             class="adm-icon-btn inline-flex size-7 items-center justify-center rounded-adm-sm text-secondary-500"
-            title="Quitar este horario"
+            v-tooltip.top="'Quitar este horario'"
             @click="removeRow(row.scheduleId)"
-          >
+           aria-label="Quitar este horario">
             <HeroCore :path="mdiClose" size="16" />
           </button>
         </template>

@@ -89,7 +89,7 @@ const emit = defineEmits<{
       <button
         type="button"
         class="adm-bulk-close"
-        title="Cancelar selección"
+        v-tooltip.top="'Cancelar selección'"
         aria-label="Cancelar selección"
         @click="emit('clear')"
       >

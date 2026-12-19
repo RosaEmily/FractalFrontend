@@ -9,3 +9,17 @@ export const todayLima = (now: Date = new Date()): string =>
     month: "2-digit",
     day: "2-digit",
   }).format(now);
+
+/** Minutos transcurridos del día en hora de Lima (`19:30` → 1170). */
+export const minutesLima = (now: Date = new Date()): number => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Lima",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const pick = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+
+  return pick("hour") * 60 + pick("minute");
+};

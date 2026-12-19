@@ -118,7 +118,7 @@ const removeLink = (column: FooterColumnDTO, index: number) => {
         <div class="flex items-end gap-2">
           <span
             class="size-9 shrink-0 mb-px rounded-adm-md bg-primary-500/10 text-primary-500 flex items-center justify-center"
-            title="Así se verá"
+            v-tooltip.top="'Así se verá'"
           >
             <FooterIcon
               :name="link.icon || defaultFooterIcon(link.type)"

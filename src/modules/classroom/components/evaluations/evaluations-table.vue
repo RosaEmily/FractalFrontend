@@ -59,19 +59,19 @@ const {
                   <button
                     type="button"
                     class="cursor-pointer text-secondary-400 hover:text-secondary-900"
-                    title="Agregar evaluación"
+                    v-tooltip.top="'Agregar evaluación'"
                     @click="addRow"
-                  >
+                   aria-label="Agregar evaluación">
                     <HeroCore :path="mdiPlus" class="size-4" />
                   </button>
                   <button
                     type="button"
                     class="text-primary-500 disabled:opacity-60"
                     :class="savingRows ? 'cursor-default' : 'cursor-pointer'"
-                    title="Guardar cuadro"
+                    v-tooltip.top="'Guardar cuadro'"
                     :disabled="Boolean(rowsError) || savingRows || savingScore"
                     @click="saveRows()"
-                  >
+                   aria-label="Guardar cuadro">
                     <AulaSpinner v-if="savingRows" :size="15" />
                     <HeroCore
                       v-else
@@ -84,9 +84,9 @@ const {
                   v-else
                   type="button"
                   class="cursor-pointer text-secondary-400 hover:text-secondary-900 flex ml-auto"
-                  title="Editar cuadro"
+                  v-tooltip.top="'Editar cuadro'"
                   @click="editing = true"
-                >
+                 aria-label="Editar cuadro">
                   <HeroCore :path="mdiPencilOutline" class="size-3.5" />
                 </button>
               </th>

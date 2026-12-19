@@ -1,83 +1,120 @@
 <script setup lang="ts">
-import { HeroCore } from "@/shared/components";
-import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Session } from "../../models/classroom.model";
 import { AulaCard } from "../ui";
-import { PX_PER_HOUR } from "../../composables/useStudentAgenda";
-import { addDays, formatDate } from "../../utils/format";
+import { HOUR_ROW_REM } from "../../composables/useStudentAgenda";
+import type { PositionedSession } from "../../utils/agenda-layout";
+import { minutesOf } from "../../utils/format";
+import { minutesLima } from "@/shared/utils/lima-date";
+import AgendaEvent from "./agenda-event.vue";
 
-defineProps<{
-  weekStart: string;
+const props = defineProps<{
   today: string;
   weekDays: { key: string; label: string; date: string }[];
   hours: number[];
-  byDay: Map<string, Session[]>;
-  blockStyle: (session: Session) => { top: string; height: string } | null;
+  hourFrom: number;
+  positioned: Map<string, PositionedSession[]>;
+  blockStyle: (item: PositionedSession) => Record<string, string>;
 }>();
 
-defineEmits<{
-  shift: [weeks: number];
-  today: [];
-  open: [session: Session];
-}>();
+defineEmits<{ open: [session: Session] }>();
+
+const scroller = ref<HTMLElement | null>(null);
+
+/** Hora actual (Lima): mueve la línea roja y marca la clase en vivo. */
+const now = ref(minutesLima());
+let timer: ReturnType<typeof setInterval> | undefined;
+
+const hourRowStyle = { height: `${HOUR_ROW_REM}rem` };
+const gridStyle = computed(() => ({
+  height: `${props.hours.length * HOUR_ROW_REM}rem`,
+}));
+
+const nowTop = computed(() => {
+  const offset = (now.value / 60 - props.hourFrom) * HOUR_ROW_REM;
+
+  return offset >= 0 && offset <= props.hours.length * HOUR_ROW_REM
+    ? `${offset}rem`
+    : null;
+});
+
+const isLive = ({ session }: PositionedSession, date: string) =>
+  date === props.today &&
+  !!session.startTime &&
+  now.value >= minutesOf(session.startTime) &&
+  now.value < minutesOf(session.endTime ?? session.startTime);
+
+/**
+ * Al abrir (o cambiar de semana) la rejilla se acomoda sola: en la semana de
+ * hoy, una hora antes de ahora; en otra, antes de la primera clase.
+ */
+const focusTarget = () => {
+  if (props.weekDays.some((day) => day.date === props.today)) {
+    return now.value - 60;
+  }
+
+  const starts = [...props.positioned.values()]
+    .flat()
+    .map(({ session }) => minutesOf(session.startTime));
+
+  return starts.length ? Math.min(...starts) - 30 : props.hourFrom * 60;
+};
+
+const scrollToFocus = async () => {
+  await nextTick();
+  // Un cuadro más: el card entra con animación y su alto aún no está asentado.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const box = scroller.value;
+  if (!box) return;
+
+  const hour = Math.max(props.hourFrom, Math.floor(focusTarget() / 60));
+  const row = box.querySelector<HTMLElement>(`[data-hour="${hour}"]`);
+  box.scrollTop = row ? row.offsetTop : 0;
+};
+
+onMounted(() => {
+  void scrollToFocus();
+  timer = setInterval(() => (now.value = minutesLima()), 60_000);
+});
+onBeforeUnmount(() => clearInterval(timer));
+watch(() => props.weekDays[0]?.date, scrollToFocus);
 </script>
 
 <template>
-  <div class="flex items-center justify-between mb-3">
-    <div class="flex items-center gap-1">
-      <button
-        type="button"
-        class="adm-icon-btn"
-        aria-label="Semana anterior"
-        @click="$emit('shift', -1)"
-      >
-        <HeroCore :path="mdiChevronLeft" class="size-4 text-secondary-500" />
-      </button>
-      <button
-        type="button"
-        class="adm-icon-btn"
-        aria-label="Semana siguiente"
-        @click="$emit('shift', 1)"
-      >
-        <HeroCore :path="mdiChevronRight" class="size-4 text-secondary-500" />
-      </button>
-      <button
-        type="button"
-        class="px-2.5 py-1 rounded-adm-sm text-adm-sm text-secondary-500 cursor-pointer"
-        @click="$emit('today')"
-      >
-        Hoy
-      </button>
-    </div>
-    <span class="font-mono text-adm-xs text-secondary-400 uppercase">
-      {{ formatDate(weekStart) }} —
-      {{ formatDate(addDays(weekStart, 6), true) }}
-    </span>
-  </div>
-
-  <AulaCard pad="sm">
-    <div class="overflow-x-auto">
+  <AulaCard pad="none" class="overflow-hidden">
+    <div
+      ref="scroller"
+      class="relative max-h-[calc(100dvh-19rem)] min-h-80 overflow-auto"
+    >
       <div class="min-w-200">
-        <!-- Cabecera de días -->
-        <div class="grid grid-cols-[3.5rem_repeat(7,1fr)] border-b border-line">
+        <!-- Cabecera de días: se queda arriba al bajar por las horas -->
+        <div
+          class="sticky top-0 z-20 grid grid-cols-[3.5rem_repeat(7,1fr)] border-b border-line bg-surface-paper"
+        >
           <div />
           <div
             v-for="day in weekDays"
             :key="day.key"
-            class="px-2 py-2 text-center"
-            :class="day.date === today ? 'bg-accent-soft rounded-adm-sm' : ''"
+            class="flex flex-col items-center gap-0.5 border-l border-line-soft py-2"
           >
-            <div
+            <span
               class="font-mono text-adm-xs uppercase tracking-[0.06em]"
               :class="
-                day.date === today ? 'text-primary-500' : 'text-secondary-400'
+                day.date === today ? 'text-primary-600' : 'text-secondary-400'
               "
             >
               {{ day.label.slice(0, 3) }}
-            </div>
-            <div class="text-adm-sm text-secondary-900 mt-0.5">
-              {{ formatDate(day.date) }}
-            </div>
+            </span>
+            <span
+              class="grid size-9 place-items-center rounded-full font-display text-adm-lg"
+              :class="
+                day.date === today
+                  ? 'bg-primary-500 font-bold text-white'
+                  : 'font-semibold text-secondary-900'
+              "
+            >
+              {{ Number(day.date.slice(8)) }}
+            </span>
           </div>
         </div>
 
@@ -85,12 +122,15 @@ defineEmits<{
         <div class="grid grid-cols-[3.5rem_repeat(7,1fr)]">
           <div>
             <div
-              v-for="hour in hours"
+              v-for="(hour, index) in hours"
               :key="hour"
-              class="font-mono text-adm-xs text-secondary-400 text-right pr-2"
-              :style="{ height: `${PX_PER_HOUR}px` }"
+              :data-hour="hour"
+              class="relative pr-2 text-right font-mono text-adm-xs text-secondary-400"
+              :style="hourRowStyle"
             >
-              {{ String(hour).padStart(2, "0") }}:00
+              <span v-if="index" class="absolute right-2 -top-2">
+                {{ String(hour).padStart(2, "0") }}:00
+              </span>
             </div>
           </div>
 
@@ -98,36 +138,35 @@ defineEmits<{
             v-for="day in weekDays"
             :key="day.key"
             class="relative border-l border-line-soft"
-            :style="{ height: `${hours.length * PX_PER_HOUR}px` }"
+            :class="day.date === today ? 'bg-accent-soft/40' : ''"
+            :style="gridStyle"
           >
             <div
               v-for="hour in hours"
               :key="hour"
               class="border-t border-line-soft"
-              :style="{ height: `${PX_PER_HOUR}px` }"
+              :style="hourRowStyle"
             />
 
-            <button
-              v-for="session in byDay.get(day.date) ?? []"
-              :key="session.id"
-              v-show="blockStyle(session)"
-              type="button"
-              class="absolute left-1 right-1 rounded-adm-sm px-1.5 py-1 text-left overflow-hidden cursor-pointer border"
-              :class="
-                session.isDone
-                  ? 'bg-surface-soft border-line text-secondary-500'
-                  : 'bg-accent-soft border-accent-tint text-primary-600'
-              "
-              :style="blockStyle(session) ?? undefined"
-              @click="$emit('open', session)"
+            <AgendaEvent
+              v-for="item in positioned.get(day.date) ?? []"
+              :key="item.session.id"
+              :session="item.session"
+              :live="isLive(item, day.date)"
+              :shared="item.columns > 1"
+              :style="blockStyle(item)"
+              @open="$emit('open', $event)"
+            />
+
+            <!-- Línea de la hora actual, solo en la columna de hoy -->
+            <div
+              v-if="day.date === today && nowTop"
+              class="pointer-events-none absolute inset-x-0 z-10 flex items-center"
+              :style="{ top: nowTop }"
             >
-              <span class="block font-mono text-adm-xs truncate">
-                {{ session.startTime }}
-              </span>
-              <span class="block text-adm-sm font-medium truncate">
-                {{ session.courseName }}
-              </span>
-            </button>
+              <span class="-ml-1 size-2.5 rounded-full bg-danger-DEFAULT" />
+              <span class="h-0.5 flex-1 bg-danger-DEFAULT" />
+            </div>
           </div>
         </div>
       </div>

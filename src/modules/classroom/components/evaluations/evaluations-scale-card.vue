@@ -35,10 +35,10 @@ const {
         :class="
           savingScore || savingRows ? 'cursor-default' : 'cursor-pointer'
         "
-        title="Guardar"
+        v-tooltip.top="'Guardar'"
         :disabled="savingScore || savingRows"
         @click="saveScale"
-      >
+       aria-label="Guardar">
         <AulaSpinner v-if="savingScore || savingRows" :size="12" />
         <HeroCore v-else :path="mdiCheck" class="size-3.5" />
       </button>
@@ -46,9 +46,9 @@ const {
         v-else
         type="button"
         class="cursor-pointer grid size-6.5 place-items-center rounded-pill text-secondary-400 hover:text-secondary-900"
-        title="Editar"
+        v-tooltip.top="'Editar'"
         @click="editingScale = true"
-      >
+       aria-label="Editar">
         <HeroCore :path="mdiPencilOutline" class="size-3.5" />
       </button>
     </div>
@@ -125,7 +125,7 @@ const {
         v-if="editingScale && useCustomScore"
         type="button"
         class="cursor-pointer shrink-0 whitespace-nowrap text-adm-sm font-semibold text-primary-600"
-        title="Restaurar la nota del curso"
+        v-tooltip.top="'Restaurar la nota del curso'"
         @click="restoreCourseScore"
       >
         Restaurar a {{ formatScore(inheritedScore) }}

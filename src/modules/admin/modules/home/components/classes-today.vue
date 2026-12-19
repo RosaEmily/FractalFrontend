@@ -137,8 +137,8 @@ const shortTime = (time: string | null) => time?.slice(0, 5) ?? "--:--";
         target="_blank"
         rel="noopener noreferrer"
         class="adm-icon-btn size-8 rounded-adm-sm inline-flex items-center justify-center text-secondary-500 shrink-0"
-        title="Abrir la videollamada"
-      >
+        v-tooltip.top="'Abrir la videollamada'"
+       aria-label="Abrir la videollamada">
         <HeroCore :path="mdiLinkVariant" class="size-4" />
       </a>
     </div>

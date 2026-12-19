@@ -6,6 +6,7 @@ import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import { InputTextCore, InputNumberCore, SelectCore } from "@/shared/components";
 import { DECIMAL_PLACES_LIMIT } from "@/modules/admin/constants/numeric-limits";
 import CurrencyHint from "../components/currency-hint.vue";
+import { safeRequest } from "@/shared/utils/request";
 import currencyService from "../services/currency.service";
 import type { CurrencyBodyDTO } from "../dto/currency.dto";
 import type { CurrencyCountry } from "../models/currency.model";
@@ -75,11 +76,9 @@ const applyCountry = (
 const loadingCountries = ref(true);
 
 onMounted(async () => {
-  try {
-    countries.value = await currencyService.countries();
-  } finally {
-    loadingCountries.value = false;
-  }
+  const { data } = await safeRequest(() => currencyService.countries());
+  countries.value = data ?? [];
+  loadingCountries.value = false;
 });
 </script>
 

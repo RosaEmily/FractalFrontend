@@ -4,6 +4,7 @@ import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
+import { useAttendanceSelection } from "./useAttendanceSelection";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
 import type {
   CourseMeetLinkDTO,
@@ -45,32 +46,8 @@ export function useTeacherSessions() {
   /** Marcas en edición: alumno → 0/1/2. Se vuelca al guardar. */
   const marks = ref<Record<number, number>>({});
 
-  /**
-   * Alumnos seleccionados para marcar en lote.
-   *
-   * Sin esto, pasar lista a 30 alumnos son 30 clics: el diseño resuelve el caso
-   * frecuente —"casi todos vinieron"— seleccionando y marcando de una vez.
-   */
-  const selected = ref<number[]>([]);
-
-  const allSelected = computed(
-    () =>
-      selected.value.length > 0 &&
-      selected.value.length === (roster.value?.students.length ?? 0),
-  );
-
-  const toggleAll = () => {
-    selected.value = allSelected.value
-      ? []
-      : (roster.value?.students ?? []).map((s) => s.enrollment_course_id);
-  };
-
-  const toggleOne = (id: number) => {
-    const index = selected.value.indexOf(id);
-
-    if (index === -1) selected.value.push(id);
-    else selected.value.splice(index, 1);
-  };
+  const { selected, allSelected, toggleAll, toggleOne } =
+    useAttendanceSelection(roster);
 
   /**
    * Guarda las marcas indicadas contra la API.

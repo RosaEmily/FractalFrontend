@@ -36,7 +36,7 @@ const toggle = async () => {
     type="button"
     class="cursor-pointer disabled:opacity-60"
     :disabled="saving || !canUpdate"
-    :title="isAttended ? 'Marcar como pendiente' : 'Marcar como atendido'"
+    v-tooltip.top="isAttended ? 'Marcar como pendiente' : 'Marcar como atendido'"
     :aria-label="
       isAttended
         ? 'Atendido, marcar como pendiente'

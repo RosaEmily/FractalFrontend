@@ -97,7 +97,7 @@ const TONES: Record<string, string> = {
           : 'cursor-pointer border-primary-500'
       "
       :disabled="notification.read"
-      :title="notification.read ? 'Leída' : 'Marcar como leída'"
+      v-tooltip.top="notification.read ? 'Leída' : 'Marcar como leída'"
       :aria-label="notification.read ? 'Leída' : 'Marcar como leída'"
       @click="$emit('toggle-read', notification)"
     >

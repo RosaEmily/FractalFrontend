@@ -90,7 +90,7 @@ const styles = () => VARIANTS[props.variant];
         <span
           v-if="item.error"
           class="size-2 rounded-full bg-red-500"
-          :title="errorLabel"
+          v-tooltip.top="errorLabel"
         />
       </Tab>
     </TabList>

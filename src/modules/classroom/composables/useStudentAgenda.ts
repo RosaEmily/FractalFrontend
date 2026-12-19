@@ -1,9 +1,12 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../services/student.service";
 import type { Session, StudentAgenda } from "../models/classroom.model";
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
+import { layoutDay, MIN_DURATION } from "../utils/agenda-layout";
+import type { PositionedSession } from "../utils/agenda-layout";
 import {
   addDays,
   formatDate,
@@ -13,10 +16,11 @@ import {
 } from "../utils/format";
 import { todayLima } from "@/shared/utils/lima-date";
 
-/** Rejilla horaria: de 8:00 a 22:00, 46px por hora. */
-const HOUR_FROM = 8;
-const HOUR_TO = 22;
-export const PX_PER_HOUR = 46;
+/** Rejilla horaria: por defecto de 8:00 a 22:00; se amplía si hay clases fuera. */
+const DEFAULT_FROM = 8;
+const DEFAULT_TO = 22;
+/** Alto de una hora en la rejilla, en rem. */
+export const HOUR_ROW_REM = 3.5;
 
 export function useStudentAgenda() {
   const router = useRouter();
@@ -41,36 +45,61 @@ export function useStudentAgenda() {
     })),
   );
 
+  /** Primera y última hora de la rejilla: la de siempre, o más si una clase la pasa. */
+  const hourFrom = computed(() => {
+    const starts = sessions.value
+      .filter((session) => session.startTime)
+      .map((session) => Math.floor(minutesOf(session.startTime) / 60));
+
+    return Math.max(0, Math.min(DEFAULT_FROM, ...starts));
+  });
+
+  const hourTo = computed(() => {
+    const ends = sessions.value
+      .filter((session) => session.startTime)
+      .map((session) =>
+        Math.ceil(
+          Math.max(
+            minutesOf(session.endTime ?? session.startTime),
+            minutesOf(session.startTime) + MIN_DURATION,
+          ) / 60,
+        ),
+      );
+
+    return Math.min(24, Math.max(DEFAULT_TO, ...ends));
+  });
+
+  /** Una fila por hora: cada una es el tramo que EMPIEZA en esa hora. */
   const hours = computed(() =>
-    Array.from({ length: HOUR_TO - HOUR_FROM + 1 }, (_, i) => HOUR_FROM + i),
+    Array.from(
+      { length: hourTo.value - hourFrom.value },
+      (_, i) => hourFrom.value + i,
+    ),
   );
 
-  /** Clases de la semana visible, indexadas por día (lectura de `byDay`). */
-  const byDay = computed(() => {
-    const map = new Map<string, Session[]>();
+  /** Clases de la semana visible por día, ya repartidas en columnas si se pisan. */
+  const positioned = computed(() => {
+    const map = new Map<string, PositionedSession[]>();
 
     weekDays.value.forEach(({ date }) => {
       const list = agenda.value?.byDay[date];
-      if (list?.length) map.set(date, list);
+      if (list?.length) map.set(date, layoutDay(list));
     });
 
     return map;
   });
 
-  /**
-   * Posición del bloque en la rejilla. Una clase sin hora no se puede ubicar, así
-   * que se omite del calendario: aparece igual en la vista de lista.
-   */
-  const blockStyle = (session: Session) => {
-    if (!session.startTime) return null;
-
+  /** Posición y ancho del bloque en la rejilla (rem y porcentajes). */
+  const blockStyle = ({ session, column, columns }: PositionedSession) => {
     const start = minutesOf(session.startTime);
     const end = minutesOf(session.endTime ?? session.startTime);
-    const duration = Math.max(end - start, 30);
+    const duration = Math.max(end - start, MIN_DURATION);
 
     return {
-      top: `${(start / 60 - HOUR_FROM) * PX_PER_HOUR}px`,
-      height: `${(duration / 60) * PX_PER_HOUR}px`,
+      top: `${(start / 60 - hourFrom.value) * HOUR_ROW_REM}rem`,
+      height: `${(duration / 60) * HOUR_ROW_REM - 0.125}rem`,
+      left: `calc(${(column / columns) * 100}% + 0.125rem)`,
+      width: `calc(${100 / columns}% - 0.25rem)`,
     };
   };
 
@@ -88,6 +117,13 @@ export function useStudentAgenda() {
 
   const goToday = () => {
     weekStart.value = mondayOf(today);
+    monthRef.value = today.slice(0, 7);
+  };
+
+  /** Flechas de la barra: avanzan o retroceden según la vista. */
+  const shift = (direction: 1 | -1) => {
+    if (view.value === "week") shiftWeek(direction);
+    else if (view.value === "month") shiftMonth(direction);
   };
 
   /**
@@ -129,7 +165,7 @@ export function useStudentAgenda() {
   /** Título del rango visible, según la vista. */
   const rangeLabel = computed(() => {
     if (view.value === "week") {
-      return `${formatDate(weekStart.value)} — ${formatDate(addDays(weekStart.value, 6), true)}`;
+      return `${formatDate(weekStart.value)} – ${formatDate(addDays(weekStart.value, 6), true)}`;
     }
     if (view.value === "month") {
       return formatMonth(`${monthRef.value}-01`);
@@ -151,6 +187,8 @@ export function useStudentAgenda() {
     const { data, error } = await safeRequest(() => studentService.agenda(), {
       showAlert: false,
     });
+    // Una petición cancelada por otra más nueva no es un fallo: manda la nueva.
+    if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
     agenda.value = data;
     failed.value = !!error;
     loading.value = false;
@@ -168,8 +206,10 @@ export function useStudentAgenda() {
     weekStart,
     weekDays,
     hours,
-    byDay,
+    hourFrom,
+    positioned,
     blockStyle,
+    shift,
     upcoming,
     shiftWeek,
     goToday,

@@ -106,10 +106,10 @@ const memberSince = computed(() => {
           v-if="editingPhoto"
           type="button"
           class="absolute -right-1 -bottom-1 inline-flex size-8 cursor-pointer items-center justify-center rounded-pill border border-line bg-surface-paper shadow-sm disabled:cursor-wait"
-          :title="uploading ? 'Subiendo…' : 'Cambiar foto'"
+          v-tooltip.top="uploading ? 'Subiendo…' : 'Cambiar foto'"
           :disabled="uploading"
           @click="pickPhoto"
-        >
+         :aria-label="uploading ? 'Subiendo…' : 'Cambiar foto'">
           <AulaSpinner v-if="uploading" :size="14" />
           <HeroCore
             v-else

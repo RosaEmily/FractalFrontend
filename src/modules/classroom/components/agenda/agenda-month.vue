@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { HeroCore } from "@/shared/components";
-import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 import type { Session } from "../../models/classroom.model";
 import { AulaCard } from "../ui";
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../../constants/labels";
-import { formatTimeRange, joinMeta } from "../../utils/format";
+import { agendaTone } from "../../constants/agenda";
+import { formatTime, formatTimeRange, joinMeta } from "../../utils/format";
 
 defineProps<{
-  rangeLabel: string;
   monthCells: {
     date: string;
     day: number;
@@ -18,36 +16,11 @@ defineProps<{
 }>();
 
 defineEmits<{
-  shift: [months: number];
   open: [session: Session];
 }>();
 </script>
 
 <template>
-  <div class="flex items-center justify-between mb-3">
-    <div class="flex items-center gap-1">
-      <button
-        type="button"
-        class="adm-icon-btn"
-        aria-label="Mes anterior"
-        @click="$emit('shift', -1)"
-      >
-        <HeroCore :path="mdiChevronLeft" class="size-4 text-secondary-500" />
-      </button>
-      <button
-        type="button"
-        class="adm-icon-btn"
-        aria-label="Mes siguiente"
-        @click="$emit('shift', 1)"
-      >
-        <HeroCore :path="mdiChevronRight" class="size-4 text-secondary-500" />
-      </button>
-    </div>
-    <span class="text-adm-sm font-semibold text-secondary-900 capitalize">
-      {{ rangeLabel }}
-    </span>
-  </div>
-
   <AulaCard class="overflow-hidden !p-0">
     <div class="grid grid-cols-7 border-b border-line bg-surface-cream">
       <div
@@ -78,10 +51,10 @@ defineEmits<{
         ]"
       >
         <span
-          class="font-display text-adm-sm"
+          class="grid size-6 place-items-center rounded-full font-display text-adm-sm"
           :class="
             cell.isToday
-              ? 'font-extrabold text-primary-600'
+              ? 'bg-primary-500 font-bold text-white'
               : 'font-semibold text-secondary-500'
           "
         >
@@ -96,17 +69,29 @@ defineEmits<{
           v-for="session in cell.sessions.slice(0, 2)"
           :key="session.id"
           type="button"
-          class="truncate rounded-adm-sm bg-accent-soft px-1.5 py-1 text-left text-caption font-semibold text-primary-600 cursor-pointer"
-          :class="{ 'opacity-60': session.isDone }"
-          :title="
+          class="flex min-w-0 cursor-pointer items-center gap-1 rounded-adm-sm border-l-[0.1875rem] px-1.5 py-1 text-left text-caption transition-colors"
+          :class="[
+            agendaTone(session.courseName).event,
+            session.isDone ? 'opacity-60' : '',
+          ]"
+          v-tooltip.top="
             joinMeta(
+              session.courseName,
               session.topic ?? session.name,
               formatTimeRange(session.startTime, session.endTime),
             )
           "
           @click="$emit('open', session)"
         >
-          {{ session.topic ?? session.name }}
+          <span
+            v-if="session.startTime"
+            class="shrink-0 font-mono text-secondary-500"
+          >
+            {{ formatTime(session.startTime) }}
+          </span>
+          <span class="truncate font-semibold text-secondary-900">
+            {{ session.courseName }}
+          </span>
         </button>
 
         <span

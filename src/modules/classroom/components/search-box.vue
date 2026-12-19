@@ -191,9 +191,9 @@ useEventListener(window, "keydown", onKeydown);
         v-if="query"
         type="button"
         class="inline-flex shrink-0 cursor-pointer"
-        title="Limpiar la búsqueda"
+        v-tooltip.top="'Limpiar la búsqueda'"
         @click="clearQuery"
-      >
+       aria-label="Limpiar la búsqueda">
         <HeroCore :path="mdiClose" class="size-4 text-secondary-400" />
       </button>
       <span

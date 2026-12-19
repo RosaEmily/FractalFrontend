@@ -54,7 +54,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
         target="_blank"
         rel="noopener"
         class="adm-fade-in mx-auto inline-flex size-10 items-center justify-center rounded-adm-sm bg-success-soft text-success-DEFAULT transition-colors hover:bg-success-DEFAULT hover:text-white"
-        :title="CLASSROOM_SUPPORT.action"
+        v-tooltip.right="CLASSROOM_SUPPORT.action"
         :aria-label="CLASSROOM_SUPPORT.action"
       >
         <HeroCore :path="mdiWhatsapp" class="size-5" />
@@ -93,7 +93,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
         type="button"
         class="adm-nav-item flex cursor-pointer items-center rounded-adm-sm text-adm-sm text-secondary-500 transition-colors hover:text-secondary-900"
         :class="collapsed ? 'size-10 justify-center self-center' : 'gap-3 px-3.5 py-2'"
-        :title="collapsed ? 'Expandir menú' : undefined"
+        v-tooltip.right="collapsed ? 'Expandir menú' : undefined"
         :aria-label="collapsed ? 'Expandir menú' : 'Contraer menú'"
         :aria-expanded="!collapsed"
         @click="toggle"

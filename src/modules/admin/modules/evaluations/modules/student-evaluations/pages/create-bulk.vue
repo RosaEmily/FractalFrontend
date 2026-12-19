@@ -240,7 +240,7 @@ const onSubmit = async () => {
           >
             <span
               class="truncate text-xs font-semibold text-secondary-500"
-              :title="row.evaluationName"
+              v-tooltip.top="row.evaluationName"
             >
               {{ row.evaluationName }}
             </span>
@@ -260,9 +260,9 @@ const onSubmit = async () => {
             <button
               type="button"
               class="adm-icon-btn inline-flex size-7 items-center justify-center rounded-adm-sm text-secondary-500"
-              :title="row.include ? 'Quitar' : 'Volver a incluir'"
+              v-tooltip.top="row.include ? 'Quitar' : 'Volver a incluir'"
               @click="row.include = !row.include"
-            >
+             :aria-label="row.include ? 'Quitar' : 'Volver a incluir'">
               <HeroCore :path="row.include ? mdiClose : mdiRestore" size="16" />
             </button>
           </div>

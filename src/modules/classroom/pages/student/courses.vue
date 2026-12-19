@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import studentService from "../../services/student.service";
 import type { CourseStatusFilter } from "../../repositories/student.repository";
-import { AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
+import { AulaLoadError, AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
 import CourseCard from "../../components/course-card.vue";
 
 const {
@@ -86,15 +86,11 @@ watch(tab, (status) => load(status));
       />
     </div>
 
-    <AulaEmpty
+    <AulaLoadError
       v-else-if="loadFailed"
       title="No pudimos cargar tus cursos"
-      sub="Revisa tu conexión e inténtalo de nuevo."
-    >
-      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load(tab as never)">
-        Reintentar
-      </button>
-    </AulaEmpty>
+      @retry="load(tab as never)"
+    />
 
     <AulaEmpty v-else :title="emptyState.title" :sub="emptyState.sub" />
   </div>

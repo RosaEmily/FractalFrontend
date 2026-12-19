@@ -90,7 +90,7 @@ const setDay = (day: unknown) => {
         <button
           type="button"
           class="inline-flex cursor-pointer text-secondary-400 hover:text-secondary-900 disabled:cursor-not-allowed disabled:opacity-40"
-          title="Copiar a otro día"
+          v-tooltip.top="'Copiar a otro día'"
           aria-label="Copiar a otro día"
           :disabled="!schedule.dayOfWeek"
           @click="$emit('copy')"
@@ -101,7 +101,7 @@ const setDay = (day: unknown) => {
           v-if="removable"
           type="button"
           class="inline-flex cursor-pointer text-secondary-400 hover:text-danger-DEFAULT"
-          title="Quitar horario"
+          v-tooltip.top="'Quitar horario'"
           aria-label="Quitar horario"
           @click="$emit('remove')"
         >

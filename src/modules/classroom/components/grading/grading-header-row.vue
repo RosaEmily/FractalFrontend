@@ -48,9 +48,9 @@ defineEmits<{
         class="grid size-7 place-items-center rounded-pill bg-success-soft text-success-DEFAULT disabled:opacity-60"
         :class="saving ? 'cursor-default' : 'cursor-pointer'"
         :disabled="saving"
-        title="Guardar todo"
+        v-tooltip.top="'Guardar todo'"
         @click="$emit('save-all')"
-      >
+       aria-label="Guardar todo">
         <AulaSpinner v-if="saving" :size="12" />
         <HeroCore v-else :path="mdiCheck" class="size-3.5" />
       </button>
@@ -58,9 +58,9 @@ defineEmits<{
         v-else
         type="button"
         class="grid size-7 cursor-pointer place-items-center rounded-pill text-secondary-400"
-        title="Editar todo"
+        v-tooltip.top="'Editar todo'"
         @click="$emit('edit-all')"
-      >
+       aria-label="Editar todo">
         <HeroCore :path="mdiPencilOutline" class="size-3.5" />
       </button>
     </span>

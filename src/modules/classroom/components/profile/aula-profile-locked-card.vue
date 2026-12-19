@@ -64,7 +64,7 @@ const rows = computed(() => {
           <dd
             class="truncate text-adm-md font-semibold text-secondary-900"
             :class="row.mono ? 'font-mono' : ''"
-            :title="row.value"
+            v-tooltip.top="row.value"
           >
             {{ row.value }}
           </dd>
