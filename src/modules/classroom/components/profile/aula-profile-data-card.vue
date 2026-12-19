@@ -34,6 +34,7 @@ const {
   editing,
   saving,
   isTeacher,
+  isStudent,
   form,
   errors,
   sections,
@@ -83,7 +84,7 @@ const SECTION_ICON = {
 
     <!-- Avance de la ficha (solo lectura) -->
     <div
-      v-if="!editing && profile"
+      v-if="!editing && profile?.profile"
       class="mb-6 rounded-adm-md border border-line bg-surface-sand px-4 py-3.5"
     >
       <div class="flex items-center justify-between gap-3">
@@ -114,7 +115,7 @@ const SECTION_ICON = {
           <InputTextCore v-model="form.first_name" label="Nombres" autocomplete="given-name" :invalid="!!errors.first_name" :message-error="errors.first_name" :maxlength="100" />
           <InputTextCore v-model="form.last_name" label="Apellidos" autocomplete="family-name" :invalid="!!errors.last_name" :message-error="errors.last_name" :maxlength="100" />
           <DatePicketCore
-            v-if="!isTeacher"
+            v-if="isStudent"
             v-model="form.birth_date"
             label="Fecha de nacimiento"
             dayjs-format-value="YYYY-MM-DD"
@@ -131,10 +132,13 @@ const SECTION_ICON = {
             option-label="label"
             option-value="value"
           />
+          <!-- El docente no tiene dirección: su teléfono va con sus datos personales, sin una sección de un solo campo. -->
+          <InputPhoneCore
+            v-if="isTeacher" v-model="form.phone" name="phone" label="Teléfono" :invalid="!!errors.phone" :message-error="errors.phone" />
         </div>
       </section>
 
-      <section class="flex flex-col gap-3.5">
+      <section v-if="isStudent" class="flex flex-col gap-3.5">
         <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
           <HeroCore :path="SECTION_ICON.contact" class="size-4" />
           Contacto
@@ -142,7 +146,6 @@ const SECTION_ICON = {
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <InputPhoneCore v-model="form.phone" name="phone" label="Teléfono" :invalid="!!errors.phone" :message-error="errors.phone" />
           <InputTextCore
-            v-if="!isTeacher"
             v-model="form.address"
             label="Dirección"
             autocomplete="street-address"
@@ -153,7 +156,7 @@ const SECTION_ICON = {
         </div>
       </section>
 
-      <section v-if="!isTeacher" class="flex flex-col gap-3.5">
+      <section v-if="isStudent" class="flex flex-col gap-3.5">
         <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
           <HeroCore :path="SECTION_ICON.studies" class="size-4" />
           Formación
@@ -185,27 +188,18 @@ const SECTION_ICON = {
         </div>
       </section>
 
-      <section v-else class="flex flex-col gap-3.5">
+      <section v-else-if="isTeacher" class="flex flex-col gap-3.5">
         <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
           <HeroCore :path="SECTION_ICON.professional" class="size-4" />
           Perfil profesional
         </h3>
-        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           <SelectCore
             v-model="form.academic_degree"
             label="Grado académico"
             :options="ACADEMIC_DEGREE_OPTIONS"
             option-label="label"
             option-value="value"
-          />
-          <!-- "Otro" abre el campo libre: es lo que guarda la columna aparte. -->
-          <InputTextCore
-            v-if="form.academic_degree === 'other'"
-            v-model="form.other_academic_degree"
-            label="¿Cuál?"
-            :maxlength="100"
-            :invalid="!!errors.other_academic_degree"
-            :message-error="errors.other_academic_degree"
           />
           <InputTextCore v-model="form.specialty" label="Especialidad" :maxlength="150" :invalid="!!errors.specialty" :message-error="errors.specialty" />
           <InputNumberCore
@@ -216,6 +210,16 @@ const SECTION_ICON = {
             :invalid="!!errors.experience_years"
             :message-error="errors.experience_years"
           />
+          <!-- "Otro" abre el campo libre: es lo que guarda la columna aparte. -->
+          <InputTextCore
+            class="sm:col-span-2 lg:col-span-3"
+            v-if="form.academic_degree === 'other'"
+            v-model="form.other_academic_degree"
+            label="¿Cuál?"
+            :maxlength="100"
+            :invalid="!!errors.other_academic_degree"
+            :message-error="errors.other_academic_degree"
+          />
           <TextAreaCore
             v-model="form.description"
             label="Biografía"
@@ -224,7 +228,7 @@ const SECTION_ICON = {
             :messages-info="`${form.description?.length ?? 0}/1000`"
             :invalid="!!errors.description"
             :message-error="errors.description"
-            class="sm:col-span-2"
+            class="sm:col-span-2 lg:col-span-3"
           />
         </div>
       </section>

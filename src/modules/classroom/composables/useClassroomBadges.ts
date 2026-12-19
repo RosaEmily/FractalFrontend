@@ -26,9 +26,12 @@ export function useClassroomBadges() {
     badges.value = {};
 
     if (activeRole.value === "COORDINATOR") {
-      const { data } = await safeRequest(() => coordinatorService.attention(), {
-        showAlert: false,
-      });
+      const { data } = await safeRequest(
+        () => coordinatorService.attention("academic"),
+        {
+          showAlert: false,
+        },
+      );
       // Si fue cancelada por la misma consulta de la página, `data` es null y
       // no hay que pintar un 0 falso; la página ya trae el dato.
       if (!isCurrent() || !data) return;

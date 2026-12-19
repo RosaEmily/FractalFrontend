@@ -5,6 +5,7 @@ import { safeRequest } from "@/shared/utils/request";
 import studentService from "../services/student.service";
 import type { Session, StudentAgenda } from "../models/classroom.model";
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
+import { agendaTone } from "../constants/agenda";
 import { layoutDay, MIN_DURATION } from "../utils/agenda-layout";
 import type { PositionedSession } from "../utils/agenda-layout";
 import {
@@ -36,6 +37,46 @@ export function useStudentAgenda() {
   const weekStart = ref(mondayOf(today));
   /** Mes visible en la vista Mes, como `YYYY-MM`. */
   const monthRef = ref(today.slice(0, 7));
+
+  /** Cursos ocultos con el filtro de colores; vacío = se ve todo. */
+  const hiddenCourses = ref<string[]>([]);
+
+  /** Cursos del alumno con su color, para el filtro. */
+  const courses = computed(() => {
+    const names = new Set<string>();
+    sessions.value.forEach((session) => {
+      if (session.courseName) names.add(session.courseName);
+    });
+
+    return [...names]
+      .sort((a, b) => a.localeCompare(b, "es"))
+      .map((name) => ({
+        name,
+        hidden: hiddenCourses.value.includes(name),
+        dot: agendaTone(name).dot,
+        tone: agendaTone(name).event,
+      }));
+  });
+
+  const isVisible = (session: Session) =>
+    !session.courseName || !hiddenCourses.value.includes(session.courseName);
+
+  /** Clases de un día sin las de los cursos ocultos. */
+  const sessionsOf = (date: string) =>
+    (agenda.value?.byDay[date] ?? []).filter(isVisible);
+
+  /** Oculta o muestra un curso; siempre queda al menos uno a la vista. */
+  const toggleCourse = (name: string) => {
+    if (hiddenCourses.value.includes(name)) {
+      hiddenCourses.value = hiddenCourses.value.filter((n) => n !== name);
+    } else if (hiddenCourses.value.length < courses.value.length - 1) {
+      hiddenCourses.value = [...hiddenCourses.value, name];
+    }
+  };
+
+  const showAllCourses = () => {
+    hiddenCourses.value = [];
+  };
 
   const weekDays = computed(() =>
     WEEKDAY_ORDER.map((key, index) => ({
@@ -82,8 +123,8 @@ export function useStudentAgenda() {
     const map = new Map<string, PositionedSession[]>();
 
     weekDays.value.forEach(({ date }) => {
-      const list = agenda.value?.byDay[date];
-      if (list?.length) map.set(date, layoutDay(list));
+      const list = sessionsOf(date);
+      if (list.length) map.set(date, layoutDay(list));
     });
 
     return map;
@@ -105,10 +146,12 @@ export function useStudentAgenda() {
 
   /** Próximas clases por mes (agrupadas por la API); solo se rotula el mes. */
   const upcoming = computed<[string, Session[]][]>(() =>
-    (agenda.value?.upcomingByMonth ?? []).map((group) => [
-      formatMonth(`${group.month}-01`),
-      group.sessions,
-    ]),
+    (agenda.value?.upcomingByMonth ?? [])
+      .map((group): [string, Session[]] => [
+        formatMonth(`${group.month}-01`),
+        group.sessions.filter(isVisible),
+      ])
+      .filter(([, list]) => list.length),
   );
 
   const shiftWeek = (weeks: number) => {
@@ -118,6 +161,12 @@ export function useStudentAgenda() {
   const goToday = () => {
     weekStart.value = mondayOf(today);
     monthRef.value = today.slice(0, 7);
+  };
+
+  /** Desde el "+N más" del mes: abre ese día dentro de su semana. */
+  const openDay = (date: string) => {
+    weekStart.value = mondayOf(date);
+    view.value = "week";
   };
 
   /** Flechas de la barra: avanzan o retroceden según la vista. */
@@ -150,7 +199,7 @@ export function useStudentAgenda() {
       day: Number(date.slice(8)),
       outside: date.slice(0, 7) !== monthRef.value,
       isToday: date === today,
-      sessions: agenda.value?.byDay[date] ?? [],
+      sessions: sessionsOf(date),
     }));
   });
 
@@ -217,5 +266,9 @@ export function useStudentAgenda() {
     shiftMonth,
     rangeLabel,
     openSession,
+    openDay,
+    courses,
+    toggleCourse,
+    showAllCourses,
   };
 }

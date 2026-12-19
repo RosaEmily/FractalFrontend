@@ -84,6 +84,13 @@ export function useTeacherSessions() {
       return;
     }
 
+    // Una marca suelta se ve en la fila; el lote necesita confirmación explícita.
+    if (ids.length > 1) {
+      toastStore.showToastSuccess({
+        detail: `Asistencia guardada para ${ids.length} alumnos.`,
+      });
+    }
+
     // El roster trae `attended_at`, que es la columna "Entrada": sin recargar,
     // la hora de ingreso se quedaría vacía tras marcar.
     if (currentSession.value) await loadRoster(currentSession.value.id);

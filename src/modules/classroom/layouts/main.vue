@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import { HeroCore, ImageCore } from "@/shared/components";
+import {
+  HeroCore,
+  ImageCore,
+  ToastCore,
+  ConfirmationCore,
+} from "@/shared/components";
+import AlertComponent from "@/modules/components/alert/index.vue";
 import Logo from "@/assets/fractal.png";
 import { mdiMenu, mdiMagnify } from "@mdi/js";
 import NotificationBell from "../components/notification-bell.vue";
@@ -144,4 +150,9 @@ const currentTitle = computed(() => {
       </main>
     </div>
   </div>
+
+  <!-- Avisos de éxito/error y confirmaciones: sin esto ningún toast del aula se ve. -->
+  <ToastCore />
+  <ConfirmationCore />
+  <AlertComponent />
 </template>

@@ -5,6 +5,7 @@ import {
   AulaPageHeader,
   AulaSkeleton,
 } from "../../components/ui";
+import AgendaCourseFilter from "../../components/agenda/agenda-course-filter.vue";
 import AgendaToolbar from "../../components/agenda/agenda-toolbar.vue";
 import AgendaList from "../../components/agenda/agenda-list.vue";
 import AgendaMonth from "../../components/agenda/agenda-month.vue";
@@ -29,6 +30,10 @@ const {
   monthCells,
   rangeLabel,
   openSession,
+  openDay,
+  courses,
+  toggleCourse,
+  showAllCourses,
 } = useStudentAgenda();
 </script>
 
@@ -46,6 +51,13 @@ const {
       :title="rangeLabel"
       @shift="shift"
       @today="goToday"
+    />
+
+    <AgendaCourseFilter
+      v-if="!loading && !failed && courses.length > 1"
+      :courses="courses"
+      @toggle="toggleCourse"
+      @reset="showAllCourses"
     />
 
     <AulaSkeleton v-if="loading" kind="panel" />
@@ -78,6 +90,7 @@ const {
       v-else-if="view === 'month'"
       :month-cells="monthCells"
       @open="openSession"
+      @open-day="openDay"
     />
 
     <AgendaList

@@ -2,8 +2,10 @@
 import { ref } from "vue";
 import { HeroCore } from "@/shared/components";
 import { mdiBellOutline } from "@mdi/js";
+import { useNotificationGroups } from "../composables/useNotificationGroups";
 import { useNotificationBell } from "../composables/useNotificationBell";
 import { AulaBar, AulaPill } from "./ui";
+import NotificationGroupHeader from "./notification/notification-group-header.vue";
 import NotificationItem from "./notification/notification-item.vue";
 
 const bellRef = ref<HTMLElement | null>(null);
@@ -20,6 +22,8 @@ const {
   goTo,
   goToAll,
 } = useNotificationBell(bellRef, panelRef);
+
+const groups = useNotificationGroups(items);
 </script>
 
 <template>
@@ -86,14 +90,22 @@ const {
             </div>
           </div>
 
-          <NotificationItem
-            v-for="notification in items"
-            :key="`${notification.entity_type}-${notification.entity_id}`"
-            :notification="notification"
-            :marking="marking"
-            @open="goTo"
-            @toggle-read="toggleRead"
-          />
+          <section v-for="group in groups" :key="group.label">
+            <NotificationGroupHeader
+              class="sticky top-0 z-10 border-y border-line-soft bg-surface-cream px-4 py-1.5"
+              :label="group.label"
+              :total="group.items.length"
+              :unread="group.unread"
+            />
+            <NotificationItem
+              v-for="notification in group.items"
+              :key="`${notification.entity_type}-${notification.entity_id}`"
+              :notification="notification"
+              :marking="marking"
+              @open="goTo"
+              @toggle-read="toggleRead"
+            />
+          </section>
 
           <p
             v-if="!loading && !items.length"

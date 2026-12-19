@@ -5,16 +5,17 @@ import {
   AulaCourseSelect,
   AulaEmpty,
   AulaLoadError,
-  AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
-  AulaStat,
 } from "../../components/ui";
 import GradingHeaderRow from "../../components/grading/grading-header-row.vue";
 import GradingStudentRow from "../../components/grading/grading-student-row.vue";
 import GradingFeedbackRow from "../../components/grading/grading-feedback-row.vue";
 import GradingTotalsRow from "../../components/grading/grading-totals-row.vue";
 import GradingBulkBar from "../../components/grading/grading-bulk-bar.vue";
+import GradingSummary from "../../components/grading/grading-summary.vue";
+import GradingSaveBar from "../../components/grading/grading-save-bar.vue";
+import { onGradeEnter } from "../../composables/useGradingKeyboard";
 import { useGrading } from "../../composables/useGrading";
 
 const {
@@ -42,7 +43,6 @@ const {
   gridColumns,
   gridMinWidth,
   scaleText,
-  courseName,
   missing,
   averages,
   scoreOf,
@@ -57,6 +57,8 @@ const {
   onFeedback,
   saveEditing,
   saveSelected,
+  dirtyCount,
+  discard,
 } = useGrading();
 </script>
 
@@ -65,7 +67,7 @@ const {
     <AulaPageHeader
       eyebrow="CALIFICACIÓN"
       title="Registro de notas"
-      :sub="`Se registra curso por curso: los pesos vienen del cuadro de evaluación de ese curso y aquí solo pones nota y comentario por alumno. ${scaleText}.`"
+      :sub="`Elige el curso y escribe las notas de cada alumno. ${scaleText}.`"
     />
 
     <AulaSkeleton v-if="loading" kind="page" :rows="5" />
@@ -99,32 +101,16 @@ const {
       />
 
       <template v-else-if="data">
-        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3 mb-5">
-          <AulaStat label="Alumnos" :value="data.totals.students || '—'" />
-          <AulaStat
-            label="Evaluaciones"
-            :value="data.evaluations.length || '—'"
-            :delta="`suman ${data.totals.weight_total}%`"
-            :tone="data.totals.weights_ok ? 'success' : 'danger'"
-          />
-          <AulaStat
-            label="Notas por registrar"
-            :value="missing || '—'"
-            :delta="missing ? 'celdas vacías' : 'todo calificado'"
-            :tone="missing ? 'warning' : 'success'"
-          />
-        </div>
-
-        <AulaNotice
-          v-if="missing"
-          tone="warning"
-          class="mb-4"
-          :title="`${missing} notas sin registrar en ${courseName}`"
-        >
-          Corresponden a evaluaciones ya rendidas. Mientras falten, esos alumnos
-          ven su promedio solo sobre el peso evaluado y el acta no se puede
-          cerrar.
-        </AulaNotice>
+        <GradingSummary
+          v-if="data.students.length && data.evaluations.length"
+          :students="data.totals.students"
+          :evaluations="data.evaluations.length"
+          :weight-total="data.totals.weight_total"
+          :weights-ok="data.totals.weights_ok"
+          :missing="missing"
+          :capturing="editing === 'ALL'"
+          @capture="editing = 'ALL'"
+        />
 
         <!--
           ⚠️ GRID, no `<table>`: el diseño (`AulaRow`, `shell.jsx:348`) reparte
@@ -139,7 +125,11 @@ const {
           pad="none"
         >
           <div class="overflow-x-auto">
-            <div :style="{ minWidth: `${gridMinWidth}px` }">
+            <div
+              data-grade-grid
+              :style="{ minWidth: `${gridMinWidth}px` }"
+              @keydown="onGradeEnter"
+            >
               <GradingHeaderRow
                 :evaluations="data.evaluations"
                 :grid-columns="gridColumns"
@@ -206,8 +196,15 @@ const {
             </div>
           </div>
         </AulaCard>
+        <GradingSaveBar
+          v-if="editing === 'ALL'"
+          :dirty="dirtyCount"
+          :saving="saving"
+          @save="saveEditing()"
+          @discard="discard"
+        />
         <GradingBulkBar
-          v-if="selectedRows.length"
+          v-else-if="selectedRows.length"
           :count="selectedRows.length"
           :saving="saving"
           @save="saveSelected"
@@ -225,7 +222,14 @@ const {
           :icon="mdiChartBoxOutline"
           title="Sin cuadro de evaluación"
           sub="Define primero las evaluaciones del curso; recién entonces se pueden registrar notas."
-        />
+        >
+          <RouterLink
+            :to="{ name: 'classroom-teacher-evaluations' }"
+            class="inline-flex rounded-pill bg-primary-500 px-4 py-2 text-adm-base font-semibold text-white hover:bg-primary-600"
+          >
+            Ir al cuadro de evaluación
+          </RouterLink>
+        </AulaEmpty>
 
         <AulaEmpty
           v-else-if="!data.students.length"
@@ -234,16 +238,12 @@ const {
           sub="Este curso todavía no tiene alumnos en su grupo."
         />
 
-        <!--
-          Sin botón de guardado suelto: se guarda con el ✓ de la fila, el de la
-          cabecera ("Editar todo") o la barra de selección múltiple.
-        -->
         <p
-          v-if="data.students.length && data.evaluations.length"
-          class="text-adm-sm text-secondary-400 mt-4"
+          v-if="data.students.length && data.evaluations.length && editing !== 'ALL'"
+          class="mt-4 text-adm-sm text-secondary-400"
         >
-          Selecciona con el checkbox para guardar en grupo, o usa el lápiz de
-          una fila para editarla y guardarla sola. Las columnas en crema son
+          Pulsa «Registrar notas» para llenar toda la tabla, o el lápiz de una
+          fila para editar solo a ese alumno. Las columnas en crema son
           evaluaciones que aún no se rinden.
         </p>
       </template>

@@ -4,7 +4,12 @@ import { HeroCore } from "@/shared/components";
 import { mdiVideoOutline } from "@mdi/js";
 import type { Session } from "../../models/classroom.model";
 import { agendaTone } from "../../constants/agenda";
-import { formatTime, formatTimeRange, minutesOf } from "../../utils/format";
+import {
+  formatTime,
+  formatTimeRange,
+  joinMeta,
+  minutesOf,
+} from "../../utils/format";
 
 const props = defineProps<{
   session: Session;
@@ -31,6 +36,15 @@ const compact = computed(
     60,
 );
 const detail = computed(() => props.session.topic ?? props.session.name);
+/** Curso, programa (distingue el mismo curso en dos programas), horario y tema. */
+const tip = computed(() =>
+  joinMeta(
+    props.session.courseName,
+    props.session.offerName,
+    range.value,
+    detail.value,
+  ),
+);
 </script>
 
 <template>
@@ -45,7 +59,7 @@ const detail = computed(() => props.session.topic ?? props.session.name);
         ? 'hover:z-30 hover:!left-0.5 hover:!w-[calc(100%-0.25rem)] hover:!bg-surface-paper hover:!opacity-100 hover:shadow-md focus-visible:z-30 focus-visible:!left-0.5 focus-visible:!w-[calc(100%-0.25rem)] focus-visible:!bg-surface-paper focus-visible:!opacity-100'
         : '',
     ]"
-    v-tooltip.top="`${session.courseName ?? ''} · ${range}${detail ? ` · ${detail}` : ''}`"
+    v-tooltip.top="tip"
     @click="$emit('open', session)"
   >
     <span class="flex items-center gap-1.5">

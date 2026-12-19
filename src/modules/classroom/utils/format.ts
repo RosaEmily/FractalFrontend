@@ -183,3 +183,32 @@ export const formatBytes = (bytes: number | null | undefined): string => {
   }
   return `${Math.round(bytes / 1024)} KB`;
 };
+
+const DAY_MS = 86_400_000;
+const RELATIVE_LIMIT_DAYS = 30;
+
+/** Milisegundos UTC de un `YYYY-MM-DD`, para restar días calendario sin desfase horario. */
+const dayStamp = (day: string): number => {
+  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+
+  return Date.UTC(year, month - 1, date);
+};
+
+/**
+ * `Hoy`, `Ayer`, `Hace 5 días`; pasado el mes, la fecha. `today` es el día de
+ * Lima (`YYYY-MM-DD`): se recibe para no depender del reloj del navegador.
+ */
+export const relativeDay = (
+  value: string | null | undefined,
+  today: string,
+): string => {
+  const day = toDay(value);
+  if (!day) return "—";
+
+  const diff = Math.round((dayStamp(today) - dayStamp(day)) / DAY_MS);
+  if (diff <= 0) return "Hoy";
+  if (diff === 1) return "Ayer";
+  if (diff <= RELATIVE_LIMIT_DAYS) return `Hace ${diff} días`;
+
+  return formatDate(day, true);
+};

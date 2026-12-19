@@ -25,6 +25,7 @@ const saving = ref(false);
 
 const kind = computed(() => getProfile()?.profile?.kind ?? null);
 const isTeacher = computed(() => kind.value === "teacher");
+const isStudent = computed(() => kind.value === "student");
 
 /** Copia editable. Se rehace al entrar en edición para que Cancelar descarte. */
 const form = reactive<AulaProfileUpdateBodyDTO>({});
@@ -229,6 +230,7 @@ const cancel = () => {
     editing,
     saving,
     isTeacher,
+    isStudent,
     form,
     errors,
     sections,
