@@ -3,6 +3,6 @@
     color-mix(in srgb, var(--color-primary-500) 13%, transparent) 1.5px,
     transparent 1.5px
   );
-  background-size: 16px 16px;
+  background-size: 1rem 1rem;
   mask: radial-gradient(circle, black 40%, transparent 72%);
 }

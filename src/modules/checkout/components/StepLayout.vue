@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import LandingEyebrow from "@/modules/landing/components/ui/LandingEyebrow.vue";
+import { SkeletonCore } from "@/shared/components";
 import LandingImage from "@/modules/landing/components/ui/LandingImage.vue";
+import StepState from "./StepState.vue";
 import CheckoutSummary from "./CheckoutSummary.vue";
 import { useCartStore } from "../stores/useCartStore";
+import { hasSession } from "@/shared/utils/session";
 import { formatMoney } from "../utils/money";
 
-defineProps<{
+/* Sin imagen propia, la del sistema: nunca un recuadro con texto. */
+const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url).href;
+
+const props = defineProps<{
   index: number;
   eyebrow: string;
   title: string;
@@ -15,12 +21,15 @@ defineProps<{
 defineEmits<{ back: [] }>();
 
 const cart = useCartStore();
+
+/* Con sesión la barra omite "Cuenta": el número del paso la acompaña. */
+const stepNumber = props.index > 2 && hasSession("classroom") ? props.index - 1 : props.index;
 </script>
 
 <template>
   <button
     type="button"
-    class="mb-[1.375rem] inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-secondary-500 transition-colors hover:text-secondary-900"
+    class="mb-5.5 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-secondary-500 transition-colors hover:text-secondary-900"
     @click="$emit('back')"
   >
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -29,9 +38,9 @@ const cart = useCartStore();
     Volver
   </button>
 
-  <div class="grid grid-cols-1 items-start gap-10 min-[900px]:grid-cols-[1.55fr_1fr]">
-    <section class="order-1 min-w-0 min-[900px]:order-0">
-      <LandingEyebrow :index="index">{{ eyebrow }}</LandingEyebrow>
+  <div class="grid grid-cols-1 items-start gap-10 min-[56.25rem]:grid-cols-[1.55fr_1fr]">
+    <section class="min-w-0">
+      <LandingEyebrow :index="stepNumber">{{ eyebrow }}</LandingEyebrow>
       <h1 class="mt-3.5 font-display text-[1.875rem] leading-[1.1] font-bold tracking-[-0.02em] text-secondary-900 sm:text-[2.5rem]">
         {{ title }}
       </h1>
@@ -39,24 +48,40 @@ const cart = useCartStore();
         {{ sub }}
       </p>
 
-      <div class="mt-[1.875rem]">
+      <div class="mt-7.5">
         <slot />
       </div>
 
     </section>
 
     <!-- En una columna el pedido va ARRIBA, como en el diseño. -->
-    <aside class="order-0 min-w-0 min-[900px]:sticky min-[900px]:-top-5 min-[900px]:order-1">
+    <aside class="min-w-0 min-[56.25rem]:sticky min-[56.25rem]:-top-5">
       <div class="rounded-adm-lg border border-line bg-surface-paper p-6 shadow-md">
-        <p class="mb-4 font-mono text-[0.688rem] tracking-[0.08em] text-secondary-400 uppercase">Tu pedido</p>
-        <ul class="mb-[1.125rem] flex flex-col gap-3">
+        <p class="mb-4 font-mono text-caption tracking-[0.08em] text-secondary-400 uppercase">Tu pedido</p>
+        <!-- Sin líneas aún: esqueleto mientras carga, aviso si falló. Nunca en blanco. -->
+        <div v-if="!cart.lines.length" class="mb-4.5">
+          <StepState
+            v-if="cart.validateFailed"
+            compact
+            title="No pudimos cargar tu pedido"
+            text="Revisa tu conexión e inténtalo de nuevo."
+            action="Reintentar"
+            @action="cart.validate()"
+          />
+          <div v-else class="flex flex-col gap-3" aria-busy="true" aria-label="Cargando tu pedido">
+            <div v-for="n in cart.count || 1" :key="n" class="flex items-center gap-3">
+              <SkeletonCore class="bg-surface-cream! rounded-adm-sm!" width="2.875rem" height="2.875rem" />
+              <SkeletonCore class="bg-surface-cream! rounded-adm-sm!" width="60%" height="2.25rem" />
+            </div>
+          </div>
+        </div>
+        <ul v-else class="mb-4.5 flex flex-col gap-3">
           <li v-for="item in cart.lines" :key="item.offerId" class="flex items-center gap-3">
             <LandingImage
               :src="item.imageUrl"
               :alt="`Imagen de ${item.name}`"
-              :fallback-text="item.prefix"
-              img-class="size-[2.875rem] shrink-0 rounded-adm-sm border border-line object-cover"
-              :fallback-class="`grid size-[2.875rem] shrink-0 place-items-center rounded-adm-sm border border-line font-mono text-[0.438rem] text-secondary-400 ${item.isPath ? 'bg-accent-soft' : 'bg-surface-cream'}`"
+              :fallback-src="placeholder"
+              img-class="size-11.5 shrink-0 rounded-adm-sm border border-line object-cover"
             />
             <div class="min-w-0 flex-1">
               <p class="truncate text-[0.844rem] leading-tight font-semibold text-secondary-900">{{ item.name }}</p>
@@ -67,7 +92,7 @@ const cart = useCartStore();
             </span>
           </li>
         </ul>
-        <CheckoutSummary dense />
+        <CheckoutSummary v-if="cart.lines.length || !cart.validateFailed" dense />
       </div>
     </aside>
   </div>

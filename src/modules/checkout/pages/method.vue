@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { SkeletonCore } from "@/shared/components";
 import { ErrorCode } from "@/shared/constants/error-code";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import CheckoutLayout from "../layouts/main.vue";
 import StepLayout from "../components/StepLayout.vue";
 import RadioButton from "primevue/radiobutton";
-import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
+import { useOnline } from "@/shared/composables/useOnline";
+import StepState from "../components/StepState.vue";
 import PayMark from "../components/PayMark.vue";
 import type { PaymentMethod } from "../models/checkout.model";
 import { checkoutService } from "../services/checkout.service";
@@ -30,12 +31,21 @@ const loadFailed = ref(false);
 
 const loadMethods = async () => {
   const { data, error } = await safeRequest(() => checkoutService.methods(), { showAlert: false });
-  loadFailed.value = !data && error?.code !== ErrorCode.REQUEST_CANCELLED;
+  // Petición reemplazada por otra más nueva: esa es la que decide qué se pinta.
+  // Si se soltara el loading aquí, la lista saldría vacía por un instante.
+  if (!data && error?.code === ErrorCode.REQUEST_CANCELLED) return;
+
+  loadFailed.value = !data;
   methods.value = data ?? [];
   // Preselecciona el primero: negocio ya decidió el orden con `sort_order`.
   selected.value = methods.value[0]?.id ?? null;
   loading.value = false;
 };
+
+const online = useOnline();
+watch(online, (isOnline) => {
+  if (isOnline && loadFailed.value) reload();
+});
 
 const reload = async () => {
   loading.value = true;
@@ -117,16 +127,30 @@ const goToPayment = async () => {
         <SkeletonCore v-for="n in 4" :key="n" class="bg-surface-cream! rounded-adm-md!" height="4.5rem" />
       </div>
 
-      <div v-else-if="loadFailed" class="max-w-160 rounded-adm-lg border border-line bg-surface-paper p-7 text-center">
-        <p class="text-[0.938rem] text-secondary-500">No pudimos cargar los métodos de pago.</p>
-        <LandingButton variant="secondary" size="md" :arrow="false" class="mt-4" @click="reload">Reintentar</LandingButton>
-      </div>
+      <StepState
+        v-else-if="loadFailed"
+        class="max-w-160"
+        title="No pudimos cargar los métodos de pago"
+        text="Revisa tu conexión e inténtalo de nuevo."
+        action="Reintentar"
+        @action="reload"
+      />
+
+      <StepState
+        v-else-if="!methods.length"
+        tone="empty"
+        class="max-w-160"
+        title="Aún no hay métodos de pago disponibles"
+        text="Inténtalo de nuevo en unos minutos o contacta a soporte."
+        action="Actualizar"
+        @action="reload"
+      />
 
       <div v-else class="flex max-w-160 flex-col gap-3">
         <label
           v-for="method in methods"
           :key="method.id"
-          class="flex cursor-pointer items-center gap-4 rounded-adm-lg border-[1.5px] bg-surface-paper px-5 py-[1.125rem] transition-all"
+          class="flex cursor-pointer items-center gap-4 rounded-adm-lg border-[1.5px] bg-surface-paper px-5 py-4.5 transition-all"
           :class="selected === method.id ? 'border-primary-500 shadow-md' : 'border-line shadow-sm hover:border-secondary-400'"
         >
           <RadioButton
@@ -139,7 +163,7 @@ const goToPayment = async () => {
             <span class="block font-display text-[1.063rem] font-bold text-secondary-900">
               {{ method.name }}
             </span>
-            <span class="mt-[0.188rem] block text-[0.813rem] text-secondary-500">{{ method.description }}</span>
+            <span class="mt-0.75 block text-small text-secondary-500">{{ method.description }}</span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
             <PayMark

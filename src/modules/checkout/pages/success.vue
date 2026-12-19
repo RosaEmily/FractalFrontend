@@ -13,6 +13,9 @@ const router = useRouter();
 /** El id de la matrícula ES el número de pedido: no hay otro correlativo. */
 const enrollmentId = route.query.enrollment as string | undefined;
 
+// Sin matrícula no hay compra que confirmar: abrir la URL a mano no debe decir "pagada".
+if (!enrollmentId) router.replace({ name: "checkout-cart" });
+
 const { advisorHref } = useSiteContact();
 
 /*

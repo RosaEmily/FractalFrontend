@@ -163,13 +163,13 @@ const pay = async () => {
           >
             <span class="absolute -top-8 -right-8 size-35 rounded-pill bg-primary-500 opacity-25" />
             <div class="relative flex items-center justify-between">
-              <span class="h-8 w-[2.625rem] rounded-adm-sm" style="background: linear-gradient(135deg,#E8C16B,#B8923B)" />
+              <span class="h-8 w-10.5 rounded-adm-sm" style="background: linear-gradient(135deg,#E8C16B,#B8923B)" />
               <PayMark name="visa" :height="26" />
             </div>
-            <p class="relative mt-[1.625rem] font-mono text-[1.313rem] tracking-[0.12em]">
+            <p class="relative mt-6.5 font-mono text-[1.313rem] tracking-[0.12em]">
               •••• •••• •••• ••••
             </p>
-            <div class="relative mt-[1.125rem] flex justify-between font-mono text-xs">
+            <div class="relative mt-4.5 flex justify-between font-mono text-xs">
               <span><span class="block text-[0.563rem] opacity-60">TITULAR</span>—</span>
               <span><span class="block text-[0.563rem] opacity-60">VENCE</span>—</span>
             </div>
@@ -182,24 +182,24 @@ const pay = async () => {
           -->
           <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <label class="sm:col-span-2 block">
-              <span class="mb-1.5 block text-[0.813rem] font-medium text-secondary-500">Número de tarjeta</span>
+              <span class="mb-1.5 block text-small font-medium text-secondary-500">Número de tarjeta</span>
               <InputTextCore class="checkout-field" type="text" disabled placeholder="0000 0000 0000 0000" />
             </label>
             <label class="sm:col-span-2 block">
-              <span class="mb-1.5 block text-[0.813rem] font-medium text-secondary-500">Nombre del titular</span>
+              <span class="mb-1.5 block text-small font-medium text-secondary-500">Nombre del titular</span>
               <InputTextCore class="checkout-field" type="text" disabled placeholder="Como aparece en la tarjeta" />
             </label>
             <label class="block">
-              <span class="mb-1.5 block text-[0.813rem] font-medium text-secondary-500">Vencimiento</span>
+              <span class="mb-1.5 block text-small font-medium text-secondary-500">Vencimiento</span>
               <InputTextCore class="checkout-field" type="text" disabled placeholder="MM/AA" />
             </label>
             <label class="block">
-              <span class="mb-1.5 block text-[0.813rem] font-medium text-secondary-500">CVV</span>
+              <span class="mb-1.5 block text-small font-medium text-secondary-500">CVV</span>
               <InputTextCore class="checkout-field" type="text" disabled placeholder="123" />
             </label>
           </div>
 
-          <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-[0.813rem] leading-relaxed text-secondary-500">
+          <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-small leading-relaxed text-secondary-500">
             Pago de prueba: la pasarela todavía no está integrada, así que el
             cobro se aprueba al continuar y tu acceso al aula queda activo.
           </p>
@@ -207,16 +207,16 @@ const pay = async () => {
 
         <!-- ── Billetera (QR) ───────────────────────────────────────── -->
         <div v-else-if="method.type === 'wallet'" class="rounded-adm-lg border border-line bg-surface-paper p-8 text-center">
-          <div class="mb-[1.125rem] inline-flex"><PayMark :name="method.name" :height="34" /></div>
+          <div class="mb-4.5 inline-flex"><PayMark :name="method.name" :height="34" /></div>
 
-          <div class="mx-auto size-[13.125rem] rounded-adm-lg border border-line bg-white p-4 shadow-sm">
+          <div class="mx-auto size-52.5 rounded-adm-lg border border-line bg-white p-4 shadow-sm">
             <QrCode />
           </div>
 
           <p class="mt-5 text-[0.938rem] font-semibold text-secondary-900">
             Escanea con {{ method.name }} y paga {{ totalLabel }}
           </p>
-          <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-left text-[0.813rem] leading-relaxed text-secondary-500">
+          <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-left text-small leading-relaxed text-secondary-500">
             Pago de prueba: {{ method.name }} aún no está integrado, así que el
             cobro se aprueba al continuar y tu acceso al aula queda activo.
           </p>
@@ -224,7 +224,7 @@ const pay = async () => {
 
         <!-- ── Pasarela externa ─────────────────────────────────────── -->
         <div v-else class="rounded-adm-lg border border-line bg-surface-paper p-8 text-center">
-          <div class="mb-[1.375rem] inline-flex"><PayMark :name="method.name" :height="38" /></div>
+          <div class="mb-5.5 inline-flex"><PayMark :name="method.name" :height="38" /></div>
 
           <h3 class="font-display text-[1.375rem] font-bold text-secondary-900">
             Te llevaremos a {{ method.name }}
@@ -234,7 +234,7 @@ const pay = async () => {
             en el entorno seguro de {{ method.name }}. Al terminar, volverás a Fractal.
           </p>
 
-          <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-left text-[0.813rem] leading-relaxed text-secondary-500">
+          <p class="mt-4 rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-left text-small leading-relaxed text-secondary-500">
             Pago de prueba: la conexión con {{ method.name }} aún no está
             habilitada, así que el cobro se aprueba al continuar y tu acceso al
             aula queda activo.
@@ -245,7 +245,7 @@ const pay = async () => {
           variant="primary"
           size="lg"
           :arrow="false"
-          class="mt-[1.375rem] w-full justify-center"
+          class="mt-5.5 w-full justify-center"
           :disabled="paying"
           :aria-busy="paying"
           @click="pay"

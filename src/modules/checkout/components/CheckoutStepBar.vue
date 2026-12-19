@@ -41,7 +41,7 @@ const caption = computed(
         <span
           class="grid shrink-0 place-items-center rounded-pill border-[1.5px] font-mono font-bold transition-colors"
           :class="[
-            compact ? 'size-5 text-[0.625rem]' : 'size-7 text-xs',
+            compact ? 'size-5 text-micro' : 'size-7 text-xs',
             index < activeIndex
               ? 'border-primary-500 bg-primary-500 text-white'
               : index === activeIndex
@@ -87,7 +87,7 @@ const caption = computed(
       <span
         v-if="index < steps.length - 1"
         class="h-0.5 rounded-pill"
-        :class="[compact ? 'w-[1.125rem]' : 'w-9', index < activeIndex ? 'bg-primary-500' : 'bg-line']"
+        :class="[compact ? 'w-4.5' : 'w-9', index < activeIndex ? 'bg-primary-500' : 'bg-line']"
         aria-hidden="true"
       />
     </li>

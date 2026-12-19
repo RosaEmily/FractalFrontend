@@ -9,6 +9,9 @@ import type { CartLine } from "../models/checkout.model";
 import { useCartStore } from "../stores/useCartStore";
 import { formatMoney } from "../utils/money";
 
+/* Sin imagen propia, la del sistema: nunca un recuadro con texto. */
+const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url).href;
+
 /**
  * "Completa tu formación": programas que sugiere el backend
  * (`checkout/recommendations`). Él excluye los agotados, los que ya están en el
@@ -55,9 +58,8 @@ watch(() => cart.ids.join(","), load);
         <LandingImage
           :src="offer.imageUrl"
           :alt="offer.name"
-          :fallback-text="offer.prefix"
+          :fallback-src="placeholder"
           img-class="size-16 shrink-0 rounded-adm-md border border-line object-cover"
-          fallback-class="grid size-16 shrink-0 place-items-center rounded-adm-md border border-line bg-surface-cream font-mono text-[0.5rem] text-secondary-400"
         />
 
         <div class="min-w-0 flex-1">

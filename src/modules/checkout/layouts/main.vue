@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import Logo from "@/assets/fractal.png";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
@@ -7,11 +7,13 @@ import {
   syncClassroomUser,
   useClassroomRole,
 } from "@/modules/classroom/composables/useClassroomRole";
+import { useOnline } from "@/shared/composables/useOnline";
 import { hasSession } from "@/shared/utils/session";
 import CheckoutStepBar from "../components/CheckoutStepBar.vue";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import type { CheckoutStep } from "../constants/steps";
 import { useCartStore } from "../stores/useCartStore";
+import { formatMoney } from "../utils/money";
 
 /*
  * ⚠️ `showSteps` necesita default explícito: Vue castea las props booleanas
@@ -36,6 +38,15 @@ defineEmits<{ primary: [] }>();
 const router = useRouter();
 const cart = useCartStore();
 const confirmCancel = ref(false);
+
+/*
+ * Sin señal se avisa arriba, en todos los pasos; al volver, el carrito que no
+ * pudo validarse se reintenta solo en vez de esperar un clic.
+ */
+const online = useOnline();
+watch(online, (isOnline) => {
+  if (isOnline && cart.validateFailed) cart.validate();
+});
 
 /*
  * Con sesión de AULA no hay paso Cuenta: la barra lo quita y la cabecera
@@ -67,7 +78,7 @@ const cancelPurchase = () => {
        solo el contenido hace scroll, dentro del <main>. -->
   <div class="flex h-dvh flex-col overflow-hidden bg-surface-page">
     <header
-      class="z-40 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b md:gap-6 border-line bg-surface-paper/92 px-[1.125rem] py-4 backdrop-blur-md sm:px-8 lg:px-16"
+      class="z-40 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b md:gap-6 border-line bg-surface-paper/92 px-4.5 py-4 backdrop-blur-md sm:px-8 lg:px-16"
     >
       <RouterLink to="/" class="shrink-0 justify-self-start">
         <img :src="Logo" alt="Fractal Studio" class="h-9" />
@@ -82,19 +93,30 @@ const cancelPurchase = () => {
       <span v-else />
 
       <div class="flex items-center justify-end">
-        <div v-if="loggedIn && fullName" class="flex items-center gap-[0.563rem]">
+        <div v-if="loggedIn && fullName" class="flex items-center gap-2.25">
           <span
-            class="grid size-[1.875rem] shrink-0 place-items-center rounded-pill bg-accent-soft font-display text-[0.813rem] font-bold text-primary-600"
+            class="grid size-7.5 shrink-0 place-items-center rounded-pill bg-accent-soft font-display text-small font-bold text-primary-600"
           >
             {{ initials }}
           </span>
           <span class="hidden flex-col leading-tight sm:flex">
-            <span class="text-[0.813rem] font-bold whitespace-nowrap text-secondary-900">{{ fullName }}</span>
+            <span class="text-small font-bold whitespace-nowrap text-secondary-900">{{ fullName }}</span>
             <span class="font-mono text-[0.656rem] whitespace-nowrap text-secondary-400">{{ user?.email }}</span>
           </span>
         </div>
       </div>
     </header>
+
+    <div
+      v-if="!online"
+      class="flex items-center justify-center gap-2 bg-secondary-900 px-4 py-2 text-center text-small font-medium text-white"
+      role="status"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-8.5-3.7M5.5 12.6a10 10 0 0 1 3-1.8M18.5 12.6a10 10 0 0 0-4.3-2.2M9 16.4a5 5 0 0 1 6 0M12 20h.01M3 3l18 18" />
+      </svg>
+      Sin conexión. Tu carrito está guardado; seguimos cuando vuelva la señal.
+    </div>
 
     <ConfirmDialog
       :open="confirmCancel"
@@ -107,7 +129,7 @@ const cancelPurchase = () => {
       @dismiss="confirmCancel = false"
     />
 
-    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto px-[1.125rem] pt-7 pb-16 sm:px-8 sm:pt-10 lg:px-16">
+    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto px-4.5 pt-7 pb-16 sm:px-8 sm:pt-10 lg:px-16">
       <slot />
     </main>
 
@@ -115,15 +137,22 @@ const cancelPurchase = () => {
          registró la matrícula y no hay nada que abandonar. -->
     <footer
       v-if="props.showSteps"
-      class="z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line bg-surface-paper/92 px-[1.125rem] py-3.5 backdrop-blur-md sm:px-8 lg:px-16"
+      class="z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line bg-surface-paper/92 px-4.5 py-3.5 backdrop-blur-md sm:px-8 lg:px-16"
     >
       <LandingButton variant="secondary" size="sm" :arrow="false" @click="confirmCancel = true">
         Cancelar compra
       </LandingButton>
 
       <div class="flex items-center gap-3 sm:gap-5">
+        <!-- Total siempre visible en móvil, donde el resumen queda más abajo. -->
+        <span v-if="cart.totals" class="flex flex-col leading-tight sm:hidden">
+          <span class="font-mono text-micro tracking-[0.06em] text-secondary-400 uppercase">Total</span>
+          <span class="font-display text-base font-extrabold text-secondary-900">
+            {{ formatMoney(cart.totals.total, cart.currency) }}
+          </span>
+        </span>
         <span
-          class="hidden items-center gap-2 sm:inline-flex font-mono text-[0.688rem] font-semibold tracking-[0.06em] whitespace-nowrap text-secondary-500"
+          class="hidden items-center gap-2 sm:inline-flex font-mono text-caption font-semibold tracking-[0.06em] whitespace-nowrap text-secondary-500"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="text-success-DEFAULT" aria-hidden="true">
             <rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7" />

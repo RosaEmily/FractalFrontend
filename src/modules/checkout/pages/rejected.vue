@@ -60,14 +60,14 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
   <CheckoutLayout step="rejected" :show-steps="false">
     <div class="mx-auto max-w-140 py-2">
       <div class="rounded-adm-lg border border-line bg-surface-paper p-7 text-center shadow-lg sm:p-10">
-        <div class="mx-auto mb-[1.375rem] grid size-20 place-items-center rounded-pill border-2 border-accent-tint bg-accent-soft">
+        <div class="mx-auto mb-5.5 grid size-20 place-items-center rounded-pill border-2 border-accent-tint bg-accent-soft">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" class="text-primary-500" aria-hidden="true">
             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
             <path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
           </svg>
         </div>
 
-        <p class="font-mono text-[0.688rem] font-semibold tracking-[0.12em] text-primary-600 uppercase">
+        <p class="font-mono text-caption font-semibold tracking-[0.12em] text-primary-600 uppercase">
           Pago no completado
         </p>
         <h1 class="mt-3.5 font-display text-[2.125rem] font-bold tracking-tight text-secondary-900">
@@ -84,8 +84,8 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
           </template>
         </p>
 
-        <div v-if="showPaymentReasons" class="my-6 rounded-adm-md border border-line bg-surface-page p-[1.125rem] text-left">
-          <p class="mb-3 font-mono text-[0.688rem] tracking-[0.12em] text-secondary-400 uppercase">
+        <div v-if="showPaymentReasons" class="my-6 rounded-adm-md border border-line bg-surface-page p-4.5 text-left">
+          <p class="mb-3 font-mono text-caption tracking-[0.12em] text-secondary-400 uppercase">
             Posibles motivos
           </p>
           <ul class="flex flex-col gap-2.5">
@@ -94,7 +94,7 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
               :key="item"
               class="flex items-center gap-2.5 text-[0.844rem] text-secondary-500"
             >
-              <span class="size-[0.313rem] shrink-0 rounded-pill bg-primary-500" />
+              <span class="size-1.25 shrink-0 rounded-pill bg-primary-500" />
               {{ item }}
             </li>
           </ul>
@@ -117,7 +117,7 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
           </LandingButton>
         </div>
 
-        <p class="mt-5 inline-flex items-center gap-2 text-[0.813rem] text-secondary-500">
+        <p class="mt-5 inline-flex items-center gap-2 text-small text-secondary-500">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="text-success-DEFAULT" aria-hidden="true">
             <path d="M11.5 2C6.261 2 2 6.261 2 11.5c0 1.852.537 3.576 1.459 5.033L2 22l5.612-1.437A9.5 9.5 0 0011.5 21c5.239 0 9.5-4.261 9.5-9.5S16.739 2 11.5 2z" />
           </svg>

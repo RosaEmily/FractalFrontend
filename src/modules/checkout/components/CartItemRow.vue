@@ -6,6 +6,9 @@ import ConfirmDialog from "./ConfirmDialog.vue";
 import type { CartLine, CartProblem } from "../models/checkout.model";
 import { formatMoney } from "../utils/money";
 
+/* Sin imagen propia, la del sistema: nunca un recuadro con texto. */
+const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url).href;
+
 const props = defineProps<{ item: CartLine; problem?: CartProblem | null }>();
 const emit = defineEmits<{ remove: [offerId: number] }>();
 
@@ -23,7 +26,7 @@ const doRemove = () => {
 
 <template>
   <article
-    class="rounded-adm-lg border bg-surface-paper p-4 shadow-sm md:flex md:items-center md:gap-5 md:p-[1.125rem]"
+    class="rounded-adm-lg border bg-surface-paper p-4 shadow-sm md:flex md:items-center md:gap-5 md:p-4.5"
     :class="problem ? 'border-danger-DEFAULT/40 bg-danger-soft/30' : 'border-line'"
   >
     <!-- `md:contents` aplana este bloque en escritorio: imagen, info y precio
@@ -35,9 +38,8 @@ const doRemove = () => {
     <LandingImage
       :src="item.imageUrl"
       :alt="`Imagen de ${item.name}`"
-      :fallback-text="item.prefix"
+      :fallback-src="placeholder"
       img-class="size-16 shrink-0 rounded-adm-md object-cover md:size-24"
-      fallback-class="grid size-16 shrink-0 place-items-center rounded-adm-md bg-surface-cream font-mono text-[0.5rem] text-secondary-400 md:size-24 md:text-xs"
     />
 
     <div class="min-w-0 flex-1">
@@ -48,7 +50,7 @@ const doRemove = () => {
       <h3 class="mt-1.5 font-display text-base leading-tight font-bold tracking-tight text-secondary-900 md:text-[1.188rem]">
         {{ item.name }}
       </h3>
-      <p v-if="item.meta" class="mt-1 flex items-center gap-1.5 text-[0.813rem] text-secondary-500">
+      <p v-if="item.meta" class="mt-1 flex items-center gap-1.5 text-small text-secondary-500">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-secondary-400" aria-hidden="true">
           <circle cx="12" cy="12" r="9" /><path d="M12 7V12L15.5 14" />
         </svg>
@@ -59,7 +61,7 @@ const doRemove = () => {
            aviso global no dice cuál de los programas falla. -->
       <p
         v-if="problem"
-        class="mt-2 flex items-start gap-1.5 text-[0.813rem] font-medium text-danger-DEFAULT"
+        class="mt-2 flex items-start gap-1.5 text-small font-medium text-danger-DEFAULT"
       >
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" class="mt-0.5 shrink-0" aria-hidden="true">
           <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.5" />

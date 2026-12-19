@@ -105,7 +105,7 @@ const openAdvisor = () =>
       </p>
     </header>
 
-    <div class="grid items-start gap-8 min-[900px]:grid-cols-[1.6fr_1fr]">
+    <div class="grid items-start gap-8 min-[56.25rem]:grid-cols-[1.6fr_1fr]">
       <section class="min-w-0">
         <!-- Los problemas sin línea concreta (moneda mixta) van arriba: no
              pertenecen a ningún ítem en particular. -->
@@ -152,7 +152,7 @@ const openAdvisor = () =>
       </section>
 
       <!-- En una columna el resumen va ARRIBA: el total y el CTA a la vista sin bajar. -->
-      <aside class="-order-1 flex flex-col gap-4 min-[900px]:sticky min-[900px]:-top-5 min-[900px]:order-0">
+      <aside class="flex flex-col gap-4 min-[56.25rem]:sticky min-[56.25rem]:-top-5 min-[56.25rem]:order-0">
         <CheckoutSummary />
         <CartGuarantee />
         <div class="flex flex-wrap items-center justify-center gap-3.5 py-1.5">
