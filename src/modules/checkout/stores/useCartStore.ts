@@ -31,6 +31,8 @@ export const useCartStore = defineStore("cart", () => {
   const validating = ref(false);
   /** La última validación no llegó al servidor: no hay totales fiables y no se debe poder pagar. */
   const validateFailed = ref(false);
+  /** Moneda configurada del carrito: la de sus líneas (una matrícula no mezcla monedas). */
+  const currency = computed(() => lines.value[0]?.currency ?? null);
   let validateRequestId = 0;
 
   /** Acepta también el formato anterior (objetos con `offerId`). */
@@ -156,6 +158,7 @@ export const useCartStore = defineStore("cart", () => {
     lines,
     problems,
     totals,
+    currency,
     validating,
     validateFailed,
     offerIds,

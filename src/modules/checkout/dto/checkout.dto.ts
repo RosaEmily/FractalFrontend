@@ -13,6 +13,14 @@ export interface PaymentMethodDTO {
   sort_order: number;
 }
 
+/** Moneda configurada de la oferta (tabla `currencies`). */
+export interface CartCurrencyDTO {
+  id: number | null;
+  code: string;
+  symbol: string;
+  decimal_places: number;
+}
+
 export interface CartLineDTO {
   offer_id: number;
   name: string;
@@ -24,12 +32,13 @@ export interface CartLineDTO {
   meta: string;
   price: number;
   currency_id: number;
+  currency: CartCurrencyDTO;
 }
 
 export interface CartValidationDTO {
   valid: boolean;
   problems: CartProblem[];
-  totals: CartTotals;
+  totals: CartTotals | null;
   lines: CartLineDTO[];
 }
 

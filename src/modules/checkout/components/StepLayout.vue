@@ -63,7 +63,7 @@ const cart = useCartStore();
               <p class="mt-0.5 font-mono text-[0.656rem] text-secondary-400">{{ item.kind }}</p>
             </div>
             <span class="font-display text-[0.938rem] font-bold whitespace-nowrap text-secondary-900">
-              {{ formatMoney(item.price) }}
+              {{ formatMoney(item.price, item.currency) }}
             </span>
           </li>
         </ul>

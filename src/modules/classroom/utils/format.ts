@@ -161,14 +161,18 @@ export const formatScore = (value: number | null | undefined): string =>
 export const formatPercent = (value: number | null | undefined): string =>
   value === null || value === undefined ? "—" : `${Math.round(value)}%`;
 
-/** Monto con el símbolo de su moneda. */
+/**
+ * Monto con el símbolo de su moneda. El símbolo viene de la base de datos: sin él
+ * se muestra solo el número, nunca una moneda supuesta.
+ */
 export const formatMoney = (
   amount: number | null | undefined,
-  symbol = "S/",
+  symbol = "",
   decimals = 2,
 ): string => {
   if (amount === null || amount === undefined) return "—";
-  return `${symbol} ${formatMoneyBase(amount, { decimals })}`;
+  const value = formatMoneyBase(amount, { decimals });
+  return symbol ? `${symbol} ${value}` : value;
 };
 
 /** Peso de archivo legible: 6291456 → `6 MB`. */

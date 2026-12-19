@@ -27,6 +27,12 @@ export const CartLineAdapter = {
     meta: dto.meta,
     price: dto.price,
     currencyId: dto.currency_id,
+    currency: {
+      id: dto.currency.id,
+      code: dto.currency.code,
+      symbol: dto.currency.symbol,
+      decimalPlaces: dto.currency.decimal_places,
+    },
   }),
 
   many: (dtos: CartLineDTO[]): CartLine[] => dtos.map(CartLineAdapter.one),

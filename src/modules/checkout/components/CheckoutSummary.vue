@@ -34,7 +34,14 @@ const cart = useCartStore();
         v-if="cart.totals"
         class="font-display text-[1.875rem] font-extrabold tracking-[-0.02em] text-secondary-900"
       >
-        {{ formatMoney(cart.totals.total) }}
+        {{ formatMoney(cart.totals.total, cart.currency) }}
+      </span>
+      <!-- Validado pero sin total (p. ej. monedas distintas): no hay cifra que mostrar. -->
+      <span
+        v-else-if="!cart.validating && cart.problems.length"
+        class="font-display text-[1.875rem] font-extrabold text-secondary-400"
+      >
+        —
       </span>
       <!-- El importe solo lo da el servidor: sin él, esqueleto en vez de una cifra local. -->
       <SkeletonCore v-else class="bg-surface-cream! rounded-adm-sm!" width="8rem" height="2.25rem" aria-label="Calculando total" />

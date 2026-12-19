@@ -21,7 +21,9 @@ describe("classroom/utils/format", () => {
   });
 
   it("formatMoney conserva símbolo, decimales y guion", () => {
-    expect(formatMoney(1250)).toBe("S/ 1,250.00");
+    expect(formatMoney(1250, "S/")).toBe("S/ 1,250.00");
+    // Sin símbolo no se supone una moneda.
+    expect(formatMoney(1250)).toBe("1,250.00");
     expect(formatMoney(1250, "US$", 0)).toBe("US$ 1,250");
     expect(formatMoney(null)).toBe("—");
   });

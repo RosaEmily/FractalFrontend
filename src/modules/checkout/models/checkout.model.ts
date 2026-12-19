@@ -9,6 +9,14 @@ export interface PaymentMethod {
   sort_order: number;
 }
 
+/** Moneda configurada de la oferta: símbolo y decimales vienen de la base de datos. */
+export interface CartCurrency {
+  id: number | null;
+  code: string;
+  symbol: string;
+  decimalPlaces: number;
+}
+
 /**
  * Una línea del carrito, tal como la devuelve el backend (`lines`).
  *
@@ -26,6 +34,7 @@ export interface CartLine {
   meta: string;
   price: number;
   currencyId: number;
+  currency: CartCurrency;
 }
 
 /** Motivo por el que una línea del carrito no se puede comprar. */
@@ -47,7 +56,7 @@ export interface CartTotals {
 export interface CartValidation {
   valid: boolean;
   problems: CartProblem[];
-  totals: CartTotals;
+  totals: CartTotals | null;
   lines: CartLine[];
 }
 
