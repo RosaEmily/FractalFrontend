@@ -87,12 +87,10 @@ export const useLogin = () => {
      */
     syncClassroomUser();
 
-    if (chosen) {
-      setActiveRole(chosen);
-      // El ref del composable se siembra al cargar el módulo: sin sincronizarlo,
-      // el shell se dibujaría con la vista de la sesión anterior.
-      syncActiveRole();
-    }
+    if (chosen) setActiveRole(chosen);
+    // El ref del composable se siembra al cargar el módulo: sin sincronizarlo
+    // (incluso sin elección), el shell heredaría la vista de la sesión anterior.
+    syncActiveRole();
 
     if (redirect) {
       router.replace(redirect);

@@ -280,7 +280,8 @@ onMounted(async () => {
         </div>
       </template>
       <section class="size-full">
-        <router-view />
+        <!-- Con `:key` por parámetros, /x/1/edit -> /x/2/edit recarga la página en vez de editar el registro viejo. -->
+        <router-view :key="JSON.stringify($route.params)" />
       </section>
     </LayoutStructure>
   </div>

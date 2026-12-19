@@ -83,6 +83,8 @@ export function useGridFetch(props: GridProps, ctx: GridFetchContext) {
         // El `finally` de esta llamada apaga el loading; la recursiva lo vuelve
         // a encender de inmediato, así que no hay parpadeo.
         await refreshData(false, true);
+        // La recursiva ya gestionó su propio fallo: no se guarda un estado que no cargó.
+        if (error.value) return;
       }
       restored = false;
       ctx.saveState();
@@ -94,6 +96,7 @@ export function useGridFetch(props: GridProps, ctx: GridFetchContext) {
       console.error(e);
       error.value = true;
       data.value = [];
+      pagination.total = 0;
       // Un estado restaurado puede ser el causante (filtro inválido): se descarta.
       if (restored) {
         restored = false;

@@ -71,7 +71,7 @@ const currentImage = ref<string | null>(null);
 const onSubmit = (body: Record<string, unknown>) =>
   learningPathService.update(identifier.value, {
     ...body,
-    image_url: image.value,
+    ...(image.value ? { image_url: image.value } : {}),
     courses: toCourseItems(body.courses as number[]),
   } as never);
 

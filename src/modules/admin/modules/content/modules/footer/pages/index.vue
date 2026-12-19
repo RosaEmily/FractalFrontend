@@ -89,11 +89,14 @@ const save = async (form: FooterBodyDTO) => {
 };
 
 const loadError = ref(false);
+/** Mientras carga, Guardar queda bloqueado: un PUT con el formulario vacío borraría el pie. */
+const loadingData = ref(true);
 
 const load = async () => {
   const loading = useLoadingStore();
   loading.start();
   loadError.value = false;
+  loadingData.value = true;
   try {
     // Por separado: si falla la lista de páginas, el formulario igual se carga.
     const [footerResult, pagesResult] = await Promise.allSettled([
@@ -117,6 +120,7 @@ const load = async () => {
       });
     }
   } finally {
+    loadingData.value = false;
     loading.finish();
   }
 };
@@ -148,6 +152,7 @@ onMounted(load);
     :initialValues="initialValues"
     redirect="footer"
     :service="(body) => save(body as FooterBodyDTO)"
+    :loading-data="loadingData"
     submit-label="Guardar"
   >
     <template #default="{ fields, errors }">

@@ -140,12 +140,15 @@ export function useSearchBox(query: { value: string }) {
     teacherGradebooks.value = books.filter((b) => b !== null);
   };
 
-  let loaded = false;
+  /** Rol del que ya se armó (o se está armando) el índice. */
+  let loadedFor: string | null = null;
 
   /** Arma el índice la primera vez que se usa el buscador, no al montar la página. */
   const ensureLoaded = async () => {
-    if (loaded) return;
-    loaded = true;
+    // El buscador vive en el layout: al cambiar de rol hay que rearmar el índice.
+    const role = isTeacher.value ? "teacher" : isStudent.value ? "student" : "coordinator";
+    if (loadedFor === role) return;
+    loadedFor = role;
 
     /*
      * Cada rol pide lo suyo: los endpoints del alumno son `authorize:STUDENT` y

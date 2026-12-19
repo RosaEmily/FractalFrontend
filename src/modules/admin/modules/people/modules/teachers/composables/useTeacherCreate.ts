@@ -53,7 +53,8 @@ export function useTeacherCreate() {
     // El rol llega por una petición aparte: sin él se enviaría `roles: [null]`.
     if (!roleId.value) {
       useToastStore().showToastError({ detail: "Aún se está cargando el rol. Inténtalo de nuevo en un momento." });
-      return Promise.resolve(null as never);
+      // Rechazar (no resolver null): CrudForm lo tomaría como éxito y redirigiría sin crear nada.
+      return Promise.reject(new Error("Rol no cargado"));
     }
     return userService.create({
       ...body,

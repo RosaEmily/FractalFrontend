@@ -22,10 +22,12 @@ export const useOfferStore = defineStore("landing-offers", () => {
       () => offerService.list(params),
       { showAlert: false },
     );
+    // Una respuesta superada por otra más nueva no debe pisar sus datos.
+    if (!isCurrent()) return;
     if (status) data.value = result;
-    // Cancelada = otra consulta más nueva la reemplazó: no es un error ni cierra el loading.
+    // Cancelada = otra consulta más nueva la reemplazó: no es un error.
     else if (failure?.code !== ErrorCode.REQUEST_CANCELLED) error.value = "No se pudo cargar los programas.";
-    if (isCurrent()) loading.value = false;
+    loading.value = false;
   }
 
   return { data, loading, error, fetch };

@@ -104,7 +104,7 @@ onMounted(async () => {
     :schema="formSchema"
     :initialValues="initialValues"
     redirect="courses.list"
-    :service="(body) => courseService.update(identifier, { ...body, image_url: image })"
+    :service="(body) => courseService.update(identifier, { ...body, ...(image ? { image_url: image } : {}) })"
     :loading-data="loadingData"
     :skeleton-fields="5"
     skeleton-textarea

@@ -114,6 +114,7 @@ export function useContactForm() {
     touched.value = {}
     sendError.value = null
     sent.value = false
+    website.value = ''
   }
 
   /* Los programas del selector son los que están a la venta, más "Otro". */

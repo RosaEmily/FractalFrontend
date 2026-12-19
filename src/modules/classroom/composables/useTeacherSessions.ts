@@ -1,5 +1,6 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
@@ -183,10 +184,15 @@ export function useTeacherSessions() {
   /** Alumnos con asistencia ya registrada: lo cuenta la API sobre lo guardado. */
   const markedCount = computed(() => roster.value?.marked_count ?? 0);
 
+  const latestSessions = useLatestRequest();
+  const latestRoster = useLatestRequest();
+
   const loadSessions = async (offerCourseId: number) => {
+    const isCurrent = latestSessions.begin();
     const { data } = await safeRequest(() =>
       teacherService.sessions(offerCourseId),
     );
+    if (!isCurrent()) return;
     sessions.value = data?.items ?? [];
     summary.value = data?.summary ?? null;
     // Se abre en la primera clase sin dictar, que es la que toca marcar.
@@ -197,10 +203,12 @@ export function useTeacherSessions() {
   };
 
   const loadRoster = async (classSessionId: number) => {
+    const isCurrent = latestRoster.begin();
     loadingRoster.value = true;
     const { data } = await safeRequest(() =>
       teacherService.roster(classSessionId),
     );
+    if (!isCurrent()) return;
     roster.value = data;
 
     // Se parte de lo ya registrado para no pisar marcas previas al guardar.
@@ -229,6 +237,11 @@ export function useTeacherSessions() {
   };
 
   watch(selectedCourse, async (id) => {
+    // El curso nuevo puede no tener clases: no debe quedar la lista del anterior.
+    latestRoster.cancel();
+    loadingRoster.value = false;
+    roster.value = null;
+    marks.value = {};
     if (id) await loadSessions(id);
   });
 

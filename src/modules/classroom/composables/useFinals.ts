@@ -1,5 +1,6 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
@@ -114,12 +115,18 @@ export function useFinals() {
   /** Por qué NO se puede cerrar, en una frase: la redacta la API. */
   const blockingReason = computed(() => data.value?.blocking_reason ?? null);
 
+  const latest = useLatestRequest();
+
   const load = async (offerCourseId: number) => {
+    const isCurrent = latest.begin();
     loadingTable.value = true;
     confirming.value = false;
+    // Cerrar el acta es irreversible: nunca se muestran datos de otro curso.
+    data.value = null;
     const { data: result } = await safeRequest(() =>
       teacherService.finals(offerCourseId),
     );
+    if (!isCurrent()) return;
     data.value = result;
     loadingTable.value = false;
   };
