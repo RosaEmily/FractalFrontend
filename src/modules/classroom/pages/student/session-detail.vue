@@ -11,6 +11,7 @@ import studentService from "../../services/student.service";
 import type { StudentSessionDetail } from "../../models/classroom.model";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import {
+  AulaLoadError,
   AulaEmpty,
   AulaPageHeader,
   AulaSkeleton,
@@ -104,15 +105,11 @@ onBeforeUnmount(latest.cancel);
 
     <AulaSkeleton v-if="loading" kind="panel" />
 
-    <AulaEmpty
+    <AulaLoadError
       v-else-if="loadFailed"
       title="No pudimos cargar la clase"
-      sub="Revisa tu conexión e inténtalo de nuevo."
-    >
-      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load">
-        Reintentar
-      </button>
-    </AulaEmpty>
+      @retry="load"
+    />
 
     <AulaEmpty
       v-else-if="!session"

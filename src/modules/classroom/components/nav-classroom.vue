@@ -70,7 +70,7 @@ const go = (item: ClassroomMenuItem) => {
     <div v-for="item in props.items" :key="item.route" class="flex flex-col">
     <button
       type="button"
-      :title="props.collapsed ? item.label : undefined"
+      v-tooltip.right="props.collapsed ? item.label : undefined"
       :aria-current="isActive(item) ? 'page' : undefined"
       class="adm-nav-item relative flex items-center rounded-adm-sm text-adm-base transition-colors cursor-pointer"
       :class="[
@@ -123,7 +123,7 @@ const go = (item: ClassroomMenuItem) => {
       <span
         class="flex items-center rounded-adm-sm bg-surface-cream text-adm-sm font-semibold text-secondary-900"
         :class="props.collapsed ? 'size-8 justify-center' : 'min-w-0 flex-1 gap-2 px-3 py-2'"
-        :title="props.collapsed ? detailLabel : undefined"
+        v-tooltip.right="props.collapsed ? detailLabel : undefined"
       >
         <HeroCore
           v-if="detailIcon"

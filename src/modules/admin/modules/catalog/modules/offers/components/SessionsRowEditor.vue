@@ -76,9 +76,9 @@ const emit = defineEmits<{
       v-if="!row.existing"
       type="button"
       class="adm-icon-btn inline-flex size-7 items-center justify-center rounded-adm-sm text-secondary-500"
-      title="Quitar esta sesión"
+      v-tooltip.top="'Quitar esta sesión'"
       @click="$emit('remove')"
-    >
+     aria-label="Quitar esta sesión">
       <HeroCore :path="mdiClose" size="16" />
     </button>
     <span v-else />

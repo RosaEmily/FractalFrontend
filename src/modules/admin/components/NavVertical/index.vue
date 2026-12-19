@@ -132,7 +132,7 @@ const onRedirect = (item: MenuItem) => {
         type="button"
         class="adm-nav-item w-full flex items-center gap-2.5 rounded-adm-sm cursor-pointer text-adm-base text-secondary-500"
         :class="isCollapsed ? 'justify-center py-2.5' : 'px-3 py-2.5'"
-        :title="toggleLabel"
+        v-tooltip.right="toggleLabel"
         :aria-label="toggleLabel"
         :aria-expanded="!isCollapsed"
         @click="toggleCollapse"

@@ -27,6 +27,8 @@ const REASON_BY_CODE: Record<string, string> = {
   already_enrolled: "Ya estás matriculado en uno de los programas del carrito.",
   enrollment_closed: "La matrícula de uno de los programas ya cerró.",
   enrollment_not_open: "La matrícula de uno de los programas aún no abre.",
+  course_already_active: "Uno de los programas incluye un curso que ya llevas en otro programa vigente.",
+  schedule_conflict: "El horario de uno de los programas se cruza con tus clases.",
 };
 
 const reason = code ? REASON_BY_CODE[code] : undefined;

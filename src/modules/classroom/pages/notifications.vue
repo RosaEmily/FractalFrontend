@@ -11,6 +11,7 @@ import coordinatorService from "../services/coordinator.service";
 import { useClassroomRole } from "../composables/useClassroomRole";
 import type { NotificationDTO } from "../dto/classroom.dto";
 import {
+  AulaLoadError,
   AulaEmpty,
   AulaNotice,
   AulaPageHeader,
@@ -154,15 +155,11 @@ watch(tab, load);
       El texto del vacío depende del filtro: "no tienes avisos sin leer" dice
       algo muy distinto de "aún no tienes avisos".
     -->
-    <AulaEmpty
+    <AulaLoadError
       v-else-if="loadFailed"
       title="No pudimos cargar tus avisos"
-      sub="Revisa tu conexión e inténtalo de nuevo."
-    >
-      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load()">
-        Reintentar
-      </button>
-    </AulaEmpty>
+      @retry="load()"
+    />
 
     <AulaEmpty
       v-else-if="!items.length"

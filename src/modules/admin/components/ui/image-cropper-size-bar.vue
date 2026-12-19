@@ -28,7 +28,7 @@ const emit = defineEmits<{
       <button
         type="button"
         class="inline-flex shrink-0 cursor-pointer text-secondary-500 transition-colors hover:text-primary-500 disabled:cursor-default disabled:opacity-40"
-        title="Recorte más pequeño"
+        v-tooltip.top="'Recorte más pequeño'"
         aria-label="Recorte más pequeño"
         :disabled="loading || busy"
         @click="emit('nudge', -1)"
@@ -48,7 +48,7 @@ const emit = defineEmits<{
       <button
         type="button"
         class="inline-flex shrink-0 cursor-pointer text-secondary-500 transition-colors hover:text-primary-500 disabled:cursor-default disabled:opacity-40"
-        title="Recorte más grande"
+        v-tooltip.top="'Recorte más grande'"
         aria-label="Recorte más grande"
         :disabled="loading || busy"
         @click="emit('nudge', 1)"

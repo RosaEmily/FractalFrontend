@@ -207,9 +207,9 @@ const onSubmit = async () => {
             <button
               type="button"
               class="adm-icon-btn inline-flex size-7 items-center justify-center rounded-adm-sm text-secondary-500"
-              :title="row.include ? 'Quitar este tipo' : 'Volver a incluir'"
+              v-tooltip.top="row.include ? 'Quitar este tipo' : 'Volver a incluir'"
               @click="row.include = !row.include"
-            >
+             :aria-label="row.include ? 'Quitar este tipo' : 'Volver a incluir'">
               <HeroCore :path="row.include ? mdiClose : mdiRestore" size="16" />
             </button>
           </div>

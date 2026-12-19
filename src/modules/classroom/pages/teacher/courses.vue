@@ -134,7 +134,7 @@ onMounted(load);
                 ? 'cursor-pointer'
                 : 'cursor-default opacity-50',
             ]"
-            :title="
+            v-tooltip.top="
               course.has_sessions
                 ? undefined
                 : 'Todavía sin ficha completa (sesiones/notas) cargada'

@@ -122,7 +122,7 @@ const changeRows = (value: unknown) => {
         type="button"
         class="adm-pg-btn"
         :disabled="safePage === 1"
-        title="Primera página"
+        v-tooltip.top="'Primera página'"
         aria-label="Primera página"
         @click="go(1)"
       >
@@ -132,7 +132,7 @@ const changeRows = (value: unknown) => {
         type="button"
         class="adm-pg-btn"
         :disabled="safePage === 1"
-        title="Anterior"
+        v-tooltip.top="'Anterior'"
         aria-label="Página anterior"
         @click="go(safePage - 1)"
       >
@@ -157,7 +157,7 @@ const changeRows = (value: unknown) => {
         type="button"
         class="adm-pg-btn"
         :disabled="safePage === totalPages"
-        title="Siguiente"
+        v-tooltip.top="'Siguiente'"
         aria-label="Página siguiente"
         @click="go(safePage + 1)"
       >
@@ -167,7 +167,7 @@ const changeRows = (value: unknown) => {
         type="button"
         class="adm-pg-btn"
         :disabled="safePage === totalPages"
-        title="Última página"
+        v-tooltip.top="'Última página'"
         aria-label="Última página"
         @click="go(totalPages)"
       >

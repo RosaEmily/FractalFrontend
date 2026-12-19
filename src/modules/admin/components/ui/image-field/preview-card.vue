@@ -124,7 +124,7 @@ const onDrop = (event: DragEvent) => {
         v-if="meta && preview"
         class="flex w-full min-w-0 flex-col font-mono text-adm-sm text-secondary-500 sm:w-auto"
       >
-        <span class="truncate" :title="meta.name">{{ meta.name }}</span>
+        <span class="truncate" v-tooltip.top="meta.name">{{ meta.name }}</span>
         <span>{{ meta.dims ? `${meta.dims} · ` : "" }}{{ meta.size }}</span>
       </div>
       <span v-else-if="hasImage" class="text-adm-sm text-secondary-400">

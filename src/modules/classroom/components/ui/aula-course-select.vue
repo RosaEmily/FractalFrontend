@@ -85,7 +85,7 @@ const select = (course: TeacherCourseDTO) => {
                 ? 'cursor-pointer'
                 : 'cursor-not-allowed opacity-45',
             ]"
-            :title="isEnabled(course) ? undefined : disabledHint"
+            v-tooltip.top="isEnabled(course) ? undefined : disabledHint"
             @click="select(course)"
           >
             <span
@@ -120,7 +120,7 @@ const select = (course: TeacherCourseDTO) => {
             : 'border-line bg-surface-paper',
           isEnabled(course) ? 'cursor-pointer' : 'cursor-not-allowed opacity-45',
         ]"
-        :title="isEnabled(course) ? undefined : disabledHint"
+        v-tooltip.top="isEnabled(course) ? undefined : disabledHint"
         @click="select(course)"
       >
         <span

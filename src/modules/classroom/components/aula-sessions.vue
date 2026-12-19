@@ -150,7 +150,7 @@ defineExpose({ load });
             <div class="flex flex-wrap items-center gap-2">
               <p
                 class="truncate text-adm-md font-semibold text-secondary-900"
-                :title="session.device_info ?? undefined"
+                v-tooltip.top="session.device_info ?? undefined"
               >
                 {{ deviceName(session) }}
               </p>
@@ -165,7 +165,7 @@ defineExpose({ load });
                   <span class="ml-1 font-mono text-adm-xs text-secondary-400">{{ session.ip_address ?? "" }}</span>
                 </dd>
               </div>
-              <div class="flex items-center gap-1.5" :title="session.last_activity">
+              <div class="flex items-center gap-1.5" v-tooltip.top="session.last_activity">
                 <dt class="sr-only">Última actividad</dt>
                 <HeroCore :path="mdiClockOutline" class="size-4 text-secondary-400" />
                 <dd>{{ session.is_current ? "Activa ahora" : "Hace " + lastSeen(session).replace(/^hace /, "") }}</dd>

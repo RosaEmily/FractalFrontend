@@ -131,9 +131,9 @@ defineEmits<{
               ? 'text-primary-600'
               : 'text-secondary-400'
           "
-          title="Comentario para el alumno"
+          v-tooltip.top="'Comentario para el alumno'"
           @click.stop="$emit('toggle-feedback', evaluation.id)"
-        >
+         aria-label="Comentario para el alumno">
           <HeroCore :path="mdiCommentOutline" class="size-3.5" />
         </button>
       </div>
@@ -153,9 +153,9 @@ defineEmits<{
         class="grid size-7.5 place-items-center rounded-pill bg-success-soft text-success-DEFAULT disabled:opacity-60"
         :class="saving ? 'cursor-default' : 'cursor-pointer'"
         :disabled="saving"
-        title="Guardar"
+        v-tooltip.top="'Guardar'"
         @click="$emit('save')"
-      >
+       aria-label="Guardar">
         <AulaSpinner v-if="saving" :size="13" />
         <HeroCore v-else :path="mdiCheck" class="size-3.5" />
       </button>
@@ -163,9 +163,9 @@ defineEmits<{
         v-else
         type="button"
         class="grid size-7.5 cursor-pointer place-items-center rounded-pill text-secondary-400"
-        title="Editar"
+        v-tooltip.top="'Editar'"
         @click="$emit('start-edit')"
-      >
+       aria-label="Editar">
         <HeroCore :path="mdiPencilOutline" class="size-3.5" />
       </button>
     </span>

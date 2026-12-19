@@ -59,7 +59,7 @@ const up = () => {
         class="grid size-8 cursor-pointer place-items-center rounded-md border border-control-border bg-white text-secondary-700 hover:bg-secondary-50 disabled:cursor-default disabled:opacity-40"
         :disabled="!canOut"
         aria-label="Alejar"
-        title="Alejar"
+        v-tooltip.top="'Alejar'"
         @click="step(-1)"
       >
         <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true"><path :d="mdiMagnifyMinusOutline" /></svg>
@@ -70,7 +70,7 @@ const up = () => {
         class="grid size-8 cursor-pointer place-items-center rounded-md border border-control-border bg-white text-secondary-700 hover:bg-secondary-50 disabled:cursor-default disabled:opacity-40"
         :disabled="!canIn"
         aria-label="Acercar"
-        title="Acercar"
+        v-tooltip.top="'Acercar'"
         @click="step(1)"
       >
         <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true"><path :d="mdiMagnifyPlusOutline" /></svg>
@@ -80,7 +80,7 @@ const up = () => {
         class="grid size-8 cursor-pointer place-items-center rounded-md border border-control-border bg-white text-secondary-700 hover:bg-secondary-50 disabled:cursor-default disabled:opacity-40"
         :disabled="zoom === 100"
         aria-label="Ajustar al marco"
-        title="Ajustar al marco"
+        v-tooltip.top="'Ajustar al marco'"
         @click="reset"
       >
         <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true"><path :d="mdiFitToScreenOutline" /></svg>

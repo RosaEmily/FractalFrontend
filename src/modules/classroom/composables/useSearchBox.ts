@@ -148,6 +148,7 @@ export function useSearchBox(query: { value: string }) {
 
   /** Rol del que ya se armó (o se está armando) el índice. */
   let loadedFor: string | null = null;
+  let indexSeq = 0;
 
   /** Arma el índice la primera vez que se usa el buscador, no al montar la página. */
   const ensureLoaded = async () => {
@@ -155,15 +156,19 @@ export function useSearchBox(query: { value: string }) {
     const role = isTeacher.value ? "teacher" : isStudent.value ? "student" : "coordinator";
     if (loadedFor === role) return;
     loadedFor = role;
+    const mine = ++indexSeq;
     indexLoading.value = true;
     indexFailed.value = false;
 
     try {
       await loadIndex();
     } finally {
-      // Si falló, se libera el rol para que reintentar vuelva a pedirlo.
-      if (indexFailed.value) loadedFor = null;
-      indexLoading.value = false;
+      // Una carga más nueva (otro rol) manda: la tardía no toca el estado.
+      if (mine === indexSeq) {
+        // Si falló, se libera el rol para que reintentar vuelva a pedirlo.
+        if (indexFailed.value) loadedFor = null;
+        indexLoading.value = false;
+      }
     }
   };
 

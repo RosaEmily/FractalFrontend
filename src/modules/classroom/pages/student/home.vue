@@ -13,6 +13,7 @@ import {
 import studentService from "../../services/student.service";
 import { useClassroomRole } from "../../composables/useClassroomRole";
 import {
+  AulaLoadError,
   AulaCard,
   AulaEmpty,
   AulaPageHeader,
@@ -69,15 +70,11 @@ onMounted(load);
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
 
-    <AulaEmpty
+    <AulaLoadError
       v-else-if="loadFailed"
       title="No pudimos cargar tu aula"
-      sub="Revisa tu conexión e inténtalo de nuevo."
-    >
-      <button type="button" class="text-adm-base font-semibold text-primary-500 underline cursor-pointer" @click="load()">
-        Reintentar
-      </button>
-    </AulaEmpty>
+      @retry="load()"
+    />
 
     <template v-else>
       <!-- Próxima clase: lo primero que el alumno viene a mirar -->

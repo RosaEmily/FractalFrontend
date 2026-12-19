@@ -165,20 +165,20 @@ const save = async () => {
           type="button"
           class="mt-1 grid size-7 shrink-0 place-items-center rounded-pill bg-success-soft text-success-DEFAULT disabled:opacity-60"
           :class="saving ? 'cursor-default' : 'cursor-pointer'"
-          title="Guardar"
+          v-tooltip.top="'Guardar'"
           :disabled="saving"
           @click="save"
-        >
+         aria-label="Guardar">
           <AulaSpinner v-if="saving" :size="13" />
           <HeroCore v-else :path="mdiCheck" class="size-4" />
         </button>
         <button
           type="button"
           class="mt-1 grid size-7 shrink-0 cursor-pointer place-items-center rounded-pill text-secondary-400 hover:text-secondary-900"
-          title="Cancelar"
+          v-tooltip.top="'Cancelar'"
           :disabled="saving"
           @click="cancel"
-        >
+         aria-label="Cancelar">
           <HeroCore :path="mdiClose" class="size-4" />
         </button>
       </div>
