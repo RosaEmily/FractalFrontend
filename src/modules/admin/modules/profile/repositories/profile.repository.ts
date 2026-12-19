@@ -11,6 +11,21 @@ import type {
 } from "../dto/profile.dto";
 import { profileAdapter, sessionAdapter } from "../adapters/profile.adapter";
 
+/** Campos de la ficha que el usuario puede dejar vacíos (`nullable` en la API). */
+const NULLABLE_FIELDS = new Set([
+  "phone",
+  "address",
+  "birth_date",
+  "education_level",
+  "career",
+  "other_career",
+  "specialty",
+  "experience_years",
+  "description",
+  "academic_degree",
+  "other_academic_degree",
+]);
+
 /**
  * No extiende BaseRepository: estos endpoints operan sobre el usuario del
  * token, no reciben id y no siguen el patrón CRUD (sin list/bulk-delete).
@@ -36,10 +51,21 @@ class ProfileRepository {
   ): Promise<ApiResponse<Profile | null>> {
     const payload = new FormData();
 
+    /*
+     * `undefined` = el campo no se toca (no se envía). `null` = el usuario lo
+     * VACIÓ: FormData no tiene null, así que va como cadena vacía y la API
+     * (`ConvertEmptyStringsToNull`) la guarda como null. Omitirlo dejaba el dato
+     * viejo mientras la API respondía "actualizado".
+     */
     Object.entries(body).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) {
-        payload.append(key, String(value));
+      if (value === undefined) return;
+      if (value === null) {
+        // Los campos de identidad no admiten vacío en la API: ahí null sigue siendo "no tocar".
+        if (!NULLABLE_FIELDS.has(key)) return;
+        payload.append(key, "");
+        return;
       }
+      payload.append(key, String(value));
     });
 
     if (photo) payload.append("photo_url", photo);
@@ -81,5 +107,6 @@ class ProfileRepository {
     return await apiFractal.delete(`${this.route}/sessions/${id}`);
   }
 }
+
 
 export default new ProfileRepository();

@@ -91,10 +91,14 @@ defineEmits<{
         BLOQUEADA: si no, se carga la nota de un examen que no
         ocurrió y entra al acumulado como real.
       -->
-      <div v-else class="flex flex-col items-center gap-1">
+      <div
+        v-else
+        class="flex flex-col items-center gap-1"
+        :data-grade-col="evaluation.id"
+      >
         <InputNumberCore
           :model-value="scoreOf(index, evaluation.id)?.score ?? null"
-          class="aula-score w-18"
+          class="aula-score w-22"
           :step="0.5"
           :min="0"
           :max="Number(evaluation.max_score)"

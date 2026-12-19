@@ -22,7 +22,7 @@ import {
   AulaPill,
   AulaStat,
 } from "../../components/ui";
-import { formatMoney, formatPercent } from "../../utils/format";
+import { formatPercent } from "../../utils/format";
 
 const stats = ref<StatsDTO | null>(null);
 const attention = ref<AttentionItemDTO[]>([]);
@@ -88,7 +88,7 @@ onBeforeUnmount(latest.cancel);
           :value="
             revenue.length
               ? revenue
-                  .map((r) => `${r.currency} ${formatMoney(r.total, '')}`)
+                  .map((r) => r.formatted)
                   .join(' · ')
               : '—'
           "

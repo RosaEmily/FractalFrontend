@@ -14,6 +14,40 @@ export interface AttentionItemDTO {
   count: number;
 }
 
+/** Bloque semanal de un curso ("Lunes 18:00–20:00"), ya ordenado por la API. */
+export interface ScheduleSlotDTO {
+  day: string;
+  start: string;
+  end: string;
+}
+
+/** Curso de un grupo con su docente y horario (`dashboard/quotas`). */
+export interface QuotaCourseDTO {
+  offer_course_id: number;
+  course: string;
+  teacher: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  schedules: ScheduleSlotDTO[];
+  /** Clases generadas desde el horario. */
+  sessions_count: number;
+  /** Suma de pesos de las evaluaciones; null si aún no hay ninguna. */
+  weights_total: number | null;
+  weights_ok: boolean | null;
+}
+
+/** Oferta vigente con su estructura de cursos (`dashboard/programs`). */
+export interface ProgramDTO {
+  id: number;
+  name: string;
+  prefix: string | null;
+  closes_at: string | null;
+  enrolled: number;
+  courses: QuotaCourseDTO[];
+  teachers: string[];
+  is_route: boolean;
+}
+
 export interface QuotaDTO {
   id: number;
   name: string;
@@ -28,6 +62,19 @@ export interface QuotaDTO {
   percent: number;
   /** Posición de la marca del mínimo en la barra, ya calculada. */
   min_percent: number;
+  courses: QuotaCourseDTO[];
+  /** Docentes distintos del grupo, sin repetir. */
+  teachers: string[];
+  /** Línea de carrera: más de un curso bajo la misma apertura. */
+  is_route: boolean;
+}
+
+/** Cobro de una moneda; `formatted` ya trae símbolo y decimales de la BD ("S/ 1,900.00"). */
+export interface RevenueDTO {
+  currency: string;
+  symbol: string | null;
+  total: number;
+  formatted: string;
 }
 
 export interface StatsDTO {
@@ -35,8 +82,8 @@ export interface StatsDTO {
   active_students: number;
   /** Por moneda, nunca sumado: `transactions.currency` es texto libre. */
   revenue: {
-    current: { currency: string; total: number }[];
-    previous: { currency: string; total: number }[];
+    current: RevenueDTO[];
+    previous: RevenueDTO[];
     delta: { currency: string; percent: number | null }[];
   };
   enrollments: { current: number; previous: number };
@@ -70,6 +117,7 @@ export interface TeacherLoadCourseDTO {
   prefix: string | null;
   students: number;
   sessions_week: number;
+  schedules: ScheduleSlotDTO[];
 }
 
 /** Carga de un docente, ya agrupada y ordenada por la API. */

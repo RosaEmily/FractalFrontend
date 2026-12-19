@@ -124,7 +124,7 @@ watch(tab, load);
     <AulaPageHeader
       eyebrow="AVISOS"
       title="Notificaciones"
-      sub="Cada aviso apunta a su registro de origen: una clase creada, una asistencia marcada, una nota registrada, un acta cerrada, un pago confirmado."
+      sub="Lo último que pasó en tus cursos: notas, certificados, clases y pagos. Toca un aviso para ir directo a ese detalle."
     >
       <template #actions>
         <!--

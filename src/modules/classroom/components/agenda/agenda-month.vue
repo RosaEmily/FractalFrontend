@@ -17,6 +17,7 @@ defineProps<{
 
 defineEmits<{
   open: [session: Session];
+  openDay: [date: string];
 }>();
 </script>
 
@@ -77,6 +78,7 @@ defineEmits<{
           v-tooltip.top="
             joinMeta(
               session.courseName,
+              session.offerName,
               session.topic ?? session.name,
               formatTimeRange(session.startTime, session.endTime),
             )
@@ -94,12 +96,15 @@ defineEmits<{
           </span>
         </button>
 
-        <span
+        <button
           v-if="cell.sessions.length > 2"
-          class="font-mono text-[0.594rem] text-secondary-400"
+          type="button"
+          class="cursor-pointer self-start rounded-adm-sm px-1 text-left font-mono text-[0.594rem] text-secondary-500 hover:bg-surface-cream hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500"
+          v-tooltip.top="'Ver el día completo'"
+          @click="$emit('openDay', cell.date)"
         >
           +{{ cell.sessions.length - 2 }} MÁS
-        </span>
+        </button>
       </div>
     </div>
   </AulaCard>

@@ -5,6 +5,7 @@ import type {
   IssueCertificatesResultDTO,
   PendingCertificatesDTO,
   ClassTodayDTO,
+  ProgramDTO,
   QuotaDTO,
   StatsDTO,
   TeacherLoadDTO,
@@ -24,7 +25,7 @@ class CoordinatorService {
     return response.data;
   }
 
-  /** `scope` (cohorts | programs | reports) limita los avisos a los de esa pantalla. */
+  /** `scope` (cohorts | programs | reports | academic) limita los avisos a los de esa pantalla. */
   async attention(scope?: string): Promise<AttentionItemDTO[]> {
     const response = await apiFractal.get<AttentionItemDTO[]>(
       "dashboard/attention",
@@ -38,6 +39,12 @@ class CoordinatorService {
     const response = await apiFractal.get<TeacherLoadDTO[]>(
       "dashboard/teachers-load",
     );
+    return response.data ?? [];
+  }
+
+  /** Ofertas vigentes con sus cursos, docente, horario, clases y pesos. */
+  async programs(): Promise<ProgramDTO[]> {
+    const response = await apiFractal.get<ProgramDTO[]>("dashboard/programs");
     return response.data ?? [];
   }
 

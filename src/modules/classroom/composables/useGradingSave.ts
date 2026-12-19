@@ -26,11 +26,24 @@ export function useGradingSave({
 }: SaveState) {
   const toastStore = useToastStore();
 
-  const hasChanges = computed(
+  /** Celdas con nota o comentario tocado y aún sin guardar. */
+  const dirtyCount = computed(
     () =>
-      Object.keys(edits.value).length > 0 ||
-      Object.keys(feedbackEdits.value).length > 0,
+      new Set([
+        ...Object.keys(edits.value),
+        ...Object.keys(feedbackEdits.value),
+      ]).size,
   );
+
+  const hasChanges = computed(() => dirtyCount.value > 0);
+
+  /** Deja todo como estaba guardado y sale del modo edición. */
+  const discard = () => {
+    edits.value = {};
+    feedbackEdits.value = {};
+    selectedRows.value = [];
+    editing.value = null;
+  };
 
   /**
    * Guarda las notas tocadas.
@@ -139,5 +152,5 @@ export function useGradingSave({
     }
   };
 
-  return { saveEditing, saveSelected };
+  return { saveEditing, saveSelected, dirtyCount, discard };
 }

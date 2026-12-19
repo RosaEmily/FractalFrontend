@@ -64,7 +64,7 @@ export function useGrading() {
     onFeedback,
   } = useGradingFeedback(data, scoreOf);
 
-  const { saveEditing, saveSelected } = useGradingSave({
+  const { saveEditing, saveSelected, dirtyCount, discard } = useGradingSave({
     data,
     selectedCourse,
     saving,
@@ -126,9 +126,13 @@ export function useGrading() {
     await loadCourses();
 
     const fromQuery = Number(route.query.course);
+    // Los cursos sin cuadro de evaluación salen deshabilitados en el selector:
+    // no deben ser la elección por defecto.
+    const usable = courses.value.filter((c) => !c.acta_blocked);
     selectedCourse.value =
       courses.value.find((c) => c.id === fromQuery)?.id ??
-      courses.value.find((c) => c.state === "in_progress")?.id ??
+      usable.find((c) => c.state === "in_progress")?.id ??
+      usable[0]?.id ??
       courses.value[0]?.id ??
       null;
 
@@ -181,5 +185,7 @@ export function useGrading() {
     onFeedback,
     saveEditing,
     saveSelected,
+    dirtyCount,
+    discard,
   };
 }

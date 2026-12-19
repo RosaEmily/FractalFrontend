@@ -4,7 +4,10 @@ import { mdiCheck } from "@mdi/js";
 import type { NotificationDTO } from "../../dto/classroom.dto";
 import { AulaSpinner } from "../ui";
 import { notificationIcon } from "../../utils/notification-route";
-import { formatDate } from "../../utils/format";
+import { todayLima } from "@/shared/utils/lima-date";
+import { formatDate, relativeDay } from "../../utils/format";
+
+const today = todayLima();
 
 defineProps<{
   notification: NotificationDTO;
@@ -34,7 +37,7 @@ const TONES: Record<string, string> = {
     dejaba el círculo sin poder clicarse en la campana.
   -->
   <div
-    class="flex w-full items-start gap-3 border-b border-line-soft last:border-0"
+    class="flex w-full items-start gap-3 border-b border-line-soft transition-colors last:border-0 hover:bg-surface-cream/60"
     :class="[
       roomy ? 'px-4.5 py-4' : 'px-4 py-3',
       notification.read ? '' : roomy ? 'bg-accent-soft/30' : 'bg-accent-soft/40',
@@ -46,25 +49,36 @@ const TONES: Record<string, string> = {
       @click="$emit('open', notification)"
     >
       <span
-        class="size-8.5 shrink-0 rounded-adm-sm inline-flex items-center justify-center"
+        class="relative size-8.5 shrink-0 rounded-adm-sm inline-flex items-center justify-center"
         :class="TONES[notification.tone] ?? (roomy ? TONES.accent : TONES.info)"
       >
         <HeroCore :path="notificationIcon(notification)" :class="roomy ? 'size-4.5' : 'size-4'" />
+        <span
+          v-if="!notification.read"
+          class="absolute -top-1 -left-1 size-2.5 rounded-pill border-2 border-surface-paper bg-primary-500"
+          aria-hidden="true"
+        />
       </span>
       <div class="min-w-0 flex-1">
-        <!-- Título y hora en la MISMA línea, como el diseño (jsx:65). -->
-        <div class="flex items-baseline gap-2">
+        <!-- Título y fecha relativa en la misma línea. -->
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
           <p
-            class="min-w-0 flex-1 text-adm-md text-secondary-900"
-            :class="notification.read ? 'font-semibold' : 'font-bold'"
+            class="min-w-0 flex-1 text-adm-md"
+            :class="
+              notification.read
+                ? 'font-semibold text-secondary-500'
+                : 'font-bold text-secondary-900'
+            "
           >
             {{ notification.title }}
           </p>
-          <span
-            class="shrink-0 font-mono text-adm-xs whitespace-nowrap text-secondary-400"
+          <time
+            class="order-last mt-0.5 shrink-0 text-adm-xs whitespace-nowrap text-secondary-400 sm:order-none sm:mt-0"
+            :datetime="notification.at ?? undefined"
+            v-tooltip.top="formatDate(notification.at, true)"
           >
-            {{ formatDate(notification.at, true) }}
-          </span>
+            {{ relativeDay(notification.at, today) }}
+          </time>
         </div>
         <p
           v-if="notification.body"
@@ -73,43 +87,36 @@ const TONES: Record<string, string> = {
         >
           {{ notification.body }}
         </p>
-        <!-- Categoría legible que manda el backend; sin ella no se pinta nada. -->
-        <span
-          v-if="notification.category"
-          class="mt-1.5 inline-block font-mono text-adm-xs tracking-[0.04em] text-secondary-400 uppercase"
-        >
-          {{ notification.category }}
-        </span>
       </div>
     </button>
 
     <!--
-      El círculo se queda SIEMPRE, con check verde al leerse: es lo que
-      distingue un aviso despachado de uno pendiente. Desapareciendo,
-      la fila leída se veía idéntica a una sin tocar.
+      Acción explícita: texto "Marcar leída" mientras está pendiente y "Leída"
+      (sin acción) después. En el panel compacto va solo el icono.
     -->
+    <span
+      v-if="notification.read"
+      class="mt-0.5 inline-flex shrink-0 items-center gap-1 text-adm-xs font-semibold text-success-DEFAULT"
+      :class="{ 'sm:w-28 sm:justify-end sm:pr-2': roomy }"
+    >
+      <HeroCore :path="mdiCheck" class="size-3.5" />
+      <span v-if="roomy" class="hidden sm:inline">Leída</span>
+    </span>
     <button
+      v-else
       type="button"
-      class="relative mt-1.5 grid size-5 shrink-0 place-items-center rounded-pill border-[1.5px] transition-colors before:absolute before:-inset-2.5"
-      :class="
-        notification.read
-          ? 'border-success-DEFAULT bg-success-DEFAULT'
-          : 'cursor-pointer border-primary-500'
-      "
-      :disabled="notification.read"
-      v-tooltip.top="notification.read ? 'Leída' : 'Marcar como leída'"
-      :aria-label="notification.read ? 'Leída' : 'Marcar como leída'"
+      class="mt-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-line px-2.5 py-1 text-adm-xs font-semibold text-primary-600 transition-colors hover:border-primary-500 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-primary-500"
+      :class="{ 'sm:w-28': roomy }"
+      v-tooltip.top="'Marcar como leída'"
+      aria-label="Marcar como leída"
       @click="$emit('toggle-read', notification)"
     >
       <AulaSpinner
         v-if="marking === `${notification.entity_type}-${notification.entity_id}`"
         :size="11"
       />
-      <HeroCore
-        v-else-if="notification.read"
-        :path="mdiCheck"
-        class="size-3 text-white"
-      />
+      <HeroCore v-else :path="mdiCheck" class="size-3.5" />
+      <span v-if="roomy" class="hidden sm:inline">Marcar leída</span>
     </button>
   </div>
 </template>

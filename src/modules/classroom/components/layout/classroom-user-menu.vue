@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import { HeroCore } from "@/shared/components";
+import { HeroCore, ModalConfirmationUi } from "@/shared/components";
 import { useClickOutsideMulti } from "@/shared/composables/useClickOutside";
 import { safeRequest } from "@/shared/utils/request";
 import { clearSession } from "@/shared/utils/session";
@@ -61,15 +61,26 @@ const changeRole = (role: string) => {
   router.push({ name: classroomHomeFor(classroomRoles.value, role) });
 };
 
-const logout = async () => {
+/** El menú solo pide confirmación; `logout` cierra de verdad. */
+const confirmLogout = ref(false);
+const loggingOut = ref(false);
+
+const askLogout = () => {
   openMenu.value = false;
+  confirmLogout.value = true;
+};
+
+const logout = async () => {
+  loggingOut.value = true;
   // Si el token ya venció el logout responde 401 y el interceptor se encarga;
   // no debe impedir que se limpie la sesión local.
   await safeRequest(() => authService.logout(), { showAlert: false });
   // Solo la del aula: la sesión del panel, si está abierta, sigue viva — el
   // backend borra únicamente la cookie de la zona en la que se hizo logout.
   clearSession("classroom");
-  router.push({ name: "classroom-login" });
+  await router.push({ name: "classroom-login" });
+  loggingOut.value = false;
+  confirmLogout.value = false;
 };
 </script>
 
@@ -179,13 +190,24 @@ const logout = async () => {
 
         <div
           class="adm-nav-item flex items-center gap-2.5 px-3.5 py-2.5 mt-1.5 rounded-adm-sm cursor-pointer text-adm-base text-danger-DEFAULT font-semibold"
-          @click="logout"
+          @click="askLogout"
         >
           <HeroCore :path="mdiLogoutVariant" class="size-4" />
           <span>Cerrar sesión</span>
         </div>
       </div>
     </transition>
+
+    <ModalConfirmationUi
+      v-model="confirmLogout"
+      title="Cerrar sesión"
+      description="¿Seguro que quieres cerrar tu sesión? Tendrás que volver a iniciar sesión para entrar al aula."
+      description-class="text-center"
+      :button-cancel="{ label: 'Cancelar' }"
+      :button-confirm="{ label: 'Cerrar sesión', loading: loggingOut }"
+      @cancel="confirmLogout = false"
+      @confirm="logout"
+    />
   </div>
 </template>
 

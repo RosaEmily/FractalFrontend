@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
 import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
-import coordinatorService, {
-  SEVERITY_TONE,
-} from "../../services/coordinator.service";
-import type { AttentionItemDTO } from "../../dto/coordinator.dto";
+import coordinatorService from "../../services/coordinator.service";
+import type { ProgramDTO } from "../../dto/coordinator.dto";
+import ProgramCard from "../../components/coordinator/program-card.vue";
 import {
-  AulaCard,
   AulaEmpty,
   AulaLoadError,
   AulaNotice,
@@ -16,16 +14,19 @@ import {
 } from "../../components/ui";
 
 const { data, loading, failed, run: load } = useAsyncLoad(() =>
-  coordinatorService.attention("programs"),
+  coordinatorService.programs(),
 );
-const attention = computed<AttentionItemDTO[]>(() => data.value ?? []);
+const programs = computed<ProgramDTO[]>(() => data.value ?? []);
 
-/**
- * Los avisos que se resuelven sobre un programa: clases sin generar y pesos que
- * no suman 100%. La API ya los filtra con `scope=programs`. El listado completo
- * de programas vive en el panel administrativo.
- */
-const items = attention;
+/** Cursos que piden atención: sin clases generadas o con pesos que no suman 100%. */
+const issues = computed(() => {
+  const courses = programs.value.flatMap((p) => p.courses);
+
+  return {
+    noSessions: courses.filter((c) => !c.sessions_count).length,
+    badWeights: courses.filter((c) => c.weights_ok === false).length,
+  };
+});
 
 onMounted(load);
 </script>
@@ -47,33 +48,28 @@ onMounted(load);
     />
 
     <template v-else>
-      <AulaCard v-if="items.length" pad="sm" class="mb-4">
-        <div
-          v-for="item in items"
-          :key="item.key"
-          class="flex items-start justify-between gap-3 px-2 py-3 border-b border-line-soft last:border-0"
-        >
-          <div class="flex items-start gap-2.5 min-w-0">
-            <AulaPill
-              :tone="(SEVERITY_TONE[item.severity] ?? 'info') as never"
-              size="sm"
-            >
-              {{ item.count }}
-            </AulaPill>
-            <div class="min-w-0">
-              <p class="text-secondary-900">{{ item.title }}</p>
-              <p class="text-adm-sm text-secondary-500 mt-0.5">
-                {{ item.detail }}
-              </p>
-            </div>
-          </div>
+      <template v-if="programs.length">
+        <div class="flex flex-wrap gap-2 mb-4">
+          <AulaPill tone="neutral" size="sm">{{ programs.length }} grupos vigentes</AulaPill>
+          <AulaPill v-if="issues.noSessions" tone="warning" size="sm">
+            {{ issues.noSessions }} {{ issues.noSessions === 1 ? "curso sin clases generadas" : "cursos sin clases generadas" }}
+          </AulaPill>
+          <AulaPill v-if="issues.badWeights" tone="warning" size="sm">
+            {{ issues.badWeights }} {{ issues.badWeights === 1 ? "curso con pesos incorrectos" : "cursos con pesos incorrectos" }}
+          </AulaPill>
+          <AulaPill v-if="!issues.noSessions && !issues.badWeights" tone="success" size="sm">
+            Todo en orden
+          </AulaPill>
         </div>
-      </AulaCard>
+        <div class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+          <ProgramCard v-for="program in programs" :key="program.id" :program="program" />
+        </div>
+      </template>
 
       <AulaEmpty
         v-else
-        title="Los programas están en orden"
-        sub="Todos los grupos tienen sus clases generadas y sus pesos de evaluación al 100%."
+        title="No hay grupos vigentes"
+        sub="Cuando se publique una oferta, aparecerá acá con sus cursos, docentes y horarios."
       />
 
       <AulaNotice tone="info" class="mt-4">
