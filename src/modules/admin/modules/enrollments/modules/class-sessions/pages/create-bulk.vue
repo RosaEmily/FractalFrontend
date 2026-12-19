@@ -63,16 +63,23 @@ const excluded = ref<Record<number, Set<number>>>({});
 const loadOffers = async (): Promise<Offer[]> =>
   await loadActiveOffers();
 
+/** Programa al que pertenecen las filas actuales. */
+let rowsOffer: number | null = null;
+
 const onOfferChange = async () => {
   const isCurrent = latest.begin();
   loadError.value = false;
   loadingCourses.value = false;
   if (!offerId.value) {
     rows.value = [];
+    rowsOffer = null;
     return;
   }
 
   const currentOffer = offerId.value;
+  // Las filas de otro programa no deben colarse al crear las clases de este.
+  if (rowsOffer !== currentOffer) rows.value = [];
+  rowsOffer = currentOffer;
   loadingCourses.value = true;
   const { data, status } = await safeRequest(
     () => offerService.edit(currentOffer),

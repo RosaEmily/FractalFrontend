@@ -6,6 +6,7 @@ import SectionList from "@/modules/admin/components/Section/list.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import ComplaintDetailDialog from "../components/complaint-detail-dialog.vue";
 import complaintService from "../services/complaint.service";
+import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import {
@@ -25,15 +26,20 @@ const list = ref<{ refresh: () => void } | null>(null);
 const toast = useToastStore();
 
 /** El diálogo se abre de inmediato, con su estado de carga, para que el clic tenga efecto. */
+const latestDetail = useLatestRequest();
+
 const openDetail = async (ids: (number | string)[]) => {
   const [id] = ids;
   if (id === undefined) return;
 
+  const isCurrent = latestDetail.begin();
   detail.value = null;
   detailLoading.value = true;
   detailVisible.value = true;
 
   const { data } = await safeRequest(() => complaintService.edit(id), { showAlert: false });
+  // Una hoja pedida antes y que llega tarde no debe pisar la que se abrió después.
+  if (!isCurrent()) return;
   detail.value = data ?? null;
   detailLoading.value = false;
 

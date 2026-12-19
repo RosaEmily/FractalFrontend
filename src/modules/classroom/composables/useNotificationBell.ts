@@ -64,8 +64,12 @@ export function useNotificationBell(
     });
     if (!isCurrent()) return;
 
-    // Cancelada por una petición idéntica: la respuesta llega por esa otra.
-    if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
+    // Cancelada por una petición idéntica de otra pantalla (esa es la que se
+    // pinta): sin soltar el loading, la campana quedaría cargando sin fin.
+    if (error?.code === ErrorCode.REQUEST_CANCELLED) {
+      loading.value = false;
+      return;
+    }
     // Si falla se conserva lo último que se mostró en vez de vaciar el panel.
     if (data) {
       items.value = data.items ?? [];
@@ -133,6 +137,13 @@ export function useNotificationBell(
 
   onMounted(load);
   onBeforeUnmount(latest.cancel);
+
+  // El layout no se desmonta al cambiar de vista: los avisos son del rol activo.
+  watch(audience, () => {
+    items.value = [];
+    unread.value = 0;
+    load();
+  });
 
   // Sin polling: se refresca al abrir el panel, que es cuando se mira.
   watch(open, (isOpen) => {

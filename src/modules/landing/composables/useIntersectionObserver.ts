@@ -16,8 +16,8 @@ export function useIntersectionObserver(target: () => HTMLElement | null, option
   })
 
   onBeforeUnmount(() => {
-    const el = target()
-    if (observer && el) observer.unobserve(el)
+    observer?.disconnect()
+    observer = null
   })
 
   return { isIntersecting }

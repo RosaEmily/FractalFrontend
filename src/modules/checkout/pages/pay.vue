@@ -84,6 +84,12 @@ const pay = async () => {
     toast.showToastError({ detail: "No pudimos validar tu carrito. Inténtalo de nuevo." });
     return;
   }
+  // Fallo de red al validar (no un problema del carrito): se queda para reintentar.
+  if (!ok && cart.validateFailed) {
+    paying.value = false;
+    toast.showToastError({ detail: "No pudimos validar tu carrito. Inténtalo de nuevo." });
+    return;
+  }
   if (!ok) {
     paying.value = false;
     toast.showToastError({ detail: "Revisa tu carrito: hay programas que ya no se pueden comprar." });

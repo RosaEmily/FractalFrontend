@@ -9,6 +9,7 @@ import { useFormFields } from "@/shared/composables/useFormFields";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import { useConfirmStore } from "@/shared/stores/useConfirmStore";
 import { safeRequest } from "@/shared/utils/request";
+import { ErrorCode } from "@/shared/constants/error-code";
 import { CardCore, ButtonCore } from "@/shared/components";
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 
@@ -98,12 +99,15 @@ const onSubmit = handleSubmit(async (values: T) => {
     }
     saved.value = true;
     router.replace({ name: props.redirectOnSuccess ?? props.redirect });
-  } else if (error?.details && !Array.isArray(error.details)) {
+  } else if (error && error.code !== ErrorCode.REQUEST_CANCELLED) {
     // Si "Guardar y crear otro" falló, el siguiente "Guardar" no debe resetear el form.
     keepCreating.value = false;
-    Object.entries(error.details).forEach(([key, messages]) => {
-      setFieldError(key as Path<T>, messages[0]);
-    });
+    // Los errores de red, permisos o conflicto no traen detalle por campo.
+    if (error.details && !Array.isArray(error.details)) {
+      Object.entries(error.details).forEach(([key, messages]) => {
+        setFieldError(key as Path<T>, messages[0]);
+      });
+    }
     toastStore.showToastError({
       detail: error.message,
     });

@@ -1,5 +1,6 @@
 import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
 import teacherService from "../services/teacher.service";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
@@ -81,9 +82,16 @@ export function useGrading() {
     editing.value = null;
     selectedRows.value = [];
     openFeedback.value = null;
-    const { data: result } = await safeRequest(() =>
+    const first = await safeRequest(() =>
       teacherService.gradebook(offerCourseId),
     );
+    // Otra pantalla (el buscador) pidió lo mismo y la deduplicación abortó esta:
+    // se reintenta una vez en vez de dejar la tabla en blanco.
+    const retried =
+      first.error?.code === ErrorCode.REQUEST_CANCELLED && version === loadVersion
+        ? await safeRequest(() => teacherService.gradebook(offerCourseId))
+        : first;
+    const result = retried.data;
     // Si el docente ya cambió de curso, esta respuesta es de otro: no se muestra
     // (guardar enviaría las notas de un curso al otro).
     if (version !== loadVersion) return;
