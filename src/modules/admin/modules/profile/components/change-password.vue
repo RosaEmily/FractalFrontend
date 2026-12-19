@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { strongPassword } from "@/shared/utils/password-schema";
+import { strictPassword } from "@/shared/utils/password-schema";
 import { computed, ref } from "vue";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -83,7 +83,7 @@ const formSchema = z
       .string({ message: "Debes ingresar tu contraseña actual" })
       .min(1, { message: "Debes ingresar tu contraseña actual" })
       .max(1024, { message: "Contraseña demasiado larga" }),
-    password: strongPassword("La nueva contraseña es obligatoria"),
+    password: strictPassword("La nueva contraseña es obligatoria"),
     password_confirmation: z
       .string({ message: "Debes confirmar la nueva contraseña" })
       .min(1, { message: "Debes confirmar la nueva contraseña" }),
@@ -169,7 +169,7 @@ const onSubmit = handleSubmit(async (values: ChangePasswordBodyDTO) => {
           <InputPasswordCore
             v-model="fields.password.value"
             label="Nueva contraseña"
-            placeholder="Mín. 8, con letra y número"
+            placeholder="Mín. 10, con mayúscula, número y símbolo"
             :invalid="!!errors.password"
             :message-error="errors.password"
           />

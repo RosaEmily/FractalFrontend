@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { mdiAccountOutline, mdiMonitorCellphone, mdiSchoolOutline } from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
 
 /*
@@ -21,12 +22,13 @@ import {
   useClassroomRole,
 } from "../composables/useClassroomRole";
 import type { StudentCourse } from "../models/classroom.model";
-import { AulaCard, AulaPageHeader, AulaPill, AulaTabs } from "../components/ui";
+import { AulaTabs } from "../components/ui";
+import AulaAccountHero from "../components/aula-account-hero.vue";
 import AulaProfile from "../components/aula-profile.vue";
+import AulaEnrollments from "../components/aula-enrollments.vue";
 import AulaSessions from "../components/aula-sessions.vue";
 import AulaChangePassword from "../components/aula-change-password.vue";
 import type { AulaTabItem } from "../components/ui";
-import { formatDate } from "../utils/format";
 
 const route = useRoute();
 const router = useRouter();
@@ -96,22 +98,11 @@ const onProfileUpdated = (updated: Profile) => {
  * (student2.jsx:559), no un "Mi cuenta" genérico: la página es la ficha de una
  * persona concreta.
  */
-const fullName = computed(() =>
-  profile.value
-    ? `${profile.value.first_name} ${profile.value.last_name}`.trim()
-    : "Mi cuenta",
+const { isTeacher } = useClassroomRole();
+const roleLabel = computed(() =>
+  isStudent.value ? "Estudiante" : isTeacher.value ? "Docente" : "Coordinación",
 );
 
-const identity = computed(() => {
-  const p = profile.value;
-  if (!p) return "";
-
-  const document = p.document_number
-    ? `${p.document_type ?? ""} ${p.document_number}`.trim()
-    : "";
-
-  return [document, p.email].filter(Boolean).join(" · ");
-});
 const courses = ref<StudentCourse[] | null>(null);
 const sessionsRef = ref<InstanceType<typeof AulaSessions> | null>(null);
 
@@ -137,16 +128,17 @@ const onSessionsLoaded = (list: Session[]) =>
  * dato — dice si queda cupo sin entrar a mirar.
  */
 const tabItems = computed<AulaTabItem[]>(() => {
-  const items: AulaTabItem[] = [{ key: "info", label: "Perfil" }];
+  const items: AulaTabItem[] = [
+    { key: "info", label: "Perfil", icon: mdiAccountOutline },
+  ];
 
   if (isStudent.value) {
     // Mismo criterio: sin datos cargados, la etiqueta no inventa un cero.
     items.push({
       key: "enrollments",
-      label:
-        courses.value === null
-          ? "Mis matrículas"
-          : `Mis matrículas (${courses.value.length})`,
+      label: "Mis matrículas",
+      icon: mdiSchoolOutline,
+      count: courses.value?.length ?? null,
     });
   }
 
@@ -158,10 +150,9 @@ const tabItems = computed<AulaTabItem[]>(() => {
    */
   items.push({
     key: "sessions",
-    label:
-      sessionCount.value === null
-        ? "Sesiones activas"
-        : `Sesiones activas (${sessionCount.value}/${profile.value?.max_sessions ?? 1})`,
+    label: "Sesiones activas",
+    icon: mdiMonitorCellphone,
+    count: sessionCount.value,
   });
 
   return items;
@@ -185,7 +176,7 @@ onMounted(async () => {
 
 <template>
   <div>
-    <AulaPageHeader eyebrow="MI CUENTA" :title="fullName" :sub="identity" />
+    <AulaAccountHero :profile="profile" :role-label="roleLabel" />
 
     <!--
       `AulaTabs`, no los `Tabs` de PrimeVue: el diseño las dibuja pegadas bajo
@@ -205,42 +196,7 @@ onMounted(async () => {
 
       <!-- Matrículas: agrupadas por oferta, que es como el alumno compró -->
       <div v-else-if="activeTab === 'enrollments'">
-        <AulaCard pad="sm">
-          <div
-            v-for="course in courses"
-            :key="course.id"
-            class="flex items-center justify-between gap-4 px-2 py-3 border-b border-line-soft last:border-0"
-          >
-            <div class="min-w-0">
-              <p class="text-secondary-900 truncate">
-                {{ course.courseName }}
-              </p>
-              <p class="text-adm-sm text-secondary-500 truncate mt-0.5">
-                {{ course.offerName }} · matrícula #{{ course.enrollmentId }}
-              </p>
-            </div>
-            <div class="text-right shrink-0">
-              <AulaPill :tone="course.stateTone as never" size="sm">
-                {{ course.stateLabel }}
-              </AulaPill>
-              <p class="font-mono text-adm-xs text-secondary-400 mt-1">
-                {{ formatDate(course.startDate) }}
-              </p>
-            </div>
-          </div>
-
-          <!--
-            `courses === null` es "todavía cargando", no "no tiene ninguna":
-            afirmar que no hay matrículas antes de preguntarlo es el mismo
-            error que el contador "(0)" del tab.
-          -->
-          <p
-            v-if="courses !== null && !courses.length"
-            class="text-adm-base text-secondary-500 px-2 py-4"
-          >
-            Todavía no tienes matrículas registradas.
-          </p>
-        </AulaCard>
+        <AulaEnrollments :courses="courses" />
       </div>
 
       <div v-else-if="activeTab === 'sessions'">

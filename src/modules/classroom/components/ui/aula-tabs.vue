@@ -15,6 +15,10 @@ import { TabsCore } from "@/shared/components/core";
 export interface AulaTabItem {
   key: number | string;
   label: string;
+  /** Icono MDI (path). */
+  icon?: string;
+  /** Contador: solo se pasa cuando el dato YA llegó (nunca un 0 inventado). */
+  count?: number | null;
 }
 
 const props = defineProps<{ tabs: AulaTabItem[] }>();
@@ -22,7 +26,12 @@ const props = defineProps<{ tabs: AulaTabItem[] }>();
 const model = defineModel<number | string | null>({ default: null });
 
 const items = computed(() =>
-  props.tabs.map((t) => ({ value: t.key, label: t.label })),
+  props.tabs.map((t) => ({
+    value: t.key,
+    label: t.label,
+    icon: t.icon,
+    count: t.count,
+  })),
 );
 </script>
 

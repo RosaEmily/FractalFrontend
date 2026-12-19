@@ -229,15 +229,4 @@ const confirm = () => {
   </div>
 </template>
 
-<style>
-/* Esquinas del recuadro: círculos blancos con el acento del proyecto. Los
-   elementos de cropperjs viven en el DOM normal, así que se estilan desde aquí. */
-.image-cropper-stage cropper-handle[action$="-resize"] {
-  width: 0.875rem;
-  height: 0.875rem;
-  border: 2px solid var(--color-primary-500);
-  border-radius: 9999px;
-  background-color: var(--color-white);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
-}
-</style>
+<style src="./image-cropper.css"></style>

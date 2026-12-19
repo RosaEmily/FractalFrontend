@@ -76,7 +76,7 @@ watch(tab, (status) => load(status));
         v-for="course in visible"
         :key="course.id"
         :course="course"
-        from="classroom.courses"
+        from="classroom-courses"
       />
     </div>
 

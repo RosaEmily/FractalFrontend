@@ -155,19 +155,20 @@ const submit = async (id: number, state: "in_progress" | "answered", text: strin
           :invalid="!!error"
           :message-error="error ?? undefined"
         />
-        <div class="flex flex-wrap justify-end gap-2">
-          <ButtonCore
-            v-if="complaint.state === 'pending'"
-            class="!w-auto"
-            severity="secondary"
-            outlined
-            label="Marcar en proceso"
-            :loading="saving"
-            @click="send('in_progress')"
-          />
-          <ButtonCore class="!w-auto" label="Enviar respuesta" :loading="saving" @click="send('answered')" />
-        </div>
       </div>
     </div>
+
+    <template v-if="!loading && complaint && !isAnswered && canRespond" #footer>
+      <ButtonCore
+        v-if="complaint.state === 'pending'"
+        class="!w-auto"
+        severity="secondary"
+        outlined
+        label="Marcar en proceso"
+        :loading="saving"
+        @click="send('in_progress')"
+      />
+      <ButtonCore class="!w-auto" label="Enviar respuesta" :loading="saving" @click="send('answered')" />
+    </template>
   </ModalCore>
 </template>

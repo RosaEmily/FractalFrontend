@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+import "dayjs/locale/es";
 import { HeroCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import profileService from "@/modules/admin/modules/profile/services/profile.service";
 import type { Session } from "@/modules/admin/modules/profile/models/profile.model";
-import { AulaCard, AulaNotice, AulaPill, AulaSkeleton } from "./ui";
-import { formatDate } from "../utils/format";
+import { mdiClockOutline, mdiMapMarkerOutline, mdiShieldCheckOutline } from "@mdi/js";
+import { AulaCard, AulaPill, AulaSkeleton } from "./ui";
 
-/**
- * Sesiones activas del aula (`StuSessions`, student2.jsx:520).
- *
- * ⚠️ NO es `ActiveSessions` del admin, que las dibuja como tarjetas con avatar
- * de color. El diseño del aula usa una TABLA de cinco columnas —equipo,
- * navegador, IP y ubicación, inicio, acción— encabezada por el aviso del cupo.
- */
+dayjs.extend(relativeTime);
+
+/** Sesiones activas del aula: cupo en segmentos y una tarjeta por equipo. */
 const props = defineProps<{ maxSessions?: number }>();
 const emit = defineEmits<{ loaded: [Session[]] }>();
 
@@ -47,6 +46,18 @@ const revoke = async (session: Session) => {
   await load();
 };
 
+/** «Chrome en Linux»: legible, en vez del user-agent crudo («Mozilla/5.0 (X11…»). */
+const deviceName = (session: Session) =>
+  session.browser && session.os
+    ? `${session.browser} en ${session.os}`
+    : (session.browser ?? session.device_info ?? "Equipo desconocido");
+
+/** «hace 5 minutos»; la fecha exacta queda en el tooltip. */
+const lastSeen = (session: Session) =>
+  dayjs(session.last_activity).locale("es").fromNow();
+
+const full = computed(() => sessions.value.length >= (props.maxSessions ?? 1));
+
 /** `3 de 4 sesiones en uso` — el aviso que encabeza la tabla. */
 const usage = computed(
   () => `${sessions.value.length} de ${props.maxSessions ?? 1} sesiones en uso`,
@@ -58,93 +69,117 @@ defineExpose({ load });
 </script>
 
 <template>
-  <div class="flex flex-col gap-4.5">
-    <AulaNotice tone="info" :title="usage">
-      Al llegar al tope, un nuevo inicio de sesión se rechaza. Cierra la sesión
-      de un equipo que ya no uses para liberar el cupo.
-    </AulaNotice>
-
-    <AulaSkeleton v-if="loading" kind="table" :rows="3" />
-
-    <!--
-      GRID con anchos fijos y UNA columna flexible, como el resto del aula: una
-      `<table>` repartiría el sobrante entre todas y la columna del equipo —la
-      que debe crecer— quedaría estrecha.
-    -->
-    <AulaCard v-else pad="none">
-      <div class="overflow-x-auto">
-        <div class="min-w-195">
-          <div
-            class="grid grid-cols-[minmax(11.875rem,1fr)_9.0625rem_9.0625rem_7.8125rem_6.25rem] items-center gap-3.5 bg-surface-page px-4.5 py-2.5 font-mono text-adm-label uppercase tracking-[0.05em] text-secondary-400"
-          >
-            <span>Equipo</span>
-            <span>Navegador</span>
-            <span>IP y ubicación</span>
-            <span>Inicio</span>
-            <span />
-          </div>
-
-          <div
-            v-for="session in sessions"
-            :key="session.id"
-            class="grid grid-cols-[minmax(11.875rem,1fr)_9.0625rem_9.0625rem_7.8125rem_6.25rem] items-center gap-3.5 border-t border-line-soft px-4.5 py-3.25"
-          >
-            <div class="flex min-w-0 items-center gap-2.5">
-              <HeroCore
-                :path="session.icon"
-                class="size-4.5 shrink-0 text-secondary-400"
-              />
-              <div class="min-w-0">
-                <p class="truncate text-adm-md font-semibold text-secondary-900">
-                  {{ session.device_info ?? "Equipo desconocido" }}
-                </p>
-                <!--
-                  El diseño marca el equipo propio con una etiqueta mono verde,
-                  no con una pill: es una aclaración, no un estado.
-                -->
-                <span
-                  v-if="session.is_current"
-                  class="font-mono text-adm-xs font-semibold text-success-DEFAULT"
-                >
-                  ESTE EQUIPO
-                </span>
-              </div>
-            </div>
-
-            <span class="truncate text-adm-base text-secondary-500">
-              {{ session.browser ?? "—" }}
-            </span>
-
-            <div class="min-w-0">
-              <p class="truncate font-mono text-adm-sm text-secondary-500">
-                {{ session.ip_address ?? "—" }}
-              </p>
-              <p class="truncate text-adm-sm text-secondary-400">
-                {{ session.location ?? "—" }}
-              </p>
-            </div>
-
-            <span class="text-adm-base text-secondary-500">
-              {{ formatDate(session.last_activity, true) }}
-            </span>
-
-            <div>
-              <AulaPill v-if="session.is_current" tone="success" size="sm">
-                Activa
-              </AulaPill>
-              <button
-                v-else
-                type="button"
-                class="cursor-pointer text-adm-base font-semibold text-primary-600 disabled:opacity-50"
-                :disabled="revoking === session.id"
-                @click="revoke(session)"
-              >
-                {{ revoking === session.id ? "Cerrando…" : "Cerrar" }}
-              </button>
-            </div>
-          </div>
+  <div class="grid items-start gap-5 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
+    <!-- Cupo: cifra grande + medidor; sin tono de alarma salvo que importe -->
+    <aside class="flex flex-col gap-4 lg:sticky lg:top-24">
+      <AulaCard pad="lg">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-mono text-adm-xs uppercase tracking-[0.06em] text-secondary-400">
+            Cupo de sesiones
+          </span>
+          <AulaPill v-if="!loading" :tone="full ? 'warning' : 'success'" size="sm">
+            {{ full ? "Completo" : "Disponible" }}
+          </AulaPill>
         </div>
+
+        <p class="mt-3 font-display text-secondary-900">
+          <span class="text-5xl font-bold leading-none">{{ sessions.length }}</span>
+          <span class="ml-1 text-adm-lg font-semibold text-secondary-400">
+            / {{ maxSessions ?? 1 }}
+          </span>
+        </p>
+        <p class="mt-1 text-adm-sm text-secondary-500">
+          {{ (maxSessions ?? 1) === 1 ? "equipo con sesión abierta" : "equipos con sesión abierta" }}
+        </p>
+
+        <div class="mt-4 flex gap-1.5" role="img" :aria-label="usage">
+          <span
+            v-for="n in maxSessions ?? 1"
+            :key="n"
+            class="h-2 min-w-0 flex-1 rounded-pill"
+            :class="n <= sessions.length ? (full ? 'bg-amber-DEFAULT' : 'bg-primary-500') : 'bg-line'"
+          />
+        </div>
+
+        <p class="mt-4 text-adm-sm leading-relaxed text-secondary-500">
+          <template v-if="full">
+            Para entrar desde otro equipo, primero cierra uno de los activos.
+          </template>
+          <template v-else>
+            Puedes abrir sesión en {{ (maxSessions ?? 1) - sessions.length }}
+            equipo{{ (maxSessions ?? 1) - sessions.length === 1 ? "" : "s" }} más.
+          </template>
+        </p>
+      </AulaCard>
+
+      <div class="flex gap-3 rounded-adm-lg border border-line bg-surface-sand p-4">
+        <HeroCore :path="mdiShieldCheckOutline" class="mt-0.5 size-5 shrink-0 text-secondary-500" />
+        <p class="text-adm-sm leading-relaxed text-secondary-500">
+          Si no reconoces un equipo, ciérralo y cambia tu contraseña desde la pestaña Perfil.
+        </p>
       </div>
-    </AulaCard>
+    </aside>
+
+    <section class="min-w-0">
+      <h2 class="mb-3 font-display text-adm-md font-bold text-secondary-900">
+        Equipos conectados
+      </h2>
+
+      <AulaSkeleton v-if="loading" kind="table" :rows="3" />
+
+      <ul v-else class="flex flex-col gap-3">
+        <li
+          v-for="session in sessions"
+          :key="session.id"
+          class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-adm-lg border bg-surface-paper p-4 shadow-sm"
+          :class="session.is_current ? 'border-success-DEFAULT/40' : 'border-line'"
+        >
+          <span
+            class="inline-flex size-12 shrink-0 items-center justify-center rounded-adm-md"
+            :class="session.is_current ? 'bg-success-soft text-success-DEFAULT' : 'bg-surface-sand text-secondary-500'"
+          >
+            <HeroCore :path="session.icon" class="size-6" />
+          </span>
+
+          <div class="min-w-0 flex-1 basis-56">
+            <div class="flex flex-wrap items-center gap-2">
+              <p
+                class="truncate text-adm-md font-semibold text-secondary-900"
+                :title="session.device_info ?? undefined"
+              >
+                {{ deviceName(session) }}
+              </p>
+              <AulaPill v-if="session.is_current" tone="success" size="sm">Este equipo</AulaPill>
+            </div>
+            <dl class="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-adm-sm text-secondary-500">
+              <div class="flex items-center gap-1.5">
+                <dt class="sr-only">Ubicación</dt>
+                <HeroCore :path="mdiMapMarkerOutline" class="size-4 text-secondary-400" />
+                <dd>
+                  {{ session.location || "Ubicación desconocida" }}
+                  <span class="ml-1 font-mono text-adm-xs text-secondary-400">{{ session.ip_address ?? "" }}</span>
+                </dd>
+              </div>
+              <div class="flex items-center gap-1.5" :title="session.last_activity">
+                <dt class="sr-only">Última actividad</dt>
+                <HeroCore :path="mdiClockOutline" class="size-4 text-secondary-400" />
+                <dd>{{ session.is_current ? "Activa ahora" : "Hace " + lastSeen(session).replace(/^hace /, "") }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <button
+            v-if="!session.is_current"
+            type="button"
+            class="cursor-pointer rounded-pill border border-line px-3.5 py-1.5 text-adm-sm font-semibold text-primary-600 transition-colors hover:border-primary-500/40 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="revoking === session.id"
+            :aria-label="`Cerrar la sesión de ${deviceName(session)}`"
+            @click="revoke(session)"
+          >
+            {{ revoking === session.id ? "Cerrando…" : "Cerrar sesión" }}
+          </button>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

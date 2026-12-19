@@ -1,4 +1,6 @@
 import { computed, ref, watch, type Ref } from "vue";
+import { useImageCrop } from "@/shared/composables/useImageCrop";
+import type { CropRect } from "@/shared/utils/image-source";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import profileService from "@/modules/admin/modules/profile/services/profile.service";
@@ -14,15 +16,22 @@ const toastStore = useToastStore();
 /*
  * FOTO DE PERFIL
  *
- * ⚠️ El límite es 900 KB, el que el propio texto promete ("JPG o PNG, hasta
- * 900 KB"). La API acepta hasta 2 MB (`photo_url` → `max:2048`), así que este
- * es el más estricto de los dos: rechazar acá da un mensaje claro en vez de un
- * 422 genérico, y nunca deja pasar algo que el backend fuera a rechazar.
+ * La foto se RECORTA siempre a un cuadrado: el usuario elige el encuadre en el
+ * recortador y la imagen final sale de PHOTO_SIDE×PHOTO_SIDE px y cabe en
+ * MAX_PHOTO_KB (la API acepta hasta 2 MB, este es el más estricto). Así puede
+ * elegir una foto grande, de cualquier proporción, sin rechazos por peso.
  */
-const MAX_PHOTO_BYTES = 900 * 1024;
+const PHOTO_SIDE = 400;
+const MAX_PHOTO_KB = 900;
 const ALLOWED_PHOTO_TYPES = ["image/jpeg", "image/png"];
-/** Mínimo del diseño (admin/profile.jsx:166): por debajo se ve pixelada. */
-const MIN_PHOTO_SIDE = 200;
+
+const crop = useImageCrop(() => ({
+  spec: { width: PHOTO_SIDE, height: PHOTO_SIDE },
+  allowed: ALLOWED_PHOTO_TYPES,
+  maxKb: MAX_PHOTO_KB,
+  maxInputMb: 25,
+  alwaysCrop: true,
+}));
 
 const uploading = ref(false);
 const photoFailed = ref(false);
@@ -44,29 +53,6 @@ const pendingPhoto = ref<File | null>(null);
  */
 const photoError = ref<string | null>(null);
 
-/**
- * Ancho y alto reales del archivo.
- *
- * Hay que CARGAR la imagen para saberlos: el `File` solo trae tipo y tamaño.
- * Se resuelve `null` si el archivo no es una imagen legible, que también es un
- * rechazo — un .png con contenido corrupto pasa el filtro de `type`.
- */
-const readImageSize = (file: File): Promise<{ w: number; h: number } | null> =>
-  new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve({ w: img.naturalWidth, h: img.naturalHeight });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(null);
-    };
-
-    img.src = url;
-  });
 /** URL local mientras sube; después, la que devuelve el servidor. */
 const localPhoto = ref<string | null>(null);
 
@@ -97,18 +83,19 @@ const onPhotoChange = (event: Event) => {
   void uploadPhoto(file);
 };
 
-/** Formatea el peso con la misma unidad del texto de ayuda. */
-const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
+/** Muestra la foto lista y espera a que confirmen con Guardar. */
+const deliver = (file: File) => {
+  releasePreview();
+  localPhoto.value = URL.createObjectURL(file);
+  pendingPhoto.value = file;
+};
 
 /**
- * Valida y sube. La usan tanto el selector como el arrastre.
- *
- * Cada rechazo dice QUÉ tiene el archivo, no solo cuál es el límite: "pesa
- * 1.4 MB" se corrige mirando el archivo; "no debe superar 900 KB" obliga a
- * adivinar cuál de las dos cosas falló.
+ * Procesa el archivo elegido (selector o arrastre): lo acepta, lo reduce o abre
+ * el recortador. Los rechazos de medida o peso los avisa `useImageCrop`.
  */
 const uploadPhoto = async (file: File | undefined) => {
-  if (!file) return;
+  if (!file || crop.busy.value) return;
 
   photoError.value = null;
 
@@ -120,32 +107,13 @@ const uploadPhoto = async (file: File | undefined) => {
     return;
   }
 
-  if (file.size > MAX_PHOTO_BYTES) {
-    photoError.value = `La imagen pesa ${kb(file.size)} y el máximo es ${kb(
-      MAX_PHOTO_BYTES,
-    )}.`;
+  const ready = await crop.start(file);
+  if (ready) deliver(ready);
+};
 
-    return;
-  }
-
-  const size = await readImageSize(file);
-
-  if (!size) {
-    photoError.value = "No se pudo leer la imagen: puede estar dañada.";
-
-    return;
-  }
-
-  if (size.w < MIN_PHOTO_SIDE || size.h < MIN_PHOTO_SIDE) {
-    photoError.value = `La imagen mide ${size.w}×${size.h}px y el mínimo es ${MIN_PHOTO_SIDE}×${MIN_PHOTO_SIDE}px.`;
-
-    return;
-  }
-
-  // Validada: se muestra y espera a que confirmen con Guardar.
-  releasePreview();
-  localPhoto.value = URL.createObjectURL(file);
-  pendingPhoto.value = file;
+const onCropConfirm = async (rect: CropRect) => {
+  const file = await crop.confirm(rect);
+  if (file) deliver(file);
 };
 
 /** Suelta la URL local: reserva memoria hasta revocarse explícitamente. */
@@ -193,6 +161,9 @@ const cancelPhoto = () => {
 };
 
   return {
+    crop,
+    onCropConfirm,
+    PHOTO_SIDE,
     uploading,
     photoFailed,
     editingPhoto,
