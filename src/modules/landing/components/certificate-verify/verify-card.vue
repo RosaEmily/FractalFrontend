@@ -4,7 +4,7 @@
  * institución) necesita para contrastar el papel. El apellido llega abreviado
  * desde la API; no se expone nada más del alumno.
  */
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import {
   mdiCalendarCheckOutline,
   mdiCheckDecagram,
@@ -22,6 +22,8 @@ const props = defineProps<{ certificate: CertificateVerifyDTO }>();
 const isPath = computed(() => props.certificate.type === "learning_path");
 const copied = ref<"code" | "link" | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
+
+onBeforeUnmount(() => clearTimeout(timer));
 
 const formatDate = (value?: string | null) =>
   value

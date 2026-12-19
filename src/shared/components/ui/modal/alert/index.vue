@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, onBeforeUnmount, watch } from "vue";
 
 import ButtonForm from "@/shared/components/core/buttons/index.vue";
 import ModalCore from "@/shared/components/core/modal/index.vue";
@@ -36,6 +36,10 @@ watch(
     }
   }
 );
+
+onBeforeUnmount(() => {
+  if (timeoutId) clearTimeout(timeoutId);
+});
 
 const config = computed(() => {
   const base = SEVERITY[props.severity];
