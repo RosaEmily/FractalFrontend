@@ -30,8 +30,8 @@
  * todo el ancho y se ve como una barra maciza.
  */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 0.625rem;
+  height: 0.625rem;
 }
 
 /*

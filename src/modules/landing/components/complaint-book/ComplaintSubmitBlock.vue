@@ -17,7 +17,7 @@ const { form, errors, sending, sendError } = useComplaintFormContext()
       <MessageCore v-if="errors.consent" :text="errors.consent" severity="error" variant="simple" />
     </div>
 
-    <p v-if="sendError" role="alert" class="font-body text-[0.8125rem] text-danger-DEFAULT">{{ sendError }}</p>
+    <p v-if="sendError" role="alert" class="font-body text-small text-danger-DEFAULT">{{ sendError }}</p>
 
     <button
       type="submit"
@@ -30,7 +30,7 @@ const { form, errors, sending, sendError } = useComplaintFormContext()
       </span>
     </button>
 
-    <p class="font-body text-[0.6875rem] text-secondary-400 text-center">
+    <p class="font-body text-caption text-secondary-400 text-center">
       La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante INDECOPI.
     </p>
   </div>

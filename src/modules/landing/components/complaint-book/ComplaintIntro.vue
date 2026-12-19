@@ -18,8 +18,8 @@ const STEPS = [
 <template>
   <!-- Izquierda: contexto y datos del proveedor -->
   <div>
-    <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">LIBRO DE RECLAMACIONES · PERÚ</p>
-    <h1 class="font-display font-bold text-[clamp(44px,5.5vw,68px)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
+    <p class="font-mono text-caption tracking-widest uppercase text-secondary-400 mb-3">LIBRO DE RECLAMACIONES · PERÚ</p>
+    <h1 class="font-display font-bold text-[clamp(2.75rem,5.5vw,4.25rem)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
       Tu opinión<br><span class="text-primary-500">nos importa</span>.
     </h1>
     <p class="font-body text-[1.0625rem] text-secondary-500 leading-relaxed mt-3 mb-8 max-w-lg text-pretty">
@@ -31,7 +31,7 @@ const STEPS = [
         <span class="font-mono text-[0.75rem] font-semibold text-primary-500 pt-0.5">{{ s.n }}</span>
         <div>
           <p class="font-display font-bold text-[1rem] text-secondary-900 leading-tight">{{ s.title }}</p>
-          <p class="font-body text-[0.8125rem] text-secondary-500 mt-0.5">{{ s.text }}</p>
+          <p class="font-body text-small text-secondary-500 mt-0.5">{{ s.text }}</p>
         </div>
       </li>
     </ol>
@@ -39,8 +39,8 @@ const STEPS = [
     <div class="bg-surface-cream border border-line rounded-lg p-5">
       <p class="font-mono text-[0.594rem] tracking-widest uppercase text-secondary-400 mb-2.5">PROVEEDOR</p>
       <p class="font-display font-bold text-[1rem] text-secondary-900">{{ legalName }}</p>
-      <p v-if="ruc" class="font-body text-[0.8125rem] text-secondary-500 mt-1">RUC {{ ruc }}</p>
-      <p v-if="legalAddress" class="font-body text-[0.8125rem] text-secondary-500">{{ legalAddress }}</p>
+      <p v-if="ruc" class="font-body text-small text-secondary-500 mt-1">RUC {{ ruc }}</p>
+      <p v-if="legalAddress" class="font-body text-small text-secondary-500">{{ legalAddress }}</p>
     </div>
   </div>
 </template>

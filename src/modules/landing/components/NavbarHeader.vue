@@ -117,7 +117,7 @@ function isActive(to: string) {
           class="flex items-center gap-2.5 rounded-full border border-line bg-surface-paper py-1.5 pl-1.5 pr-3.5 hover:opacity-80 transition-opacity"
         >
           <span
-            class="flex size-7 items-center justify-center rounded-full bg-primary-500 font-display text-[0.8125rem] font-bold text-white"
+            class="flex size-7 items-center justify-center rounded-full bg-primary-500 font-display text-small font-bold text-white"
           >
             {{ initials }}
           </span>

@@ -16,7 +16,7 @@
 
 @theme {
   /* ── Breakpoints ─────────────────────────────────────────── */
-  --breakpoint-xs: 480px;
+  --breakpoint-xs: 30rem;
 
   /* ── Tipografías V3 ──────────────────────────────────────── */
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -78,6 +78,9 @@
   /* ── Escala tipográfica del admin ────────────────────────── */
   /* Tamaños del diseño (admin/*.jsx), en rem para respetar el
      zoom del navegador. Usar estas clases en vez de valores [..] */
+  --text-micro:    0.625rem;    /* chips y etiquetas mono */
+  --text-caption:   0.6875rem;   /* meta y pies mono */
+  --text-small:     0.8125rem;   /* texto secundario */
   --text-adm-xs:    0.625rem;    /* 10px  — rol en sidebar, chips mono */
   --text-adm-sm:    0.75rem;     /* 12px  — meta, fechas */
   --text-adm-base:  0.844rem;    /* 13.5px — cuerpo de tabla y navegación */
@@ -141,11 +144,11 @@
   --color-line-strong:#1f1a14;
 
   /* ── Sombras premium ─────────────────────────────────────── */
-  --shadow-sm:     0 1px 2px rgba(31,26,20,0.04), 0 2px 4px rgba(31,26,20,0.04);
-  --shadow-md:     0 4px 8px rgba(31,26,20,0.04), 0 8px 16px rgba(31,26,20,0.06);
-  --shadow-lg:     0 8px 16px rgba(31,26,20,0.06), 0 16px 40px rgba(31,26,20,0.08);
-  --shadow-accent: 0 8px 24px rgba(233,78,27,0.22);
-  --shadow-sticky-bar: 0 -8px 16px -12px rgba(31,26,20,0.16);  /* barra de acciones fija: separa del contenido que pasa por debajo */
+  --shadow-sm:     0 1px 0.125rem rgba(31,26,20,0.04), 0 0.125rem 0.25rem rgba(31,26,20,0.04);
+  --shadow-md:     0 0.25rem 0.5rem rgba(31,26,20,0.04), 0 0.5rem 1rem rgba(31,26,20,0.06);
+  --shadow-lg:     0 0.5rem 1rem rgba(31,26,20,0.06), 0 1rem 2.5rem rgba(31,26,20,0.08);
+  --shadow-accent: 0 0.5rem 1.5rem rgba(233,78,27,0.22);
+  --shadow-sticky-bar: 0 -0.5rem 1rem -0.75rem rgba(31,26,20,0.16);  /* barra de acciones fija: separa del contenido que pasa por debajo */
   /* legado */
   --shadow-card:    0rem 0.25rem 0.75rem 0rem #96a7b9b2;
   --shadow-card-lg: 0rem 1rem 1.5rem 0rem #96a7b966;
@@ -153,18 +156,18 @@
   --shadow-card-xs: 0rem 0.0625rem 0.125rem 0rem #96a7b966;
 
   /* ── Radios ──────────────────────────────────────────────── */
-  --radius-sm:   6px;
-  --radius-md:   12px;
-  --radius-lg:   18px;
-  --radius-xl:   28px;
+  --radius-sm:   0.375rem;
+  --radius-md:   0.75rem;
+  --radius-lg:   1.125rem;
+  --radius-xl:   1.75rem;
   --radius-pill: 9999px;
 
   /* ── Radios del admin ────────────────────────────────────── */
   /* Más cerrados que los de V3: el backoffice es más sobrio */
-  --radius-adm-sm: 6px;
-  --radius-adm-md: 10px;
-  --radius-adm-lg: 14px;
-  --radius-adm-xl: 20px;
+  --radius-adm-sm: 0.375rem;
+  --radius-adm-md: 0.625rem;
+  --radius-adm-lg: 0.875rem;
+  --radius-adm-xl: 1.25rem;
 
   /* ── Misc ────────────────────────────────────────────────── */
   --h-130: calc(var(--spacing) * 130);

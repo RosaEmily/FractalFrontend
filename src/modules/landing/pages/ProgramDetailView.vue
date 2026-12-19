@@ -77,7 +77,7 @@ onMounted(loadOffer);
       <!-- ─── Breadcrumb ─────────────────────────────────────────────────────────── -->
       <div class="bg-surface-page px-6 md:px-16 pt-5">
         <nav
-          class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 flex items-center gap-2"
+          class="font-mono text-caption tracking-widest uppercase text-secondary-400 flex items-center gap-2"
         >
           <RouterLink
             to="/programs"

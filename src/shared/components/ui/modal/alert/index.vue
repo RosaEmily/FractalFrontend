@@ -57,7 +57,7 @@ const showIcon = computed(() => props.showIcon && config.value.icon);
 <template>
   <ModalCore
     v-model="show"
-    :class="'w-[20.5rem] rounded-3xl p-8 text-2xl font-bold'"
+    :class="'w-82 rounded-3xl p-8 text-2xl font-bold'"
     modal
     :closable="false"
     :show-header="false"

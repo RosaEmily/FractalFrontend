@@ -22,16 +22,16 @@ const teamTeachers = computed<TeacherCardData[]>(() => {
 
 <template>
 <section
-  class="bg-surface-paper border-t border-line px-6 md:px-16 py-[5.625rem]"
+  class="bg-surface-paper border-t border-line px-6 md:px-16 py-22.5"
 >
   <div class="mb-12">
     <p
-      class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-3"
+      class="font-mono text-caption tracking-widest uppercase text-primary-500 mb-3"
     >
       05 · Tu equipo docente
     </p>
     <h2
-      class="font-display font-bold text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900"
+      class="font-display font-bold text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900"
     >
       <span class="text-primary-500"
         >{{ uniqueTeachers.length }} expertos</span

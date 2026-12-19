@@ -5,11 +5,11 @@ defineProps<{ step: number | string; title: string }>();
 
 <template>
   <section
-    class="flex flex-col gap-3.5 rounded-adm-lg border border-line bg-surface-paper p-[1.375rem] shadow-sm"
+    class="flex flex-col gap-3.5 rounded-adm-lg border border-line bg-surface-paper p-5.5 shadow-sm"
   >
     <header class="flex items-center gap-2.5">
       <span
-        class="grid size-[1.375rem] shrink-0 place-items-center rounded-full bg-accent-soft font-mono text-adm-xs font-bold text-primary-600"
+        class="grid size-5.5 shrink-0 place-items-center rounded-full bg-accent-soft font-mono text-adm-xs font-bold text-primary-600"
       >
         {{ step }}
       </span>

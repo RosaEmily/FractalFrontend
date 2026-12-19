@@ -49,7 +49,7 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
         {{ program.prefix }} {{ program.name }}
       </h3>
 
-      <p class="font-body text-[0.8125rem] text-secondary-400 mt-1">
+      <p class="font-body text-small text-secondary-400 mt-1">
         {{ program.duration_label ?? '—' }} · {{ program.courses.length }} curso{{ program.courses.length !== 1 ? 's' : '' }}
       </p>
 
@@ -57,7 +57,7 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
         <span
           v-for="tag in tags.slice(0, 4)"
           :key="tag"
-          class="font-mono text-[0.625rem] text-secondary-500 px-2 py-0.5 border border-line rounded"
+          class="font-mono text-micro text-secondary-500 px-2 py-0.5 border border-line rounded"
         >{{ tag }}</span>
       </div>
     </div>

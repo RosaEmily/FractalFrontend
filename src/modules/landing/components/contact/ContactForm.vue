@@ -19,9 +19,9 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
         <!-- Form header -->
         <div class="flex justify-between items-start gap-4 pb-4 mb-5 border-b border-line">
           <div>
-            <p class="font-mono text-[0.625rem] tracking-widest uppercase text-primary-500 mb-1">Escríbenos</p>
+            <p class="font-mono text-micro tracking-widest uppercase text-primary-500 mb-1">Escríbenos</p>
             <h2 class="font-display text-[1.25rem] font-bold text-secondary-900 tracking-tight leading-tight">Envíanos un mensaje</h2>
-            <p class="font-body text-[0.8125rem] text-secondary-500 mt-1">Cuéntanos qué necesitas y te orientamos.</p>
+            <p class="font-body text-small text-secondary-500 mt-1">Cuéntanos qué necesitas y te orientamos.</p>
           </div>
           <span class="shrink-0 flex items-center gap-2 font-body text-[0.75rem] font-medium text-secondary-600 bg-surface-page border border-line px-3 py-1 rounded-full">
             <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse-dot" />
@@ -108,7 +108,7 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
               :message-error="errors.message"
               @focusout="onBlur('message')"
             />
-            <p class="font-mono text-[0.625rem] text-secondary-400 text-right mt-1">{{ form.message.length }}/2000</p>
+            <p class="font-mono text-micro text-secondary-400 text-right mt-1">{{ form.message.length }}/2000</p>
           </div>
 
           <!-- Consent -->
@@ -120,7 +120,7 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
             <MessageCore v-if="errors.consent" :text="errors.consent" severity="error" variant="simple" />
           </div>
 
-          <p v-if="sendError" role="alert" class="font-body text-[0.8125rem] text-danger-DEFAULT">
+          <p v-if="sendError" role="alert" class="font-body text-small text-danger-DEFAULT">
             {{ sendError }}
           </p>
 
@@ -138,7 +138,7 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
             </span>
           </button>
 
-          <p class="font-body text-[0.6875rem] text-secondary-400 text-center">
+          <p class="font-body text-caption text-secondary-400 text-center">
             {{ formNote }}
           </p>
         </form>

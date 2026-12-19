@@ -1,18 +1,18 @@
 .import-mode,
 .import-filters {
   display: inline-flex;
-  gap: 3px;
-  padding: 3px;
+  gap: 0.1875rem;
+  padding: 0.1875rem;
   background: var(--color-admin-bg);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
-  margin-bottom: 18px;
+  margin-bottom: 1.125rem;
 }
 .import-mode button,
 .import-filters button {
-  padding: 8px 18px;
+  padding: 0.5rem 1.125rem;
   border-radius: var(--radius-pill);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-secondary-400);
   cursor: pointer;
@@ -33,41 +33,41 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 1rem;
   flex-wrap: wrap;
-  padding: 16px 18px;
+  padding: 1rem 1.125rem;
   border-bottom: 1px solid var(--color-line-soft);
 }
 .import-table-toolbar h3 {
-  font: 700 16px var(--font-display);
+  font: 700 1rem var(--font-display);
 }
 .import-filters {
   margin: 0;
 }
 .import-filters button {
-  font-size: 11px;
-  padding: 6px 12px;
+  font-size: 0.6875rem;
+  padding: 0.375rem 0.75rem;
 }
 .import-table-scroll {
   overflow-x: auto;
 }
 .import-table-scroll table {
   width: 100%;
-  min-width: 780px;
+  min-width: 48.75rem;
   text-align: left;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .import-table-scroll th {
   background: var(--color-admin-bg);
-  font: 10px var(--font-mono);
+  font: 0.625rem var(--font-mono);
   letter-spacing: 0.04em;
   color: var(--color-secondary-500);
-  padding: 13px 16px;
+  padding: 0.8125rem 1rem;
   white-space: nowrap;
 }
 .import-table-scroll td {
-  padding: 14px 16px;
+  padding: 0.875rem 1rem;
   border-top: 1px solid var(--color-line-soft);
   vertical-align: top;
   color: var(--color-secondary-500);
@@ -80,26 +80,26 @@
   background: var(--color-admin-row-hover);
 }
 .import-detail {
-  min-width: 250px;
-  max-width: 400px;
+  min-width: 15.625rem;
+  max-width: 25rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .import-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.375rem;
   border-radius: var(--radius-pill);
-  padding: 4px 9px;
-  font-size: 10px;
+  padding: 0.25rem 0.5625rem;
+  font-size: 0.625rem;
   font-weight: 600;
   white-space: nowrap;
   background: var(--color-info-soft);
   color: var(--color-info-deep);
 }
 .import-badge > span {
-  width: 5px;
-  height: 5px;
+  width: 0.3125rem;
+  height: 0.3125rem;
   border-radius: var(--radius-pill);
   background: currentColor;
 }
@@ -114,27 +114,27 @@
 }
 .import-empty {
   text-align: center;
-  padding: 30px !important;
+  padding: 1.875rem !important;
 }
 .import-pagination {
-  padding: 16px 18px;
+  padding: 1rem 1.125rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.75rem;
   border-top: 1px solid var(--color-line-soft);
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--color-secondary-400);
 }
 .import-pagination > div {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
 }
 .import-pagination button {
-  width: 30px;
-  height: 30px;
+  width: 1.875rem;
+  height: 1.875rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,8 +152,8 @@
   outline: 2px solid var(--color-primary-500);
   outline-offset: 3px;
 }
-@media (max-width: 767px) {
+@media (max-width: 47.9375rem) {
   .import-table-toolbar {
-    gap: 12px;
+    gap: 0.75rem;
   }
 }

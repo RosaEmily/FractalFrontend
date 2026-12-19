@@ -29,7 +29,7 @@ const columns: GridUiColumnProps<Enrollment>[] = [
     field: "id",
     header: "Matrícula",
     sortable: true,
-    style: "width: 120px",
+    style: "width: 7.5rem",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
     type: "custom",

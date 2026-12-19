@@ -144,7 +144,7 @@ const memberSince = computed(() => {
         {{ photoError }}
       </p>
       <p v-else class="mt-3 text-adm-sm text-secondary-400">
-        JPG o PNG, hasta 900 KB · mínimo 200×200px
+        JPG o PNG, hasta 900 KB · mínimo 200×12.5rem
       </p>
 
       <!--

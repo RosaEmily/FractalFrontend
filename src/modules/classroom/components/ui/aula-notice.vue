@@ -47,7 +47,7 @@ const headClass = computed(() => HEAD_TONES[props.tone] ?? HEAD_TONES.warning);
   >
     <HeroCore
       :path="icon"
-      class="size-[1.125rem] shrink-0 mt-px"
+      class="size-4.5 shrink-0 mt-px"
       :class="headClass"
     />
     <div class="min-w-0 flex-1">

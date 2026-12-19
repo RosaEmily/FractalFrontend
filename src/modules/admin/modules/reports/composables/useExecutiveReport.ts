@@ -67,7 +67,7 @@ export const useExecutiveReport = () => {
   });
 
   /* Dos monedas por tabla desde 1024px; una por tabla en pantallas más angostas. */
-  const wide = useMediaQuery("(min-width: 1024px)", true);
+  const wide = useMediaQuery("(min-width: 64rem)", true);
 
   const currencyGroups = computed(() => {
     const size = wide.value ? 2 : 1;

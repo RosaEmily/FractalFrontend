@@ -16,7 +16,7 @@ withDefaults(defineProps<{
       <LandingEyebrow :index="index" :light="light">{{ eyebrow }}</LandingEyebrow>
       <h2 :class="[
         'font-display font-bold leading-[0.98] tracking-tight mt-5 text-balance',
-        'text-[clamp(40px,5vw,64px)]',
+        'text-[clamp(2.5rem,5vw,4rem)]',
         light ? 'text-white' : 'text-secondary-900',
       ]">
         <slot name="title" />

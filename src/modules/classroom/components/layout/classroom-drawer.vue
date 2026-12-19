@@ -17,7 +17,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 
 // En escritorio el drawer se oculta por CSS: si seguía abierto, el scroll quedaba bloqueado.
-const isDesktop = useMediaQuery("(min-width: 1024px)");
+const isDesktop = useMediaQuery("(min-width: 64rem)");
 watch(isDesktop, (desktop) => desktop && props.open && emit("close"));
 </script>
 

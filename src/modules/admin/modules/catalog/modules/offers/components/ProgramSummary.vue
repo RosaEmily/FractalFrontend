@@ -78,7 +78,7 @@ const classesRange = computed(() =>
 </script>
 
 <template>
-  <aside class="flex flex-col gap-4 rounded-adm-lg bg-secondary-900 p-[1.375rem] text-white">
+  <aside class="flex flex-col gap-4 rounded-adm-lg bg-secondary-900 p-5.5 text-white">
     <p class="font-mono text-[0.656rem] uppercase tracking-[0.08em] text-white/55">Resumen</p>
     <p class="text-[0.938rem] font-bold">{{ name || "—" }}</p>
 

@@ -13,7 +13,7 @@ defineProps<{
 <template>
   <!-- Fila de cierre: fondo crema y borde grueso, como el diseño. -->
   <div
-    class="grid items-center gap-3.5 border-t-[1.5px] border-line bg-surface-page px-[1.125rem] py-[0.813rem] font-semibold"
+    class="grid items-center gap-3.5 border-t-[1.5px] border-line bg-surface-page px-4.5 py-3.25 font-semibold"
     :style="{ gridTemplateColumns: gridColumns }"
   >
     <span />

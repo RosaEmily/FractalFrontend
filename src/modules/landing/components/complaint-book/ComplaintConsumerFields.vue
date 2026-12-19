@@ -64,7 +64,7 @@ const { form, errors, docRule, guardianDocRule, onBlur } = useComplaintFormConte
     </label>
 
     <div v-if="form.isMinor" class="flex flex-col gap-3.5 bg-surface-cream border border-line rounded-md p-4">
-      <p class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-500">Datos del padre, madre o tutor</p>
+      <p class="font-mono text-micro tracking-widest uppercase text-secondary-500">Datos del padre, madre o tutor</p>
       <InputTextCore v-model="form.guardianName" class="landing-field" label="Nombre completo" required autocomplete="off"
         :invalid="!!errors.guardianName" :message-error="errors.guardianName" @focusout="onBlur('guardianName')" />
       <div class="grid grid-cols-1 xs:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3.5">

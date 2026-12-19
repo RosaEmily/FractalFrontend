@@ -17,7 +17,7 @@ defineEmits<{
     Comentario en una FILA PROPIA, no en un popover flotante: un
     `absolute` lo recorta el `overflow-x-auto` del contenedor.
   -->
-  <div class="border-t border-line-soft bg-surface-page px-[1.125rem] py-3">
+  <div class="border-t border-line-soft bg-surface-page px-4.5 py-3">
     <span
       class="mb-1.5 block font-mono text-adm-xs uppercase tracking-[0.06em] text-secondary-400"
     >

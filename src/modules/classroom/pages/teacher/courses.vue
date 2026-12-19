@@ -121,7 +121,7 @@ onMounted(async () => {
             v-for="course in group.courses"
             :key="course.id"
             type="button"
-            class="box-border min-w-[10.5rem] rounded-adm-md border-[1.5px] px-3.5 py-2.5 text-left transition-colors"
+            class="box-border min-w-42 rounded-adm-md border-[1.5px] px-3.5 py-2.5 text-left transition-colors"
             :class="[
               course.is_featured
                 ? 'border-primary-500 bg-accent-soft'
@@ -146,7 +146,7 @@ onMounted(async () => {
               {{ course.course_name }}
             </span>
             <span
-              class="mt-[0.1875rem] block font-mono text-adm-xs uppercase tracking-[0.03em]"
+              class="mt-0.75 block font-mono text-adm-xs uppercase tracking-[0.03em]"
               :class="
                 course.is_featured ? 'text-primary-600' : 'text-secondary-400'
               "

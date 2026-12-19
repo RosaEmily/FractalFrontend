@@ -11,7 +11,7 @@ const emit = defineEmits<{ goPage: [n: number] }>()
 
 <template>
   <div class="mt-14 pt-8 border-t border-line flex items-center justify-between gap-4 flex-wrap">
-    <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400">
+    <span class="font-mono text-micro tracking-widest uppercase text-secondary-400">
       MOSTRANDO {{ shown }} DE {{ totalRecords }} INSTRUCTORES
     </span>
     <div class="flex items-center gap-1.5">

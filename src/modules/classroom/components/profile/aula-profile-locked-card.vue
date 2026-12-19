@@ -18,7 +18,7 @@ defineProps<{ profile: Profile | null }>();
 
       <div
         v-if="profile?.document_number"
-        class="flex justify-between gap-3.5 border-b border-line-soft py-[0.8125rem]"
+        class="flex justify-between gap-3.5 border-b border-line-soft py-3.25"
       >
         <span class="text-adm-base text-secondary-500">Documento</span>
         <span
@@ -29,7 +29,7 @@ defineProps<{ profile: Profile | null }>();
         </span>
       </div>
 
-      <div class="flex justify-between gap-3.5 border-b border-line-soft py-[0.8125rem]">
+      <div class="flex justify-between gap-3.5 border-b border-line-soft py-3.25">
         <span class="shrink-0 text-adm-base text-secondary-500">
           Correo de acceso
         </span>

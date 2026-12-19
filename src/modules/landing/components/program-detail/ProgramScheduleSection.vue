@@ -11,12 +11,12 @@ defineProps<{ offer: Offer }>();
 >
   <div class="mb-12">
     <p
-      class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-3"
+      class="font-mono text-caption tracking-widest uppercase text-primary-500 mb-3"
     >
       02 · Horarios · Calendario
     </p>
     <h2
-      class="font-display font-bold text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900"
+      class="font-display font-bold text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900"
     >
       Cuándo es y cómo se desarrolla.
     </h2>

@@ -27,7 +27,7 @@ defineProps<{
           requisito incumplido se vea antes de leer la fila.
         -->
         <span
-          class="inline-flex size-[1.375rem] shrink-0 items-center justify-center rounded-pill"
+          class="inline-flex size-5.5 shrink-0 items-center justify-center rounded-pill"
           :class="item.ok ? 'bg-success-soft' : 'bg-danger-soft'"
         >
           <HeroCore

@@ -25,13 +25,13 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
            antes decía "Matrícula abierta" fijo, incluso agotado. -->
       <span
         v-if="soldOut"
-        class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wide bg-amber-soft text-amber-DEFAULT rounded-full px-2.5 py-1"
+        class="inline-flex items-center gap-1.5 font-mono text-caption font-semibold uppercase tracking-wide bg-amber-soft text-amber-DEFAULT rounded-full px-2.5 py-1"
       >
         Cupo lleno
       </span>
       <span
         v-else
-        class="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wide rounded-full px-2.5 py-1"
+        class="inline-flex items-center gap-1.5 font-mono text-caption font-semibold uppercase tracking-wide rounded-full px-2.5 py-1"
         :class="offer?.status_class"
       >
         <span
@@ -47,7 +47,7 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
     >
       {{ priceFormatted }}
     </div>
-    <p class="font-body text-[0.8125rem] text-secondary-500 mt-2">
+    <p class="font-body text-small text-secondary-500 mt-2">
       Pago único, con IGV incluido. ¿Necesitas financiamiento? Escríbenos por WhatsApp.
     </p>
 
@@ -65,7 +65,7 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
       </LandingButton>
       <div
         v-else
-        class="rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-center font-body text-[0.8125rem] leading-relaxed text-secondary-500"
+        class="rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-center font-body text-small leading-relaxed text-secondary-500"
       >
         Esta cohorte alcanzó su cupo máximo. Escríbenos y te avisamos
         de la siguiente.
@@ -98,7 +98,7 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
       <div
         v-for="(item, i) in features"
         :key="i"
-        class="flex items-center gap-2.5 font-body text-[0.8125rem] text-secondary-900"
+        class="flex items-center gap-2.5 font-body text-small text-secondary-900"
       >
         <span
           class="w-4.5 h-4.5 rounded-full bg-primary-500 text-white flex items-center justify-center shrink-0"

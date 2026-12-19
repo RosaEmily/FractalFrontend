@@ -74,7 +74,7 @@ onMounted(loadTeacher);
     <template v-else-if="teacher">
       <!-- Breadcrumb -->
       <div class="bg-surface-page px-6 md:px-16 pt-5">
-        <nav class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 flex items-center gap-2">
+        <nav class="font-mono text-caption tracking-widest uppercase text-secondary-400 flex items-center gap-2">
           <RouterLink to="/instructors" class="hover:text-secondary-900 transition-colors">Instructores</RouterLink>
           <span>/</span>
           <span class="text-secondary-900">{{ teacher.first_name.toUpperCase() }} {{ teacher.last_name.toUpperCase() }}</span>
@@ -90,7 +90,7 @@ onMounted(loadTeacher);
               class="absolute inset-0"
               style="
                 background-image: radial-gradient(#e94e1b26 1px, transparent 1px);
-                background-size: 14px 14px;
+                background-size: 0.875rem 0.875rem;
                 mask: radial-gradient(circle, black 30%, transparent 70%);
                 -webkit-mask: radial-gradient(circle, black 30%, transparent 70%);
               "
@@ -111,11 +111,11 @@ onMounted(loadTeacher);
           <div>
             <p
               v-if="teacher.experience_years || teacher.academic_degree_name"
-              class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500"
+              class="font-mono text-caption tracking-widest uppercase text-primary-500"
             >
               <template v-if="teacher.academic_degree_name">{{ teacher.academic_degree_name.toUpperCase() }} · </template>{{ teacher.experience_years }}+ AÑOS DE EXPERIENCIA
             </p>
-            <h1 class="font-display font-bold text-[clamp(40px,5vw,60px)] leading-[0.98] tracking-tight mt-3.5 mb-2 text-secondary-900">
+            <h1 class="font-display font-bold text-[clamp(2.5rem,5vw,3.75rem)] leading-[0.98] tracking-tight mt-3.5 mb-2 text-secondary-900">
               {{ teacher.first_name }} {{ teacher.last_name }}<span class="text-primary-500">.</span>
             </h1>
 
@@ -123,7 +123,7 @@ onMounted(loadTeacher);
               <span
                 v-for="s in specialtyList"
                 :key="s"
-                class="font-mono text-[0.6875rem] text-secondary-500 px-2.5 py-1 bg-surface-paper border border-line rounded-full tracking-wide"
+                class="font-mono text-caption text-secondary-500 px-2.5 py-1 bg-surface-paper border border-line rounded-full tracking-wide"
               >{{ s }}</span>
             </div>
 
@@ -176,7 +176,7 @@ onMounted(loadTeacher);
             :class="['py-8 text-center', i > 0 && 'sm:border-l border-line']"
           >
             <div class="font-display text-[2.25rem] font-extrabold text-secondary-900 tracking-tight">{{ k.value }}</div>
-            <p class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mt-1.5">{{ k.label }}</p>
+            <p class="font-mono text-micro tracking-widest uppercase text-secondary-400 mt-1.5">{{ k.label }}</p>
           </div>
         </div>
       </section>
@@ -184,8 +184,8 @@ onMounted(loadTeacher);
       <!-- Cursos que dicta -->
       <section v-if="teacher.courses.length" class="bg-surface-page px-6 md:px-16 py-20">
         <div class="mb-10">
-          <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-3">01 · Cursos que dicta</p>
-          <h2 class="font-display font-bold text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900">
+          <p class="font-mono text-caption tracking-widest uppercase text-primary-500 mb-3">01 · Cursos que dicta</p>
+          <h2 class="font-display font-bold text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900">
             Programas donde <span class="text-primary-500">{{ teacher.first_name }}</span> enseña.
           </h2>
         </div>
@@ -204,12 +204,12 @@ onMounted(loadTeacher);
               <span
                 v-for="tag in c.tags"
                 :key="tag"
-                class="font-mono text-[0.625rem] text-secondary-500 px-2 py-0.5 border border-line rounded tracking-wide"
+                class="font-mono text-micro text-secondary-500 px-2 py-0.5 border border-line rounded tracking-wide"
               >{{ tag }}</span>
             </div>
             <div
               v-if="c.schedules[0]"
-              class="flex items-center gap-2 mt-4 pt-3.5 border-t border-line font-body text-[0.8125rem] text-secondary-500"
+              class="flex items-center gap-2 mt-4 pt-3.5 border-t border-line font-body text-small text-secondary-500"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C5BCAD" stroke-width="1.6" stroke-linecap="round">
                 <circle cx="12" cy="12" r="9"/><path d="M12 7v5l2 1"/>

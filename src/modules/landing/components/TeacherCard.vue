@@ -62,7 +62,7 @@ const specialtyList = computed<string[]>(() => {
       class="absolute inset-0"
       :style="{
         backgroundImage: `radial-gradient(${palette.fg}26 1px, transparent 1px)`,
-        backgroundSize: '14px 14px',
+        backgroundSize: '0.875rem 0.875rem',
         maskImage: 'radial-gradient(circle, black 30%, transparent 70%)',
         WebkitMaskImage: 'radial-gradient(circle, black 30%, transparent 70%)',
       }"
@@ -75,7 +75,7 @@ const specialtyList = computed<string[]>(() => {
     >
       <span
         class="relative font-display font-extrabold leading-none tracking-tight select-none z-0"
-        :style="{ fontSize: '140px', color: palette.fg, letterSpacing: '-0.05em' }"
+        :style="{ fontSize: '8.75rem', color: palette.fg, letterSpacing: '-0.05em' }"
       >
         {{ initials }}
       </span>
@@ -83,10 +83,10 @@ const specialtyList = computed<string[]>(() => {
 
     <!-- Top labels -->
     <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center z-20">
-      <span v-if="teacher.specialty" class="font-mono text-[0.625rem] font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-3/5">
+      <span v-if="teacher.specialty" class="font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-3/5">
         {{ teacher.specialty.toString().trim() }}
       </span>
-      <span v-if="teacher.experience_years != null" class="ml-auto font-mono text-[0.625rem] font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 flex items-center gap-1">
+      <span v-if="teacher.experience_years != null" class="ml-auto font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 flex items-center gap-1">
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" class="text-primary-500" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>
@@ -110,7 +110,7 @@ const specialtyList = computed<string[]>(() => {
 
   <!-- Card body -->
   <div class="p-5">
-    <p v-if="teacher.description" class="font-body text-[0.8125rem] text-secondary-500 mb-3">{{ teacher.description.split('.')[0] }}</p>
+    <p v-if="teacher.description" class="font-body text-small text-secondary-500 mb-3">{{ teacher.description.split('.')[0] }}</p>
 
     <!-- Specialty chips -->
     <div class="flex flex-wrap gap-1.5">

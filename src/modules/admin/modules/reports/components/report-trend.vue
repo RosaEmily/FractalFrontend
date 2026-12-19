@@ -62,7 +62,7 @@ const groups = computed(() => {
           }"
         >
           <span
-            class="font-mono text-[0.625rem] leading-none text-secondary-500 truncate max-w-full"
+            class="font-mono text-micro leading-none text-secondary-500 truncate max-w-full"
             :class="point.empty ? 'opacity-0' : ''"
           >
             {{ point.formatted }}

@@ -82,7 +82,7 @@ const fields = (log: LogDetail) =>
 
         ⚠️ Antes eran bloques con `max-h-*` + `overflow-auto`. Eso metía scroll
         HORIZONTAL en el stack y, como su alto fijo se comía el del diálogo,
-        quedaba recortado a ~69px visibles: había que scrollear el modal Y
+        quedaba recortado a ~4.3125rem visibles: había que scrollear el modal Y
         luego el bloque. Un solo scroll vertical, el del diálogo (`85vh` en el
         diseño, `90%` que PrimeVue ya trae), es todo lo que hace falta.
 

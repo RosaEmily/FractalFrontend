@@ -7,5 +7,5 @@
 .fade-down-enter-from,
 .fade-down-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
+  transform: translateY(-0.375rem);
 }

@@ -13,7 +13,7 @@
     <template v-else>
       <!-- Tipo -->
       <div class="border-b border-line pb-5 mb-5">
-        <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3.5 block">Tipo</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Tipo</span>
         <div class="space-y-2.5">
           <ProgramFilterRow
             v-for="opt in filterOptions.types"
@@ -28,7 +28,7 @@
 
       <!-- Tags -->
       <div class="border-b border-line pb-5 mb-5">
-        <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3.5 block">Tags</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Tags</span>
         <div class="space-y-2.5">
           <ProgramFilterRow
             v-for="opt in filterOptions.tags"
@@ -43,7 +43,7 @@
 
       <!-- Moneda -->
       <div class="border-b border-line pb-5 mb-5">
-        <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3.5 block">Moneda</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Moneda</span>
         <div class="space-y-2.5">
           <ProgramFilterRow
             v-for="opt in filterOptions.currencies"
@@ -58,12 +58,12 @@
 
       <!-- Precio -->
       <div class="border-b border-line pb-5 mb-5">
-        <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3.5 block">Precio</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Precio</span>
         <template v-if="priceHasRange">
           <RangeSlider v-model="filters.priceRange" :min="filterOptions.priceRange.min" :max="filterOptions.priceRange.max" />
           <div class="flex justify-between items-center gap-2 mt-3">
-            <span class="font-mono text-[0.6875rem] text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.priceRange[0].toLocaleString() }}</span>
-            <span class="font-mono text-[0.6875rem] text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.priceRange[1].toLocaleString() }}</span>
+            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.priceRange[0].toLocaleString() }}</span>
+            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.priceRange[1].toLocaleString() }}</span>
           </div>
         </template>
         <!-- Un solo valor posible (ej. una única oferta activa): no hay rango que
@@ -76,12 +76,12 @@
 
       <!-- Duración -->
       <div class="border-b border-line pb-5 mb-5">
-        <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3.5 block">Duración (meses)</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Duración (meses)</span>
         <template v-if="durationHasRange">
           <RangeSlider v-model="filters.durationRange" :min="filterOptions.durationRange.min" :max="filterOptions.durationRange.max" />
           <div class="flex justify-between items-center gap-2 mt-3">
-            <span class="font-mono text-[0.6875rem] text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.durationRange[0] }} mes{{ filters.durationRange[0] !== 1 ? 'es' : '' }}</span>
-            <span class="font-mono text-[0.6875rem] text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.durationRange[1] }} {{ filters.durationRange[1] === 1 ? 'mes' : 'meses' }}</span>
+            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.durationRange[0] }} mes{{ filters.durationRange[0] !== 1 ? 'es' : '' }}</span>
+            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.durationRange[1] }} {{ filters.durationRange[1] === 1 ? 'mes' : 'meses' }}</span>
           </div>
         </template>
         <p v-else class="font-mono text-[0.75rem] text-secondary-500">
@@ -91,7 +91,7 @@
 
       <!-- Docente -->
       <div>
-        <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 mb-3.5 block">Docente</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Docente</span>
         <div class="space-y-2.5">
           <ProgramFilterRow
             v-for="opt in filterOptions.teachers"
@@ -107,11 +107,11 @@
       <!-- Acciones: el panel edita un borrador, nada se aplica hasta el clic -->
       <div class="mt-4.5 flex gap-2.5">
         <button @click="resetFilters(); emit('apply')"
-          class="flex-1 font-body text-[0.8125rem] font-medium bg-surface-page border border-line rounded-lg text-secondary-700 hover:border-secondary-900 transition-colors text-center py-2.5">
+          class="flex-1 font-body text-small font-medium bg-surface-page border border-line rounded-lg text-secondary-700 hover:border-secondary-900 transition-colors text-center py-2.5">
           Limpiar
         </button>
         <button @click="emit('apply')"
-          class="flex-1 font-body text-[0.8125rem] font-semibold bg-primary-500 text-white rounded-lg hover:opacity-90 transition-opacity text-center py-2.5">
+          class="flex-1 font-body text-small font-semibold bg-primary-500 text-white rounded-lg hover:opacity-90 transition-opacity text-center py-2.5">
           Aplicar filtros
         </button>
       </div>

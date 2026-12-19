@@ -5,7 +5,7 @@ const viewMode = defineModel<'grid' | 'list'>('viewMode', { required: true })
 
 <template>
   <div class="flex items-center justify-between mb-6">
-    <span class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400">
+    <span class="font-mono text-micro tracking-widest uppercase text-secondary-400">
       MOSTRANDO {{ shown }} DE {{ totalCount }} PROGRAMAS
     </span>
     <!-- View toggle -->

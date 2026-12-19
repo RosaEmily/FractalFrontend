@@ -22,7 +22,7 @@ defineEmits<{ toggle: [] }>();
   >
     <span class="flex items-center gap-2.5">
       <span
-        class="w-[1.063rem] h-[1.063rem] rounded-[0.188rem] border-[1.5px] shrink-0 inline-flex items-center justify-center transition-colors"
+        class="w-4.25 h-4.25 rounded-[0.188rem] border-[1.5px] shrink-0 inline-flex items-center justify-center transition-colors"
         :class="checked ? 'border-primary-500 bg-primary-500' : 'border-line bg-surface-paper'"
       >
         <svg v-if="checked" width="9" height="9" viewBox="0 0 9 9">
@@ -31,6 +31,6 @@ defineEmits<{ toggle: [] }>();
       </span>
       {{ label }}
     </span>
-    <span class="font-mono text-[0.6875rem] text-secondary-400">{{ count }}</span>
+    <span class="font-mono text-caption text-secondary-400">{{ count }}</span>
   </label>
 </template>

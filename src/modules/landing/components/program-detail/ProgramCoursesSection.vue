@@ -11,16 +11,16 @@ const openCourse = ref<number>(0);
 
 <template>
 <section
-  class="bg-surface-cream px-6 md:px-16 py-[5.625rem]"
+  class="bg-surface-cream px-6 md:px-16 py-22.5"
 >
   <div class="mb-12">
     <p
-      class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-3"
+      class="font-mono text-caption tracking-widest uppercase text-primary-500 mb-3"
     >
       02 · Cursos incluidos · Detalle
     </p>
     <h2
-      class="font-display font-bold text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900"
+      class="font-display font-bold text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900"
     >
       Lo que aprenderás en cada módulo.
     </h2>
@@ -67,12 +67,12 @@ const openCourse = ref<number>(0);
             <span
               v-for="tag in (c.tags ?? []).slice(0, 2)"
               :key="tag"
-              class="font-mono text-[0.625rem] text-secondary-500 px-2 py-0.5 border border-line rounded-sm tracking-wide"
+              class="font-mono text-micro text-secondary-500 px-2 py-0.5 border border-line rounded-sm tracking-wide"
               >{{ tag }}</span
             >
           </div>
           <div
-            class="flex flex-wrap gap-4 font-body text-[0.8125rem] text-secondary-500"
+            class="flex flex-wrap gap-4 font-body text-small text-secondary-500"
           >
             <span class="flex items-center gap-1.5">
               <svg
@@ -165,7 +165,7 @@ const openCourse = ref<number>(0);
             <div class="hidden md:block" />
             <div>
               <div v-if="c.schedules?.length > 1" class="mb-4">
-                <p class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-500 mb-2.5">
+                <p class="font-mono text-micro tracking-widest uppercase text-secondary-500 mb-2.5">
                   Horario completo
                 </p>
                 <div class="flex flex-col gap-1.5">
@@ -179,14 +179,14 @@ const openCourse = ref<number>(0);
                 </div>
               </div>
               <div v-if="c.tags?.length">
-                <p class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-500 mb-2.5">
+                <p class="font-mono text-micro tracking-widest uppercase text-secondary-500 mb-2.5">
                   Etiquetas
                 </p>
                 <div class="flex flex-wrap gap-1.5">
                   <span
                     v-for="tag in c.tags"
                     :key="tag"
-                    class="font-mono text-[0.656rem] text-secondary-500 px-[0.563rem] py-1 border border-line rounded-full"
+                    class="font-mono text-[0.656rem] text-secondary-500 px-2.25 py-1 border border-line rounded-full"
                   >
                     {{ tag }}
                   </span>

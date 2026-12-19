@@ -47,8 +47,8 @@ const ACCENT_INDEX = 1
       <!-- Header: 2-col on md+ -->
       <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr] gap-16 items-center mb-14">
         <div>
-          <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">IMPACTO · MÉTRICAS {{ new Date().getFullYear() }}</p>
-          <h2 class="font-display font-bold text-[clamp(40px,5vw,64px)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
+          <p class="font-mono text-caption tracking-widest uppercase text-secondary-400 mb-3">IMPACTO · MÉTRICAS {{ new Date().getFullYear() }}</p>
+          <h2 class="font-display font-bold text-[clamp(2.5rem,5vw,4rem)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
             Los <span class="text-primary-500 italic">números</span><br>no mienten.
           </h2>
         </div>

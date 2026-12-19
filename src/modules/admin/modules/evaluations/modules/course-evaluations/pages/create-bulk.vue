@@ -159,7 +159,7 @@ const onSubmit = async () => {
         <template #action>
           <button
             type="button"
-            class="text-[0.6875rem] font-semibold text-primary-600 hover:underline"
+            class="text-caption font-semibold text-primary-600 hover:underline"
             @click="splitCard(card)"
           >
             Repartir 100 % en partes iguales
@@ -167,13 +167,13 @@ const onSubmit = async () => {
           <button
             v-if="cards.length > 1"
             type="button"
-            class="text-[0.6875rem] font-semibold text-primary-600 hover:underline"
+            class="text-caption font-semibold text-primary-600 hover:underline"
             @click="copyToOthers(card)"
           >
             Copiar a los demás cursos
           </button>
           <span
-            class="font-mono text-[0.6875rem] font-bold"
+            class="font-mono text-caption font-bold"
             :class="sumToneOf(card)"
           >
             suma {{ sumOf(card) }}%{{

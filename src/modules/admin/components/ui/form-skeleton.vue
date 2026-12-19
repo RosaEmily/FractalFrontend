@@ -36,7 +36,7 @@ const labelWidth = (index: number) => `${22 + ((index * 17) % 26)}%`;
         class="bg-admin-bg!"
         border-radius="0.313rem"
         :width="labelWidth(field)"
-        height="12px"
+        height="0.75rem"
       />
       <SkeletonCore class="bg-admin-bg! rounded-adm-sm!" height="2.5rem" />
     </div>
@@ -46,7 +46,7 @@ const labelWidth = (index: number) => `${22 + ((index * 17) % 26)}%`;
         class="bg-admin-bg!"
         border-radius="0.313rem"
         width="30%"
-        height="12px"
+        height="0.75rem"
       />
       <SkeletonCore class="bg-admin-bg! rounded-adm-sm!" height="6rem" />
     </div>

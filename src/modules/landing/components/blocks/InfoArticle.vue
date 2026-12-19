@@ -10,7 +10,7 @@ defineEmits<{ (e: "content-click", event: MouseEvent): void }>();
 
 <template>
   <article>
-    <h1 class="font-display font-bold text-[clamp(32px,5vw,52px)] leading-[1.05] tracking-tight text-secondary-900 text-balance mb-8">
+    <h1 class="font-display font-bold text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900 text-balance mb-8">
       {{ title }}
     </h1>
     <div

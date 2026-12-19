@@ -4,7 +4,7 @@ defineProps<{ address: string; mapsHref: string | null }>()
 
 <template>
         <!-- Map placeholder: ilustración; el enlace real es "Cómo llegar". -->
-        <div v-if="address" class="bg-surface-cream border border-line rounded-lg shadow-sm overflow-hidden relative" style="height: 220px">
+        <div v-if="address" class="bg-surface-cream border border-line rounded-lg shadow-sm overflow-hidden relative" style="height: 13.75rem">
           <svg width="100%" height="100%" viewBox="0 0 600 220" class="absolute inset-0 text-line">
             <!-- Blocks -->
             <g class="fill-surface-paper stroke-line" stroke-width="1">
@@ -48,7 +48,7 @@ defineProps<{ address: string; mapsHref: string | null }>()
             </div>
           </div>
 
-          <span class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate px-3 py-1.5 bg-surface-paper/90 border border-line rounded-full font-mono text-[0.6875rem] tracking-wider uppercase text-secondary-600 backdrop-blur-sm">
+          <span class="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate px-3 py-1.5 bg-surface-paper/90 border border-line rounded-full font-mono text-caption tracking-wider uppercase text-secondary-600 backdrop-blur-sm">
             {{ address }}
           </span>
 

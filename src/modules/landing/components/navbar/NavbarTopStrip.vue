@@ -9,7 +9,7 @@ const DEFAULT_TEXT = "AUTODESK AUTHORIZED TRAINING CENTER · PERÚ";
 
 <template>
   <div
-    class="bg-surface-cream border-b border-line px-6 md:px-8 lg:px-16 py-2.5 hidden md:flex whitespace-nowrap justify-between items-center font-mono text-[0.6875rem] tracking-[0.06em] text-secondary-900"
+    class="bg-surface-cream border-b border-line px-6 md:px-8 lg:px-16 py-2.5 hidden md:flex whitespace-nowrap justify-between items-center font-mono text-caption tracking-[0.06em] text-secondary-900"
   >
     <span class="flex items-center gap-2.5">
       <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse-dot" />

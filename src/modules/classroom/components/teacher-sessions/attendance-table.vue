@@ -54,7 +54,7 @@ defineEmits<{
                 columnas se redistribuían, así que la tabla cambiaba de
                 forma según el estado de la sesión.
               -->
-              <th class="px-[1.125rem] py-[0.813rem] w-9">
+              <th class="px-4.5 py-3.25 w-9">
                 <ToggleCheck
                   v-if="editable"
                   label=""
@@ -62,22 +62,22 @@ defineEmits<{
                   @toggle="$emit('toggleAll')"
                 />
               </th>
-              <th class="text-left px-[1.125rem] py-[0.813rem] font-semibold">
+              <th class="text-left px-4.5 py-3.25 font-semibold">
                 Alumno
               </th>
               <th
-                class="text-left px-[1.125rem] py-[0.813rem] font-semibold w-32"
+                class="text-left px-4.5 py-3.25 font-semibold w-32"
               >
                 Carrera
               </th>
               <th
-                class="text-left px-[1.125rem] py-[0.813rem] font-semibold w-26"
+                class="text-left px-4.5 py-3.25 font-semibold w-26"
               >
                 Entrada
               </th>
               <!-- 250px reservados: 3 botones píldora no deben apretarse. -->
               <th
-                class="text-left px-[1.125rem] py-[0.813rem] font-semibold w-62"
+                class="text-left px-4.5 py-3.25 font-semibold w-62"
               >
                 {{ editable ? "Marcar asistencia" : "Asistencia" }}
               </th>
@@ -89,7 +89,7 @@ defineEmits<{
               :key="student.enrollment_course_id"
               class="border-t border-line-soft"
             >
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <ToggleCheck
                   v-if="editable"
                   label=""
@@ -102,7 +102,7 @@ defineEmits<{
                 envolverlo repetía el nombre. Y el prop de la foto es
                 `photo`, no `src` — con `src` nunca se mostraba.
               -->
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <AvatarCell
                   :name="student.full_name"
                   :photo="student.photo_url"
@@ -110,7 +110,7 @@ defineEmits<{
                 />
               </td>
               <td
-                class="px-[1.125rem] py-[0.813rem] text-adm-sm text-secondary-500"
+                class="px-4.5 py-3.25 text-adm-sm text-secondary-500"
               >
                 {{
                   student.career
@@ -123,7 +123,7 @@ defineEmits<{
                 cuando llegó tarde: es el dato que justifica la marca.
               -->
               <td
-                class="px-[1.125rem] py-[0.813rem] font-mono text-adm-sm"
+                class="px-4.5 py-3.25 font-mono text-adm-sm"
                 :class="
                   student.attended === 2
                     ? 'text-amber-DEFAULT'
@@ -132,7 +132,7 @@ defineEmits<{
               >
                 {{ entryTime(student) }}
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <div v-if="editable" class="flex gap-1">
                   <button
                     v-for="option in ATTENDANCE_OPTIONS"

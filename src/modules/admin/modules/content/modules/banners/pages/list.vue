@@ -114,7 +114,7 @@ const columns: GridUiColumnProps<Banner>[] = [
   {
     field: "order",
     header: "Orden",
-    style: "width: 90px",
+    style: "width: 5.625rem",
     showFilterMenu: false,
     type: "custom",
     render: (row: Banner) =>

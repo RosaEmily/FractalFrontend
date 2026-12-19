@@ -67,7 +67,7 @@ const gridCols = computed(() => {
       <!-- Marquee of accreditations -->
       <div class="mt-14 pt-10 border-t border-line overflow-hidden">
         <p
-          class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400 text-center mb-6"
+          class="font-mono text-micro tracking-widest uppercase text-secondary-400 text-center mb-6"
         >
           ACREDITACIONES OFICIALES
         </p>

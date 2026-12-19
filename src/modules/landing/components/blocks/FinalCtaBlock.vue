@@ -23,7 +23,7 @@ defineProps<{ phone: string | null; whatsappHref: string | null }>()
         <!-- Left: text -->
         <div>
           <LandingEyebrow :index="8" :light="true">EMPIEZA HOY · ASESORÍA GRATUITA</LandingEyebrow>
-          <h2 class="font-display font-bold text-[clamp(48px,6vw,80px)] leading-[0.95] tracking-tight text-white text-balance mt-5">
+          <h2 class="font-display font-bold text-[clamp(3rem,6vw,5rem)] leading-[0.95] tracking-tight text-white text-balance mt-5">
             ¿Listo para tu próximo <span class="italic">nivel</span>?
           </h2>
           <p class="font-body text-[1.0625rem] leading-relaxed text-white/90 mt-5 max-w-lg text-pretty">
@@ -47,7 +47,7 @@ defineProps<{ phone: string | null; whatsappHref: string | null }>()
               WhatsApp · {{ phone }}
             </LandingButton>
           </a>
-          <p class="mt-1 text-center font-mono text-[0.688rem] tracking-[0.04em] text-white/70 uppercase">
+          <p class="mt-1 text-center font-mono text-caption tracking-[0.04em] text-white/70 uppercase">
             Respondemos en menos de 24h
           </p>
         </div>

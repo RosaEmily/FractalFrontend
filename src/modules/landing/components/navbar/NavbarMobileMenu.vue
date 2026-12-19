@@ -32,7 +32,7 @@ const quickContacts = computed(() => {
   <DrawerCore v-model:visible="open" position="full">
     <template #container="{ closeCallback }">
       <div class="flex h-full flex-col overflow-y-auto bg-surface-page text-secondary-900">
-        <div class="flex items-center justify-between border-b border-line px-[1.125rem] py-3.5">
+        <div class="flex items-center justify-between border-b border-line px-4.5 py-3.5">
           <img src="@/assets/fractal.png" alt="Fractal Studio" class="h-9 w-auto" />
           <button
             type="button"
@@ -75,7 +75,7 @@ const quickContacts = computed(() => {
               class="flex items-center justify-center gap-2.5 py-2.5 font-body text-[0.9375rem] font-medium"
               @click="open = false"
             >
-              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-primary-500 font-display text-[0.8125rem] font-bold text-white">
+              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-primary-500 font-display text-small font-bold text-white">
                 {{ initials }}
               </span>
               {{ firstName }}
@@ -95,7 +95,7 @@ const quickContacts = computed(() => {
 
         <!-- Solo los canales que cargó el panel; sin ninguno, no hay bloque. -->
         <div v-if="quickContacts.length" class="border-t border-line px-5 py-6">
-          <p class="mb-3.5 font-mono text-[0.688rem] tracking-[0.08em] text-secondary-400 uppercase">Contacto rápido</p>
+          <p class="mb-3.5 font-mono text-caption tracking-[0.08em] text-secondary-400 uppercase">Contacto rápido</p>
           <div class="flex flex-col gap-2.5">
             <a
               v-for="c in quickContacts"
@@ -114,7 +114,7 @@ const quickContacts = computed(() => {
                 </svg>
               </span>
               <span class="min-w-0">
-                <span class="block text-[0.813rem] text-secondary-500">{{ c.label }}</span>
+                <span class="block text-small text-secondary-500">{{ c.label }}</span>
                 <span class="mt-0.5 block truncate font-display text-[0.938rem] font-bold">{{ c.value }}</span>
               </span>
             </a>

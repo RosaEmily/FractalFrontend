@@ -52,12 +52,12 @@ const features = computed(() => [
       </div>
 
       <p
-        class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-500 mb-3"
+        class="font-mono text-caption tracking-widest uppercase text-secondary-500 mb-3"
       >
         {{ offer.prefix }}
       </p>
       <h1
-        class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(52px,6.5vw,88px)] text-secondary-900 text-balance"
+        class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(3.25rem,6.5vw,5.5rem)] text-secondary-900 text-balance"
       >
         {{ offer.name }}<span class="text-primary-500">.</span>
       </h1>

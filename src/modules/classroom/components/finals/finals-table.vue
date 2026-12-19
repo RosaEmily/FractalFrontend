@@ -11,7 +11,7 @@ defineProps<{
 <template>
   <!--
     GRID, no `<table>`: el diseño (jsx:827) fija cinco anchos y deja UNA
-    columna `minmax(190px,1fr)` para que Alumno absorba el sobrante. Una
+    columna `minmax(11.875rem,1fr)` para que Alumno absorba el sobrante. Una
     tabla hace lo contrario —reparte el ancho libre entre las columnas sin
     ancho— así que las de dato se estiraban a lo largo de toda la pantalla
     y el nombre quedaba apretado contra el borde.
@@ -20,7 +20,7 @@ defineProps<{
     <div class="overflow-x-auto">
       <div class="min-w-200">
         <div
-          class="grid grid-cols-[minmax(11.875rem,1fr)_6.5625rem_6.5625rem_7.8125rem_7.8125rem_6.875rem] items-center gap-3.5 bg-surface-page px-[1.125rem] py-2.5 font-mono text-adm-label uppercase tracking-[0.05em] text-secondary-400"
+          class="grid grid-cols-[minmax(11.875rem,1fr)_6.5625rem_6.5625rem_7.8125rem_7.8125rem_6.875rem] items-center gap-3.5 bg-surface-page px-4.5 py-2.5 font-mono text-adm-label uppercase tracking-[0.05em] text-secondary-400"
         >
           <span>Alumno</span>
           <span>Acumulado</span>
@@ -33,9 +33,9 @@ defineProps<{
         <div
           v-for="(student, index) in students"
           :key="student.enrollment_course_id"
-          class="grid grid-cols-[minmax(11.875rem,1fr)_6.5625rem_6.5625rem_7.8125rem_7.8125rem_6.875rem] items-center gap-3.5 border-t border-line-soft px-[1.125rem] py-[0.8125rem]"
+          class="grid grid-cols-[minmax(11.875rem,1fr)_6.5625rem_6.5625rem_7.8125rem_7.8125rem_6.875rem] items-center gap-3.5 border-t border-line-soft px-4.5 py-3.25"
         >
-          <div class="flex min-w-0 items-center gap-[0.6875rem]">
+          <div class="flex min-w-0 items-center gap-2.75">
             <AulaAvatar :name="student.full_name" :index="index" />
             <div class="min-w-0">
               <div class="truncate text-adm-md font-semibold text-secondary-900">
