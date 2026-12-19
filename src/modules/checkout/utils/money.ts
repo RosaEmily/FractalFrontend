@@ -1,16 +1,17 @@
 import { formatMoney as formatMoneyBase } from "@/shared/utils/format";
+import type { CartCurrency } from "../models/checkout.model";
 
 /**
- * Formatea un importe en soles.
+ * Formatea un importe con la moneda configurada de la oferta.
  *
- * ⚠️ El símbolo NO está fijo en el código aunque el catálogo de hoy sea solo en
- * soles: `offers.currency_id` existe y hay 9 monedas sembradas, así que el
- * símbolo se recibe y la función lo respeta. Por defecto usa soles porque es la
- * moneda de la operación en Perú.
+ * Símbolo y decimales los entrega el API (la moneda de la oferta o, si no tiene, la
+ * del sistema): el front solo pinta. Sin moneda (carrito aún sin validar) se muestra
+ * solo el número.
  */
 export const formatMoney = (
   amount: number,
-  symbol = "S/",
-  decimals = 2,
-): string =>
-  `${symbol} ${formatMoneyBase(amount, { decimals })}`;
+  currency?: Pick<CartCurrency, "symbol" | "decimalPlaces"> | null,
+): string => {
+  const value = formatMoneyBase(amount, { decimals: currency?.decimalPlaces ?? 2 });
+  return currency ? `${currency.symbol} ${value}` : value;
+};

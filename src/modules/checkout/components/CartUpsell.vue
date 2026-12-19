@@ -74,7 +74,7 @@ watch(() => cart.ids.join(","), load);
           <p
             class="mt-1.5 font-display text-base font-extrabold text-primary-500"
           >
-            {{ formatMoney(offer.price) }}
+            {{ formatMoney(offer.price, offer.currency) }}
           </p>
         </div>
 

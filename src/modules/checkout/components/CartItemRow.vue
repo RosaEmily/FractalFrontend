@@ -70,13 +70,13 @@ const doRemove = () => {
     </div>
 
       <span class="shrink-0 font-display text-lg font-extrabold tracking-tight whitespace-nowrap text-secondary-900 md:hidden">
-        {{ formatMoney(item.price) }}
+        {{ formatMoney(item.price, item.currency) }}
       </span>
     </div>
 
     <div class="mt-3.5 flex items-center justify-between gap-4 border-t border-line-soft pt-3.5 md:mt-0 md:flex-col md:items-end md:gap-2.5 md:border-0 md:pt-0">
       <span class="hidden font-display text-[1.438rem] font-extrabold tracking-tight whitespace-nowrap text-secondary-900 md:inline">
-        {{ formatMoney(item.price) }}
+        {{ formatMoney(item.price, item.currency) }}
       </span>
       <span class="font-mono text-[0.656rem] tracking-[0.04em] text-secondary-400">
         1 CUPO<span class="md:hidden"> · NO ACUMULABLE</span>

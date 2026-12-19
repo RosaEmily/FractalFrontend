@@ -103,7 +103,7 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
         <div class="flex flex-col gap-2.5">
           <!-- El carrito no se vació: reintentar debe costar lo mismo. -->
           <LandingButton variant="primary" size="lg" class="w-full justify-center" @click="retry">
-            <template v-if="hasCart">Reintentar el pago — {{ formatMoney(amount) }}</template>
+            <template v-if="hasCart">Reintentar el pago — {{ formatMoney(amount, cart.currency) }}</template>
             <template v-else>Reintentar el pago</template>
           </LandingButton>
           <LandingButton

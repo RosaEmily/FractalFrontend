@@ -16,17 +16,20 @@ describe("formatMoney por módulo", () => {
     expect(catalogMoney(Number.NaN, "S/")).toBe("");
   });
 
-  it("checkout: es-PE, S/ por defecto", () => {
-    expect(checkoutMoney(1250)).toBe("S/ 1,250.00");
-    expect(checkoutMoney(1234567.891)).toBe("S/ 1,234,567.89");
-    expect(checkoutMoney(99, "US$")).toBe("US$ 99.00");
-    expect(checkoutMoney(99, "S/", 0)).toBe("S/ 99");
-    expect(checkoutMoney(Number.NaN)).toBe("S/ NaN");
+  it("checkout: símbolo y decimales de la moneda configurada, sin valores fijos", () => {
+    const pen = { symbol: "S/", decimalPlaces: 2 };
+    expect(checkoutMoney(1250, pen)).toBe("S/ 1,250.00");
+    expect(checkoutMoney(1234567.891, pen)).toBe("S/ 1,234,567.89");
+    expect(checkoutMoney(99, { symbol: "US$", decimalPlaces: 2 })).toBe("US$ 99.00");
+    expect(checkoutMoney(99, { symbol: "¥", decimalPlaces: 0 })).toBe("¥ 99");
+    // Sin moneda no se inventa un símbolo.
+    expect(checkoutMoney(1250)).toBe("1,250.00");
   });
 
-  it("classroom: es-PE, S/ por defecto, vacío '—'", () => {
-    expect(classroomMoney(1250)).toBe("S/ 1,250.00");
-    expect(classroomMoney(1250, "")).toBe(" 1,250.00");
+  it("classroom: símbolo recibido (sin moneda supuesta), vacío '—'", () => {
+    expect(classroomMoney(1250, "S/")).toBe("S/ 1,250.00");
+    expect(classroomMoney(1250)).toBe("1,250.00");
+    expect(classroomMoney(1250, "")).toBe("1,250.00");
     expect(classroomMoney(10, "US$", 0)).toBe("US$ 10");
     expect(classroomMoney(null)).toBe("—");
     expect(classroomMoney(undefined)).toBe("—");
@@ -38,14 +41,15 @@ describe("formatMoney por módulo", () => {
     expect(formatMoney("12.5", { symbol: "$" })).toBe("$ 12.50");
   });
 
-  it("grid formatCurrency: símbolo por defecto, posición y vacío", () => {
+  it("grid formatCurrency: símbolo de la columna o la fila, posición y vacío", () => {
     const row = { price: 1250.5, cur: "$", int: 10, none: null };
     const col = (extra: object) => ({ field: "price", type: "currency", ...extra }) as never;
-    expect(formatCurrency(col({}), row as never)).toBe("S/ 1,250.50");
+    // Sin símbolo configurado no se supone una moneda.
+    expect(formatCurrency(col({}), row as never)).toBe("1,250.50");
     expect(formatCurrency(col({ currency: { key: "cur" } }), row as never)).toBe("$ 1,250.50");
     expect(formatCurrency(col({ currency: { symbol: "€", position: "right" } }), row as never)).toBe("1,250.50 €");
-    expect(formatCurrency(col({ field: "int" }), row as never)).toBe("S/ 10");
-    expect(formatCurrency(col({ field: "none" }), row as never)).toBe("S/ ");
+    expect(formatCurrency(col({ field: "int", currency: { symbol: "S/" } }), row as never)).toBe("S/ 10");
+    expect(formatCurrency(col({ field: "none", currency: { symbol: "S/" } }), row as never)).toBe("S/ ");
   });
 
   it("ProgramSummary: es-PE con símbolo del prop", () => {

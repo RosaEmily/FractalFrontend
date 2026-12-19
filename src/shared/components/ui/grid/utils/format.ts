@@ -41,11 +41,13 @@ export const formatValue = <T>(col: GridUiColumnProps<T>, row: T) => {
 export const formatCurrency = <T>(col: GridUiColumnProps<T>, row: T) => {
   const cfg = col.currency ?? {};
   const value = cellValue(col, row);
-  const symbol = (cfg.key ? row[cfg.key] : cfg.symbol) ?? "S/";
+  // El símbolo lo define la columna (fijo o por fila desde la API): sin él no se supone ninguno.
+  const symbol = (cfg.key ? row[cfg.key] : cfg.symbol) ?? "";
   const formatted =
     typeof value === "number" || typeof value === "string"
       ? formatNumber(value, col.number?.formatOptions)
       : "";
+  if (!symbol) return formatted;
   return cfg.position === "right"
     ? `${formatted} ${symbol}`
     : `${symbol} ${formatted}`;

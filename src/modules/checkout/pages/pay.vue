@@ -27,7 +27,7 @@ const paying = ref(false);
 const methodId = Number(route.query.method);
 
 // Solo el total del servidor; mientras llega no se inventa una cifra.
-const totalLabel = computed(() => (cart.totals ? formatMoney(cart.totals.total) : "…"));
+const totalLabel = computed(() => (cart.totals ? formatMoney(cart.totals.total, cart.currency) : "…"));
 
 /** Qué explica la pantalla, según cómo cobra el método elegido. */
 const SUB: Record<PaymentMethod["type"], string> = {
