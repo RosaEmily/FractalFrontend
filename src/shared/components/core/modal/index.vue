@@ -33,6 +33,7 @@ const visible = defineModel<boolean | undefined>({
 <template>
     <Dialog
         v-model:visible="visible"
+        class="modal-core"
         :header="props.header"
         :footer="props.footer"
         :modal="props.modal"
@@ -83,7 +84,7 @@ const visible = defineModel<boolean | undefined>({
         </template>
 
         <!-- Footer -->
-        <template #footer>
+        <template v-if="$slots.footer" #footer>
             <slot name="footer" />
         </template>
 
@@ -113,3 +114,5 @@ const visible = defineModel<boolean | undefined>({
         </template>
     </Dialog>
 </template>
+
+<style src="./modal.css"></style>

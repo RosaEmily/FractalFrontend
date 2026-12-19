@@ -48,7 +48,7 @@ const goToNextSession = () => {
   router.push({
     name: "classroom-session",
     params: { sessionId: nextSession.value.id },
-    query: { from: "classroom.home" },
+    query: { from: "classroom-home" },
   });
 };
 
@@ -158,7 +158,7 @@ onMounted(load);
             v-for="course in overview?.items"
             :key="course.id"
             :course="course"
-            from="classroom.home"
+            from="classroom-home"
           />
         </div>
       </template>

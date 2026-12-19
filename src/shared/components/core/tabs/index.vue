@@ -2,6 +2,7 @@
 import Tabs from "primevue/tabs";
 import TabList from "primevue/tablist";
 import Tab from "primevue/tab";
+import HeroCore from "../hero/index.vue";
 import type { TabsCoreProps, TabsCoreValue } from "./type";
 
 const props = withDefaults(defineProps<TabsCoreProps>(), {
@@ -17,7 +18,7 @@ const VARIANTS = {
   underline: {
     content: "w-full overflow-x-auto border-b border-line",
     list: "flex gap-1",
-    tab: "cursor-pointer px-4 py-2.5 whitespace-nowrap text-[0.906rem] font-semibold border-b-2 transition-colors",
+    tab: "inline-flex cursor-pointer items-center gap-2 px-4 py-3 whitespace-nowrap text-adm-md font-semibold border-b-2 transition-colors",
     active: "text-secondary-900 border-primary-500",
     idle: "text-secondary-400 border-transparent hover:text-secondary-700",
   },
@@ -74,8 +75,18 @@ const styles = () => VARIANTS[props.variant];
           model === item.value ? styles().active : styles().idle,
         ]"
       >
-        {{ item.label
-        }}<template v-if="item.count != null"> ({{ item.count }})</template>
+        <HeroCore v-if="item.icon" :path="item.icon" class="size-4.5" />
+        {{ item.label }}
+        <template v-if="item.count != null">
+          <span
+            v-if="variant === 'underline'"
+            class="rounded-pill px-2 py-0.5 font-mono text-adm-xs font-semibold"
+            :class="model === item.value ? 'bg-accent-soft text-primary-600' : 'bg-surface-cream text-secondary-500'"
+          >
+            {{ item.count }}
+          </span>
+          <template v-else> ({{ item.count }})</template>
+        </template>
         <span
           v-if="item.error"
           class="size-2 rounded-full bg-red-500"

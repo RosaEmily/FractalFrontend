@@ -99,11 +99,14 @@ function isActive(to: string) {
           "Postular ahora" — ya está matriculado o dictando, no hay nada que
           postular.
         -->
-        <RouterLink
-          :to="{ name: classroomHomeRoute }"
-          class="font-body text-[0.875rem] font-medium text-secondary-900 hover:opacity-70 transition-opacity"
-        >
-          Mi aula
+        <RouterLink :to="{ name: classroomHomeRoute }">
+          <LandingButton variant="soft" size="sm" :arrow="false" class="gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" />
+              <path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5V15" />
+            </svg>
+            Mi aula
+          </LandingButton>
         </RouterLink>
         <!--
           El chip de avatar es un atajo al PERFIL, no un segundo link al home:
@@ -114,10 +117,10 @@ function isActive(to: string) {
         -->
         <RouterLink
           :to="{ name: 'classroom-account' }"
-          class="flex items-center gap-2.5 rounded-full border border-line bg-surface-paper py-1.5 pl-1.5 pr-3.5 hover:opacity-80 transition-opacity"
+          class="group flex items-center gap-2.5 rounded-full border border-line bg-surface-paper py-1 pl-1 pr-4 shadow-sm transition-all duration-150 hover:border-primary-500/40 hover:shadow-md"
         >
           <span
-            class="flex size-7 items-center justify-center rounded-full bg-primary-500 font-display text-small font-bold text-white"
+            class="flex size-8 items-center justify-center rounded-full bg-primary-500 font-display text-small font-bold text-white ring-2 ring-accent-soft transition-transform duration-150 group-hover:scale-105"
           >
             {{ initials }}
           </span>

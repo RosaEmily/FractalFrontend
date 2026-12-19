@@ -2,59 +2,109 @@
 import { RouterLink } from "vue-router";
 import { HeroCore, ImageCore } from "@/shared/components";
 import Logo from "@/assets/fractal.png";
-import { mdiWhatsapp } from "@mdi/js";
+import {
+  mdiChevronDoubleLeft,
+  mdiChevronDoubleRight,
+  mdiWhatsapp,
+} from "@mdi/js";
 import NavClassroom from "../nav-classroom.vue";
 import { CLASSROOM_SUPPORT } from "../../constants/labels";
 import type { ClassroomMenuItem } from "../../constants/menu";
+import { useSidebarCollapsed } from "../../composables/useSidebarCollapsed";
 
 defineProps<{
   menu: ClassroomMenuItem[];
   badges: Record<string, number>;
 }>();
+
+const { collapsed, toggle } = useSidebarCollapsed();
 </script>
 
 <template>
   <!--
     Sidebar: el logo vive acá, no en la topbar. Fondo `paper` (blanco) para
-    separarlo del lienzo cream de la página.
+    separarlo del lienzo cream de la página. Se puede plegar a un rail de solo
+    iconos; la elección se recuerda.
   -->
   <aside
-    class="hidden lg:flex w-62 shrink-0 flex-col bg-surface-paper border-r border-line"
+    class="hidden shrink-0 flex-col border-r border-line bg-surface-paper transition-[width] duration-200 motion-reduce:transition-none lg:flex"
+    :class="collapsed ? 'w-19' : 'w-62'"
   >
-    <div class="px-5 pt-6 pb-4">
-      <!--
-        El diseño (`V3Logo`) no lo envuelve en nada: es un mockup de UNA
-        pantalla, sin landing a la que volver. Acá sí hay una, y el logo es
-        el gesto estándar para llegar a ella desde cualquier zona logueada.
-      -->
+    <div
+      class="flex pt-6 pb-4"
+      :class="collapsed ? 'justify-center' : 'px-5'"
+    >
       <RouterLink :to="{ name: 'home' }" aria-label="Fractal Studio — ir al inicio">
-        <ImageCore image-class="h-8" :src="Logo" />
+        <!-- Plegado: solo el isotipo (la parte izquierda del logo) -->
+        <span v-if="collapsed" class="block h-8 w-7 overflow-hidden">
+          <ImageCore image-class="h-8 max-w-none" :src="Logo" />
+        </span>
+        <ImageCore v-else image-class="h-8" :src="Logo" />
       </RouterLink>
     </div>
 
-    <div class="flex-1 overflow-y-auto px-3">
-      <NavClassroom :items="menu" :badges="badges" />
+    <div class="flex-1 overflow-y-auto overflow-x-hidden px-3">
+      <NavClassroom :items="menu" :badges="badges" :collapsed="collapsed" />
     </div>
 
-    <!-- Soporte: cierra el sidebar y da salida cuando algo no cuadra -->
-    <div class="m-3.5 p-4 rounded-adm-lg bg-surface-cream border border-line">
-      <span
-        class="font-mono text-adm-xs text-secondary-400 tracking-[0.08em] uppercase block"
-      >
-        {{ CLASSROOM_SUPPORT.eyebrow }}
-      </span>
-      <p class="text-adm-sm text-secondary-500 leading-relaxed mt-2 mb-3">
-        {{ CLASSROOM_SUPPORT.question }}
-      </p>
+    <div class="flex flex-col gap-2.5 p-3">
+      <!-- Soporte -->
       <a
+        v-if="collapsed"
         :href="CLASSROOM_SUPPORT.href"
         target="_blank"
         rel="noopener"
-        class="inline-flex items-center gap-1.5 text-adm-sm font-semibold text-primary-600"
+        class="mx-auto inline-flex size-10 items-center justify-center rounded-adm-sm bg-success-soft text-success-DEFAULT transition-colors hover:bg-success-DEFAULT hover:text-white"
+        :title="CLASSROOM_SUPPORT.action"
+        :aria-label="CLASSROOM_SUPPORT.action"
       >
-        <HeroCore :path="mdiWhatsapp" class="size-4 text-success-DEFAULT" />
-        {{ CLASSROOM_SUPPORT.action }}
+        <HeroCore :path="mdiWhatsapp" class="size-5" />
       </a>
+      <div
+        v-else
+        class="flex flex-col gap-3 rounded-adm-lg border border-line bg-surface-cream p-3.5"
+      >
+        <div class="flex items-start gap-3">
+          <span
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-success-soft text-success-DEFAULT"
+          >
+            <HeroCore :path="mdiWhatsapp" class="size-5" />
+          </span>
+          <div class="min-w-0">
+            <p class="text-adm-sm font-semibold text-secondary-900">
+              ¿Necesitas ayuda?
+            </p>
+            <p class="mt-0.5 text-adm-xs leading-relaxed text-secondary-500">
+              {{ CLASSROOM_SUPPORT.question }}
+            </p>
+          </div>
+        </div>
+        <a
+          :href="CLASSROOM_SUPPORT.href"
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center justify-center rounded-pill border border-line bg-surface-paper px-3 py-2 text-adm-sm font-semibold text-secondary-900 transition-colors hover:border-success-DEFAULT hover:text-success-DEFAULT"
+        >
+          {{ CLASSROOM_SUPPORT.action }}
+        </a>
+      </div>
+
+      <!-- Plegar / expandir -->
+      <button
+        type="button"
+        class="adm-nav-item flex cursor-pointer items-center rounded-adm-sm text-adm-sm text-secondary-500 transition-colors hover:text-secondary-900"
+        :class="collapsed ? 'size-10 justify-center self-center' : 'gap-3 px-3.5 py-2'"
+        :title="collapsed ? 'Expandir menú' : undefined"
+        :aria-label="collapsed ? 'Expandir menú' : 'Contraer menú'"
+        :aria-expanded="!collapsed"
+        @click="toggle"
+      >
+        <HeroCore
+          :path="collapsed ? mdiChevronDoubleRight : mdiChevronDoubleLeft"
+          class="size-4 shrink-0"
+        />
+        <span v-if="!collapsed">Contraer menú</span>
+      </button>
     </div>
   </aside>
 </template>

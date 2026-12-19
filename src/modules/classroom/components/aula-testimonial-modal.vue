@@ -114,6 +114,9 @@ async function onSubmit() {
   });
 }
 
+/** El submit vive en el footer fijo, fuera del <form>: se enlaza por `form`. */
+const FORM_ID = "aula-testimonial-form";
+
 function close() {
   emit("close");
 }
@@ -139,7 +142,12 @@ function close() {
       </div>
     </div>
 
-    <form v-else class="flex flex-col gap-6 pt-1" @submit.prevent="onSubmit">
+    <form
+      v-else
+      :id="FORM_ID"
+      class="flex flex-col gap-6 pt-1"
+      @submit.prevent="onSubmit"
+    >
       <div class="flex items-center gap-3.5 rounded-adm-md border border-line bg-surface-sand px-4 py-3.5">
         <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-adm-sm bg-surface-paper text-primary-600">
           <HeroCore :path="mdiCertificateOutline" class="size-5" />
@@ -203,17 +211,18 @@ function close() {
           editarlo cuando quieras.
         </span>
       </p>
-
-      <div class="flex justify-end gap-2">
-        <ButtonCore label="Cancelar" size="small" text class="!w-auto" @click="close" />
-        <ButtonCore
-          :label="isEdit ? 'Guardar cambios' : 'Enviar testimonio'"
-          size="small"
-          type="submit"
-          class="!w-auto"
-          :loading="saving"
-        />
-      </div>
     </form>
+
+    <template v-if="!done" #footer>
+      <ButtonCore label="Cancelar" size="small" text class="!w-auto" @click="close" />
+      <ButtonCore
+        :label="isEdit ? 'Guardar cambios' : 'Enviar testimonio'"
+        size="small"
+        type="submit"
+        class="!w-auto"
+        :form="FORM_ID"
+        :loading="saving"
+      />
+    </template>
   </ModalCore>
 </template>

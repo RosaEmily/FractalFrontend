@@ -64,8 +64,9 @@ const tabs = computed(() => [
 
 const goBack = () => {
   const from = route.query.from as string | undefined;
+  const origins = ["classroom-home", "classroom-paths", "classroom-courses"];
   router.push({
-    name: from === "classroom.paths" ? "classroom-paths" : "classroom-courses",
+    name: from && origins.includes(from) ? from : "classroom-courses",
   });
 };
 
@@ -73,7 +74,7 @@ const goToSession = (sessionId: number) => {
   router.push({
     name: "classroom-session",
     params: { sessionId },
-    query: { from: (route.query.from as string) ?? "classroom.courses" },
+    query: { from: (route.query.from as string) ?? "classroom-courses" },
   });
 };
 

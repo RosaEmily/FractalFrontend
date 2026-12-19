@@ -24,9 +24,4 @@ const online = useOnline();
   </Transition>
 </template>
 
-<style scoped>
-.offline-enter-active,
-.offline-leave-active { transition: transform 0.2s ease, opacity 0.2s ease; }
-.offline-enter-from,
-.offline-leave-to { transform: translateY(-100%); opacity: 0; }
-</style>
+<style scoped src="./offline-banner.css"></style>

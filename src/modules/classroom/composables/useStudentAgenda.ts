@@ -140,7 +140,7 @@ export function useStudentAgenda() {
     router.push({
       name: "classroom-session",
       params: { sessionId: session.id },
-      query: { from: "classroom.agenda" },
+      query: { from: "classroom-agenda" },
     });
   };
 

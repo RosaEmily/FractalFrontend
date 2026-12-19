@@ -31,7 +31,7 @@ const open = (group: LearningPath) => {
   router.push({
     name: "classroom-path",
     params: { offerId: group.offerId },
-    query: { from: "classroom.paths" },
+    query: { from: "classroom-paths" },
   });
 };
 </script>

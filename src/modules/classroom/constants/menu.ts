@@ -153,6 +153,16 @@ export const CLASSROOM_PARENT: Record<string, string> = {
 };
 
 /**
+ * Etiqueta del sub-ítem que el menú muestra bajo la sección activa cuando se
+ * está en un detalle: dice DÓNDE estás dentro de la sección.
+ */
+export const CLASSROOM_DETAIL_LABEL: Record<string, string> = {
+  "classroom-course": "Detalle del curso",
+  "classroom-path": "Detalle de la línea",
+  "classroom-session": "Detalle de la clase",
+};
+
+/**
  * Pantalla de entrada de cada rol del aula.
  *
  * ⚠️ `classroom-home` es SOLO del alumno (`meta.roles: ["STUDENT"]`). Mandar

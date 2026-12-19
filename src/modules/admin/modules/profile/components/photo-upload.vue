@@ -51,7 +51,7 @@ const onDrop = (event: DragEvent) => {
       Fotografía
     </p>
     <p class="text-adm-base text-secondary-500 mt-2 mb-3.5 leading-relaxed">
-      Imagen cuadrada, mínimo 200×12.5rem. JPG o PNG hasta 2MB.
+      Imagen cuadrada, mínimo 200×200 px. JPG o PNG hasta 2 MB.
     </p>
 
     <div

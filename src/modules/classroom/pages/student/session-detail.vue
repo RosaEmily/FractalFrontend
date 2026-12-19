@@ -50,7 +50,7 @@ const copyLink = async () => {
 
 const goBack = () => {
   const from = route.query.from as string | undefined;
-  if (from === "classroom.courses" && course.value) {
+  if (from === "classroom-courses" && course.value) {
     router.push({ name: "classroom-course", params: { id: course.value.id } });
     return;
   }

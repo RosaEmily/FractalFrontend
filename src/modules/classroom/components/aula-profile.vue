@@ -27,7 +27,7 @@ const emit = defineEmits<{
     <AulaProfileDataCard :profile="profile" @updated="emit('updated', $event)" />
 
     <!-- Columna derecha: foto, datos bloqueados y contraseña -->
-    <div class="flex flex-col gap-5">
+    <div class="order-first flex flex-col gap-5 lg:order-none">
       <AulaProfilePhotoCard
         :profile="profile"
         @updated="emit('updated', $event)"

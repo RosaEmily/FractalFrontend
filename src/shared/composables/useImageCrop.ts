@@ -5,6 +5,7 @@ import {
   needsCrop,
   outputSize,
   planImage,
+  MAX_UPSCALE,
   type CropPlan,
   type ImageSpec,
 } from "@/shared/utils/image-spec";
@@ -26,6 +27,11 @@ export interface ImageCropOptions {
   maxKb: number;
   /** Peso máximo del archivo ELEGIDO, en MB. */
   maxInputMb: number;
+  /**
+   * Abre SIEMPRE el recortador (medidas exactas), aunque la imagen ya cumpla:
+   * para fotos de persona, donde quien sube quiere encuadrar.
+   */
+  alwaysCrop?: boolean;
 }
 
 interface Pending {
@@ -100,7 +106,7 @@ export function useImageCrop(options: () => ImageCropOptions) {
   };
 
   const start = async (file: File): Promise<File | null> => {
-    const { spec, allowed, maxKb, maxInputMb } = options();
+    const { spec, allowed, maxKb, maxInputMb, alwaysCrop } = options();
     discard();
 
     if (!allowed.includes(file.type)) {
@@ -133,6 +139,16 @@ export function useImageCrop(options: () => ImageCropOptions) {
       }
       if (plan.action === "crop") {
         pending.value = { file, image, plan };
+        image = null;
+        return null;
+      }
+      if (alwaysCrop && spec.width && spec.height) {
+        const forced: CropPlan = {
+          action: "crop",
+          aspect: spec.width / spec.height,
+          minCropWidth: Math.ceil(spec.width / MAX_UPSCALE),
+        };
+        pending.value = { file, image, plan: forced };
         image = null;
         return null;
       }

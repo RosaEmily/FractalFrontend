@@ -2,7 +2,11 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
-import { CLASSROOM_PARENT, type ClassroomMenuItem } from "../constants/menu";
+import {
+  CLASSROOM_DETAIL_LABEL,
+  CLASSROOM_PARENT,
+  type ClassroomMenuItem,
+} from "../constants/menu";
 
 const props = defineProps<{
   items: ClassroomMenuItem[];
@@ -27,10 +31,26 @@ const router = useRouter();
  */
 const activeRoute = computed(() => {
   const name = String(route.name ?? "");
-  const from = route.query.from as string | undefined;
+  const parent = CLASSROOM_PARENT[name];
+  if (!parent) return name;
 
-  return CLASSROOM_PARENT[name] ? (from ?? CLASSROOM_PARENT[name]) : name;
+  /*
+   * `from` solo manda si nombra un ítem REAL del menú de este rol (se acepta la
+   * notación antigua `classroom.courses`); con un valor ajeno o ausente, el
+   * detalle queda bajo su sección padre y el menú nunca se queda sin marca.
+   */
+  const raw = route.query.from;
+  const from = (Array.isArray(raw) ? raw[0] : raw)?.replace(".", "-");
+
+  return from && props.items.some((item) => item.route === from)
+    ? from
+    : parent;
 });
+
+/** Sub-ítem bajo la sección activa cuando se está en un detalle. */
+const detailLabel = computed(
+  () => CLASSROOM_DETAIL_LABEL[String(route.name ?? "")] ?? null,
+);
 
 const isActive = (item: ClassroomMenuItem) => activeRoute.value === item.route;
 
@@ -42,9 +62,8 @@ const go = (item: ClassroomMenuItem) => {
 
 <template>
   <nav class="flex flex-col gap-1">
+    <div v-for="item in props.items" :key="item.route" class="flex flex-col">
     <button
-      v-for="item in props.items"
-      :key="item.route"
       type="button"
       :title="props.collapsed ? item.label : undefined"
       :aria-current="isActive(item) ? 'page' : undefined"
@@ -78,5 +97,23 @@ const go = (item: ClassroomMenuItem) => {
       </span>
       <span v-if="!props.collapsed" class="truncate">{{ item.label }}</span>
     </button>
+
+    <!-- Dónde estás dentro de la sección: conector en L + etiqueta (solo expandido) -->
+    <div
+      v-if="isActive(item) && detailLabel && !props.collapsed"
+      class="relative mt-1 ml-6 pl-5"
+      aria-current="location"
+    >
+      <span
+        class="absolute top-0 left-0 h-4 w-4 rounded-bl-lg border-b border-l border-line-strong"
+        aria-hidden="true"
+      />
+      <span
+        class="inline-flex items-center rounded-pill bg-surface-sand px-3 py-1 text-adm-sm font-semibold text-secondary-900"
+      >
+        {{ detailLabel }}
+      </span>
+    </div>
+    </div>
   </nav>
 </template>

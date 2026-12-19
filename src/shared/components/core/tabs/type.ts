@@ -9,8 +9,10 @@ export type TabsCoreVariant =
 export interface TabsCoreItem {
   value: TabsCoreValue;
   label: string;
-  /** Se añade a la etiqueta como " (n)". */
+  /** Se añade a la etiqueta: chip en `underline`, " (n)" en las demás variantes. */
   count?: number | null;
+  /** Icono MDI (path) a la izquierda de la etiqueta. */
+  icon?: string;
   /** Punto de error junto a la etiqueta. */
   error?: boolean;
   disabled?: boolean;

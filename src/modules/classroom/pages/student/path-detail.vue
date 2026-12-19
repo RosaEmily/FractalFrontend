@@ -114,7 +114,7 @@ onMounted(async () => {
           v-for="course in group.courses"
           :key="course.id"
           :course="course"
-          from="classroom.paths"
+          from="classroom-paths"
         />
       </div>
     </template>

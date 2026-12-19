@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { mdiTrayArrowUp } from "@mdi/js";
-import { ButtonCore, HeroCore } from "@/shared/components";
+import { ButtonCore, HeroCore, ModalCore } from "@/shared/components";
 import type { Profile } from "@/modules/admin/modules/profile/models/profile.model";
+import ImageCropper from "@/modules/admin/components/ui/image-cropper.vue";
 import { AulaAvatar, AulaCard, AulaSpinner } from "../ui";
 import { useAulaProfilePhoto } from "../../composables/useAulaProfilePhoto";
 import { formatDate } from "../../utils/format";
@@ -14,6 +15,9 @@ const emit = defineEmits<{ updated: [Profile] }>();
 const photoInput = ref<HTMLInputElement | null>(null);
 
 const {
+  crop,
+  onCropConfirm,
+  PHOTO_SIDE,
   uploading,
   photoFailed,
   editingPhoto,
@@ -144,7 +148,7 @@ const memberSince = computed(() => {
         {{ photoError }}
       </p>
       <p v-else class="mt-3 text-adm-sm text-secondary-400">
-        JPG o PNG, hasta 900 KB · mínimo 200×12.5rem
+        JPG o PNG de cualquier tamaño. Podrás recortarla antes de guardar.
       </p>
 
       <!--
@@ -178,5 +182,27 @@ const memberSince = computed(() => {
           @click="editingPhoto = true"
         />
       </div>
+
+      <!-- La foto sale cuadrada y optimizada: se puede elegir cualquier imagen. -->
+      <ModalCore
+        :visible="!!crop.pending.value"
+        modal
+        header="Recorta tu foto"
+        class="w-[min(40rem,94vw)]"
+        @update:visible="(v: boolean | undefined) => !v && crop.cancel()"
+      >
+        <ImageCropper
+          v-if="crop.pending.value"
+          :image="crop.pending.value.image"
+          :aspect="crop.pending.value.plan.aspect"
+          :min-crop-width="crop.pending.value.plan.minCropWidth"
+          :describe-output="crop.describeOutput"
+          :chips="['Cuadrada', `${PHOTO_SIDE}×${PHOTO_SIDE} px`]"
+          :enlarges="crop.enlarges"
+          :busy="crop.busy.value"
+          @confirm="onCropConfirm"
+          @cancel="crop.cancel"
+        />
+      </ModalCore>
     </AulaCard>
 </template>
