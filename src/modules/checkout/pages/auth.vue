@@ -19,7 +19,12 @@ const authenticated = ref(false);
  */
 onMounted(() => {
   authenticated.value = hasSession("classroom");
-  if (authenticated.value) router.replace({ name: "checkout-buyer" });
+  if (authenticated.value) {
+    router.replace({ name: "checkout-buyer" });
+    return;
+  }
+  // El paso es una URL recargable: sin esto "Tu pedido" queda vacío.
+  cart.ensureValidated();
 });
 
 /*
@@ -52,7 +57,7 @@ const goLogin = () =>
           estudiante con documento que sólo administración crea. Prometer una
           cuenta nueva acá llevaría a un error sin salida.
         -->
-        <p class="mt-4 border-t border-line pt-4 text-[0.813rem] leading-relaxed text-secondary-400">
+        <p class="mt-4 border-t border-line pt-4 text-small leading-relaxed text-secondary-400">
           ¿Aún no tienes cuenta? El acceso se crea con tu matrícula.
           <a :href="advisorHref()" target="_blank" rel="noopener" class="font-medium text-primary-500 underline">
             Escríbenos por WhatsApp
@@ -61,7 +66,7 @@ const goLogin = () =>
         </p>
       </div>
 
-      <p v-if="cart.count" class="mt-4 text-[0.813rem] text-secondary-400">
+      <p v-if="cart.count" class="mt-4 text-small text-secondary-400">
         Tu carrito se conserva mientras inicias sesión.
       </p>
     </StepLayout>

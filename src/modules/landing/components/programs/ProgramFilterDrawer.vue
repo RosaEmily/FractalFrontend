@@ -7,7 +7,7 @@
   const open = defineModel<boolean>('open', { required: true })
 
   // En escritorio el drawer se oculta por CSS: si seguía abierto, el scroll quedaba bloqueado.
-  const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isDesktop = useMediaQuery('(min-width: 64rem)')
   watch(isDesktop, (desktop) => { if (desktop) open.value = false })
 </script>
 

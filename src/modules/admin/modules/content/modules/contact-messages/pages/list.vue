@@ -23,7 +23,7 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     header: "Recibido",
     ...dateRangeFilter("created_at"),
     type: "date",
-    style: "width: 170px",
+    style: "width: 10.625rem",
   },
   {
     field: "fullName",
@@ -100,7 +100,7 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
         ],
       },
     },
-    style: "width: 130px",
+    style: "width: 8.125rem",
     type: "custom",
     render: (row: ContactMessage) =>
       h(AttendedCell, { id: row.id, attended: row.isAttended }),

@@ -63,7 +63,7 @@ const pt = computed(() => ({
     <h3 class="font-display text-[1.188rem] font-bold text-secondary-900">
       {{ title }}
     </h3>
-    <p class="mt-2.5 mb-[1.375rem] font-body text-sm leading-relaxed text-secondary-500">
+    <p class="mt-2.5 mb-5.5 font-body text-sm leading-relaxed text-secondary-500">
       {{ body }}
     </p>
 

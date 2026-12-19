@@ -13,13 +13,13 @@ const { form, errors, onBlur } = useComplaintFormContext()
       <TextAreaCore v-model="form.detail" class="landing-field" label="¿Qué ocurrió?" required name="detail" :rows="4"
         placeholder="Describe los hechos con fechas y datos que ayuden a revisar tu caso."
         :invalid="!!errors.detail" :message-error="errors.detail" @focusout="onBlur('detail')" />
-      <p class="font-mono text-[0.625rem] text-secondary-400 text-right mt-1">{{ form.detail.length }}/3000</p>
+      <p class="font-mono text-micro text-secondary-400 text-right mt-1">{{ form.detail.length }}/3000</p>
     </div>
     <div>
       <TextAreaCore v-model="form.consumerRequest" class="landing-field" label="¿Qué solicitas?" required name="consumerRequest" :rows="2"
         placeholder="Ej. Devolución del pago, reprogramación de la clase..."
         :invalid="!!errors.consumerRequest" :message-error="errors.consumerRequest" @focusout="onBlur('consumerRequest')" />
-      <p class="font-mono text-[0.625rem] text-secondary-400 text-right mt-1">{{ form.consumerRequest.length }}/2000</p>
+      <p class="font-mono text-micro text-secondary-400 text-right mt-1">{{ form.consumerRequest.length }}/2000</p>
     </div>
   </fieldset>
 </template>

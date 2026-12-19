@@ -44,7 +44,7 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
     <div class="flex flex-col flex-1 p-5 gap-2">
       <div class="flex items-center gap-2 flex-wrap">
         <LandingBadge variant="tint" size="sm">{{ offerTypeLabel(program.type) }}</LandingBadge>
-        <span v-if="tags.length > 0" class="font-mono text-[0.625rem] text-secondary-400 uppercase tracking-wide">
+        <span v-if="tags.length > 0" class="font-mono text-micro text-secondary-400 uppercase tracking-wide">
           {{ tags.slice(0, 2).join(' · ') }}
         </span>
       </div>
@@ -53,10 +53,10 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
         {{ program.prefix }} {{ program.name }}
       </h3>
 
-      <p class="font-body text-[0.8125rem] text-secondary-400">{{ program.courses[0]?.teacher }}</p>
+      <p class="font-body text-small text-secondary-400">{{ program.courses[0]?.teacher }}</p>
 
       <div class="mt-auto pt-3 flex items-center justify-between border-t border-line-soft">
-        <span class="font-mono text-[0.6875rem] text-secondary-400">
+        <span class="font-mono text-caption text-secondary-400">
           {{ program.duration_label ?? '—' }} · {{ program.courses.length }} {{ program.courses.length === 1 ? 'curso' : 'cursos' }}
         </span>
         <span class="font-display font-bold text-[1rem] text-primary-500">{{ program.price }}</span>

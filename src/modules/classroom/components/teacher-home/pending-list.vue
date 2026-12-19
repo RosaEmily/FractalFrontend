@@ -22,7 +22,7 @@ const router = useRouter();
       v-for="(item, index) in items"
       :key="index"
       type="button"
-      class="adm-row flex w-full cursor-pointer items-center justify-between gap-3 rounded-adm-md bg-surface-page px-3 py-[0.6875rem] text-left"
+      class="adm-row flex w-full cursor-pointer items-center justify-between gap-3 rounded-adm-md bg-surface-page px-3 py-2.75 text-left"
       @click="
         router.push({
           name: item.to,
@@ -38,7 +38,7 @@ const router = useRouter();
       <span class="flex min-w-0 items-center gap-2.5">
         <HeroCore
           :path="mdiFlagOutline"
-          class="size-[1.0625rem] shrink-0"
+          class="size-4.25 shrink-0"
           :class="
             item.tone === 'danger'
               ? 'text-danger-DEFAULT'

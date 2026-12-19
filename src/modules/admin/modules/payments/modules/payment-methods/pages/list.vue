@@ -40,7 +40,7 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
     header: "Orden",
     sortable: true,
     showFilterMenu: false,
-    style: "width: 100px",
+    style: "width: 6.25rem",
   },
 ];
 </script>

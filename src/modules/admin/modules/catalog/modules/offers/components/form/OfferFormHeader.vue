@@ -4,7 +4,7 @@ defineProps<{ title: string }>();
 </script>
 
 <template>
-  <header class="mb-[1.375rem]">
+  <header class="mb-5.5">
     <p class="font-mono text-adm-xs uppercase tracking-[0.08em] text-secondary-400">
       Programas
     </p>

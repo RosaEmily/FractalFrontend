@@ -57,7 +57,7 @@ const columns: GridUiColumnProps<Complaint>[] = [
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    style: "width: 150px",
+    style: "width: 9.375rem",
     type: "custom",
     render: (row: Complaint) =>
       h("span", { class: "font-mono text-adm-sm font-semibold text-secondary-900" }, row.code),
@@ -101,7 +101,7 @@ const columns: GridUiColumnProps<Complaint>[] = [
         options: COMPLAINT_TYPE_OPTIONS,
       },
     },
-    style: "width: 120px",
+    style: "width: 7.5rem",
     type: "custom",
     render: (row: Complaint) => h(StatusPill, { label: row.typeLabel, tone: "accent" }),
   },
@@ -123,7 +123,7 @@ const columns: GridUiColumnProps<Complaint>[] = [
     ...dateRangeFilter("due_at"),
     sortField: "due_at",
     sortable: true,
-    style: "width: 170px",
+    style: "width: 10.625rem",
     type: "custom",
     render: (row: Complaint) =>
       h(
@@ -152,7 +152,7 @@ const columns: GridUiColumnProps<Complaint>[] = [
         options: COMPLAINT_STATE_OPTIONS,
       },
     },
-    style: "width: 140px",
+    style: "width: 8.75rem",
     type: "custom",
     render: (row: Complaint) =>
       h(StatusPill, { label: COMPLAINT_STATE_LABEL[row.state], tone: COMPLAINT_STATE_TONE[row.state] }),

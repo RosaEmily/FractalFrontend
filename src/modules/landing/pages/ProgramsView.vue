@@ -38,7 +38,7 @@ const {
           </svg>
           Filtros
           <span v-if="activeFilterCount > 0"
-            class="bg-primary-500 text-white text-[0.625rem] rounded-full w-5 h-5 flex items-center justify-center leading-none font-bold">
+            class="bg-primary-500 text-white text-micro rounded-full w-5 h-5 flex items-center justify-center leading-none font-bold">
             {{ activeFilterCount }}
           </span>
         </button>
@@ -53,7 +53,7 @@ const {
 
       <div class="flex gap-8">
         <!-- Sidebar (desktop) -->
-        <aside class="hidden lg:block shrink-0" style="width: 280px">
+        <aside class="hidden lg:block shrink-0" style="width: 17.5rem">
           <div class="sticky top-10 bg-surface-paper border border-line rounded-lg p-6">
             <ProgramsSidebarHeader :active-filter-count="activeFilterCount" />
 

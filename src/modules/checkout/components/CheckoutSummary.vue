@@ -18,11 +18,11 @@ const cart = useCartStore();
   <!-- `dense` va DENTRO de otra tarjeta (el pedido de los pasos): sin marco ni cabecera. -->
   <div :class="dense ? '' : 'rounded-adm-lg border border-line bg-surface-paper p-7 shadow-md'">
     <div v-if="!dense" class="mb-4 flex items-center justify-between gap-3">
-      <p class="font-mono text-[0.688rem] tracking-[0.08em] text-secondary-400 uppercase">
+      <p class="font-mono text-caption tracking-[0.08em] text-secondary-400 uppercase">
         Resumen del pedido
       </p>
       <span
-        class="rounded-pill bg-accent-soft px-2.5 py-1 font-mono text-[0.688rem] font-bold tracking-[0.06em] text-primary-600 uppercase"
+        class="rounded-pill bg-accent-soft px-2.5 py-1 font-mono text-caption font-bold tracking-[0.06em] text-primary-600 uppercase"
       >
         {{ cart.count }} {{ cart.count === 1 ? "ítem" : "ítems" }}
       </span>
@@ -43,9 +43,15 @@ const cart = useCartStore();
       >
         —
       </span>
+      <span v-else-if="cart.validateFailed" class="font-display text-[1.875rem] font-extrabold text-secondary-400">—</span>
       <!-- El importe solo lo da el servidor: sin él, esqueleto en vez de una cifra local. -->
       <SkeletonCore v-else class="bg-surface-cream! rounded-adm-sm!" width="8rem" height="2.25rem" aria-label="Calculando total" />
     </div>
+
+    <p v-if="cart.validateFailed && cart.lines.length" class="mt-3 flex items-center justify-center gap-2 text-small text-danger-DEFAULT" role="alert">
+      No pudimos calcular el total.
+      <button type="button" class="cursor-pointer font-semibold underline" @click="cart.validate()">Reintentar</button>
+    </p>
 
     <p
       v-if="footnote"

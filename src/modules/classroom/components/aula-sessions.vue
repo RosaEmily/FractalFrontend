@@ -75,7 +75,7 @@ defineExpose({ load });
       <div class="overflow-x-auto">
         <div class="min-w-195">
           <div
-            class="grid grid-cols-[minmax(11.875rem,1fr)_9.0625rem_9.0625rem_7.8125rem_6.25rem] items-center gap-3.5 bg-surface-page px-[1.125rem] py-2.5 font-mono text-adm-label uppercase tracking-[0.05em] text-secondary-400"
+            class="grid grid-cols-[minmax(11.875rem,1fr)_9.0625rem_9.0625rem_7.8125rem_6.25rem] items-center gap-3.5 bg-surface-page px-4.5 py-2.5 font-mono text-adm-label uppercase tracking-[0.05em] text-secondary-400"
           >
             <span>Equipo</span>
             <span>Navegador</span>
@@ -87,7 +87,7 @@ defineExpose({ load });
           <div
             v-for="session in sessions"
             :key="session.id"
-            class="grid grid-cols-[minmax(11.875rem,1fr)_9.0625rem_9.0625rem_7.8125rem_6.25rem] items-center gap-3.5 border-t border-line-soft px-[1.125rem] py-[0.8125rem]"
+            class="grid grid-cols-[minmax(11.875rem,1fr)_9.0625rem_9.0625rem_7.8125rem_6.25rem] items-center gap-3.5 border-t border-line-soft px-4.5 py-3.25"
           >
             <div class="flex min-w-0 items-center gap-2.5">
               <HeroCore

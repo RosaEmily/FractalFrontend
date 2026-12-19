@@ -80,7 +80,7 @@ const emit = defineEmits<{
     </p>
   </div>
 
-  <div v-if="classStart" class="flex flex-wrap gap-[1.125rem] pt-1">
+  <div v-if="classStart" class="flex flex-wrap gap-4.5 pt-1">
     <div>
       <p class="font-mono text-[0.594rem] uppercase tracking-[0.05em] text-secondary-400">Clases</p>
       <p class="mt-0.5 text-adm-base font-bold text-secondary-900">

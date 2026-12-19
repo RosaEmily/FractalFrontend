@@ -103,8 +103,8 @@ const mapsHref = computed(() =>
     <!-- FAQ section: las preguntas del panel (Sitio web → FAQ). Sin ninguna, no hay sección. -->
     <section v-if="faqs.length" id="faqs" class="scroll-mt-20 bg-surface-paper border-t border-line px-6 md:px-16 py-24">
       <div class="text-center mb-12">
-        <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">FAQ · PREGUNTAS FRECUENTES</p>
-        <h2 class="font-display font-bold text-[clamp(36px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900 text-balance">
+        <p class="font-mono text-caption tracking-widest uppercase text-secondary-400 mb-3">FAQ · PREGUNTAS FRECUENTES</p>
+        <h2 class="font-display font-bold text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900 text-balance">
           Resolvemos tus dudas antes de matricularte.
         </h2>
       </div>

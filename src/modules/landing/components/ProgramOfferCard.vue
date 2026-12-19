@@ -35,7 +35,7 @@ const initials = initialsOf
       <!-- Status badge -->
       <div class="absolute top-3.5 left-3.5">
         <span :class="[
-          'font-mono text-[0.625rem] font-semibold tracking-wide px-2.5 py-1 rounded-full',
+          'font-mono text-micro font-semibold tracking-wide px-2.5 py-1 rounded-full',
           offer.status === 'open'     ? 'bg-success-DEFAULT text-white' :
           offer.status === 'upcoming' ? 'bg-amber-DEFAULT text-white' :
           offer.status === 'ongoing'  ? 'bg-surface-paper text-secondary-900 border border-line' :
@@ -46,7 +46,7 @@ const initials = initialsOf
       </div>
       <!-- Course count badge (if multiple) -->
       <div v-if="offer.courses.length > 1" class="absolute top-3.5 right-3.5">
-        <span class="font-mono text-[0.625rem] font-semibold tracking-wide px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900">
+        <span class="font-mono text-micro font-semibold tracking-wide px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900">
           {{ offer.courses.length }} {{ offer.courses.length === 1 ? "curso" : "cursos" }}
         </span>
       </div>
@@ -54,7 +54,7 @@ const initials = initialsOf
 
     <!-- Content -->
     <div class="p-5 flex flex-col gap-2 flex-1">
-      <p class="font-mono text-[0.625rem] tracking-widest uppercase text-secondary-400">{{ offer.prefix }}</p>
+      <p class="font-mono text-micro tracking-widest uppercase text-secondary-400">{{ offer.prefix }}</p>
       <h3 class="font-display font-bold text-[1.25rem] leading-[1.15] tracking-tight text-secondary-900">
         {{ offer.name }}
       </h3>
@@ -64,7 +64,7 @@ const initials = initialsOf
         <span
           v-for="tag in offer.courses[0].tags.slice(0, 3)"
           :key="tag"
-          class="font-mono text-[0.625rem] text-secondary-500 px-2 py-1 bg-surface-page rounded-md tracking-wide"
+          class="font-mono text-micro text-secondary-500 px-2 py-1 bg-surface-page rounded-md tracking-wide"
         >
           {{ tag }}
         </span>

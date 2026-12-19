@@ -26,8 +26,8 @@ const toneProp = computed(() =>
 /* Medidas del diseño: sm = 3px 8px / 10.5px · md = 5px 11px / 11.5px. */
 const sizeClass = computed(() =>
   props.size === "sm"
-    ? "text-[0.656rem] px-2 py-[0.188rem]"
-    : "text-[0.719rem] px-2.5 py-[0.313rem]",
+    ? "text-[0.656rem] px-2 py-0.75"
+    : "text-[0.719rem] px-2.5 py-1.25",
 );
 </script>
 

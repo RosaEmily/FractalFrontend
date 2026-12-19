@@ -67,7 +67,7 @@ defineEmits<{
       <div
         v-for="cell in monthCells"
         :key="cell.date"
-        class="flex min-h-[6.5rem] flex-col gap-1 border-l border-t border-line-soft p-1.5"
+        class="flex min-h-26 flex-col gap-1 border-l border-t border-line-soft p-1.5"
         :class="[
           cell.isToday
             ? 'bg-accent-soft/40'
@@ -96,7 +96,7 @@ defineEmits<{
           v-for="session in cell.sessions.slice(0, 2)"
           :key="session.id"
           type="button"
-          class="truncate rounded-adm-sm bg-accent-soft px-1.5 py-1 text-left text-[0.688rem] font-semibold text-primary-600 cursor-pointer"
+          class="truncate rounded-adm-sm bg-accent-soft px-1.5 py-1 text-left text-caption font-semibold text-primary-600 cursor-pointer"
           :class="{ 'opacity-60': session.isDone }"
           :title="
             joinMeta(

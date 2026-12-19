@@ -58,13 +58,13 @@ const roleLabel = computed(() => {
   >
     <!-- Banda decorativa -->
     <div
-      class="h-[110px] relative overflow-hidden bg-gradient-to-br from-accent-soft to-admin-pane"
+      class="h-27.5 relative overflow-hidden bg-gradient-to-br from-accent-soft to-admin-pane"
     >
       <span
-        class="absolute -right-10 -top-10 w-[200px] h-[200px] rounded-full bg-accent-tint opacity-60"
+        class="absolute -right-10 -top-10 w-50 h-50 rounded-full bg-accent-tint opacity-60"
       />
       <span
-        class="absolute right-[120px] -bottom-[60px] w-[140px] h-[140px] rounded-full bg-accent-soft opacity-60"
+        class="absolute right-30 -bottom-15 w-35 h-35 rounded-full bg-accent-soft opacity-60"
       />
     </div>
 

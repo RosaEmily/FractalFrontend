@@ -14,7 +14,7 @@ defineProps<{ activeFilterCount: number }>()
     Filtros
   </span>
   <span v-if="activeFilterCount > 0"
-    class="font-mono text-[0.625rem] px-2 py-0.5 bg-accent-soft text-primary-500 rounded-full tracking-wide font-semibold uppercase">
+    class="font-mono text-micro px-2 py-0.5 bg-accent-soft text-primary-500 rounded-full tracking-wide font-semibold uppercase">
     {{ activeFilterCount }} activos
   </span>
 </div>

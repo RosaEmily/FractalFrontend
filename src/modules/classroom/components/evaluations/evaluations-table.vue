@@ -44,17 +44,17 @@ const {
             <tr
               class="font-mono text-[0.656rem] font-semibold text-secondary-400 uppercase tracking-[0.05em] bg-surface-page"
             >
-              <th class="text-left font-semibold px-[1.125rem] py-[0.813rem] w-11">#</th>
-              <th class="text-left font-semibold px-[1.125rem] py-[0.813rem]">Evaluación</th>
-              <th class="text-left font-semibold px-[1.125rem] py-[0.813rem] w-38">Tipo</th>
-              <th class="text-left font-semibold px-[1.125rem] py-[0.813rem] w-25">Peso</th>
-              <th class="text-left font-semibold px-[1.125rem] py-[0.813rem] w-25">Nota máx.</th>
-              <th class="text-left font-semibold px-[1.125rem] py-[0.813rem] w-28">Estado</th>
+              <th class="text-left font-semibold px-4.5 py-3.25 w-11">#</th>
+              <th class="text-left font-semibold px-4.5 py-3.25">Evaluación</th>
+              <th class="text-left font-semibold px-4.5 py-3.25 w-38">Tipo</th>
+              <th class="text-left font-semibold px-4.5 py-3.25 w-25">Peso</th>
+              <th class="text-left font-semibold px-4.5 py-3.25 w-25">Nota máx.</th>
+              <th class="text-left font-semibold px-4.5 py-3.25 w-28">Estado</th>
               <!--
                 Acciones del cuadro: en lectura un lápiz; en edición, ✚ para
                 agregar y 💾 para guardar (así lo dibuja el diseño).
               -->
-              <th class="px-[1.125rem] py-[0.813rem] w-18">
+              <th class="px-4.5 py-3.25 w-18">
                 <div v-if="editing" class="flex gap-2.5 justify-end">
                   <button
                     type="button"
@@ -98,10 +98,10 @@ const {
               :key="index"
               class="border-t border-line-soft"
             >
-              <td class="px-[1.125rem] py-[0.813rem] font-mono text-adm-sm text-secondary-400">
+              <td class="px-4.5 py-3.25 font-mono text-adm-sm text-secondary-400">
                 {{ index + 1 }}
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <InputTextCore
                   v-if="editing"
                   v-model="row.name"
@@ -113,7 +113,7 @@ const {
                   {{ row.name || "—" }}
                 </span>
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <SelectCore
                   v-if="editing"
                   v-model="row.evaluation_type_id"
@@ -127,7 +127,7 @@ const {
                   {{ typeName(row.evaluation_type_id) }}
                 </span>
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <span
                   v-if="!editing"
                   class="font-mono font-semibold text-secondary-900"
@@ -152,10 +152,10 @@ const {
                 </div>
               </td>
               <!-- La escala es del cuadro, no de la fila: solo se muestra. -->
-              <td class="px-[1.125rem] py-[0.813rem] font-mono text-adm-sm text-secondary-500">
+              <td class="px-4.5 py-3.25 font-mono text-adm-sm text-secondary-500">
                 {{ formatScore(maxScore) }}
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <AulaPill
                   :tone="row.graded_count ? 'success' : 'neutral'"
                   size="sm"
@@ -163,7 +163,7 @@ const {
                   {{ row.graded_count ? "Calificada" : "Sin calificar" }}
                 </AulaPill>
               </td>
-              <td class="px-[1.125rem] py-[0.813rem] text-right">
+              <td class="px-4.5 py-3.25 text-right">
                 <template v-if="!editing" />
                 <HeroCore
                   v-else-if="row.graded_count"
@@ -187,27 +187,27 @@ const {
               v-if="rows.length"
               class="border-t-[1.5px] border-line bg-surface-page"
             >
-              <td class="px-[1.125rem] py-[0.813rem]" />
+              <td class="px-4.5 py-3.25" />
               <td
                 class="px-2 py-2.5 text-adm-base font-bold text-secondary-900"
               >
                 Suma de pesos
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]" />
+              <td class="px-4.5 py-3.25" />
               <td
                 class="px-2 py-2.5 font-display text-adm-lg font-extrabold"
                 :class="draftOk ? 'text-success-DEFAULT' : 'text-danger-DEFAULT'"
               >
                 {{ draftWeight }}%
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]" />
+              <td class="px-4.5 py-3.25" />
               <!-- 7 celdas como las filas: la pill cae bajo "Estado". -->
-              <td class="px-[1.125rem] py-[0.813rem]">
+              <td class="px-4.5 py-3.25">
                 <AulaPill :tone="draftOk ? 'success' : 'danger'" size="sm">
                   {{ draftOk ? "Válido" : "Inválido" }}
                 </AulaPill>
               </td>
-              <td class="px-[1.125rem] py-[0.813rem]" />
+              <td class="px-4.5 py-3.25" />
             </tr>
           </tbody>
         </table>

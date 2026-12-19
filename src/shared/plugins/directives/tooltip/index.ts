@@ -126,7 +126,7 @@ async function place(target: HTMLElement, state: TooltipState) {
   tip.style.left = a?.x != null ? `${a.x}px` : "";
   tip.style.top = a?.y != null ? `${a.y}px` : "";
   tip.style.right = tip.style.bottom = "";
-  tip.style[SIDES[side] as "top"] = "-4px";
+  tip.style[SIDES[side] as "top"] = "-0.25rem";
 }
 
 function show(target: HTMLElement) {

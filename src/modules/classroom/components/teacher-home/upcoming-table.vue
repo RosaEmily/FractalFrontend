@@ -10,7 +10,7 @@ defineProps<{ sessions: TeacherSessionDTO[] }>();
 const router = useRouter();
 
 /** Columnas de "Próximas clases", tal cual el diseño (`teacher.jsx:73`). */
-const UPCOMING_COLUMNS = "92px minmax(190px,1fr) 155px 115px 85px";
+const UPCOMING_COLUMNS = "5.75rem minmax(11.875rem,1fr) 9.6875rem 7.1875rem 5.3125rem";
 
 </script>
 
@@ -22,7 +22,7 @@ const UPCOMING_COLUMNS = "92px minmax(190px,1fr) 155px 115px 85px";
   </h2>
   <!--
     GRID con las columnas del diseño (`teacher.jsx:73`):
-    `92px minmax(190px,1fr) 155px 115px 85px`. Con `<table>` el ancho
+    `5.75rem minmax(11.875rem,1fr) 9.6875rem 7.1875rem 5.3125rem`. Con `<table>` el ancho
     sobrante se reparte entre las columnas sin ancho y "Sesión y tema"
     —que es la que debe crecer— queda igual que las demás.
   -->
@@ -30,7 +30,7 @@ const UPCOMING_COLUMNS = "92px minmax(190px,1fr) 155px 115px 85px";
     <div class="overflow-x-auto">
       <div class="min-w-180">
         <div
-          class="grid items-center gap-3.5 bg-surface-page px-[1.125rem] py-[0.813rem] font-mono text-[0.656rem] font-semibold uppercase tracking-[0.05em] text-secondary-400"
+          class="grid items-center gap-3.5 bg-surface-page px-4.5 py-3.25 font-mono text-[0.656rem] font-semibold uppercase tracking-[0.05em] text-secondary-400"
           :style="{ gridTemplateColumns: UPCOMING_COLUMNS }"
         >
           <span>Fecha</span>
@@ -44,7 +44,7 @@ const UPCOMING_COLUMNS = "92px minmax(190px,1fr) 155px 115px 85px";
           v-for="session in sessions"
           :key="session.id"
           type="button"
-          class="adm-row grid w-full cursor-pointer items-center gap-3.5 border-t border-line-soft px-[1.125rem] py-[0.813rem] text-left"
+          class="adm-row grid w-full cursor-pointer items-center gap-3.5 border-t border-line-soft px-4.5 py-3.25 text-left"
           :style="{ gridTemplateColumns: UPCOMING_COLUMNS }"
           @click="
             router.push({

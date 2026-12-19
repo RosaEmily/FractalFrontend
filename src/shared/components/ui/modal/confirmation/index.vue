@@ -68,7 +68,7 @@ const descriptionContainerClasses = computed(
 <template>
   <ModalCore
     v-model="show"
-    class="w-[30rem] rounded-3xl text-2xl font-bold text-secondary-600"
+    class="w-120 rounded-3xl text-2xl font-bold text-secondary-600"
     modal
     :show-header="false"
     :closable="false"

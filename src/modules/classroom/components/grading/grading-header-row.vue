@@ -23,7 +23,7 @@ defineEmits<{
 <template>
   <!-- Cabecera -->
   <div
-    class="grid items-center gap-3.5 bg-surface-page px-[1.125rem] py-[0.813rem] font-mono text-[0.656rem] font-semibold uppercase tracking-[0.05em] text-secondary-400"
+    class="grid items-center gap-3.5 bg-surface-page px-4.5 py-3.25 font-mono text-[0.656rem] font-semibold uppercase tracking-[0.05em] text-secondary-400"
     :style="{ gridTemplateColumns: gridColumns }"
   >
     <ToggleCheck label="" :on="allRowsSelected" @toggle="$emit('toggle-all')" />

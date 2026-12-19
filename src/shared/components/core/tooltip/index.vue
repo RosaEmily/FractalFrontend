@@ -89,7 +89,7 @@ async function place() {
   el.style.left = a?.x != null ? `${a.x}px` : "";
   el.style.top = a?.y != null ? `${a.y}px` : "";
   el.style.right = el.style.bottom = "";
-  el.style[SIDE[final.split("-")[0]!] as "top"] = "-4px";
+  el.style[SIDE[final.split("-")[0]!] as "top"] = "-0.25rem";
 }
 
 // El cuadro propio solo existe mientras `open`; se engancha al montarse.

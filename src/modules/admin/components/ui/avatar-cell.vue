@@ -39,7 +39,7 @@ const initials = computed(() => initialsOf(props.name));
 <template>
   <div class="flex items-center gap-2.5">
     <!--
-      `preview`: 32px no alcanzan para reconocer una cara. El clic la abre a
+      `preview`: 2rem no alcanzan para reconocer una cara. El clic la abre a
       tamaño completo.
 
       ⚠️ `@click.stop`: la celda vive dentro de una fila de tabla que navega a

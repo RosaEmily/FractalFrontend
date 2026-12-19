@@ -179,7 +179,7 @@ onMounted(async () => {
         <transition name="fade-scale">
           <div
             v-if="openMenu"
-            class="absolute right-4 lg:right-7 top-16 bg-surface-paper border border-line min-w-[16rem] p-1.5 z-[9999] rounded-adm-md shadow-lg"
+            class="absolute right-4 lg:right-7 top-16 bg-surface-paper border border-line min-w-64 p-1.5 z-[9999] rounded-adm-md shadow-lg"
           >
             <!-- Cabecera con la identidad del usuario -->
             <div

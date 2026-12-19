@@ -180,7 +180,7 @@ const columns: GridUiColumnProps<Offer>[] = [
    * entrar a un formulario para consultar.
    */
   {
-    style: "width: 190px",
+    style: "width: 11.875rem",
     field: "actions",
     header: "Acciones",
     actions: [

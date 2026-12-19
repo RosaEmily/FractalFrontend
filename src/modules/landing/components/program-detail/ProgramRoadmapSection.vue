@@ -7,16 +7,16 @@ defineProps<{ offer: Offer }>();
 
 <template>
 <section
-  class="bg-surface-paper border-t border-line px-6 md:px-16 py-[5.625rem]"
+  class="bg-surface-paper border-t border-line px-6 md:px-16 py-22.5"
 >
   <div class="mb-14">
     <p
-      class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-3"
+      class="font-mono text-caption tracking-widest uppercase text-primary-500 mb-3"
     >
       01 · Roadmap · Progresión completa
     </p>
     <h2
-      class="font-display font-bold text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900"
+      class="font-display font-bold text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900"
     >
       De cero a <span class="text-primary-500">especialista</span>, paso a
       paso.
@@ -58,7 +58,7 @@ defineProps<{ offer: Offer }>();
           {{ c.name }}
         </h4>
         <p
-          class="font-mono text-[0.625rem] text-secondary-400 tracking-wide mt-1"
+          class="font-mono text-micro text-secondary-400 tracking-wide mt-1"
         >
           {{ c.schedules?.[0] ? `${c.schedules[0].day} · ${shortTime(c.schedules[0].start_time)}` : "" }}
         </p>

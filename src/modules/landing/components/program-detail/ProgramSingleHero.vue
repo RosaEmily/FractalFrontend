@@ -53,7 +53,7 @@ const features = [
       </div>
 
       <h1
-        class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(48px,6vw,80px)] text-secondary-900 text-balance"
+        class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(3rem,6vw,5rem)] text-secondary-900 text-balance"
       >
         {{ offer.name }}<span class="text-primary-500">.</span>
       </h1>
@@ -72,7 +72,7 @@ const features = [
         <span
           v-for="tag in offer.courses[0]?.tags ?? []"
           :key="tag"
-          class="font-mono text-[0.6875rem] text-secondary-500 px-2.5 py-1 bg-surface-paper border border-line rounded-full tracking-wide"
+          class="font-mono text-caption text-secondary-500 px-2.5 py-1 bg-surface-paper border border-line rounded-full tracking-wide"
           >{{ tag }}</span
         >
       </div>

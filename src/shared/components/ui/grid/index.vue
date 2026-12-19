@@ -55,9 +55,9 @@ const {
  * propio DataTable y no está en `columns`.
  */
 const skeletonColumns = computed<string[]>(() => [
-  ...(props.selectionMode ? ["36px"] : []),
+  ...(props.selectionMode ? ["2.25rem"] : []),
   ...props.columns.map((column) =>
-    column.field === "actions" ? "150px" : "1fr",
+    column.field === "actions" ? "9.375rem" : "1fr",
   ),
 ]);
 
@@ -185,7 +185,7 @@ defineExpose<GridUiTableExpose>({
       v-if="selectionMode"
       :selectionMode="selectionMode"
       :exportable="false"
-      style="width: 36px"
+      style="width: 2.25rem"
     />
     <!--
       La `key` incluye el índice: `field` no es único por sí solo (dos columnas

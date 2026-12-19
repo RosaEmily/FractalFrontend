@@ -19,7 +19,7 @@ const { form } = useComplaintFormContext()
         <RadioButton v-model="form.type" :value="t.value" name="type" class="mt-0.5 shrink-0" />
         <span>
           <span class="block font-display font-bold text-[0.9375rem] text-secondary-900">{{ t.title }}</span>
-          <span class="block font-body text-[0.6875rem] text-secondary-500 leading-snug mt-0.5">{{ t.text }}</span>
+          <span class="block font-body text-caption text-secondary-500 leading-snug mt-0.5">{{ t.text }}</span>
         </span>
       </label>
     </div>

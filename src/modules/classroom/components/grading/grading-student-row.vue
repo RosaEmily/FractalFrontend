@@ -41,7 +41,7 @@ defineEmits<{
 
 <template>
   <div
-    class="grid items-center gap-3.5 border-t border-line-soft px-[1.125rem] py-[0.813rem]"
+    class="grid items-center gap-3.5 border-t border-line-soft px-4.5 py-3.25"
     :style="{ gridTemplateColumns: gridColumns }"
   >
     <ToggleCheck

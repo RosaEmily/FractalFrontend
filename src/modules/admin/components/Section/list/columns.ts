@@ -12,7 +12,7 @@ export interface SectionListFlags {
 }
 
 export const buildUpdatedAtColumn = <T>(): GridUiColumnProps<T> => ({
-  style: "width: 190px",
+  style: "width: 11.875rem",
   field: "updated_at",
   header: "Fecha de actualización",
   type: "date",
@@ -35,7 +35,7 @@ export const buildUpdatedAtColumn = <T>(): GridUiColumnProps<T> => ({
 export const buildStatusColumn = <T>(): GridUiColumnProps<T> => ({
   // Ancho fijo como en el diseño (130px): sin él las columnas se reparten el
   // sobrante y una píldora de estado acaba ocupando un tercio de la tabla.
-  style: "width: 130px",
+  style: "width: 8.125rem",
   field: "status",
   header: "Estado",
   type: "state",
@@ -150,7 +150,7 @@ export const buildSectionColumns = <T>(
             {
               // 150px fijos, como en el diseño: es la columna más a la derecha y
               // sin ancho se quedaba con todo el espacio sobrante.
-              style: "width: 150px",
+              style: "width: 9.375rem",
               field: "actions",
               header: "Acciones",
               actions: rowActions,

@@ -171,7 +171,7 @@ const { editing, saving, isTeacher, form, rows, save, cancel } =
       v-for="[label, value] in rows"
       v-else
       :key="label"
-      class="flex justify-between gap-3.5 border-b border-line-soft py-[0.8125rem] last:border-0"
+      class="flex justify-between gap-3.5 border-b border-line-soft py-3.25 last:border-0"
     >
       <span class="shrink-0 text-adm-base text-secondary-500">
         {{ label }}

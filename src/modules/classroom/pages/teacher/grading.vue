@@ -111,7 +111,7 @@ const {
 
         <!--
           ⚠️ GRID, no `<table>`: el diseño (`AulaRow`, `shell.jsx:348`) reparte
-          con `36px minmax(200px,1fr) [92px…] 110px 56px`, y ese `1fr` de Alumno
+          con `2.25rem minmax(12.5rem,1fr) [5.75rem…] 6.875rem 3.5rem`, y ese `1fr` de Alumno
           es quien absorbe el sobrante. Una tabla hace lo contrario —reparte
           entre las columnas sin ancho—, así que las notas se ensanchaban y la
           columna Alumno quedaba vacía. Parchearlo con `w-full` funcionaba a

@@ -26,10 +26,10 @@ defineEmits<{ fill: []; add: []; remove: [row: SessionRow] }>();
     <div
       class="flex flex-wrap items-center gap-2.5 border-b border-control-border bg-admin-bg px-3 py-2"
     >
-      <span class="font-mono text-[0.6875rem] font-bold text-secondary-900">
+      <span class="font-mono text-caption font-bold text-secondary-900">
         {{ block.label }}
       </span>
-      <span class="font-mono text-[0.6875rem] text-secondary-400">
+      <span class="font-mono text-caption text-secondary-400">
         {{ block.rows.length }} sesión(es)
       </span>
 

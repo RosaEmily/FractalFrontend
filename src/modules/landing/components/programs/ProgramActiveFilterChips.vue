@@ -17,7 +17,7 @@ const emit = defineEmits<{
     <span
       v-for="chip in chips"
       :key="`${chip.key}-${chip.value}`"
-      class="inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 bg-surface-paper border border-line rounded-full font-body text-[0.8125rem] font-semibold text-secondary-900 shadow-sm"
+      class="inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 bg-surface-paper border border-line rounded-full font-body text-small font-semibold text-secondary-900 shadow-sm"
     >
       {{ chip.label }}
       <button
@@ -31,7 +31,7 @@ const emit = defineEmits<{
     </span>
     <button
       type="button"
-      class="font-body text-[0.8125rem] font-bold text-primary-500 hover:text-primary-600 transition-colors ml-1"
+      class="font-body text-small font-bold text-primary-500 hover:text-primary-600 transition-colors ml-1"
       @click="emit('clear')"
     >Limpiar todo</button>
   </div>

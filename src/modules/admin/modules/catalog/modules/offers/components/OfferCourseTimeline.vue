@@ -119,12 +119,12 @@ const copyLinkToAll = (source: OfferCourseItem) => {
       v-for="(item, index) in model"
       :key="item.courseId ?? index"
       class="relative"
-      :class="[model.length > 1 ? 'pl-[1.625rem]' : '', index < model.length - 1 ? 'pb-[1.125rem]' : '']"
+      :class="[model.length > 1 ? 'pl-6.5' : '', index < model.length - 1 ? 'pb-4.5' : '']"
     >
       <!-- Línea de tiempo de la secuencia. -->
       <template v-if="model.length > 1">
         <span
-          class="absolute left-1 top-1 size-[0.5625rem] rounded-full bg-primary-500 ring-2 ring-surface-paper outline outline-[1.5px] outline-primary-500"
+          class="absolute left-1 top-1 size-2.25 rounded-full bg-primary-500 ring-2 ring-surface-paper outline outline-[1.5px] outline-primary-500"
         />
         <span
           v-if="index < model.length - 1"
@@ -247,7 +247,7 @@ const copyLinkToAll = (source: OfferCourseItem) => {
               />
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-full border-[1.5px] border-dashed border-line px-3.5 py-[0.4375rem] text-adm-sm font-semibold text-secondary-500 hover:border-secondary-400"
+                class="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-full border-[1.5px] border-dashed border-line px-3.5 py-1.75 text-adm-sm font-semibold text-secondary-500 hover:border-secondary-400"
                 @click="addSchedule(item)"
               >
                 <HeroCore :path="mdiPlus" class="size-3.5" />

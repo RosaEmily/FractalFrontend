@@ -143,7 +143,7 @@ const innerStyle = computed(() => ({
         class="absolute rounded-md border-2 border-dashed border-primary-500/70 bg-primary-500/5 pointer-events-none"
         :style="boxStyle(hovered)"
       >
-        <span class="absolute -top-3 right-2 rounded bg-primary-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">Editar</span>
+        <span class="absolute -top-3 right-2 rounded bg-primary-500 px-1.5 py-0.5 text-micro font-semibold text-white">Editar</span>
       </div>
     </template>
   </div>

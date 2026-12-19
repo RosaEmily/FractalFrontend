@@ -11,8 +11,8 @@ defineProps<{
 
     <div class="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 flex-wrap">
       <div>
-        <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">CLAUSTRO · DOCENTES {{ new Date().getFullYear() }}</p>
-        <h1 class="font-display font-bold text-[clamp(48px,6vw,72px)] leading-[0.98] tracking-tight text-secondary-900">
+        <p class="font-mono text-caption tracking-widest uppercase text-secondary-400 mb-3">CLAUSTRO · DOCENTES {{ new Date().getFullYear() }}</p>
+        <h1 class="font-display font-bold text-[clamp(3rem,6vw,4.5rem)] leading-[0.98] tracking-tight text-secondary-900">
           Instructores<span class="text-primary-500">.</span>
         </h1>
         <p class="font-body text-[1rem] text-secondary-500 leading-relaxed mt-3 max-w-xl text-pretty">

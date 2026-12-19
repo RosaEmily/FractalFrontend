@@ -38,33 +38,33 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 1rem;
   flex-wrap: wrap;
-  padding: 16px 24px;
+  padding: 1rem 1.5rem;
   border-top: 1px solid var(--color-line-soft);
 }
 
 .adm-pagination__count {
-  font-size: 12.5px;
+  font-size: 0.7812rem;
   color: var(--color-secondary-400);
 }
 
 .adm-pagination__nav {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 0.1875rem;
 }
 
 .adm-pagination__gap {
-  width: 30px;
+  width: 1.875rem;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-secondary-400);
 }
 
 .adm-pg-btn {
-  width: 30px;
-  height: 30px;
+  width: 1.875rem;
+  height: 1.875rem;
   border-radius: var(--radius-adm-sm);
   background: var(--color-admin-bg);
   border: 1px solid var(--color-line-soft);
@@ -73,7 +73,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 0.8125rem;
   transition: background .15s, color .15s, border-color .15s;
 }
 .adm-pg-btn:hover:not(:disabled):not(.is-current) {
@@ -99,7 +99,7 @@
 .adm-pagination__rows {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 /* El selector de filas es un `SelectCore` (PrimeVue); acá solo se le da la
@@ -112,7 +112,7 @@
   min-width: 5rem;
 }
 .adm-pagination__select .p-select-label {
-  padding-block: 6px;
-  font-size: 13px;
+  padding-block: 0.375rem;
+  font-size: 0.8125rem;
   font-weight: 500;
 }

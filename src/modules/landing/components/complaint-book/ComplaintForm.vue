@@ -13,10 +13,10 @@ const { website, submit } = useComplaintFormContext()
   <form novalidate class="flex flex-col gap-6" @submit.prevent="submit">
     <div class="flex justify-between items-start gap-4 pb-4 mb-2 border-b border-line">
       <div>
-        <p class="font-mono text-[0.625rem] tracking-widest uppercase text-primary-500 mb-1">Libro de reclamaciones</p>
+        <p class="font-mono text-micro tracking-widest uppercase text-primary-500 mb-1">Libro de reclamaciones</p>
         <h2 class="font-display text-[1.25rem] font-bold text-secondary-900 tracking-tight leading-tight">Hoja de reclamación</h2>
       </div>
-      <span class="shrink-0 font-mono text-[0.6875rem] text-secondary-500 uppercase tracking-widest bg-surface-page border border-line px-3 py-1 rounded-full">{{ new Date().toLocaleDateString('es-PE') }}</span>
+      <span class="shrink-0 font-mono text-caption text-secondary-500 uppercase tracking-widest bg-surface-page border border-line px-3 py-1 rounded-full">{{ new Date().toLocaleDateString('es-PE') }}</span>
     </div>
 
     <!-- Señuelo anti-bots -->

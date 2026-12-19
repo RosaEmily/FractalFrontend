@@ -93,7 +93,7 @@ function onContentClick(event: MouseEvent) {
         </div>
 
         <div v-else class="text-center py-16">
-          <p class="font-mono text-[0.6875rem] tracking-widest uppercase text-secondary-400 mb-3">404</p>
+          <p class="font-mono text-caption tracking-widest uppercase text-secondary-400 mb-3">404</p>
           <h1 class="font-display font-bold text-[2rem] text-secondary-900 mb-3">
             Esta página no está disponible
           </h1>

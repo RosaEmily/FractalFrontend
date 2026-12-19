@@ -31,7 +31,7 @@ export function useGradingView(
   const gridColumns = computed(() => {
     const evaluations = data.value?.evaluations.length ?? 0;
 
-    return `36px minmax(200px,1fr) ${"92px ".repeat(evaluations).trim()} 110px 56px`;
+    return `2.25rem minmax(12.5rem,1fr) ${"5.75rem ".repeat(evaluations).trim()} 6.875rem 3.5rem`;
   });
 
   /** Mismo cálculo que el diseño: sin él las cabeceras se parten en 3 líneas. */

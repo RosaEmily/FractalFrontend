@@ -120,10 +120,10 @@ onBeforeUnmount(() => clearInterval(timer));
     <BlueprintGrid />
 
     <header
-      class="relative flex items-center justify-between px-6 py-[1.375rem] md:px-8"
+      class="relative flex items-center justify-between px-6 py-5.5 md:px-8"
     >
       <RouterLink :to="{ name: 'home' }">
-        <img :src="Logo" alt="Fractal Studio" class="h-[1.875rem]" />
+        <img :src="Logo" alt="Fractal Studio" class="h-7.5" />
       </RouterLink>
       <RouterLink
         :to="{ name: 'home' }"
@@ -148,7 +148,7 @@ onBeforeUnmount(() => clearInterval(timer));
         <ErrorFigure :tone="state.tone" :icon="state.icon" />
 
         <p
-          class="mt-[1.375rem] font-mono text-xs font-semibold tracking-[0.14em]"
+          class="mt-5.5 font-mono text-xs font-semibold tracking-[0.14em]"
           :class="accent"
         >
           ERROR {{ state.code }}
@@ -171,7 +171,7 @@ onBeforeUnmount(() => clearInterval(timer));
           {{ failedPath }}
         </p>
 
-        <div class="mt-[1.625rem] flex flex-wrap justify-center gap-2.5">
+        <div class="mt-6.5 flex flex-wrap justify-center gap-2.5">
           <LandingButton
             variant="primary"
             size="md"
@@ -204,7 +204,7 @@ onBeforeUnmount(() => clearInterval(timer));
         -->
         <div
           v-if="isServer"
-          class="mt-7 flex flex-col gap-1 border-t border-line pt-[1.125rem]"
+          class="mt-7 flex flex-col gap-1 border-t border-line pt-4.5"
         >
           <span class="text-xs text-secondary-400">
             Si el problema sigue, comparte esto con soporte:

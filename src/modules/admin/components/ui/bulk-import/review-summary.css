@@ -1,15 +1,15 @@
 .import-file-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
   background: var(--color-admin-bg);
   border: 1px solid var(--color-line-soft);
   border-radius: var(--radius-adm-md);
 }
 .import-file-icon {
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20,15 +20,15 @@
   flex-shrink: 0;
 }
 .import-file-row b {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .import-file-row div > span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--color-secondary-500);
 }
 .import-text-button {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-primary-600);
   cursor: pointer;
@@ -48,21 +48,21 @@
   overflow: hidden;
 }
 .import-stats > div {
-  padding: 20px 24px;
+  padding: 1.25rem 1.5rem;
 }
 .import-stats > div + div {
   border-left: 1px solid var(--color-line-soft);
 }
 .import-stats span {
   display: block;
-  font: 10px var(--font-mono);
+  font: 0.625rem var(--font-mono);
   letter-spacing: 0.04em;
   color: var(--color-secondary-500);
 }
 .import-stats b {
   display: block;
-  margin-top: 10px;
-  font: 700 32px/1 var(--font-display);
+  margin-top: 0.625rem;
+  font: 700 2rem/1 var(--font-display);
   letter-spacing: -0.03em;
 }
 .import-stats .positive b {
@@ -75,18 +75,18 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
   border: 1px solid var(--color-amber-line);
   border-radius: var(--radius-adm-sm);
   color: var(--color-amber-deep);
   background: var(--color-amber-soft);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 .import-notice > span {
   flex: 1;
-  min-width: 160px;
+  min-width: 10rem;
 }
 .import-notice.error {
   background: var(--color-danger-soft);
@@ -94,19 +94,19 @@
   color: var(--color-danger-DEFAULT);
 }
 .import-progress-block h3 {
-  font: 700 20px var(--font-display);
+  font: 700 1.25rem var(--font-display);
 }
 .import-progress-block p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-secondary-500);
   line-height: 1.6;
 }
 .import-progress {
-  height: 8px;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--color-admin-pane);
   overflow: hidden;
-  margin: 16px 0 12px;
+  margin: 1rem 0 0.75rem;
 }
 .import-progress > span {
   height: 100%;
@@ -119,16 +119,16 @@
   outline: 2px solid var(--color-primary-500);
   outline-offset: 3px;
 }
-@media (max-width: 767px) {
+@media (max-width: 47.9375rem) {
   .import-stats > div {
-    padding: 16px 12px;
+    padding: 1rem 0.75rem;
   }
   .import-stats span {
-    font-size: 8px;
+    font-size: 0.5rem;
     line-height: 1.6;
   }
   .import-stats b {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   .import-file-row {
     flex-wrap: wrap;

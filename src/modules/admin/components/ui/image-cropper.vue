@@ -174,7 +174,7 @@ const confirm = () => {
         class="image-cropper-stage overflow-hidden rounded-adm-sm"
         :style="{
           aspectRatio: `${image.width} / ${image.height}`,
-          width: `min(100%, 880px, calc(58vh * ${image.width / image.height}))`,
+          width: `min(100%, 55rem, calc(58vh * ${image.width / image.height}))`,
         }"
       />
     </div>
@@ -233,8 +233,8 @@ const confirm = () => {
 /* Esquinas del recuadro: círculos blancos con el acento del proyecto. Los
    elementos de cropperjs viven en el DOM normal, así que se estilan desde aquí. */
 .image-cropper-stage cropper-handle[action$="-resize"] {
-  width: 14px;
-  height: 14px;
+  width: 0.875rem;
+  height: 0.875rem;
   border: 2px solid var(--color-primary-500);
   border-radius: 9999px;
   background-color: var(--color-white);

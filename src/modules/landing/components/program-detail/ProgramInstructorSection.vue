@@ -16,12 +16,12 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
 >
   <div class="mb-12">
     <p
-      class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500 mb-3"
+      class="font-mono text-caption tracking-widest uppercase text-primary-500 mb-3"
     >
       01 · Tu instructor
     </p>
     <h2
-      class="font-display font-bold text-[clamp(32px,4.5vw,52px)] leading-[1.05] tracking-tight text-secondary-900"
+      class="font-display font-bold text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900"
     >
       Aprende con quien<br />lo hace en
       <span class="text-primary-500">obra real</span>.
@@ -46,7 +46,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
             #e94e1b26 1px,
             transparent 1px
           );
-          background-size: 14px 14px;
+          background-size: 0.875rem 0.875rem;
           mask: radial-gradient(circle, black 30%, transparent 70%);
           -webkit-mask: radial-gradient(
             circle,
@@ -71,7 +71,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
       -->
       <p
         v-if="teacher?.experience_years"
-        class="font-mono text-[0.6875rem] tracking-widest uppercase text-primary-500"
+        class="font-mono text-caption tracking-widest uppercase text-primary-500"
       >
         {{ teacher.experience_years }}+ AÑOS DE EXPERIENCIA
       </p>
@@ -95,7 +95,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
       <!-- `specialty` es texto libre en la BD, no una lista de tags. -->
       <div v-if="teacher?.specialty" class="flex flex-wrap gap-1.5 mb-6">
         <span
-          class="font-mono text-[0.625rem] text-secondary-500 px-2.5 py-1 border border-line rounded-full bg-surface-paper tracking-wide"
+          class="font-mono text-micro text-secondary-500 px-2.5 py-1 border border-line rounded-full bg-surface-paper tracking-wide"
           >{{ teacher.specialty }}</span
         >
       </div>

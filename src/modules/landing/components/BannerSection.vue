@@ -17,7 +17,7 @@ const titleParts = computed(() => parseBannerTitle(slide.value?.title))
 const hasPhoto = computed(() => !!slide.value?.desktop)
 
 // Un <img> solo admite un alt y CSS no puede cambiarlo: con la imagen móvil (<768px) se usa su propio alt.
-const isMobile = useMediaQuery('(max-width:767px)')
+const isMobile = useMediaQuery('(max-width:47.9375rem)')
 const imgAlt = computed(() => (isMobile.value && slide.value?.mobile && slide.value.image_alt_mobile) || slide.value?.image_alt || '')
 
 const metaEntries = computed<[string, string][]>(() => {
@@ -79,13 +79,13 @@ onUnmounted(() => clearInterval(timer))
           </LandingBadge>
           <span
             v-if="slide.kicker"
-            :class="['font-mono text-[0.6875rem] font-semibold tracking-widest uppercase', slide.dark ? 'text-white/80' : 'text-secondary-500']"
+            :class="['font-mono text-caption font-semibold tracking-widest uppercase', slide.dark ? 'text-white/80' : 'text-secondary-500']"
           >
             {{ slide.kicker }}
           </span>
         </div>
 
-        <h1 class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(56px,6vw,88px)] text-balance">
+        <h1 class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(3.5rem,6vw,5.5rem)] text-balance">
           <span
             v-for="(part, i) in titleParts"
             :key="i"
@@ -134,7 +134,7 @@ onUnmounted(() => clearInterval(timer))
         >
           <picture>
             <!-- Imagen móvil solo bajo 768px (si existe); el escritorio queda como <img> base -->
-            <source v-if="slide.mobile" media="(max-width:767px)" :srcset="slide.mobile" />
+            <source v-if="slide.mobile" media="(max-width:47.9375rem)" :srcset="slide.mobile" />
             <img :src="slide.desktop" :alt="imgAlt" class="block w-full h-auto" fetchpriority="high" decoding="async" />
           </picture>
         </div>
@@ -147,7 +147,7 @@ onUnmounted(() => clearInterval(timer))
 
         <!-- Chip superior -->
         <div v-if="!props.skeleton && slide" :class="[
-          'absolute top-10 right-6 px-3.5 py-2.5 rounded-xl shadow-md font-mono text-[0.6875rem] font-semibold flex items-center gap-2',
+          'absolute top-10 right-6 px-3.5 py-2.5 rounded-xl shadow-md font-mono text-caption font-semibold flex items-center gap-2',
           slide.dark ? 'bg-black/40 text-white' : 'bg-surface-paper text-secondary-900',
         ]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e94e1b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">

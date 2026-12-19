@@ -28,7 +28,7 @@ defineProps<{
       <span class="flex-1 text-[0.845rem] font-bold text-secondary-900">
         {{ title }}
       </span>
-      <span v-if="meta" class="font-mono text-[0.6875rem] text-secondary-400">
+      <span v-if="meta" class="font-mono text-caption text-secondary-400">
         {{ meta }}
       </span>
       <!-- Acción de la cabecera: quitar / restaurar la tarjeta. -->
