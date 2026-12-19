@@ -40,8 +40,8 @@ const cart = useCartStore();
 const confirmCancel = ref(false);
 
 /*
- * Sin señal se avisa arriba, en todos los pasos; al volver, el carrito que no
- * pudo validarse se reintenta solo en vez de esperar un clic.
+ * Al volver la señal (el aviso es global, en App.vue), el carrito que no pudo
+ * validarse se reintenta solo en vez de esperar un clic.
  */
 const online = useOnline();
 watch(online, (isOnline) => {
@@ -106,17 +106,6 @@ const cancelPurchase = () => {
         </div>
       </div>
     </header>
-
-    <div
-      v-if="!online"
-      class="flex items-center justify-center gap-2 bg-secondary-900 px-4 py-2 text-center text-small font-medium text-white"
-      role="status"
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <path d="M2 8.8a15 15 0 0 1 4-2.4M22 8.8a15 15 0 0 0-8.5-3.7M5.5 12.6a10 10 0 0 1 3-1.8M18.5 12.6a10 10 0 0 0-4.3-2.2M9 16.4a5 5 0 0 1 6 0M12 20h.01M3 3l18 18" />
-      </svg>
-      Sin conexión. Tu carrito está guardado; seguimos cuando vuelva la señal.
-    </div>
 
     <ConfirmDialog
       :open="confirmCancel"
