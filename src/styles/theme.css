@@ -74,7 +74,6 @@
 
   /* Esqueleto de carga: base y brillo que lo recorre. */
   --color-skeleton:       #efe7d8;
-  --color-skeleton-shine: #f7f1e5;
 
   /* ── Escala tipográfica del admin ────────────────────────── */
   /* Tamaños del diseño (admin/*.jsx), en rem para respetar el
