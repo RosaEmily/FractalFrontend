@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { safeRequest } from "@/shared/utils/request";
+import { computed, onMounted } from "vue";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import coordinatorService, {
   SEVERITY_TONE,
 } from "../../services/coordinator.service";
@@ -8,14 +8,17 @@ import type { AttentionItemDTO } from "../../dto/coordinator.dto";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
   AulaPill,
 } from "../../components/ui";
 
-const attention = ref<AttentionItemDTO[]>([]);
-const loading = ref(true);
+const { data, loading, failed, run: load } = useAsyncLoad(() =>
+  coordinatorService.attention("programs"),
+);
+const attention = computed<AttentionItemDTO[]>(() => data.value ?? []);
 
 /**
  * Los avisos que se resuelven sobre un programa: clases sin generar y pesos que
@@ -24,13 +27,7 @@ const loading = ref(true);
  */
 const items = attention;
 
-onMounted(async () => {
-  const { data } = await safeRequest(() =>
-    coordinatorService.attention("programs"),
-  );
-  attention.value = data ?? [];
-  loading.value = false;
-});
+onMounted(load);
 </script>
 
 <template>
@@ -42,6 +39,12 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="table" :rows="4" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar los programas"
+      @retry="load"
+    />
 
     <template v-else>
       <AulaCard v-if="items.length" pad="sm" class="mb-4">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref } from "vue";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
+import { defineAsyncComponent, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -23,18 +24,15 @@ const RichTextCore = defineAsyncComponent(
   () => import("@/shared/components/core/rich-text/index.vue"),
 );
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await faqService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    question: resp.question,
-    answer: resp.answer,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => faqService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      question: resp.question,
+      answer: resp.answer,
+    };
+  },
+);
 </script>
 
 <template>
@@ -45,6 +43,8 @@ onMounted(async () => {
     redirect="faqs.list"
     :service="(body) => faqService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="1"
     skeleton-textarea
     submit-label="Actualizar"

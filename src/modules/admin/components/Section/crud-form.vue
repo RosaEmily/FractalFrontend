@@ -12,7 +12,9 @@ import { safeRequest } from "@/shared/utils/request";
 import { ErrorCode } from "@/shared/constants/error-code";
 import { CardCore, ButtonCore } from "@/shared/components";
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 
+const emit = defineEmits<{ (e: "retry"): void }>();
 const router = useRouter();
 const route = useRoute();
 const confirmStore = useConfirmStore();
@@ -32,6 +34,8 @@ interface Props<T> {
    * vacío: sin esto los campos se rellenan de golpe y el layout salta.
    */
   loadingData?: boolean;
+  /** La carga del registro falló: error con "Reintentar" en vez de campos vacíos. */
+  loadFailed?: boolean;
   /** Campos a aproximar en el esqueleto; debe calzar con los del slot. */
   skeletonFields?: number;
   /** El esqueleto termina en un textarea. */
@@ -52,6 +56,7 @@ const props = withDefaults(defineProps<Props<T>>(), {
   cancelLabel: "Cancelar",
   submitLabel: "Guardar",
   loadingData: false,
+  loadFailed: false,
   skeletonFields: 2,
   skeletonTextarea: false,
   bare: false,
@@ -63,7 +68,7 @@ const isCreating = computed(() => route.path.endsWith("/create"));
 /** Tras guardar con éxito ya no hay nada que perder al salir. */
 const saved = ref(false);
 const keepCreating = ref(false);
-const initialSnapshot = JSON.parse(JSON.stringify(props.initialValues ?? {}));
+let initialSnapshot = JSON.parse(JSON.stringify(props.initialValues ?? {}));
 
 const { fields, handleSubmit, errors, setFieldError, resetForm, meta } =
   useFormFields<T>({
@@ -129,6 +134,8 @@ watch(
   () => props.initialValues,
   (newValues) => {
     if (!newValues) return;
+    // "Guardar y crear otro" vuelve al último punto de partida (p. ej. moneda por defecto ya cargada).
+    initialSnapshot = JSON.parse(JSON.stringify(newValues));
     // Los datos que llegan del servidor son el punto de partida: no cuentan como cambios.
     resetForm({
       values: newValues as NonNullable<
@@ -191,6 +198,11 @@ useEventListener(window, "beforeunload", onBeforeUnload);
           :fields="props.skeletonFields"
           :textarea="props.skeletonTextarea"
         />
+        <BulkLoadError
+          v-else-if="props.loadFailed"
+          message="No pudimos cargar el registro."
+          @retry="emit('retry')"
+        />
         <slot
           v-else
           :fields="fields"
@@ -220,7 +232,7 @@ useEventListener(window, "beforeunload", onBeforeUnload);
           outlined
           label="Guardar y crear otro"
           :loading="loading"
-          :disabled="props.loadingData"
+          :disabled="props.loadingData || props.loadFailed"
           @click="submitAndCreateAnother"
         />
         <ButtonCore
@@ -228,7 +240,7 @@ useEventListener(window, "beforeunload", onBeforeUnload);
           type="submit"
           :label="submitLabel"
           :loading="loading"
-          :disabled="props.loadingData"
+          :disabled="props.loadingData || props.loadFailed"
         />
       </div>
     </form>

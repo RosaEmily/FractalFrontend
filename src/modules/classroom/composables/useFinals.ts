@@ -13,7 +13,8 @@ export function useFinals() {
   const route = useRoute();
   const toastStore = useToastStore();
 
-  const { courses, groups, loadCourses } = useTeacherCourseGroups();
+  const { courses, groups, coursesFailed, loadCourses } =
+    useTeacherCourseGroups();
 
   /**
    * ⚠️ El selector es el MISMO de las otras pantallas del docente, no pestañas.
@@ -74,6 +75,8 @@ export function useFinals() {
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
   const loadingTable = ref(false);
+  /** El acta del curso no llegó: se ofrece reintentar. */
+  const loadFailed = ref(false);
   const closing = ref(false);
 
   /** Paso intermedio: cerrar el acta no se puede deshacer. */
@@ -120,6 +123,7 @@ export function useFinals() {
   const load = async (offerCourseId: number) => {
     const isCurrent = latest.begin();
     loadingTable.value = true;
+    loadFailed.value = false;
     confirming.value = false;
     // Cerrar el acta es irreversible: nunca se muestran datos de otro curso.
     data.value = null;
@@ -128,6 +132,7 @@ export function useFinals() {
     );
     if (!isCurrent()) return;
     data.value = result;
+    loadFailed.value = !result;
     loadingTable.value = false;
   };
 
@@ -151,7 +156,8 @@ export function useFinals() {
     if (id) await load(id);
   });
 
-  onMounted(async () => {
+  const init = async () => {
+    loading.value = true;
     await loadCourses();
 
     const fromQuery = Number(route.query.course);
@@ -162,7 +168,13 @@ export function useFinals() {
       null;
 
     loading.value = false;
-  });
+  };
+
+  onMounted(init);
+
+  /** Reintenta el curso elegido; si no hay ninguno, arranca de cero. */
+  const reload = () =>
+    selectedCourse.value ? load(selectedCourse.value) : init();
 
   return {
     courses,
@@ -171,6 +183,10 @@ export function useFinals() {
     selectedCourse,
     loading,
     loadingTable,
+    loadFailed,
+    coursesFailed,
+    init,
+    reload,
     closing,
     confirming,
     courseLabel,

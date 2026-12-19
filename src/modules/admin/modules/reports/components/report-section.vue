@@ -24,7 +24,7 @@ defineProps<{
     </header>
 
     <div v-if="loading" class="px-5.5 py-4.5" aria-busy="true" :aria-label="`Cargando ${title}`">
-      <span class="adm-skeleton block h-3.5 w-1/3 rounded-[0.313rem]" />
+      <span class="adm-skeleton block h-3.5 w-1/3 rounded-adm-sm" />
       <span class="adm-skeleton block h-28 w-full rounded-adm-sm mt-3.5" />
     </div>
     <div v-else class="pb-4"><slot /></div>

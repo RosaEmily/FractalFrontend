@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
 import {
+  CLASSROOM_DETAIL_ICON,
   CLASSROOM_DETAIL_LABEL,
   CLASSROOM_PARENT,
   type ClassroomMenuItem,
@@ -52,6 +53,10 @@ const detailLabel = computed(
   () => CLASSROOM_DETAIL_LABEL[String(route.name ?? "")] ?? null,
 );
 
+const detailIcon = computed(
+  () => CLASSROOM_DETAIL_ICON[String(route.name ?? "")] ?? null,
+);
+
 const isActive = (item: ClassroomMenuItem) => activeRoute.value === item.route;
 
 const go = (item: ClassroomMenuItem) => {
@@ -69,7 +74,7 @@ const go = (item: ClassroomMenuItem) => {
       :aria-current="isActive(item) ? 'page' : undefined"
       class="adm-nav-item relative flex items-center rounded-adm-sm text-adm-base transition-colors cursor-pointer"
       :class="[
-        props.collapsed ? 'justify-center size-10' : 'gap-3 px-3.5 py-2.5',
+        'w-full gap-3 px-4 py-2.5',
         isActive(item)
           ? 'bg-accent-soft text-primary-500 font-semibold'
           : 'text-secondary-900',
@@ -85,7 +90,7 @@ const go = (item: ClassroomMenuItem) => {
       <span class="relative inline-flex shrink-0">
         <HeroCore
           :path="item.icon"
-          class="size-4"
+          class="size-5"
           :class="isActive(item) ? 'text-primary-500' : 'text-secondary-500'"
         />
         <span
@@ -95,23 +100,37 @@ const go = (item: ClassroomMenuItem) => {
           {{ badgeOf(item) }}
         </span>
       </span>
-      <span v-if="!props.collapsed" class="truncate">{{ item.label }}</span>
+      <span
+        class="adm-sidebar-label"
+        :data-hidden="props.collapsed"
+        :aria-hidden="props.collapsed"
+        >{{ item.label }}</span
+      >
     </button>
 
-    <!-- Dónde estás dentro de la sección: conector en L + etiqueta (solo expandido) -->
+    <!-- Dónde estás dentro de la sección: línea guía bajo el icono + fila hija -->
     <div
-      v-if="isActive(item) && detailLabel && !props.collapsed"
-      class="relative mt-1 ml-6 pl-5"
+      v-if="isActive(item) && detailLabel"
+      class="adm-fade-in relative mt-1 mb-1 py-0.5"
+      :class="props.collapsed ? 'flex justify-center' : 'ml-6.5 border-l border-line pl-4'"
       aria-current="location"
     >
       <span
-        class="absolute top-0 left-0 h-4 w-4 rounded-bl-lg border-b border-l border-line-strong"
+        v-if="!props.collapsed"
+        class="absolute top-1/2 left-0 w-3 border-t border-line"
         aria-hidden="true"
       />
       <span
-        class="inline-flex items-center rounded-pill bg-surface-sand px-3 py-1 text-adm-sm font-semibold text-secondary-900"
+        class="flex items-center rounded-adm-sm bg-surface-cream text-adm-sm font-semibold text-secondary-900"
+        :class="props.collapsed ? 'size-8 justify-center' : 'min-w-0 flex-1 gap-2 px-3 py-2'"
+        :title="props.collapsed ? detailLabel : undefined"
       >
-        {{ detailLabel }}
+        <HeroCore
+          v-if="detailIcon"
+          :path="detailIcon"
+          class="size-4 shrink-0 text-primary-500"
+        />
+        <span v-if="!props.collapsed" class="truncate">{{ detailLabel }}</span>
       </span>
     </div>
     </div>

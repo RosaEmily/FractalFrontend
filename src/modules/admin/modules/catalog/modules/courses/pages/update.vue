@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { z } from "zod";
 import {
@@ -16,7 +17,7 @@ import courseService from "../services/course.service";
 import currencyService from "../../currencies/services/currency.service";
 import tagService from "../../tags/services/tag.service";
 
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 import type { CourseBodyDTO } from "../dto/course.dto";
 
@@ -65,38 +66,32 @@ const formSchema = z.object({
   tags: z.array(z.number()).optional(),
 });
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => courseService.edit(identifier.value),
+  async (resp) => {
+    /*
+     * La API rechaza (422) tags desactivados y el selector solo ofrece los
+     * activos: se descartan los inactivos para que guardar no falle por un
+     * tag que el usuario ni ve.
+     */
+    const activeTags = await tagService.all(activeOnly).catch(() => null);
+    // El formulario se muestra después (el `apply` se espera): así el selector de
+    // tags no repite esta petición y la cancela (idénticas se abortan entre sí).
+    const activeIds = activeTags ? new Set(activeTags.map((tag) => tag.id)) : null;
+    const tagIds = (resp.tagIds ?? []).filter(
+      (id) => !activeIds || activeIds.has(id),
+    );
 
-onMounted(async () => {
-  const resp = await courseService.edit(identifier.value);
-  if (!resp) {
-    loadingData.value = false;
-    return;
-  }
-
-  /*
-   * La API rechaza (422) tags desactivados y el selector solo ofrece los
-   * activos: se descartan los inactivos para que guardar no falle por un
-   * tag que el usuario ni ve.
-   */
-  const activeTags = await tagService.all(activeOnly).catch(() => null);
-  // El formulario se muestra después: así el selector de tags no repite esta
-  // misma petición y la cancela (peticiones idénticas se abortan entre sí).
-  loadingData.value = false;
-  const activeIds = activeTags ? new Set(activeTags.map((tag) => tag.id)) : null;
-  const tagIds = (resp.tagIds ?? []).filter(
-    (id) => !activeIds || activeIds.has(id),
-  );
-
-  initialValues.value = {
-    name: resp.name,
-    description: resp.description,
-    price: resp.priceRaw,
-    currency_id: resp.currencyId,
-    tags: tagIds,
-  };
-  currentImage.value = resp.imageUrl;
-});
+    initialValues.value = {
+      name: resp.name,
+      description: resp.description,
+      price: resp.priceRaw,
+      currency_id: resp.currencyId,
+      tags: tagIds,
+    };
+    currentImage.value = resp.imageUrl;
+  },
+);
 </script>
 <template>
   <CrudForm
@@ -106,6 +101,8 @@ onMounted(async () => {
     redirect="courses.list"
     :service="(body) => courseService.update(identifier, { ...body, ...(image ? { image_url: image } : {}) })"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="5"
     skeleton-textarea
     submit-label="Actualizar"

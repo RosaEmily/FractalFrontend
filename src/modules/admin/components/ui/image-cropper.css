@@ -4,7 +4,26 @@
   width: 0.875rem;
   height: 0.875rem;
   border: 2px solid var(--color-primary-500);
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-white);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+/* Control de tamaño del recorte: pista fina y pulgar con el acento. */
+.image-cropper-range {
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--color-primary-500);
+}
+.image-cropper-range:disabled { cursor: default; opacity: 0.4; }
+
+/* Ancho del escenario: limitado por el alto disponible (la imagen nunca obliga
+   a hacer scroll). Dentro de un modal se descuenta el resto del contenido. */
+.image-cropper-stage {
+  --stage-height: 58vh;
+  width: min(100%, 55rem, calc(var(--stage-height) * var(--stage-ratio)));
+}
+.image-cropper-stage--embedded {
+  --stage-height: max(100dvh - 31rem, 11rem);
 }

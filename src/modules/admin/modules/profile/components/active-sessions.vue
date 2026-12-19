@@ -14,7 +14,9 @@ import {
   TagCore,
   EmptyStateUi,
   HeroCore,
+  SkeletonCore,
 } from "@/shared/components";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 
 import profileService from "../services/profile.service";
 import type { Session } from "../models/profile.model";
@@ -25,16 +27,19 @@ dayjs.locale("es");
 const emit = defineEmits<{ (e: "loaded", sessions: Session[]): void }>();
 
 const sessions = ref<Session[]>([]);
-const loading = ref<boolean>(false);
+const loading = ref<boolean>(true);
+const failed = ref<boolean>(false);
 const revoking = ref<number | null>(null);
 
 const others = computed(() => sessions.value.filter((s) => !s.is_current));
 
 const load = async () => {
   loading.value = true;
+  failed.value = false;
   const { data } = await safeRequest(() => profileService.sessions(), {
     showAlert: false,
   });
+  failed.value = !data;
   sessions.value = data ?? [];
   loading.value = false;
   emit("loaded", sessions.value);
@@ -146,9 +151,16 @@ onMounted(load);
       />
     </div>
 
-    <p v-if="loading" class="px-7 py-5 text-adm-base text-secondary-500">
-      Cargando sesiones...
-    </p>
+    <div v-if="loading" class="space-y-3 px-7 py-5" aria-hidden="true">
+      <SkeletonCore v-for="n in 3" :key="n" height="3rem" />
+    </div>
+
+    <div v-else-if="failed" class="px-7 py-5">
+      <BulkLoadError
+        message="No pudimos cargar tus sesiones."
+        @retry="load"
+      />
+    </div>
 
     <EmptyStateUi
       v-else-if="!sessions.length"

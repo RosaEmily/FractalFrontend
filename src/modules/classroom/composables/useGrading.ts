@@ -15,11 +15,14 @@ import { useGradingSave } from "./useGradingSave";
 export function useGrading() {
   const route = useRoute();
 
-  const { courses, groups, loadCourses } = useTeacherCourseGroups();
+  const { courses, groups, coursesFailed, loadCourses } =
+    useTeacherCourseGroups();
   const data = ref<GradebookDTO | null>(null);
   const selectedCourse = ref<number | null>(null);
   const loading = ref(true);
   const loadingTable = ref(false);
+  /** El libro de notas del curso no llegó: se ofrece reintentar. */
+  const loadFailed = ref(false);
   const saving = ref(false);
 
   /**
@@ -76,6 +79,7 @@ export function useGrading() {
   const load = async (offerCourseId: number) => {
     const version = ++loadVersion;
     loadingTable.value = true;
+    loadFailed.value = false;
     // Todo lo pendiente era del curso anterior: arrastrarlo lo enviaría al nuevo.
     edits.value = {};
     feedbackEdits.value = {};
@@ -96,6 +100,7 @@ export function useGrading() {
     // (guardar enviaría las notas de un curso al otro).
     if (version !== loadVersion) return;
     data.value = result;
+    loadFailed.value = !result;
     loadingTable.value = false;
   };
 
@@ -116,7 +121,8 @@ export function useGrading() {
     if (id) await load(id);
   });
 
-  onMounted(async () => {
+  const init = async () => {
+    loading.value = true;
     await loadCourses();
 
     const fromQuery = Number(route.query.course);
@@ -127,7 +133,13 @@ export function useGrading() {
       null;
 
     loading.value = false;
-  });
+  };
+
+  onMounted(init);
+
+  /** Reintenta el curso elegido; si no hay ninguno, arranca de cero. */
+  const reload = () =>
+    selectedCourse.value ? load(selectedCourse.value) : init();
 
   return {
     courses,
@@ -136,6 +148,10 @@ export function useGrading() {
     selectedCourse,
     loading,
     loadingTable,
+    loadFailed,
+    coursesFailed,
+    init,
+    reload,
     saving,
     edits,
     editing,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { HeroCore } from "@/shared/components";
+import BlockError from "./block-error.vue";
 import { mdiChevronRight } from "@mdi/js";
 import type { AttentionItem } from "../models/dashboard.model";
 import { ATTENTION_ROUTES } from "../constants/dashboard";
@@ -20,7 +21,10 @@ defineProps<{
   /** Avisos críticos, ya contados por la API. */
   criticalCount: number;
   loading?: boolean;
+  failed?: boolean;
 }>();
+
+defineEmits<{ (e: "retry"): void }>();
 
 /** Clases literales por severidad (Tailwind no arma nombres en runtime). */
 const SEVERITY = {
@@ -71,11 +75,17 @@ const SEVERITY = {
       >
         <span class="adm-skeleton block size-8.5 rounded-adm-sm shrink-0" />
         <div class="flex-1 min-w-0">
-          <span class="adm-skeleton block h-3.5 w-2/5 rounded-[0.313rem]" />
-          <span class="adm-skeleton block h-3 w-4/5 rounded-[0.313rem] mt-2" />
+          <span class="adm-skeleton block h-3.5 w-2/5 rounded-adm-sm" />
+          <span class="adm-skeleton block h-3 w-4/5 rounded-adm-sm mt-2" />
         </div>
       </div>
     </div>
+
+    <BlockError
+      v-else-if="failed"
+      message="No se pudieron cargar los asuntos pendientes."
+      @retry="$emit('retry')"
+    />
 
     <!-- Sin asuntos abiertos es una buena noticia, no un vacío -->
     <div

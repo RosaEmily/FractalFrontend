@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -16,18 +17,15 @@ const initialValues = ref<SocialNetworkBodyDTO>({
   url: null,
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await socialNetworkService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    name: resp.name,
-    url: resp.url,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => socialNetworkService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      name: resp.name,
+      url: resp.url,
+    };
+  },
+);
 </script>
 
 <template>
@@ -38,6 +36,8 @@ onMounted(async () => {
     redirect="socialNetworks.list"
     :service="(body) => socialNetworkService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="2"
     submit-label="Actualizar"
   >

@@ -4,6 +4,7 @@ import {
   AulaCard,
   AulaCourseSelect,
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -23,6 +24,10 @@ const {
   selectedCourse,
   loading,
   loadingTable,
+  loadFailed,
+  coursesFailed,
+  init,
+  reload,
   saving,
   edits,
   editing,
@@ -65,6 +70,12 @@ const {
 
     <AulaSkeleton v-if="loading" kind="page" :rows="5" />
 
+    <AulaLoadError
+      v-else-if="coursesFailed"
+      title="No pudimos cargar tus cursos"
+      @retry="init"
+    />
+
     <AulaEmpty
       v-else-if="!courses.length"
       title="Sin cursos asignados"
@@ -80,6 +91,12 @@ const {
       />
 
       <AulaSkeleton v-if="loadingTable" kind="table" :rows="8" />
+
+      <AulaLoadError
+        v-else-if="loadFailed"
+        title="No pudimos cargar el registro de notas"
+        @retry="reload"
+      />
 
       <template v-else-if="data">
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3 mb-5">

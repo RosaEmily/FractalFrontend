@@ -136,7 +136,9 @@ const formSchema = z.object({
 </script>
 <template>
   <CrudForm
-    v-if="ready"
+    :loading-data="!ready"
+    :skeleton-fields="5"
+    skeleton-textarea
     title="Crear Curso"
     :schema="formSchema"
     :initialValues="initialValues"

@@ -70,6 +70,16 @@ watch(activeTab, (value) => {
 });
 
 const profile = ref<Profile | null>(null);
+const profileLoading = ref(true);
+
+const loadProfile = async () => {
+  profileLoading.value = true;
+  const { data } = await safeRequest(() => profileService.show(), {
+    showAlert: false,
+  });
+  profile.value = data;
+  profileLoading.value = false;
+};
 
 /*
  * La contraseña se cambia en un MODAL (`AulaChangePasswordModal` del diseño),
@@ -104,6 +114,7 @@ const roleLabel = computed(() =>
 );
 
 const courses = ref<StudentCourse[] | null>(null);
+const coursesFailed = ref(false);
 const sessionsRef = ref<InstanceType<typeof AulaSessions> | null>(null);
 
 /**
@@ -158,19 +169,24 @@ const tabItems = computed<AulaTabItem[]>(() => {
   return items;
 });
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => profileService.show(), {
+/** Matrículas del alumno; si falla se distingue del vacío real. */
+const loadCourses = async () => {
+  coursesFailed.value = false;
+  courses.value = null;
+  const coursesRes = await safeRequest(() => studentService.courses(), {
     showAlert: false,
   });
-  profile.value = data;
+  coursesFailed.value = !!coursesRes.error;
+  courses.value = coursesRes.data ?? [];
+};
+
+onMounted(async () => {
+  await loadProfile();
 
   // `classroom/me/courses` es `authorize:STUDENT`: pedirlo con otro rol da 403.
   if (!isStudent.value) return;
 
-  const coursesRes = await safeRequest(() => studentService.courses(), {
-    showAlert: false,
-  });
-  courses.value = coursesRes.data ?? [];
+  await loadCourses();
 });
 </script>
 
@@ -189,6 +205,8 @@ onMounted(async () => {
       <div v-if="activeTab === 'info'">
         <AulaProfile
           :profile="profile"
+          :loading="profileLoading"
+          @retry="loadProfile"
           @updated="onProfileUpdated"
           @change-password="passwordOpen = true"
         />
@@ -196,7 +214,11 @@ onMounted(async () => {
 
       <!-- Matrículas: agrupadas por oferta, que es como el alumno compró -->
       <div v-else-if="activeTab === 'enrollments'">
-        <AulaEnrollments :courses="courses" />
+        <AulaEnrollments
+          :courses="courses"
+          :failed="coursesFailed"
+          @retry="loadCourses"
+        />
       </div>
 
       <div v-else-if="activeTab === 'sessions'">

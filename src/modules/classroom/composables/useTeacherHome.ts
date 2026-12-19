@@ -1,5 +1,6 @@
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
 import teacherService from "../services/teacher.service";
 import type {
@@ -26,6 +27,7 @@ export function useTeacherHome() {
   const overview = ref<TeacherCoursesDTO | null>(null);
   const sessions = ref<TeacherSessionsDTO | null>(null);
   const loading = ref(true);
+  const loadFailed = ref(false);
 
   const courses = computed(() => overview.value?.items ?? []);
   const summary = computed(() => overview.value?.summary ?? null);
@@ -64,20 +66,30 @@ export function useTeacherHome() {
     });
   };
 
-  onMounted(async () => {
+  const load = async () => {
+    loading.value = true;
+    loadFailed.value = false;
     const [coursesResp, sessionsResp] = await Promise.all([
-      safeRequest(() => teacherService.coursesOverview()),
+      safeRequest(() => teacherService.coursesOverview(), { showAlert: false }),
       safeRequest(() => teacherService.sessions(), { showAlert: false }),
     ]);
+    // Una petición cancelada por duplicada no es un fallo.
+    loadFailed.value = [coursesResp, sessionsResp].some(
+      (res) => res.error && res.error.code !== ErrorCode.REQUEST_CANCELLED,
+    );
     overview.value = coursesResp.data;
     sessions.value = sessionsResp.data;
 
     loading.value = false;
-  });
+  };
+
+  onMounted(load);
 
   return {
     courses,
     loading,
+    loadFailed,
+    load,
     today,
     activeCourses,
     students,

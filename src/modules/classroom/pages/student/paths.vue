@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
-import { safeRequest } from "@/shared/utils/request";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import { mdiArrowRight, mdiCheckCircleOutline, mdiLockOutline } from "@mdi/js";
 import studentService from "../../services/student.service";
 import type { LearningPath } from "../../models/classroom.model";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaPageHeader,
   AulaSkeleton,
   AulaPill,
@@ -18,14 +19,15 @@ import {
 const router = useRouter();
 
 /** Solo líneas de carrera, con avance ya calculado y las abiertas primero. */
-const paths = ref<LearningPath[]>([]);
-const loading = ref(true);
+const {
+  data,
+  loading,
+  failed,
+  run: load,
+} = useAsyncLoad(() => studentService.learningPaths(), { showAlert: false });
+const paths = computed(() => data.value ?? []);
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => studentService.learningPaths());
-  paths.value = data ?? [];
-  loading.value = false;
-});
+onMounted(load);
 
 const open = (group: LearningPath) => {
   router.push({
@@ -45,6 +47,12 @@ const open = (group: LearningPath) => {
     />
 
     <AulaSkeleton v-if="loading" kind="table" :rows="3" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar tus líneas de carrera"
+      @retry="load"
+    />
 
     <div v-else-if="paths.length" class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
       <AulaCard v-for="group in paths" :key="group.offerId" hover @click="open(group)">

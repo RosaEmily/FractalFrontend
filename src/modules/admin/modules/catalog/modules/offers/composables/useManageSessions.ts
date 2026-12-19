@@ -25,6 +25,8 @@ export function useManageSessions() {
   const offerId = Number(route.params.id);
   const offer = ref<Offer | null>(null);
   const loading = ref(true);
+  /** El programa o sus sesiones no llegaron: error con "Reintentar", no un vacío falso. */
+  const loadFailed = ref(false);
   const saving = ref(false);
   /**
    * La carga de sesiones pudo ser parcial (falló o hay más de las que caben en
@@ -92,6 +94,7 @@ export function useManageSessions() {
       (plan ?? []).map((item) => [item.scheduleId, item]),
     );
     offer.value = (detail as Offer | null) ?? null;
+    loadFailed.value = !detail || !list;
     schedules.value = collectSchedules(offer.value?.courseItems ?? []);
 
     const loaded = (list?.items ?? []).length;
@@ -144,6 +147,7 @@ export function useManageSessions() {
   };
 
   onMounted(() => load(true));
+  const reload = () => load(true);
 
   const onSubmit = async () => {
     if (!rows.value.length || saving.value || incomplete.value) return;
@@ -200,6 +204,8 @@ export function useManageSessions() {
     rows,
     schedules,
     loading,
+    loadFailed,
+    reload,
     saving,
     incomplete,
     groups,

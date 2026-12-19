@@ -73,11 +73,12 @@ const TONES: Record<string, string> = {
         >
           {{ notification.body }}
         </p>
-        <!-- Origen del aviso: en esta pantalla es contenido, no una nota. -->
+        <!-- Categoría legible que manda el backend; sin ella no se pinta nada. -->
         <span
+          v-if="notification.category"
           class="mt-1.5 inline-block font-mono text-adm-xs tracking-[0.04em] text-secondary-400 uppercase"
         >
-          {{ notification.entity_type }}
+          {{ notification.category }}
         </span>
       </div>
     </button>

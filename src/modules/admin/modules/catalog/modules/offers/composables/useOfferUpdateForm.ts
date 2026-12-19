@@ -42,6 +42,7 @@ export function useOfferUpdateForm() {
   const courseItems = ref<OfferCourseItem[]>([]);
 
   const loadingData = ref(true);
+  const loadFailed = ref(false);
   const isLearningPath = ref(false);
   const learningPathId = ref<number | null>(null);
 
@@ -131,12 +132,18 @@ export function useOfferUpdateForm() {
     }
   };
 
-  onMounted(async () => {
+  const loadAll = async () => {
+    loadingData.value = true;
+    loadFailed.value = false;
     await load({ withCourses: false, allPaths: true });
 
     const offer = await offerService.edit(identifier);
     loadingData.value = false;
-    if (!offer) return;
+    if (!offer) {
+      // Sin el registro el formulario no puede abrirse: error con "Reintentar".
+      loadFailed.value = true;
+      return;
+    }
 
     isLearningPath.value = offer.type === "learning_path";
     learningPathId.value = offer.learningPathId;
@@ -183,10 +190,14 @@ export function useOfferUpdateForm() {
       price: offer.priceRaw,
       currency_id: offer.currencyId,
     };
-  });
+  };
+
+  onMounted(loadAll);
 
   return {
     loadingData,
+    loadFailed,
+    loadAll,
     isLearningPath,
     currentImage,
     image,

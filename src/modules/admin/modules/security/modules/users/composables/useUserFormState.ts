@@ -17,8 +17,19 @@ export function useUserFormState() {
   const roles = ref<Role[]>([]);
   const selectedRoles = ref<number[]>([]);
 
+  const loadingRoles = ref(true);
+  const rolesFailed = ref(false);
+
   const loadRoles = async () => {
-    roles.value = await roleService.all();
+    loadingRoles.value = true;
+    rolesFailed.value = false;
+    try {
+      roles.value = await roleService.all();
+    } catch {
+      rolesFailed.value = true;
+    } finally {
+      loadingRoles.value = false;
+    }
     return roles.value;
   };
 
@@ -80,6 +91,8 @@ export function useUserFormState() {
 
   return {
     roles,
+    loadingRoles,
+    rolesFailed,
     selectedRoles,
     loadRoles,
     isTeacher,

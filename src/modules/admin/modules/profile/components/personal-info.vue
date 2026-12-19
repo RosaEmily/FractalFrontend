@@ -21,6 +21,7 @@ import {
 } from "@/modules/admin/constants/options";
 import { MAX_SESSIONS_LIMIT } from "@/modules/admin/constants/numeric-limits";
 
+import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import PhotoUpload from "./photo-upload.vue";
 import AccountCard from "./personal-info/account-card.vue";
 import profileService from "../services/profile.service";
@@ -148,7 +149,9 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
       </template>
 
       <form @submit.prevent="onSubmit">
-        <div class="space-y-3.5">
+        <!-- Sin perfil todavía: nunca un formulario vacío y editable. -->
+        <FormSkeleton v-if="!profile" :fields="4" />
+        <div v-else class="space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <InputTextCore
               v-model="fields.first_name.value"
@@ -228,6 +231,7 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
             type="submit"
             label="Guardar cambios"
             :loading="loading"
+            :disabled="!profile"
           />
         </div>
       </form>

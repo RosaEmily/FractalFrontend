@@ -96,7 +96,9 @@ const onSubmit = (body: FormValues) =>
 </script>
 <template>
   <CrudForm
-    v-if="ready"
+    :loading-data="!ready"
+    :skeleton-fields="4"
+    skeleton-textarea
     title="Crear Línea de Carrera"
     :schema="formSchema"
     :initialValues="initialValues"

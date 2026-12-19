@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref, computed } from "vue";
+import { ref, computed } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -28,16 +29,13 @@ const formSchema = z.object({
     .max(255, { message: "No puede tener más de 255 caracteres" }),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await sponsorService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = { name: resp.name };
-  currentImage.value = resp.image;
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => sponsorService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = { name: resp.name };
+    currentImage.value = resp.image;
+  },
+);
 </script>
 
 <template>
@@ -48,6 +46,8 @@ onMounted(async () => {
     redirect="sponsors.list"
     :service="(body) => sponsorService.update(identifier, { ...body, image })"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="2"
     submit-label="Actualizar"
   >

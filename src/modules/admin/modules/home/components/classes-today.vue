@@ -5,6 +5,7 @@ import { EmptyStateUi, HeroCore } from "@/shared/components";
 import { mdiLinkVariant } from "@mdi/js";
 import type { ClassToday } from "../models/dashboard.model";
 import { CLASS_STATE_LABELS } from "../constants/dashboard";
+import BlockError from "./block-error.vue";
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
 
 const user = useUserStore();
@@ -12,7 +13,10 @@ const user = useUserStore();
 defineProps<{
   items: ClassToday[];
   loading?: boolean;
+  failed?: boolean;
 }>();
+
+defineEmits<{ (e: "retry"): void }>();
 
 /** Clases literales por estado: Tailwind no arma nombres en runtime. */
 const STATE_TONES = {
@@ -61,11 +65,17 @@ const shortTime = (time: string | null) => time?.slice(0, 5) ?? "--:--";
       >
         <span class="adm-skeleton block h-9 w-14 rounded-adm-sm shrink-0" />
         <div class="flex-1 min-w-0">
-          <span class="adm-skeleton block h-3.5 w-3/5 rounded-[0.313rem]" />
-          <span class="adm-skeleton block h-3 w-2/5 rounded-[0.313rem] mt-2" />
+          <span class="adm-skeleton block h-3.5 w-3/5 rounded-adm-sm" />
+          <span class="adm-skeleton block h-3 w-2/5 rounded-adm-sm mt-2" />
         </div>
       </div>
     </div>
+
+    <BlockError
+      v-else-if="failed"
+      message="No se pudieron cargar las clases de hoy."
+      @retry="$emit('retry')"
+    />
 
     <EmptyStateUi
       v-else-if="!items.length"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { mdiTrayArrowUp } from "@mdi/js";
+import { mdiAlertCircleOutline, mdiCheckCircle, mdiTrayArrowUp } from "@mdi/js";
 import { ButtonCore, HeroCore, ModalCore } from "@/shared/components";
 import type { Profile } from "@/modules/admin/modules/profile/models/profile.model";
 import ImageCropper from "@/modules/admin/components/ui/image-cropper.vue";
@@ -13,6 +13,7 @@ const props = defineProps<{ profile: Profile | null }>();
 const emit = defineEmits<{ updated: [Profile] }>();
 
 const photoInput = ref<HTMLInputElement | null>(null);
+const cropperRef = ref<InstanceType<typeof ImageCropper> | null>(null);
 
 const {
   crop,
@@ -193,6 +194,7 @@ const memberSince = computed(() => {
       >
         <ImageCropper
           v-if="crop.pending.value"
+          ref="cropperRef"
           :image="crop.pending.value.image"
           :aspect="crop.pending.value.plan.aspect"
           :min-crop-width="crop.pending.value.plan.minCropWidth"
@@ -200,9 +202,52 @@ const memberSince = computed(() => {
           :chips="['Cuadrada', `${PHOTO_SIDE}×${PHOTO_SIDE} px`]"
           :enlarges="crop.enlarges"
           :busy="crop.busy.value"
+          embedded
+          preview="circle"
           @confirm="onCropConfirm"
           @cancel="crop.cancel"
         />
+
+        <!-- Footer fijo del modal: solo el contenido hace scroll -->
+        <template v-if="crop.pending.value" #footer>
+          <p
+            class="mr-auto flex min-w-0 items-center gap-1.5 text-adm-sm font-semibold"
+            :class="cropperRef?.tooSmall ? 'text-danger-DEFAULT' : 'text-secondary-900'"
+            role="status"
+          >
+            <HeroCore
+              :path="cropperRef?.tooSmall ? mdiAlertCircleOutline : mdiCheckCircle"
+              class="size-4 shrink-0"
+              :class="cropperRef?.tooSmall ? 'text-danger-DEFAULT' : 'text-success-DEFAULT'"
+            />
+            <span class="truncate">{{ cropperRef?.info }}</span>
+          </p>
+          <ButtonCore
+            label="Restablecer"
+            size="small"
+            text
+            class="!w-auto"
+            :disabled="crop.busy.value || cropperRef?.loading"
+            @click="cropperRef?.reset()"
+          />
+          <ButtonCore
+            label="Cancelar"
+            size="small"
+            severity="secondary"
+            outlined
+            class="!w-auto"
+            :disabled="crop.busy.value"
+            @click="crop.cancel()"
+          />
+          <ButtonCore
+            label="Listo"
+            size="small"
+            class="!w-auto"
+            :loading="crop.busy.value"
+            :disabled="crop.busy.value || cropperRef?.loading || cropperRef?.tooSmall || !cropperRef?.rect"
+            @click="cropperRef?.confirm()"
+          />
+        </template>
       </ModalCore>
     </AulaCard>
 </template>

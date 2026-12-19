@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
+import {
+  AulaEmpty,
+  AulaLoadError,
+  AulaPageHeader,
+  AulaSkeleton,
+} from "../../components/ui";
 import AgendaList from "../../components/agenda/agenda-list.vue";
 import AgendaMonth from "../../components/agenda/agenda-month.vue";
 import AgendaWeek from "../../components/agenda/agenda-week.vue";
@@ -8,6 +13,8 @@ import { useStudentAgenda } from "../../composables/useStudentAgenda";
 const {
   sessions,
   loading,
+  failed,
+  load,
   view,
   today,
   weekStart,
@@ -57,6 +64,12 @@ const {
     </AulaPageHeader>
 
     <AulaSkeleton v-if="loading" kind="panel" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar tu cronograma"
+      @retry="load"
+    />
 
     <template v-else-if="!sessions.length">
       <AulaEmpty

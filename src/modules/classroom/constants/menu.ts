@@ -8,6 +8,7 @@ import {
   mdiChartBoxOutline,
   mdiViewGridOutline,
   mdiAccountGroupOutline,
+  mdiPlayCircleOutline,
 } from "@mdi/js";
 
 export interface ClassroomMenuItem {
@@ -160,6 +161,13 @@ export const CLASSROOM_DETAIL_LABEL: Record<string, string> = {
   "classroom-course": "Detalle del curso",
   "classroom-path": "Detalle de la línea",
   "classroom-session": "Detalle de la clase",
+};
+
+/** Icono de cada sub-ítem de detalle: el mismo de la sección o el de su contenido. */
+export const CLASSROOM_DETAIL_ICON: Record<string, string> = {
+  "classroom-course": mdiBookOpenPageVariantOutline,
+  "classroom-path": mdiSourceBranch,
+  "classroom-session": mdiPlayCircleOutline,
 };
 
 /**

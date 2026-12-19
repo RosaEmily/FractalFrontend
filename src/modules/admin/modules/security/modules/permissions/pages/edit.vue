@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 
 import { useRoute } from "vue-router";
 
@@ -38,17 +39,15 @@ const formSchema = z.object({
   ),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await permissionService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-  permissionName.value = resp.name;
-  initialValues.value = {
-    description: resp.description,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => permissionService.edit(identifier.value),
+  (resp) => {
+    permissionName.value = resp.name;
+    initialValues.value = {
+      description: resp.description,
+    };
+  },
+);
 </script>
 <template>
   <CrudForm
@@ -59,6 +58,8 @@ onMounted(async () => {
     :service="(body) => permissionService.update(identifier, { description: body.description ?? undefined })"
     submit-label="Actualizar"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="1"
     skeleton-textarea
   >

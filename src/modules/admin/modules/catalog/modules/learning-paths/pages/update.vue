@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { IMAGE_SPECS } from "@/modules/admin/constants/image-specs";
 import { z } from "zod";
 import {
@@ -19,7 +20,7 @@ import learningPathService, {
 import courseService from "../../courses/services/course.service";
 import currencyService from "../../currencies/services/currency.service";
 
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
@@ -75,21 +76,19 @@ const onSubmit = (body: Record<string, unknown>) =>
     courses: toCourseItems(body.courses as number[]),
   } as never);
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await learningPathService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-  initialValues.value = {
-    name: resp.name,
-    description: resp.description,
-    price: resp.priceRaw,
-    currency_id: resp.currencyId,
-    courses: resp.courseIds ?? [],
-  };
-  currentImage.value = resp.imageUrl;
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => learningPathService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      name: resp.name,
+      description: resp.description,
+      price: resp.priceRaw,
+      currency_id: resp.currencyId,
+      courses: resp.courseIds ?? [],
+    };
+    currentImage.value = resp.imageUrl;
+  },
+);
 </script>
 <template>
   <CrudForm
@@ -99,6 +98,8 @@ onMounted(async () => {
     redirect="learningPaths.list"
     :service="onSubmit"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="5"
     skeleton-textarea
     submit-label="Actualizar"

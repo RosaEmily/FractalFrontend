@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -37,20 +38,17 @@ const formSchema = z.object({
     .min(0, { message: "No puede ser negativo" }),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await paymentMethodService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    name: resp.name,
-    description: resp.description,
-    type: resp.type,
-    sort_order: resp.sort_order,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => paymentMethodService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      name: resp.name,
+      description: resp.description,
+      type: resp.type,
+      sort_order: resp.sort_order,
+    };
+  },
+);
 </script>
 
 <template>
@@ -61,6 +59,8 @@ onMounted(async () => {
     redirect="paymentMethods.list"
     :service="(body) => paymentMethodService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="1"
     skeleton-textarea
     submit-label="Actualizar"

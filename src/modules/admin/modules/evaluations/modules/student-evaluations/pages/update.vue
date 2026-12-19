@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -51,26 +52,23 @@ const formSchema = z.object({
 const enrollmentLabel = ref<string>("—");
 const evaluationLabel = ref<string>("—");
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => studentEvaluationService.edit(identifier.value),
+  (resp) => {
+    enrollmentLabel.value =
+      [resp.studentName, resp.courseName].filter(Boolean).join(" · ") || "—";
+    evaluationLabel.value =
+      [resp.evaluationName, resp.offerName].filter(Boolean).join(" · ") || "—";
 
-onMounted(async () => {
-  const resp = await studentEvaluationService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  enrollmentLabel.value =
-    [resp.studentName, resp.courseName].filter(Boolean).join(" · ") || "—";
-  evaluationLabel.value =
-    [resp.evaluationName, resp.offerName].filter(Boolean).join(" · ") || "—";
-
-  initialValues.value = {
-    enrollment_course_id: resp.enrollmentCourseId,
-    course_evaluation_id: resp.courseEvaluationId,
-    score: resp.score,
-    feedback: resp.feedback,
-    evaluated_at: resp.evaluatedAt,
-  };
-});
+    initialValues.value = {
+      enrollment_course_id: resp.enrollmentCourseId,
+      course_evaluation_id: resp.courseEvaluationId,
+      score: resp.score,
+      feedback: resp.feedback,
+      evaluated_at: resp.evaluatedAt,
+    };
+  },
+);
 </script>
 
 <template>
@@ -81,6 +79,8 @@ onMounted(async () => {
     redirect="studentEvaluations.list"
     :service="(body) => studentEvaluationService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="4"
     skeleton-textarea
     submit-label="Actualizar"

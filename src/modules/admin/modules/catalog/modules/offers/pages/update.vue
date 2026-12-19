@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
+import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import StepCard from "../components/StepCard.vue";
 import OfferCourseTimeline from "../components/OfferCourseTimeline.vue";
@@ -13,7 +14,7 @@ import { dayOf } from "../utils/offer-form";
 import { useOfferUpdateForm } from "../composables/useOfferUpdateForm";
 
 const {
-  loadingData, isLearningPath, currentImage, image, advancedOpen, enrollmentDaysOpen,
+  loadingData, loadFailed, loadAll, isLearningPath, currentImage, image, advancedOpen, enrollmentDaysOpen,
   enrollmentDaysBefore, classStart, classStartError, initialValues, originName,
   courseItems, teachers, currencies, courseProblems, currencySymbol, plan,
   onSubmit, onField, onClassStart, onDaysBefore, recalc,
@@ -34,6 +35,12 @@ const {
       <OfferFormHeader title="Editar programa" />
 
       <FormSkeleton v-if="loadingData" :fields="6" />
+
+      <BulkLoadError
+        v-else-if="loadFailed"
+        message="No pudimos cargar el programa."
+        @retry="loadAll"
+      />
 
       <div v-else class="flex flex-col items-start gap-6 lg:flex-row">
         <div class="flex w-full min-w-0 flex-1 flex-col gap-5">

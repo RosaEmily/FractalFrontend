@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { ButtonCore, ModalCore } from "@/shared/components";
+import { ButtonCore, ModalCore, SkeletonCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import bannerService from "../services/banner.service";
@@ -73,7 +73,9 @@ const save = async () => {
     <p class="mb-3 text-adm-sm text-secondary-500">
       El primero de la lista es el primero que se ve en la web.
     </p>
-    <p v-if="loading" class="py-6 text-center text-secondary-400">Cargando…</p>
+    <div v-if="loading" class="space-y-2" aria-hidden="true">
+      <SkeletonCore v-for="n in 4" :key="n" height="3rem" />
+    </div>
     <ol v-else class="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
       <li
         v-for="(banner, i) in items"

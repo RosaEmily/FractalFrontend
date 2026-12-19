@@ -7,6 +7,7 @@ import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import coordinatorService from "../../services/coordinator.service";
 import {
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -16,6 +17,7 @@ import CertificateOfferCard from "../../components/certificates/certificate-offe
 const {
   data: pending,
   loading,
+  failed,
   run: load,
   refresh,
 } = useAsyncLoad(() => coordinatorService.pendingCertificates());
@@ -74,6 +76,12 @@ onMounted(load);
     </AulaNotice>
 
     <AulaSkeleton v-if="loading" kind="page" :rows="4" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar los certificados"
+      @retry="load"
+    />
 
     <template v-else-if="pending?.offers.length">
       <div class="flex flex-col gap-4">

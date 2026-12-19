@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -33,23 +34,20 @@ const studentLabel = ref<string>("—");
 const subjectLabel = ref<string>("—");
 const code = ref<string>("—");
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => certificateService.edit(identifier.value),
+  (resp) => {
+    studentLabel.value =
+      [resp.studentName, resp.studentDocument].filter(Boolean).join(" · ") || "—";
+    subjectLabel.value = resp.subjectName ?? "—";
+    code.value = resp.code || "—";
 
-onMounted(async () => {
-  const resp = await certificateService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  studentLabel.value =
-    [resp.studentName, resp.studentDocument].filter(Boolean).join(" · ") || "—";
-  subjectLabel.value = resp.subjectName ?? "—";
-  code.value = resp.code || "—";
-
-  initialValues.value = {
-    certificate_template_id: resp.certificateTemplateId,
-    issued_date: resp.issuedDate,
-  };
-});
+    initialValues.value = {
+      certificate_template_id: resp.certificateTemplateId,
+      issued_date: resp.issuedDate,
+    };
+  },
+);
 </script>
 
 <template>
@@ -60,6 +58,8 @@ onMounted(async () => {
     redirect="certificates.list"
     :service="(body) => certificateService.update(identifier, body as never)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="4"
     submit-label="Actualizar"
   >

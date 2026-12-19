@@ -9,7 +9,7 @@ import { useToastStore } from "@/shared/stores/useToastStore";
 import profileService from "@/modules/admin/modules/profile/services/profile.service";
 import type { Session } from "@/modules/admin/modules/profile/models/profile.model";
 import { mdiClockOutline, mdiMapMarkerOutline, mdiShieldCheckOutline } from "@mdi/js";
-import { AulaCard, AulaPill, AulaSkeleton } from "./ui";
+import { AulaBar, AulaCard, AulaPill, AulaSkeleton } from "./ui";
 
 dayjs.extend(relativeTime);
 
@@ -83,12 +83,16 @@ defineExpose({ load });
         </div>
 
         <p class="mt-3 font-display text-secondary-900">
-          <span class="text-5xl font-bold leading-none">{{ sessions.length }}</span>
-          <span class="ml-1 text-adm-lg font-semibold text-secondary-400">
-            / {{ maxSessions ?? 1 }}
-          </span>
+          <AulaBar v-if="loading" :w="88" :h="44" />
+          <template v-else>
+            <span class="text-5xl font-bold leading-none">{{ sessions.length }}</span>
+            <span class="ml-1 text-adm-lg font-semibold text-secondary-400">
+              / {{ maxSessions ?? 1 }}
+            </span>
+          </template>
         </p>
-        <p class="mt-1 text-adm-sm text-secondary-500">
+        <p v-if="loading" class="mt-3"><AulaBar w="60%" :h="10" /></p>
+        <p v-else class="mt-1 text-adm-sm text-secondary-500">
           {{ (maxSessions ?? 1) === 1 ? "equipo con sesión abierta" : "equipos con sesión abierta" }}
         </p>
 
@@ -97,11 +101,12 @@ defineExpose({ load });
             v-for="n in maxSessions ?? 1"
             :key="n"
             class="h-2 min-w-0 flex-1 rounded-pill"
-            :class="n <= sessions.length ? (full ? 'bg-amber-DEFAULT' : 'bg-primary-500') : 'bg-line'"
+            :class="loading ? 'bg-line' : n <= sessions.length ? (full ? 'bg-amber-DEFAULT' : 'bg-primary-500') : 'bg-line'"
           />
         </div>
 
-        <p class="mt-4 text-adm-sm leading-relaxed text-secondary-500">
+        <p v-if="loading" class="mt-4"><AulaBar w="85%" :h="10" /></p>
+        <p v-else class="mt-4 text-adm-sm leading-relaxed text-secondary-500">
           <template v-if="full">
             Para entrar desde otro equipo, primero cierra uno de los activos.
           </template>

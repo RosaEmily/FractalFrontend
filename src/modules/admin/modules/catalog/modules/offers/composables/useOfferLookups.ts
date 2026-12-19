@@ -23,9 +23,11 @@ export function useOfferLookups() {
   const teachers = ref<Teacher[]>([]);
   const learningPaths = ref<LearningPath[]>([]);
   const currencies = ref<Currency[]>([]);
+  const loadingLookups = ref(false);
 
   /** `withCourses`: pide los cursos; `allPaths`: líneas sin filtrar por estado. */
   const load = async (options: { withCourses: boolean; allPaths: boolean }) => {
+    loadingLookups.value = true;
     const [coursesResp, teachersResp, pathsResp, currenciesResp] = await Promise.all([
       options.withCourses
         ? safeRequest(() => courseService.all(activeOnly), { showAlert: false })
@@ -36,6 +38,7 @@ export function useOfferLookups() {
       }),
       safeRequest(() => currencyService.all(activeOnly), { showAlert: false }),
     ]);
+    loadingLookups.value = false;
     if (coursesResp?.status) courses.value = coursesResp.data ?? [];
     if (teachersResp.status) teachers.value = teachersResp.data ?? [];
     if (pathsResp.status) learningPaths.value = pathsResp.data ?? [];
@@ -47,5 +50,5 @@ export function useOfferLookups() {
     return currency?.symbol || currency?.code || "";
   };
 
-  return { courses, teachers, learningPaths, currencies, load, currencySymbol };
+  return { courses, teachers, learningPaths, currencies, loadingLookups, load, currencySymbol };
 }

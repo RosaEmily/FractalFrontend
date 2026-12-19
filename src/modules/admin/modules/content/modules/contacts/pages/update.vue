@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { withDialCode } from "@/modules/admin/utils/document-schema";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -32,23 +33,20 @@ const initialValues = ref<ContactBodyDTO>({
 
 const formSchema = contactSchema;
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await contactService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  initialValues.value = {
-    description: resp.description,
-    type: resp.type,
-    value:
-      resp.type === "mobile" || resp.type === "phone"
-        ? withDialCode(resp.value)
-        : resp.value,
-    isFavorite: resp.isFavorite,
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => contactService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      description: resp.description,
+      type: resp.type,
+      value:
+        resp.type === "mobile" || resp.type === "phone"
+          ? withDialCode(resp.value)
+          : resp.value,
+      isFavorite: resp.isFavorite,
+    };
+  },
+);
 </script>
 
 <template>
@@ -59,6 +57,8 @@ onMounted(async () => {
     redirect="contacts.list"
     :service="(body) => contactService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="3"
     submit-label="Actualizar"
   >

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
 import { InputTextCore, TextAreaCore } from "@/shared/components";
 import PermissionPicker from "../components/permission-picker.vue";
@@ -8,7 +9,7 @@ import { withRefinements } from "@/shared/utils/zod/withRefinements";
 import { lettersSpaces } from "@/shared/utils/zod/shortcuts";
 import roleService from "../services/role.service";
 import permissionService from "../../permissions/services/permission.service";
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import type { RoleBodyDTO } from "../dto/role.dto";
 
 import { useRoute } from "vue-router";
@@ -55,18 +56,16 @@ const formSchema = z.object({
     .optional(),
 });
 
-const loadingData = ref<boolean>(true);
-
-onMounted(async () => {
-  const resp = await roleService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-  initialValues.value = {
-    name: resp.name,
-    description: resp.description,
-    permissions: resp.permissionIds ?? [],
-  };
-});
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => roleService.edit(identifier.value),
+  (resp) => {
+    initialValues.value = {
+      name: resp.name,
+      description: resp.description,
+      permissions: resp.permissionIds ?? [],
+    };
+  },
+);
 </script>
 <template>
   <CrudForm
@@ -76,6 +75,8 @@ onMounted(async () => {
     redirect="roles.list"
     :service="(body) => roleService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="2"
     skeleton-textarea
     submit-label="Actualizar"

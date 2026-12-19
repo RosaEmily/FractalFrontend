@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { safeRequest } from "@/shared/utils/request";
+import { computed, onMounted } from "vue";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import coordinatorService from "../../services/coordinator.service";
 import type { TeacherLoadDTO } from "../../dto/coordinator.dto";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -13,14 +14,12 @@ import {
 import { formatPercent, joinMeta } from "../../utils/format";
 
 /** La carga viene agrupada y ordenada por la API (`dashboard/teachers-load`). */
-const load = ref<TeacherLoadDTO[]>([]);
-const loading = ref(true);
+const { data, loading, failed, run } = useAsyncLoad(() =>
+  coordinatorService.teachersLoad(),
+);
+const load = computed<TeacherLoadDTO[]>(() => data.value ?? []);
 
-onMounted(async () => {
-  const { data } = await safeRequest(() => coordinatorService.teachersLoad());
-  load.value = data ?? [];
-  loading.value = false;
-});
+onMounted(run);
 </script>
 
 <template>
@@ -32,6 +31,12 @@ onMounted(async () => {
     />
 
     <AulaSkeleton v-if="loading" kind="table" :rows="4" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar a los docentes"
+      @retry="run"
+    />
 
     <template v-else>
       <AulaCard v-if="load.length" pad="sm">

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -76,39 +77,38 @@ const applyCountry = (
   });
 };
 
-const loadingData = ref<boolean>(true);
+/** El registro y el catálogo de países llegan juntos; `edit()` es `null` si falla. */
+const { loadingData, loadFailed, load } = useEditLoad(
+  async () => {
+    // `exclude` evita que la moneda en edición desaparezca del catálogo.
+    const [current, list] = await Promise.all([
+      currencyService.edit(identifier.value),
+      currencyService.countries(identifier.value),
+    ]);
+    countries.value = list;
+    return current;
+  },
+  (current) => {
+    initialValues.value = {
+      code: current.code,
+      name: current.name,
+      symbol: current.symbol,
+      iso_number: current.isoNumber,
+      decimal_places: current.decimalPlaces,
+      country: current.country,
+    };
 
-onMounted(async () => {
-
-  // `exclude` evita que la moneda en edición desaparezca del catálogo.
-  const [current, list] = await Promise.all([
-    currencyService.edit(identifier.value),
-    currencyService.countries(identifier.value),
-  ]);
-  countries.value = list;
-  loadingData.value = false;
-
-  if (!current) return;
-
-  initialValues.value = {
-    code: current.code,
-    name: current.name,
-    symbol: current.symbol,
-    iso_number: current.isoNumber,
-    decimal_places: current.decimalPlaces,
-    country: current.country,
-  };
-
-  // Se busca por país y no solo por código: hay monedas compartidas por
-  // varios países (Ecuador y Estados Unidos usan USD) y por código se
-  // preseleccionaría el primero de la lista, no el guardado.
-  selectedKey.value =
-    countries.value.find(
-      (c) => c.country === current.country && c.code === current.code,
-    )?.key ??
-    countries.value.find((c) => c.code === current.code)?.key ??
-    null;
-});
+    // Se busca por país y no solo por código: hay monedas compartidas por
+    // varios países (Ecuador y Estados Unidos usan USD) y por código se
+    // preseleccionaría el primero de la lista, no el guardado.
+    selectedKey.value =
+      countries.value.find(
+        (c) => c.country === current.country && c.code === current.code,
+      )?.key ??
+      countries.value.find((c) => c.code === current.code)?.key ??
+      null;
+  },
+);
 </script>
 
 <template>
@@ -119,6 +119,8 @@ onMounted(async () => {
     redirect="currencies.list"
     :service="(body) => currencyService.update(identifier, body)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="3"
     submit-label="Actualizar"
   >

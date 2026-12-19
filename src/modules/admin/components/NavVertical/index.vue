@@ -83,7 +83,7 @@ const onRedirect = (item: MenuItem) => {
 
 <template>
   <aside
-    class="shrink-0 h-full bg-admin-pane border-r border-line flex flex-col py-5 transition-[width] duration-200"
+    class="adm-sidebar shrink-0 h-full bg-admin-pane border-r border-line flex flex-col py-5"
     :class="isCollapsed ? 'w-18' : 'w-64'"
   >
     <!-- Tarjeta de usuario: colapsada muestra solo el avatar -->
@@ -99,7 +99,7 @@ const onRedirect = (item: MenuItem) => {
           shape="circle"
         />
       </div>
-      <div v-if="!isCollapsed" class="min-w-0 flex-1">
+      <div v-if="!isCollapsed" class="adm-fade-in min-w-0 flex-1">
         <div
           class="font-display text-adm-base font-bold text-secondary-900 tracking-tight truncate"
         >
@@ -141,7 +141,7 @@ const onRedirect = (item: MenuItem) => {
           :path="isCollapsed ? mdiChevronRight : mdiChevronLeft"
           class="size-4 shrink-0"
         />
-        <span v-if="!isCollapsed">Colapsar menú</span>
+        <span v-if="!isCollapsed" class="adm-fade-in whitespace-nowrap">Colapsar menú</span>
       </button>
     </div>
   </aside>

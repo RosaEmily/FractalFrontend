@@ -6,7 +6,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import calendar from "dayjs/plugin/calendar";
 import "dayjs/locale/es";
 
-import { AvatarCore, TagCore } from "@/shared/components";
+import { AvatarCore, SkeletonCore, TagCore } from "@/shared/components";
 import type { Profile } from "../models/profile.model";
 
 dayjs.extend(relativeTime);
@@ -86,12 +86,17 @@ const roleLabel = computed(() => {
       </div>
 
       <div class="flex-1 basis-56 pt-4 min-w-0">
+        <div v-if="!profile" class="space-y-2" aria-hidden="true">
+          <SkeletonCore width="14rem" height="1.75rem" />
+          <SkeletonCore width="10rem" height="1rem" />
+        </div>
         <h1
+          v-else
           class="font-display text-[1.75rem] font-bold text-secondary-900 m-0 tracking-tight leading-tight"
         >
           {{ profile?.full_name }}
         </h1>
-        <div class="flex gap-3 items-center mt-2 flex-wrap">
+        <div v-if="profile" class="flex gap-3 items-center mt-2 flex-wrap">
           <TagCore v-if="roleLabel" :value="roleLabel" />
           <span class="text-adm-base text-secondary-500">
             {{ profile?.email }}

@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { HeroCore } from "@/shared/components";
-import { safeRequest } from "@/shared/utils/request";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import { mdiArrowLeft, mdiBookOpenPageVariantOutline } from "@mdi/js";
 import studentService from "../../services/student.service";
-import type { EnrollmentDetail } from "../../models/classroom.model";
 import {
   AulaCard,
   AulaEmpty,
+  AulaLoadError,
   AulaNotice,
   AulaPageHeader,
   AulaSkeleton,
@@ -21,17 +21,16 @@ const props = defineProps<{ enrollmentId: string }>();
 const router = useRouter();
 
 /** Cursos y resumen de la matrícula: la API los acota al alumno del token. */
-const enrollment = ref<EnrollmentDetail | null>(null);
-const loading = ref(true);
-
-onMounted(async () => {
-  const { data } = await safeRequest(
-    () => studentService.enrollment(props.enrollmentId),
-    { showAlert: false },
-  );
-  enrollment.value = data;
-  loading.value = false;
+const {
+  data: enrollment,
+  loading,
+  failed,
+  run: load,
+} = useAsyncLoad(() => studentService.enrollment(props.enrollmentId), {
+  showAlert: false,
 });
+
+onMounted(load);
 </script>
 
 <template>
@@ -46,6 +45,12 @@ onMounted(async () => {
     </button>
 
     <AulaSkeleton v-if="loading" kind="page" :rows="3" />
+
+    <AulaLoadError
+      v-else-if="failed"
+      title="No pudimos cargar la matrícula"
+      @retry="load"
+    />
 
     <AulaEmpty
       v-else-if="!enrollment"

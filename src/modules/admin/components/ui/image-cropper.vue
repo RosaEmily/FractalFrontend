@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { mdiAlertCircleOutline, mdiCheckCircle, mdiCropFree, mdiRestore } from "@mdi/js";
+import { mdiCropFree } from "@mdi/js";
 import type Cropper from "cropperjs";
-import { ButtonCore, HeroCore } from "@/shared/components";
+import { HeroCore } from "@/shared/components";
+import ImageCropperActions from "./image-cropper-actions.vue";
+import ImageCropperSizeBar from "./image-cropper-size-bar.vue";
 import type { CropRect, LoadedImage } from "@/shared/utils/image-source";
 
 interface Props {
@@ -18,12 +20,21 @@ interface Props {
   /** ¿Un recorte de N px de ancho se amplía para llegar a la medida final? */
   enlarges?: (cropWidth: number) => boolean;
   busy?: boolean;
+  /**
+   * Dentro de un modal: sin tarjeta propia (el modal ya es el contenedor), con
+   * la barra de acciones fija abajo para que Listo siempre esté a la vista.
+   */
+  embedded?: boolean;
+  /** Vista previa en vivo del resultado (avatares: «circle»). */
+  preview?: "circle" | "square";
 }
 
 const props = withDefaults(defineProps<Props>(), {
   busy: false,
   chips: () => [],
   enlarges: () => false,
+  embedded: false,
+  preview: undefined,
 });
 
 const emit = defineEmits<{
@@ -35,6 +46,47 @@ const host = ref<HTMLDivElement | null>(null);
 const loading = ref(true);
 const rect = ref<CropRect | null>(null);
 let cropper: Cropper | null = null;
+
+/** Recorte más grande posible con la proporción pedida (px del original). */
+const maxCropWidth = computed(() =>
+  Math.floor(Math.min(props.image.width, props.image.height * props.aspect)),
+);
+
+/** Control de tamaño: más chico = más zoom sobre la foto; más grande = más encuadre. */
+const sizeValue = computed(() => rect.value?.sw ?? props.minCropWidth);
+
+const STEP_RATIO = 0.1;
+
+/**
+ * Cambia el tamaño del recuadro manteniéndolo centrado (como el control de
+ * zoom de los recortadores de Google Fotos o LinkedIn) y dentro de la imagen.
+ */
+const setSize = (cropWidth: number) => {
+  const selection = cropper?.getCropperSelection();
+  const canvas = cropper?.getCropperCanvas();
+  if (!selection || !canvas) return;
+
+  const width = Math.min(
+    maxCropWidth.value,
+    Math.max(props.minCropWidth, cropWidth),
+  );
+  const k = factor();
+  const w = width / k;
+  const h = w / props.aspect;
+  const box = canvas.getBoundingClientRect();
+  const x = Math.min(
+    Math.max(0, selection.x + selection.width / 2 - w / 2),
+    Math.max(0, box.width - w),
+  );
+  const y = Math.min(
+    Math.max(0, selection.y + selection.height / 2 - h / 2),
+    Math.max(0, box.height - h),
+  );
+  selection.$change(x, y, w, h);
+};
+
+const nudge = (direction: 1 | -1) =>
+  setSize(sizeValue.value * (1 + direction * STEP_RATIO));
 
 /** Factor px de pantalla → px del archivo original. */
 const factor = () => {
@@ -59,6 +111,18 @@ const info = computed(() => {
 const blurry = computed(
   () => !!rect.value && !tooSmall.value && props.enlarges(rect.value.sw),
 );
+
+/** Vista previa: la porción recortada de la imagen, a `PREVIEW_SIDE` rem de lado. */
+const PREVIEW_SIDE = 5;
+const previewStyle = computed(() => {
+  if (!rect.value || !rect.value.sw) return {};
+  const scale = PREVIEW_SIDE / rect.value.sw;
+  return {
+    backgroundImage: `url("${props.image.proxyUrl}")`,
+    backgroundSize: `${props.image.width * scale}rem ${props.image.height * scale}rem`,
+    backgroundPosition: `${-rect.value.sx * scale}rem ${-rect.value.sy * scale}rem`,
+  };
+});
 
 /** Vuelve el recuadro a su posición y tamaño iniciales. */
 const reset = () => {
@@ -133,11 +197,15 @@ onBeforeUnmount(() => cropper?.destroy());
 const confirm = () => {
   if (rect.value && !tooSmall.value) emit("confirm", rect.value);
 };
+
+/** Para el footer del modal, que vive fuera de este componente. */
+defineExpose({ confirm, reset, loading, rect, tooSmall, blurry, info });
 </script>
 
 <template>
   <div
-    class="flex w-full flex-col gap-3 rounded-adm-md border border-line bg-surface-paper p-4 animate-adm-fade"
+    class="flex w-full flex-col gap-4 animate-adm-fade"
+    :class="embedded ? '' : 'rounded-adm-md border border-line bg-surface-paper p-4'"
   >
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="flex flex-col gap-0.5">
@@ -167,65 +235,66 @@ const confirm = () => {
       resalta. `--theme-color` lo hereda el shadow DOM de cropperjs.
     -->
     <div
-      class="flex justify-center rounded-adm-md bg-secondary-900 p-3 [--theme-color:var(--color-primary-500)]"
+      class="flex items-start gap-4"
+      :class="preview ? 'flex-col sm:flex-row' : ''"
+    >
+    <div
+      class="flex min-w-0 flex-1 justify-center self-stretch rounded-adm-md bg-secondary-900 p-3 [--theme-color:var(--color-primary-500)]"
     >
       <div
         ref="host"
         class="image-cropper-stage overflow-hidden rounded-adm-sm"
+        :class="embedded ? 'image-cropper-stage--embedded' : ''"
         :style="{
           aspectRatio: `${image.width} / ${image.height}`,
-          width: `min(100%, 55rem, calc(58vh * ${image.width / image.height}))`,
+          '--stage-ratio': image.width / image.height,
         }"
       />
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div v-if="!loading" class="flex flex-col gap-0.5" role="status">
-        <p
-          class="flex items-center gap-1.5 text-adm-sm font-semibold"
-          :class="tooSmall ? 'text-danger-DEFAULT' : 'text-secondary-900'"
-        >
-          <HeroCore
-            :path="tooSmall ? mdiAlertCircleOutline : mdiCheckCircle"
-            class="size-4 shrink-0"
-            :class="tooSmall ? 'text-danger-DEFAULT' : 'text-success-DEFAULT'"
-          />
-          {{ info }}
-        </p>
-        <p v-if="blurry" class="pl-5.5 text-adm-sm text-secondary-500">
-          Se amplía para llegar a esa medida y puede verse menos nítida.
-          Elige un recorte más chico del original si quieres más calidad.
-        </p>
-      </div>
-      <span v-else />
-
-      <div class="flex flex-wrap items-center justify-end gap-2.5">
-        <button
-          type="button"
-          class="flex items-center gap-1 rounded-pill px-3 py-2 text-adm-sm font-medium text-secondary-500 cursor-pointer transition-colors hover:bg-surface-paper hover:text-secondary-900 disabled:opacity-50"
-          :disabled="busy || loading"
-          @click="reset"
-        >
-          <HeroCore :path="mdiRestore" class="size-4" />
-          Restablecer
-        </button>
-        <ButtonCore
-          class="!w-auto"
-          severity="secondary"
-          outlined
-          label="Cancelar"
-          :disabled="busy"
-          @click="emit('cancel')"
-        />
-        <ButtonCore
-          class="!w-auto"
-          label="Listo"
-          :loading="busy"
-          :disabled="busy || loading || tooSmall || !rect"
-          @click="confirm"
-        />
-      </div>
+    <!-- Así quedará: la misma vista previa que verá la gente -->
+    <div
+      v-if="preview"
+      class="flex shrink-0 flex-row items-center gap-3 sm:w-28 sm:flex-col sm:text-center"
+    >
+      <span
+        class="block size-20 shrink-0 overflow-hidden border border-line bg-surface-sand bg-no-repeat shadow-sm"
+        :class="preview === 'circle' ? 'rounded-full' : 'rounded-adm-md'"
+        :style="previewStyle"
+        role="img"
+        aria-label="Vista previa del recorte"
+      />
+      <span class="text-adm-xs leading-snug text-secondary-500">
+        Así se verá tu foto
+      </span>
     </div>
+    </div>
+
+    <ImageCropperSizeBar
+      :image="image"
+      :rect="rect"
+      :min-crop-width="minCropWidth"
+      :max-crop-width="maxCropWidth"
+      :size-value="sizeValue"
+      :loading="loading"
+      :busy="busy"
+      @size="setSize"
+      @nudge="nudge"
+    />
+
+    <!-- Embebido: las acciones y el estado los pinta el footer fijo del modal. -->
+    <ImageCropperActions
+      v-if="!embedded"
+      :info="info"
+      :loading="loading"
+      :busy="busy"
+      :too-small="tooSmall"
+      :blurry="blurry"
+      :has-rect="!!rect"
+      @reset="reset"
+      @cancel="emit('cancel')"
+      @confirm="confirm"
+    />
   </div>
 </template>
 

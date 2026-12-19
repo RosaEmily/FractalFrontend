@@ -42,9 +42,9 @@ const TONES = {
       :key="n"
       class="bg-surface-paper border border-line rounded-adm-lg px-5 py-4.5 shadow-sm"
     >
-      <span class="adm-skeleton block h-3 w-1/2 rounded-[0.313rem]" />
+      <span class="adm-skeleton block h-3 w-1/2 rounded-adm-sm" />
       <span class="adm-skeleton block h-7.5 w-3/5 rounded-adm-sm mt-3" />
-      <span class="adm-skeleton block h-3 w-4/5 rounded-[0.313rem] mt-2.5" />
+      <span class="adm-skeleton block h-3 w-4/5 rounded-adm-sm mt-2.5" />
     </div>
   </section>
 

@@ -1,3 +1,23 @@
+/* ── Plegado del menú lateral ────────────────────────────────────
+   El ancho se anima con una curva de salida suave y lo que aparece o
+   desaparece (etiquetas, tarjetas) se funde en vez de saltar. */
+.adm-sidebar {
+  overflow: hidden;
+  transition: width .3s cubic-bezier(.32, .72, 0, 1);
+}
+.adm-fade-in { animation: adm-fade-in .25s ease-out both; }
+.adm-sidebar-label {
+  white-space: nowrap;
+  transition: opacity .2s ease;
+}
+.adm-sidebar-label[data-hidden="true"] { opacity: 0; pointer-events: none; }
+@keyframes adm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .adm-sidebar { transition: none; }
+  .adm-fade-in { animation: none; }
+  .adm-sidebar-label { transition: none; }
+}
+
 .adm-nav-item { transition: background .15s, color .15s, border-color .15s; }
 .adm-nav-item:hover:not(.is-active) { background: var(--color-accent-dim-soft); }
 
@@ -206,13 +226,13 @@
   margin-bottom: 1.375rem;
   background: var(--color-admin-bg);
   border: 1px solid var(--color-control-border);
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
 }
 
 .adm-mode-toggle__btn {
   padding: 0.5rem 1.125rem;
   border: none;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-secondary-400);
   font-size: 0.8125rem;

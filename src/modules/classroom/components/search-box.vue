@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, watch, nextTick } from "vue";
 import { useEventListener } from "@/shared/composables/useEventListener";
 import { useRouter } from "vue-router";
 import { HeroCore, InputTextCore } from "@/shared/components";
@@ -79,8 +79,47 @@ const focusInput = (event: MouseEvent) => {
 
   nativeInput()?.focus();
 };
-const { helpText, placeholder, suggestions, results, ensureLoaded } =
-  useSearchBox(query);
+const {
+  helpText,
+  placeholder,
+  suggestions,
+  results,
+  ensureLoaded,
+  indexLoading,
+  indexFailed,
+  retryIndex,
+} = useSearchBox(query);
+
+/*
+ * Navegación con teclado como en los buscadores profesionales: ↑/↓ recorren los
+ * resultados, Enter abre el resaltado y Esc cierra. El índice vuelve a 0 con
+ * cada búsqueda nueva para que Enter siempre abra el mejor resultado.
+ */
+const flat = computed(() => results.value.flatMap(([, list]) => list));
+const activeIndex = ref(0);
+const activeItem = computed(() => flat.value[activeIndex.value] ?? null);
+watch(query, () => (activeIndex.value = 0));
+
+const onInputKey = (event: KeyboardEvent) => {
+  if (event.key === "Escape") {
+    open.value = false;
+    nativeInput()?.blur();
+    return;
+  }
+
+  if (!flat.value.length) return;
+
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    open.value = true;
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    activeIndex.value =
+      (activeIndex.value + step + flat.value.length) % flat.value.length;
+  } else if (event.key === "Enter" && open.value && activeItem.value) {
+    event.preventDefault();
+    go(activeItem.value);
+  }
+};
 
 const openPanel = () => {
   open.value = true;
@@ -90,6 +129,14 @@ const openPanel = () => {
 const boxRef = ref<HTMLElement | null>(null);
 const panelComp = ref<{ $el: HTMLElement } | null>(null);
 const panelRef = computed(() => panelComp.value?.$el ?? null);
+
+// Con el teclado el resaltado puede bajar fuera del panel con scroll.
+watch(activeIndex, async () => {
+  await nextTick();
+  panelRef.value
+    ?.querySelector<HTMLElement>('[data-active="true"]')
+    ?.scrollIntoView({ block: "nearest" });
+});
 useClickOutsideMulti([boxRef, panelRef], () => (open.value = false));
 
 const go = (item: SearchItem) => {
@@ -114,10 +161,15 @@ useEventListener(window, "keydown", onKeydown);
     -->
     <div
       ref="boxRef"
-      class="flex items-center gap-2 px-3.5 h-9.5 rounded-pill border bg-surface-page transition-colors"
-      :class="open ? 'border-primary-500' : 'border-line'"
+      class="flex items-center gap-2 px-3.5 h-10 rounded-pill border transition-[background-color,border-color,box-shadow]"
+      :class="
+        open
+          ? 'border-primary-500 bg-surface-paper shadow-sm'
+          : 'border-line bg-surface-page hover:border-line-strong'
+      "
       @focusin="openPanel"
       @click="focusInput"
+      @keydown="onInputKey"
     >
       <HeroCore
         :path="mdiMagnify"
@@ -127,7 +179,7 @@ useEventListener(window, "keydown", onKeydown);
       <InputTextCore
         ref="inputRef"
         v-model="query"
-        :class="['field-bare', props.compact ? 'w-full' : 'w-56 xl:w-72']"
+        :class="['field-bare', props.compact ? 'w-full' : 'w-56 xl:w-80']"
         type="search"
         :placeholder="placeholder"
       />
@@ -161,8 +213,13 @@ useEventListener(window, "keydown", onKeydown);
         :results="results"
         :suggestions="suggestions"
         :help-text="helpText"
+        :loading="indexLoading"
+        :failed="indexFailed"
+        :active="activeItem"
         @select="go"
         @suggest="query = $event"
+        @hover="activeIndex = flat.indexOf($event)"
+        @retry="retryIndex"
       />
     </transition>
   </div>

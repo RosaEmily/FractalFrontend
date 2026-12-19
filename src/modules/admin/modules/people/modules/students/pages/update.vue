@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEditLoad } from "@/modules/admin/composables/useEditLoad";
 import { z } from "zod";
 import {
   documentNumberSchema,
@@ -6,7 +7,7 @@ import {
   withDialCode,
 } from "@/modules/admin/utils/document-schema";
 import { getDocumentRule } from "@/modules/admin/constants/documents";
-import { computed, onMounted, ref } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
@@ -86,32 +87,29 @@ const formSchema = computed(() => z.object({
   is_favorite: z.boolean().optional(),
 }));
 
-const loadingData = ref<boolean>(true);
+const { loadingData, loadFailed, load } = useEditLoad(
+  () => studentService.edit(identifier.value),
+  (resp) => {
+    userId.value = resp.user_id ?? null;
+    photoUrl.value = resp.photo_url ?? null;
+    fullName.value = resp.full_name ?? "";
+    // Para que hint, maxlength y regla apliquen desde la carga.
+    documentType.value = resp.document_type ?? null;
 
-onMounted(async () => {
-  const resp = await studentService.edit(identifier.value);
-  loadingData.value = false;
-  if (!resp) return;
-
-  userId.value = resp.user_id ?? null;
-  photoUrl.value = resp.photo_url ?? null;
-  fullName.value = resp.full_name ?? "";
-  // Para que hint, maxlength y regla apliquen desde la carga.
-  documentType.value = resp.document_type ?? null;
-
-  initialValues.value = {
-    document_type: resp.document_type,
-    document_number: resp.document_number,
-    education_level: resp.education_level,
-    career: resp.career,
-    other_career: resp.other_career,
-    birth_date: resp.birth_date,
-    address: resp.address,
-    phone: withDialCode(resp.phone),
-    // La API lo devuelve como 0/1; el toggle trabaja con boolean.
-    is_favorite: Number(resp.is_favorite) === 1,
-  };
-});
+    initialValues.value = {
+      document_type: resp.document_type,
+      document_number: resp.document_number,
+      education_level: resp.education_level,
+      career: resp.career,
+      other_career: resp.other_career,
+      birth_date: resp.birth_date,
+      address: resp.address,
+      phone: withDialCode(resp.phone),
+      // La API lo devuelve como 0/1; el toggle trabaja con boolean.
+      is_favorite: Number(resp.is_favorite) === 1,
+    };
+  },
+);
 </script>
 
 <template>
@@ -122,6 +120,8 @@ onMounted(async () => {
     redirect="students.list"
     :service="(body) => studentService.update(identifier, body as never)"
     :loading-data="loadingData"
+    :load-failed="loadFailed"
+    @retry="load"
     :skeleton-fields="7"
     submit-label="Actualizar"
   >
