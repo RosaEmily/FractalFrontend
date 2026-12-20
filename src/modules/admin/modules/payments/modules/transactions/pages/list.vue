@@ -7,7 +7,7 @@ import StatusCell from "../components/status-cell.vue";
 import type { Transaction } from "../models/transaction.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import { textFilter } from "@/modules/admin/utils/column-filters";
+import { minValueFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const STATUS_OPTIONS = [
   { label: "Pagado", value: "paid" },
@@ -21,8 +21,8 @@ const columns: GridUiColumnProps<Transaction>[] = [
     field: "enrollmentId",
     header: "Matrícula",
     sortable: true,
-    sortField: "enrollment_id",
-    showFilterMenu: false,
+    sortField: "enrollment.student.user.first_name",
+    ...textFilter("Documento del estudiante", "enrollment.student_id"),
     type: "custom",
     // El alumno arriba y el id como referencia: "#12" no dice de quién es el pago.
     render: (row: Transaction) =>
@@ -37,24 +37,18 @@ const columns: GridUiColumnProps<Transaction>[] = [
     header: "Método",
     // Relación `paymentMethod` del modelo Transaction.
     filterKey: "paymentMethod.name",
+    sortable: true,
+    sortField: "paymentMethod.name",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
   },
   {
-    // La clave del filtro viaja a la API tal cual: debe ser la columna real.
+    // Monto mínimo: es lo que se busca al revisar pagos grandes.
     field: "amount",
     header: "Monto",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    // Monto mínimo: es lo que se busca al revisar pagos grandes.
-    filter: {
-      value: null,
-      matchMode: FilterMatchMode.GREATER_THAN_OR_EQUAL_TO,
-    },
-    filterConfig: {
-      component: "input",
-      inputProps: { placeholder: "Monto mínimo, ej. 100" },
-    },
+    ...minValueFilter("Monto mínimo, ej. 100", "amount"),
+    sortable: true,
+    sortField: "amount",
     type: "custom",
     render: (row: Transaction) =>
       h(
@@ -67,6 +61,8 @@ const columns: GridUiColumnProps<Transaction>[] = [
     field: "gatewayId",
     header: "ID pasarela",
     ...textFilter("ID de la pasarela", "gateway_transaction_id"),
+    sortable: true,
+    sortField: "gateway_transaction_id",
     type: "custom",
     render: (row: Transaction) =>
       h(
@@ -104,6 +100,8 @@ const columns: GridUiColumnProps<Transaction>[] = [
   {
     field: "status",
     header: "Estado",
+    sortable: true,
+    sortField: "status",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },

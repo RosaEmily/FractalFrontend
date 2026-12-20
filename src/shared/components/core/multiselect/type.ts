@@ -25,6 +25,8 @@ export interface MultiSelectCoreProps {
   maxSelectedLabels?: MultiSelectProps["maxSelectedLabels"];
   loading?: MultiSelectProps["loading"];
   loadingIcon?: MultiSelectProps["loadingIcon"];
+  /** Dónde se monta la lista: "self" la deja dentro de un popover que cierra al hacer clic afuera. */
+  appendTo?: MultiSelectProps["appendTo"];
 
   dt?: MultiSelectProps["dt"];
   pt?: MultiSelectProps["pt"];

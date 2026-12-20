@@ -6,7 +6,7 @@ import { PAYMENT_METHOD_TYPE_LABEL } from "../constants/payment-method.constant"
 import type { PaymentMethod } from "../models/payment-method.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import { optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { minValueFilter, optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<PaymentMethod>[] = [
   {
@@ -27,10 +27,12 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
     field: "description",
     header: "Descripción",
     ...textFilter("Descripción", "description"),
+    sortable: true,
   },
   {
     field: "type",
     header: "Tipo",
+    sortable: true,
     ...optionsFilter("type", "Selecciona el tipo", Object.entries(PAYMENT_METHOD_TYPE_LABEL).map(([value, label]) => ({ label, value }))),
     type: "custom",
     render: (row: PaymentMethod) => h("span", PAYMENT_METHOD_TYPE_LABEL[row.type] ?? row.type),
@@ -39,7 +41,7 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
     field: "sort_order",
     header: "Orden",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Orden mínimo, ej. 1", "sort_order"),
     style: "width: 6.25rem",
   },
 ];
@@ -54,6 +56,7 @@ const columns: GridUiColumnProps<PaymentMethod>[] = [
         paymentMethodService.status(ids, state ?? 1),
       delete: (ids: (number | string)[]) => paymentMethodService.delete(ids),
     }"
+    :keys="{ identifier: 'id', status: 'active' }"
     title="Métodos de pago"
     module="payments/payment-methods"
   />

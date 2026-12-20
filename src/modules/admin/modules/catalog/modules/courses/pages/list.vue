@@ -6,6 +6,7 @@ import tagService from "../../tags/services/tag.service";
 import type { Course } from "../models/course.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { minValueFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Course>[] = [
   {
@@ -30,6 +31,8 @@ const columns: GridUiColumnProps<Course>[] = [
     header: "Etiquetas",
     // `tags.id` sería ambiguo con el pivote course_tags: se califica por tabla.
     filterKey: "tags.tags.id",
+    sortable: true,
+    sortField: "tags.name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     // El diseño usa chip neutro para etiquetas y muestra todas.
@@ -52,7 +55,7 @@ const columns: GridUiColumnProps<Course>[] = [
     field: "price",
     header: "Precio",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Precio mínimo, ej. 100", "price"),
     type: "custom",
     render: (row: Course) =>
       h(

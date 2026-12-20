@@ -132,6 +132,7 @@ const {
             :max-students="(fields.max_students.value as number | null) ?? null"
             :price="(fields.price.value as number | null) ?? null"
             :currency-symbol="currencySymbol(fields.currency_id.value)"
+            :class-start="classStart"
             :enrollment-start="enrollmentOpen"
             :enrollment-end="enrollmentClose"
             :loading="loading"

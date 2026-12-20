@@ -8,7 +8,7 @@ import type { Action } from "@/shared/components/ui/grid/column/type";
 import type { CertificateTemplate } from "../models/template.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import { yesNoFilter } from "@/modules/admin/utils/column-filters";
+import { textFilter, yesNoFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<CertificateTemplate>[] = [
   {
@@ -31,6 +31,8 @@ const columns: GridUiColumnProps<CertificateTemplate>[] = [
   {
     field: "isDefault",
     header: "Por defecto",
+    sortable: true,
+    sortField: "is_default",
     ...yesNoFilter("is_default", "Por defecto"),
     type: "custom",
     render: (row: CertificateTemplate) => {
@@ -53,7 +55,7 @@ const columns: GridUiColumnProps<CertificateTemplate>[] = [
     header: "Fuente",
     sortable: true,
     sortField: "font_family",
-    showFilterMenu: false,
+    ...textFilter("Fuente", "font_family"),
   },
 ];
 

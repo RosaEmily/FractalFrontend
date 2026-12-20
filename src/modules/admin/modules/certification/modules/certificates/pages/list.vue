@@ -39,6 +39,9 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "studentName",
     header: "Alumno",
+    // Solo ordena los de curso: el diploma de línea de carrera cuelga de otro ítem.
+    sortable: true,
+    sortField: "enrollmentCourse.enrollment.student.user.first_name",
     filterKey: "enrollmentCourse.enrollment.student_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -58,6 +61,8 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "subjectName",
     header: "Curso / Línea",
+    sortable: true,
+    sortField: "enrollmentCourse.offerCourses.course.name",
     filterKey: "enrollmentCourse.offerCourses.course_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -85,6 +90,9 @@ const columns: GridUiColumnProps<Certificate>[] = [
   {
     field: "subjectTypeLabel",
     header: "Tipo",
+    // Los diplomas de línea son los que tienen ítem de matrícula.
+    sortable: true,
+    sortField: "enrollment_item_id",
     ...optionsFilter("subject_type", "Selecciona el tipo", [
       { label: "Curso", value: SUBJECT_COURSE },
       { label: "Línea de carrera", value: SUBJECT_PATH },

@@ -4,15 +4,14 @@ import SectionList from "@/modules/admin/components/Section/list.vue";
 import tagService from "../services/tag.service";
 import type { Tag } from "../models/tag.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Tag>[] = [
   {
     field: "name",
     header: "Nombre",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Nombre", "name"),
     type: "custom",
     render: (row: Tag) =>
       h(
@@ -25,8 +24,7 @@ const columns: GridUiColumnProps<Tag>[] = [
     field: "slug",
     header: "Slug",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Slug", "slug"),
     type: "custom",
     render: (row: Tag) =>
       h(

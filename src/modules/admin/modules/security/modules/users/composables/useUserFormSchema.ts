@@ -1,7 +1,7 @@
 import { computed, type Ref } from "vue";
 import { z } from "zod";
 
-import { strongPassword } from "@/shared/utils/password-schema";
+import { strictPassword } from "@/shared/utils/password-schema";
 import { withRefinements } from "@/shared/utils/zod/withRefinements";
 import { lettersSpaces } from "@/shared/utils/zod/shortcuts";
 import {
@@ -53,8 +53,8 @@ export function useUserFormSchema({
         .email({ message: "Debes ingresar un correo válido" })
         .max(150),
       password: passwordOptional
-        ? strongPassword().nullable().optional()
-        : strongPassword(),
+        ? strictPassword().nullable().optional()
+        : strictPassword(),
       gender: z.enum(["m", "f", "o"], {
         message: "Debes seleccionar un género",
       }),

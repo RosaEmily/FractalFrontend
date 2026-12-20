@@ -7,6 +7,7 @@ import finalGradeService from "../services/final-grade.service";
 import type { FinalGrade } from "../models/final-grade.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { dateRangeFilter, minValueFilter } from "@/modules/admin/utils/column-filters";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 
 /*
@@ -24,6 +25,8 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
     field: "studentName",
     filterKey: "enrollmentCourse.enrollment.student_id",
     header: "Estudiante",
+    sortable: true,
+    sortField: "enrollmentCourse.enrollment.student.user.first_name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -43,6 +46,8 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
     field: "offerName",
     filterKey: "enrollmentCourse.offerCourses.offer_id",
     header: "Curso / Programa",
+    sortable: true,
+    sortField: "enrollmentCourse.offerCourses.course.name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -71,7 +76,7 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
     header: "Nota final",
     sortable: true,
     sortField: "final_score",
-    showFilterMenu: false,
+    ...minValueFilter("Nota mínima, ej. 11", "final_score"),
     type: "custom",
     render: (row: FinalGrade) =>
       h(
@@ -83,6 +88,8 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
   {
     field: "approved",
     header: "Resultado",
+    sortable: true,
+    sortField: "approved",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -110,7 +117,7 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
     header: "Calculado el",
     sortable: true,
     sortField: "calculated_at",
-    showFilterMenu: false,
+    ...dateRangeFilter("calculated_at"),
     type: "custom",
     // El acta cerrada no se puede reabrir: conviene verlo en el listado.
     render: (row: FinalGrade) =>

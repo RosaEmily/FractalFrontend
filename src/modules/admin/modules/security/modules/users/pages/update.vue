@@ -38,7 +38,8 @@ const originalEmail = ref<string | null>(null);
 
 const onSubmit = (body: Record<string, unknown>) =>
   userService.update(identifier.value, {
-    ...body,
+    // El correo no se cambia: la API lo ignora, así que ni se envía.
+    ...Object.fromEntries(Object.entries(body).filter(([key]) => key !== "email")),
     ...(photo.value ? { photo_url: photo.value } : {}),
   } as never);
 
@@ -118,7 +119,9 @@ const formSchema = useUserFormSchema({
         :current-photo="currentPhoto"
         :original-email="originalEmail"
         skip-document-check
+        email-readonly
         password-placeholder="Déjala vacía para no cambiarla"
+        password-notice="Opcional. Si la cambias, se cierran todas las sesiones de este usuario y tendrá que entrar con la nueva."
         photo-hint="JPG o PNG, hasta 500 KB. Si no eliges una, se conserva la actual."
         @select-photo="photo = $event"
         @clear-photo="photo = null"

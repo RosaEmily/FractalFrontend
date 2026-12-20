@@ -32,8 +32,15 @@ const model = defineModel({
     v-bind="config.datepickerProps"
     v-if="config.component === 'datepicker'"
   />
+  <!--
+    "self": la lista se monta dentro del menú de filtro. PrimeVue cierra ese menú
+    con un clic afuera escuchado en captura, antes de que una lista montada en
+    <body> pueda avisar que el clic era suyo; sin esto, marcar una opción
+    cerraba el menú.
+  -->
   <MultiselectCore
     v-model="model"
+    append-to="self"
     v-bind="config.multiselectProps"
     v-if="config.component === 'multiselect'"
   />

@@ -34,6 +34,14 @@ const imageClass = computed(() => {
 const col = computed(() => ({
   ...props.col,
   filterKey: undefined,
+  /*
+   * "Limpiar" devuelve el filtro a su modo por defecto de PrimeVue (contains).
+   * Con un selector múltiple eso mandaba `contains` con una lista de ids y la
+   * API fallaba con 500: el modo por defecto es el que declara la columna.
+   */
+  filterMatchMode:
+    props.col.filterMatchMode ??
+    (props.col.filter as { matchMode?: string } | undefined)?.matchMode,
   showAddButton: false,
   showFilterOperator: false,
 }));

@@ -3,6 +3,7 @@ import { h } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import PaymentCell from "../components/payment-cell.vue";
+import courseService from "@/modules/admin/modules/catalog/modules/courses/services/course.service";
 import enrollmentService from "../services/enrollment.service";
 import type { Enrollment } from "../models/enrollment.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
@@ -43,12 +44,9 @@ const columns: GridUiColumnProps<Enrollment>[] = [
   {
     field: "studentName",
     header: "Estudiante",
-    /*
-     * Sin `sortable`: el nombre vive en `users`, no en `enrollments`, así que
-     * el `order` que enviaba esta cabecera (`studentName`) hacía fallar la
-     * consulta con "Unknown column". Ordenar por alumno exige un join en la
-     * API; hasta entonces, mejor sin cabecera que con una que rompe.
-     */
+    // El nombre vive en `users`: la API ordena por la relación (subconsulta).
+    sortable: true,
+    sortField: "student.user.first_name",
     // Relaciones enrollment → student → user; `studentName` no es columna.
     filterKey: "student.user.first_name",
     showFilterMenu: true,
@@ -63,13 +61,14 @@ const columns: GridUiColumnProps<Enrollment>[] = [
      * dos matrículas con el mismo curso pueden ser de ofertas distintas, y sin
      * esta columna había que abrir el detalle para saberlo.
      *
-     * No es ordenable (el `order` viaja literal a MySQL), pero sí filtrable:
-     * `items.offer_id` es la relación de la matrícula con sus programas, y
-     * como la celda usa `render` el `field` no afecta lo que se pinta.
+     * Filtra por `items.offer_id` y ordena por el nombre del programa; como la
+     * celda usa `render`, el `field` no afecta lo que se pinta.
      */
     field: "offerNames",
     filterKey: "items.offer_id",
     header: "Programa",
+    sortable: true,
+    sortField: "items.offer.name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -94,8 +93,26 @@ const columns: GridUiColumnProps<Enrollment>[] = [
   },
   {
     field: "courseNames",
-    header: "Ítems",
-    showFilterMenu: false,
+    // Son los cursos de los programas comprados ("Ítems" no decía qué eran).
+    header: "Cursos",
+    sortable: true,
+    sortField: "items.offer.offerCourses.course.name",
+    // La API baja por relaciones anidadas: matrícula → programa → curso.
+    filterKey: "items.offer.offerCourses.course_id",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.IN },
+    filterConfig: {
+      component: "multiselect",
+      multiselectProps: {
+        filter: true,
+        optionLabel: "name",
+        optionValue: "id",
+        placeholder: "Selecciona uno o varios cursos",
+        service: () => courseService.all(),
+        autoLoad: true,
+      },
+    },
     // Cursos de la matrícula, sin truncar.
     maxVisible: 99,
   },
@@ -116,7 +133,21 @@ const columns: GridUiColumnProps<Enrollment>[] = [
   {
     field: "amountFormat",
     header: "Total",
-    showFilterMenu: false,
+    // La columna real es `total_amount`; `amountFormat` es texto con símbolo.
+    filterKey: "total_amount",
+    sortable: true,
+    sortField: "total_amount",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    // Monto mínimo: lo que se busca al revisar compras grandes.
+    filter: {
+      value: null,
+      matchMode: FilterMatchMode.GREATER_THAN_OR_EQUAL_TO,
+    },
+    filterConfig: {
+      component: "input",
+      inputProps: { placeholder: "Total mínimo, ej. 100" },
+    },
     type: "custom",
     render: (row: Enrollment) =>
       h(

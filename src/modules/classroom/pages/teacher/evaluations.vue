@@ -10,7 +10,7 @@ import {
 } from "../../components/ui";
 import EvaluationsRulesCard from "../../components/evaluations/evaluations-rules-card.vue";
 import EvaluationsScaleCard from "../../components/evaluations/evaluations-scale-card.vue";
-import EvaluationsStats from "../../components/evaluations/evaluations-stats.vue";
+import EvaluationsSummary from "../../components/evaluations/evaluations-summary.vue";
 import EvaluationsTable from "../../components/evaluations/evaluations-table.vue";
 import {
   evaluationsBoardKey,
@@ -77,7 +77,7 @@ const {
 
       <template v-else>
         <!-- Acciones arriba, como el diseño: el cuadro SIEMPRE es editable. -->
-        <EvaluationsStats />
+        <EvaluationsSummary />
 
         <!--
           El diseño titula el aviso con la suma y deja la consecuencia debajo:
@@ -94,11 +94,7 @@ const {
         </AulaNotice>
 
         <!-- El resto de validaciones (nombre, tipo, escala) van sin título. -->
-        <AulaNotice
-          v-else-if="rowsError"
-          tone="danger"
-          class="mb-4"
-        >
+        <AulaNotice v-else-if="rowsError" tone="danger" class="mb-4">
           {{ rowsError }}
         </AulaNotice>
 

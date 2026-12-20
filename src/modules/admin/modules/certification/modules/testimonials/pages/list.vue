@@ -56,6 +56,9 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "studentName",
     header: "Alumno",
+    // Solo ordena los de curso: el diploma de línea de carrera cuelga de otro ítem.
+    sortable: true,
+    sortField: "enrollmentCourse.enrollment.student.user.first_name",
     filterKey: "enrollmentCourse.enrollment.student_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -75,6 +78,8 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "subjectName",
     header: "Curso / Línea",
+    sortable: true,
+    sortField: "enrollmentCourse.offerCourses.course.name",
     filterKey: "enrollmentCourse.offerCourses.course_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -102,6 +107,9 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   {
     field: "subjectTypeLabel",
     header: "Tipo",
+    // Los diplomas de línea son los que tienen ítem de matrícula.
+    sortable: true,
+    sortField: "enrollment_item_id",
     // Centinela: la API no tiene un campo "tipo"; se traduce en `withSubjectTypeFilter`.
     filterKey: "subject_type",
     showFilterMenu: true,
@@ -156,6 +164,7 @@ const columns: GridUiColumnProps<Testimonial>[] = [
     field: "body",
     header: "Testimonio",
     filterKey: "body",
+    sortable: true,
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -175,6 +184,8 @@ const columns: GridUiColumnProps<Testimonial>[] = [
     field: "isFeatured",
     header: "Destacado",
     filterKey: "is_featured",
+    sortable: true,
+    sortField: "is_featured",
     style: "width: 6.875rem",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },

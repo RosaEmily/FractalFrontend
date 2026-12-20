@@ -8,7 +8,7 @@ import type { ClassSession } from "../models/class-session.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
-import { dateRangeFilter } from "@/modules/admin/utils/column-filters";
+import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<ClassSession>[] = [
   {
@@ -31,11 +31,13 @@ const columns: GridUiColumnProps<ClassSession>[] = [
      * sueltas: "Sesión 1" se repite en cada curso y no había forma de saber a
      * cuál pertenece sin abrir la edición.
      *
-     * No es ordenable ni filtrable: los nombres viven en `offers` y `courses`,
-     * y el `order` viaja literal a MySQL (fallaría con *Unknown column*).
+     * Se ordena por el nombre del curso a través de las relaciones del
+     * modelo y se filtra por el programa.
      */
     field: "offerName",
     header: "Programa",
+    sortable: true,
+    sortField: "schedule.offerCourse.course.name",
     filterKey: "schedule.offerCourse.offer_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -90,7 +92,9 @@ const columns: GridUiColumnProps<ClassSession>[] = [
   {
     field: "meetLink",
     header: "Enlace",
-    showFilterMenu: false,
+    ...textFilter("Enlace", "meet_link"),
+    sortable: true,
+    sortField: "meet_link",
     type: "custom",
     render: (row: ClassSession) =>
       safeWebUrl(row.meetLink)

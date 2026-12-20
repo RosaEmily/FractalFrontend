@@ -5,15 +5,14 @@ import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import pageService from "../services/page.service";
 import type { Page } from "../models/page.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import { optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Page>[] = [
   {
     field: "title",
     header: "Título",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Título", "title"),
     type: "custom",
     render: (row: Page) =>
       h(
@@ -25,7 +24,8 @@ const columns: GridUiColumnProps<Page>[] = [
   {
     field: "slug",
     header: "Dirección",
-    showFilterMenu: false,
+    ...textFilter("Dirección, ej. privacidad", "slug"),
+    sortable: true,
     type: "custom",
     render: (row: Page) =>
       h("div", { class: "flex flex-col" }, [
@@ -53,7 +53,12 @@ const columns: GridUiColumnProps<Page>[] = [
   {
     field: "published",
     header: "Estado",
-    showFilterMenu: false,
+    // 1 = publicada, 0 = borrador: el filtro "Sí / No" se rotula acorde.
+    ...optionsFilter("published", "Selecciona un estado", [
+      { label: "Publicada", value: 1 },
+      { label: "Borrador", value: 0 },
+    ]),
+    sortable: true,
     type: "custom",
     render: (row: Page) =>
       h(StatusPill, {

@@ -17,11 +17,9 @@ const columns: GridUiColumnProps<Teacher>[] = [
     header: "Nombre",
     // Columna virtual: el nombre vive en `users`; filtra por nombres.
     filterKey: "user.first_name",
-    /*
-     * Sin `sortable`: el nombre vive en `users`, no en esta tabla, y el
-     * `order` que enviaba la cabecera ("full_name") hacía fallar la
-     * consulta. Ordenar por nombre exige un join en la API.
-     */
+    sortable: true,
+    // Relación `user` del modelo: la API ordena por columnas de relaciones.
+    sortField: "user.first_name",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     // Avatar con iniciales dentro de la celda, como en el diseño.
@@ -48,7 +46,9 @@ const columns: GridUiColumnProps<Teacher>[] = [
   {
     field: "specialty",
     header: "Especialidad",
+    filterKey: "specialty",
     sortable: true,
+    sortField: "specialty",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
   },
@@ -56,6 +56,8 @@ const columns: GridUiColumnProps<Teacher>[] = [
     field: "email",
     header: "Contacto",
     filterKey: "user.email",
+    sortable: true,
+    sortField: "user.email",
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     // Correo y teléfono en una sola celda, como en el diseño.
@@ -71,6 +73,8 @@ const columns: GridUiColumnProps<Teacher>[] = [
     field: "is_favorite",
     header: "Destacado",
     ...yesNoFilter("is_favorite", "Destacado"),
+    sortable: true,
+    sortField: "is_favorite",
     type: "custom",
     render: (row: Teacher) => h(FavoriteCell, { favorite: row.is_favorite }),
   },

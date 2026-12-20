@@ -37,19 +37,21 @@ const {
   photoInput,
 );
 
-/** "Alumna desde 10 ago 2025" — el género decide la palabra. */
+/**
+ * "Alumna desde 10 ago 2025": el género decide la palabra. Quien no es alumno
+ * ni docente (personal administrativo) lleva el nombre de su rol.
+ */
 const memberSince = computed(() => {
   const p = props.profile;
   if (!p) return "";
 
+  const kind = p.profile?.kind;
   const noun =
-    p.profile?.kind === "teacher"
-      ? p.gender === "f"
-        ? "Docente"
-        : "Docente"
-      : p.gender === "f"
-        ? "Alumna"
-        : "Alumno";
+    kind === "teacher"
+      ? "Docente"
+      : kind
+        ? p.gender === "f" ? "Alumna" : "Alumno"
+        : (p.roles?.[0]?.description ?? "Miembro");
 
   return `${noun} desde ${formatDate(p.created_at, true)}`;
 });

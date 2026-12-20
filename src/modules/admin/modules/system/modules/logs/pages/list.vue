@@ -85,6 +85,7 @@ const columns: GridUiColumnProps<Log>[] = [
     field: "level",
     header: "Nivel",
     sortable: true,
+    sortField: "level",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -104,6 +105,8 @@ const columns: GridUiColumnProps<Log>[] = [
     field: "message",
     header: "Mensaje",
     ...textFilter("Texto del mensaje", "message"),
+    sortable: true,
+    sortField: "message",
     type: "custom",
     // Segunda línea: solo `details`; quién lo hizo tiene su propia columna.
     render: (row: Log) =>
@@ -121,7 +124,9 @@ const columns: GridUiColumnProps<Log>[] = [
      */
     field: "userName",
     header: "Usuario",
-    showFilterMenu: false,
+    ...textFilter("Nombre del usuario", "user.first_name"),
+    sortable: true,
+    sortField: "user.first_name",
     type: "custom",
     render: (row: Log) =>
       row.userName
@@ -135,6 +140,7 @@ const columns: GridUiColumnProps<Log>[] = [
      */
     field: "entityType",
     header: "Entidad",
+    sortable: true,
     sortField: "entity_type",
     filterKey: "entity_type",
     showFilterMenu: true,
@@ -162,6 +168,8 @@ const columns: GridUiColumnProps<Log>[] = [
     field: "endpoint",
     header: "Endpoint",
     ...textFilter("Ruta", "endpoint"),
+    sortable: true,
+    sortField: "endpoint",
     type: "custom",
     render: (row: Log) =>
       h(

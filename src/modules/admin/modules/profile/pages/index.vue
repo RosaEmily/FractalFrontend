@@ -17,7 +17,8 @@ import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import ProfileHeader from "../components/profile-header.vue";
 import PersonalInfo from "../components/personal-info.vue";
 import ChangePassword from "../components/change-password.vue";
-import ActiveSessions from "../components/active-sessions.vue";
+import SecurityStatus from "../components/security-status.vue";
+import AulaSessions from "@/modules/classroom/components/aula-sessions.vue";
 
 import profileService from "../services/profile.service";
 import type { Profile, Session } from "../models/profile.model";
@@ -52,7 +53,7 @@ watch(activeTab, (value) => {
 const profile = ref<Profile | null>(null);
 const sessionsCount = ref<number>(0);
 const lastAccess = ref<string | null>(null);
-const sessionsRef = ref<InstanceType<typeof ActiveSessions> | null>(null);
+const sessionsRef = ref<InstanceType<typeof AulaSessions> | null>(null);
 
 const profileFailed = ref(false);
 
@@ -152,14 +153,21 @@ onMounted(loadProfile);
         </TabPanel>
 
         <TabPanel value="security">
-          <ChangePassword
-            :last-update="profile?.password_changed_at"
-            @changed="onPasswordChanged"
-          />
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
+            <ChangePassword @changed="onPasswordChanged" />
+            <SecurityStatus
+              :last-change="profile?.password_changed_at"
+              :sessions-count="sessionsCount"
+            />
+          </div>
         </TabPanel>
 
         <TabPanel value="sessions">
-          <ActiveSessions ref="sessionsRef" @loaded="onSessionsLoaded" />
+          <AulaSessions
+            ref="sessionsRef"
+            :max-sessions="profile?.max_sessions"
+            @loaded="onSessionsLoaded"
+          />
         </TabPanel>
       </TabPanels>
     </Tabs>

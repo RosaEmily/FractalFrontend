@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/es";
 
-import { CardCore } from "@/shared/components";
+import { AulaCard } from "@/modules/classroom/components/ui";
 
 import type { Profile } from "../../models/profile.model";
 
@@ -30,7 +30,7 @@ const createdAt = computed(() =>
 </script>
 
 <template>
-  <CardCore>
+  <AulaCard pad="lg">
     <p
       class="font-mono text-adm-xs text-secondary-400 tracking-widest uppercase"
     >
@@ -67,5 +67,5 @@ const createdAt = computed(() =>
         </span>
       </div>
     </div>
-  </CardCore>
+  </AulaCard>
 </template>

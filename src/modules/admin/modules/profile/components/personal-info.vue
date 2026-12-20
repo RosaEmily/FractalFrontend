@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from "zod";
-import { ref, watchEffect } from "vue";
+import { computed, ref, watchEffect } from "vue";
 
 import { useFormFields } from "@/shared/composables/useFormFields";
 import { withRefinements } from "@/shared/utils/zod/withRefinements";
@@ -8,13 +8,10 @@ import { lettersSpaces } from "@/shared/utils/zod/shortcuts";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
-import {
-  CardCore,
-  ButtonCore,
-  InputTextCore,
-  SelectCore,
-  LabelCore,
-} from "@/shared/components";
+import { ButtonCore, InputTextCore, SelectCore } from "@/shared/components";
+import { AulaCard } from "@/modules/classroom/components/ui";
+import AulaProfilePhotoCard from "@/modules/classroom/components/profile/aula-profile-photo-card.vue";
+import AulaProfileLockedCard from "@/modules/classroom/components/profile/aula-profile-locked-card.vue";
 import {
   GENDER_OPTIONS,
   MAX_SESSIONS_OPTIONS,
@@ -22,7 +19,6 @@ import {
 import { MAX_SESSIONS_LIMIT } from "@/modules/admin/constants/numeric-limits";
 
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
-import PhotoUpload from "./photo-upload.vue";
 import AccountCard from "./personal-info/account-card.vue";
 import profileService from "../services/profile.service";
 import type { ProfileUpdateBodyDTO } from "../dto/profile.dto";
@@ -35,7 +31,6 @@ const props = defineProps<Props>();
 const emit = defineEmits<{ (e: "updated", profile: Profile): void }>();
 
 const loading = ref<boolean>(false);
-const photoFile = ref<File | null>(null);
 
 const formSchema = z.object({
   first_name: withRefinements(
@@ -86,9 +81,28 @@ watchEffect(() => {
   });
 });
 
+/** Guardar solo se activa si algo cambió respecto al perfil cargado. */
+const dirty = computed(
+  () =>
+    !!props.profile &&
+    (fields.first_name.value !== props.profile.first_name ||
+      fields.last_name.value !== props.profile.last_name ||
+      fields.gender.value !== props.profile.gender ||
+      fields.max_sessions.value !== props.profile.max_sessions),
+);
+
+/** La tarjeta de foto guarda sola; el header debe mostrar la nueva imagen. */
+const onPhotoUpdated = (data: Profile) => {
+  useUserStore().setUserData({
+    firstName: data.first_name,
+    lastName: data.last_name,
+    photo: data.photo_url,
+  });
+  emit("updated", data);
+};
+
 /** Descarta los cambios y restaura los valores que vinieron de la API. */
 const onCancel = () => {
-  photoFile.value = null;
   if (!props.profile) return;
   setValues({
     first_name: props.profile.first_name,
@@ -103,7 +117,7 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
   const toastStore = useToastStore();
 
   const { status, data, error } = await safeRequest(
-    () => profileService.update(values, photoFile.value),
+    () => profileService.update(values, null),
     { showAlert: false },
   );
   loading.value = false;
@@ -122,7 +136,6 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
       });
       emit("updated", data);
     }
-    photoFile.value = null;
     return;
   }
 
@@ -137,22 +150,22 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4">
-    <!-- Formulario -->
-    <CardCore>
-      <template #title>
-        <span
-          class="font-display text-adm-xl font-bold tracking-tight text-secondary-900"
-        >
-          Información personal
-        </span>
-      </template>
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
+    <AulaCard pad="lg">
+      <div class="mb-5">
+        <h2 class="font-display text-adm-lg font-bold text-secondary-900">
+          Mis datos
+        </h2>
+        <p class="mt-0.5 text-adm-sm text-secondary-500">
+          Edita lo que necesites y guarda al final.
+        </p>
+      </div>
 
       <form @submit.prevent="onSubmit">
         <!-- Sin perfil todavía: nunca un formulario vacío y editable. -->
         <FormSkeleton v-if="!profile" :fields="4" />
-        <div v-else class="space-y-3.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div v-else class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <InputTextCore
               v-model="fields.first_name.value"
               label="Nombres"
@@ -167,22 +180,6 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
               :message-error="errors.last_name"
               v-keyfilter.lettersSpaces
             />
-          </div>
-
-          <!--
-            El correo no es editable desde el perfil (la API lo ignora) y
-            InputTextCore no expone `disabled`, así que va como texto.
-          -->
-          <div>
-            <LabelCore text="Correo institucional" />
-            <p
-              class="w-full px-3 py-2 rounded-adm-md border border-line bg-admin-bg text-adm-md text-secondary-500"
-            >
-              {{ profile?.email }}
-            </p>
-            <span class="text-adm-sm text-secondary-400">
-              No editable · contacta a TI para cambios
-            </span>
           </div>
 
           <SelectCore
@@ -212,37 +209,38 @@ const onSubmit = handleSubmit(async (values: ProfileUpdateBodyDTO) => {
               Si lo reduces se cerrarán tus sesiones más antiguas.
             </span>
           </div>
-
         </div>
 
+        <!-- Barra fija abajo: Guardar siempre a la vista y solo con cambios. -->
         <div
-          class="flex gap-2.5 justify-end items-center mt-7 -mx-5 -mb-5 px-7 py-4.5 border-t border-line-soft bg-admin-bg rounded-b-adm-lg"
+          class="sticky bottom-0 z-10 -mx-7 -mb-7 mt-7 flex items-center justify-between gap-3 rounded-b-adm-lg border-t border-line bg-surface-paper/95 px-7 py-4 backdrop-blur"
         >
-          <ButtonCore
-            type="button"
-            class="!w-auto"
-            severity="secondary"
-            outlined
-            label="Cancelar"
-            @click="onCancel"
-          />
-          <ButtonCore
-            class="!w-auto"
-            type="submit"
-            label="Guardar cambios"
-            :loading="loading"
-            :disabled="!profile"
-          />
+          <span
+            class="flex items-center gap-2 whitespace-nowrap text-adm-sm"
+            :class="dirty ? 'text-primary-600' : 'text-secondary-400'"
+          >
+            <span class="size-2 rounded-full" :class="dirty ? 'bg-primary-500' : 'bg-line'" />
+            <span class="hidden sm:inline">{{ dirty ? "Cambios sin guardar" : "Sin cambios" }}</span>
+          </span>
+          <div class="flex gap-2">
+            <ButtonCore label="Cancelar" size="small" text class="!w-auto" :disabled="!dirty" @click="onCancel" />
+            <ButtonCore
+              label="Guardar"
+              size="small"
+              type="submit"
+              class="!w-auto whitespace-nowrap"
+              :loading="loading"
+              :disabled="!profile || !dirty"
+            />
+          </div>
         </div>
       </form>
-    </CardCore>
+    </AulaCard>
 
-    <!-- Columna derecha -->
-    <div class="flex flex-col gap-3.5">
-      <CardCore>
-        <PhotoUpload @select="(file) => (photoFile = file)" />
-      </CardCore>
-
+    <!-- Columna derecha: foto (con recorte), datos que solo cambia TI y cuenta. -->
+    <div class="order-first flex flex-col gap-5 lg:order-none">
+      <AulaProfilePhotoCard v-if="profile" :profile="profile" @updated="onPhotoUpdated" />
+      <AulaProfileLockedCard v-if="profile" :profile="profile" />
       <AccountCard :profile="profile" />
     </div>
   </div>

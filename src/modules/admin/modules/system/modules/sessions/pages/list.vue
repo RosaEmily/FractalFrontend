@@ -11,7 +11,11 @@ import { useUserStore } from "@/modules/admin/stores/useUserStore";
 import sessionService from "../services/session.service";
 import type { SystemSession } from "../models/session.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import {
+  dateRangeFilter,
+  optionsFilter,
+  textFilter,
+} from "@/modules/admin/utils/column-filters";
 
 const listRef = ref<{ refresh?: () => void } | null>(null);
 const revoking = ref<number | null>(null);
@@ -46,25 +50,29 @@ const onRevoke = (row: SystemSession) => {
   });
 };
 
+// Valores de `AuthZone` en la API.
+const ZONE_OPTIONS = [
+  { label: "Panel", value: "admin" },
+  { label: "Aula", value: "classroom" },
+];
+
 const columns: GridUiColumnProps<SystemSession>[] = [
   {
     field: "userName",
     header: "Usuario",
-    /*
-     * Sin `sortable`: el nombre vive en `users`, no en `sessions`, y el `order`
-     * que enviaba esta cabecera hacía fallar la consulta. Ordenar por usuario
-     * exige un join en la API.
-     */
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Nombre del usuario", "user.first_name"),
+    sortable: true,
+    sortField: "user.first_name",
     type: "custom",
     render: (row: SystemSession) =>
       h(StackedCell, { primary: row.userName, secondary: row.userEmail }),
   },
   {
     field: "roles",
-    header: "Rol",
-    showFilterMenu: false,
+    header: "Rol y zona",
+    ...optionsFilter("zone", "Zona", ZONE_OPTIONS),
+    sortable: true,
+    sortField: "zone",
     type: "custom",
     /*
      * En un listado de sesiones de TODOS los usuarios, no distinguir la de un
@@ -86,17 +94,23 @@ const columns: GridUiColumnProps<SystemSession>[] = [
   {
     field: "device",
     header: "Dispositivo",
-    showFilterMenu: false,
+    ...textFilter("Dispositivo", "device_info"),
+    sortable: true,
+    sortField: "device_type",
   },
   {
     field: "location",
     header: "Ubicación",
-    showFilterMenu: false,
+    ...textFilter("Ubicación", "geo_location"),
+    sortable: true,
+    sortField: "geo_location",
   },
   {
     field: "ipAddress",
     header: "IP",
-    showFilterMenu: false,
+    ...textFilter("Dirección IP", "ip_address"),
+    sortable: true,
+    sortField: "ip_address",
     type: "custom",
     render: (row: SystemSession) =>
       h(
@@ -108,9 +122,9 @@ const columns: GridUiColumnProps<SystemSession>[] = [
   {
     field: "expiresAt",
     header: "Expira",
+    ...dateRangeFilter("expires_at"),
     sortable: true,
     sortField: "expires_at",
-    showFilterMenu: false,
     type: "custom",
     render: (row: SystemSession) =>
       h(

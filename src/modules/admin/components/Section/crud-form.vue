@@ -155,6 +155,8 @@ onBeforeRouteLeave(() => {
       message: "Si sales ahora se perderá lo que escribiste. ¿Quieres salir?",
       acceptLabel: "Salir sin guardar",
       rejectLabel: "Seguir editando",
+      acceptProps: { severity: "danger" },
+      defaultFocus: "reject",
       accept: () => resolve(true),
       reject: () => resolve(false),
       onHide: () => resolve(false),

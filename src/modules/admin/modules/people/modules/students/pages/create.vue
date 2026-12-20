@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useToastStore } from "@/shared/stores/useToastStore";
 import { z } from "zod";
-import { strongPassword } from "@/shared/utils/password-schema";
+import { strictPassword } from "@/shared/utils/password-schema";
 import {
   documentNumberSchema,
   phoneSchema,
@@ -86,7 +86,7 @@ const formSchema = computed(() => z.object({
     .string({ message: "El correo es obligatorio" })
     .email({ message: "Debes ingresar un correo válido" })
     .max(150),
-  password: strongPassword(),
+  password: strictPassword(),
   gender: z.enum(["m", "f", "o"], { message: "Debes seleccionar un género" }),
   document_type: z.string({ message: "El tipo de documento es obligatorio" }),
   document_number: documentNumberSchema(documentType.value),

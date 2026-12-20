@@ -7,7 +7,7 @@ import type { StudentEvaluation } from "../models/student-evaluation.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import courseEvaluationService from "@/modules/admin/modules/evaluations/modules/course-evaluations/services/course-evaluation.service";
 import { FilterMatchMode } from "@primevue/core";
-import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { dateRangeFilter, minValueFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 /*
  * Antes el listado era una columna de números sin sujeto: no decía de qué
@@ -17,6 +17,8 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
   {
     field: "studentName",
     header: "Estudiante",
+    sortable: true,
+    sortField: "enrollmentCourse.enrollment.student.user.first_name",
     filterKey: "enrollmentCourse.enrollment.student_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -36,6 +38,8 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
   {
     field: "evaluationName",
     header: "Evaluación",
+    sortable: true,
+    sortField: "courseEvaluation.name",
     filterKey: "course_evaluation_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -64,7 +68,7 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
     field: "score",
     header: "Nota",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Nota mínima, ej. 11", "score"),
     type: "custom",
     // La nota sola no dice si 17 es mucho o poco: va sobre su puntaje máximo.
     render: (row: StudentEvaluation) =>
@@ -85,6 +89,7 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
     field: "feedback",
     header: "Retroalimentación",
     ...textFilter("Texto", "feedback"),
+    sortable: true,
   },
   {
     field: "evaluatedAt",

@@ -6,7 +6,7 @@ import FavoriteCell from "@/modules/admin/components/ui/favorite-cell.vue";
 import contactService from "../services/contact.service";
 import type { Contact } from "../models/contact.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import { optionsFilter, textFilter, yesNoFilter } from "@/modules/admin/utils/column-filters";
 import { CONTACT_TYPE_OPTIONS } from "../constants/contact.constant";
 
 const columns: GridUiColumnProps<Contact>[] = [
@@ -14,8 +14,7 @@ const columns: GridUiColumnProps<Contact>[] = [
     field: "description",
     header: "Descripción",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Descripción", "description"),
     type: "custom",
     render: (row: Contact) =>
       h(
@@ -27,18 +26,10 @@ const columns: GridUiColumnProps<Contact>[] = [
   {
     field: "typeLabel",
     header: "Tipo",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
-    filterConfig: {
-      component: "select",
-      selectProps: {
-        optionLabel: "label",
-        optionValue: "label",
-        placeholder: "Selecciona un tipo",
-        options: CONTACT_TYPE_OPTIONS,
-      },
-    },
+    // `typeLabel` se calcula al mostrar: en el JSON solo existe `type`.
+    ...optionsFilter("type", "Selecciona un tipo", CONTACT_TYPE_OPTIONS),
+    sortable: true,
+    sortField: "type",
     type: "custom",
     render: (row: Contact) =>
       h(StatusPill, { label: row.typeLabel, tone: "neutral", dot: false }),
@@ -46,12 +37,15 @@ const columns: GridUiColumnProps<Contact>[] = [
   {
     field: "value",
     header: "Valor",
-    showFilterMenu: false,
+    ...textFilter("Correo, teléfono o dirección", "value"),
+    sortable: true,
   },
   {
     field: "isFavorite",
     header: "Destacado",
-    showFilterMenu: false,
+    ...yesNoFilter("isFavorite", "Destacado"),
+    sortable: true,
+    sortField: "isFavorite",
     type: "custom",
     render: (row: Contact) =>
       h(FavoriteCell, { favorite: row.isFavorite ? 1 : 0 }),

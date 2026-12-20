@@ -18,6 +18,7 @@ const columns: GridUiColumnProps<EvaluationType>[] = [
     field: "description",
     header: "Descripción",
     ...textFilter("Descripción", "description"),
+    sortable: true,
   },
 ];
 </script>

@@ -2,12 +2,11 @@
 import { h, ref } from "vue";
 import { ModalCore } from "@/shared/components";
 import SectionList from "@/modules/admin/components/Section/list.vue";
-import { FilterMatchMode } from "@primevue/core";
 import AttendedCell from "../components/attended-cell.vue";
 import contactMessageService from "../services/contact-message.service";
 import type { ContactMessage } from "../models/contact-message.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { dateRangeFilter, optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 // Mensaje abierto en el diálogo (texto completo)
 const selected = ref<ContactMessage | null>(null);
@@ -22,6 +21,8 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     field: "createdAt",
     header: "Recibido",
     ...dateRangeFilter("created_at"),
+    sortable: true,
+    sortField: "created_at",
     type: "date",
     style: "width: 10.625rem",
   },
@@ -29,6 +30,8 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     field: "fullName",
     header: "Contacto",
     ...textFilter("Correo del contacto", "email"),
+    sortable: true,
+    sortField: "last_name",
     type: "custom",
     render: (row: ContactMessage) =>
       h("div", { class: "min-w-48" }, [
@@ -51,6 +54,8 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     field: "program",
     header: "Programa de interés",
     ...textFilter("Programa", "program_interest"),
+    sortable: true,
+    sortField: "program_interest",
     type: "custom",
     render: (row: ContactMessage) =>
       h(
@@ -65,6 +70,8 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
     field: "message",
     header: "Mensaje",
     ...textFilter("Texto del mensaje", "message"),
+    sortable: true,
+    sortField: "message",
     type: "custom",
     // Recortado: al hacer clic se abre el texto completo.
     render: (row: ContactMessage) =>
@@ -83,23 +90,13 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
   {
     // El filtro viaja con el nombre de la columna de la API.
     field: "isAttended",
-    filterKey: "is_attended",
     header: "Estado",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
-    filterConfig: {
-      component: "select",
-      selectProps: {
-        optionLabel: "label",
-        optionValue: "value",
-        placeholder: "Selecciona un estado",
-        options: [
-          { label: "Pendiente", value: 0 },
-          { label: "Atendido", value: 1 },
-        ],
-      },
-    },
+    ...optionsFilter("is_attended", "Selecciona un estado", [
+      { label: "Pendiente", value: 0 },
+      { label: "Atendido", value: 1 },
+    ]),
+    sortable: true,
+    sortField: "is_attended",
     style: "width: 8.125rem",
     type: "custom",
     render: (row: ContactMessage) =>

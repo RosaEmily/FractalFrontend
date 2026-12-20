@@ -32,7 +32,8 @@ export const buildUpdatedAtColumn = <T>(): GridUiColumnProps<T> => ({
   },
 });
 
-export const buildStatusColumn = <T>(): GridUiColumnProps<T> => ({
+/** `statusKey`: columna real del estado (`active` en métodos de pago, `status` en el resto). */
+export const buildStatusColumn = <T>(statusKey = "status"): GridUiColumnProps<T> => ({
   // Ancho fijo como en el diseño (130px): sin él las columnas se reparten el
   // sobrante y una píldora de estado acaba ocupando un tercio de la tabla.
   style: "width: 8.125rem",
@@ -40,6 +41,8 @@ export const buildStatusColumn = <T>(): GridUiColumnProps<T> => ({
   header: "Estado",
   type: "state",
   sortable: true,
+  sortField: statusKey,
+  filterKey: statusKey,
   showFilterMenu: true,
   showFilterMatchModes: false,
   filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -142,7 +145,7 @@ export const buildSectionColumns = <T>(
   return [
     ...props.columns.filter((col) => col.field !== "actions"),
     ...(props.showUpdatedAt ? [buildUpdatedAtColumn<T>()] : []),
-    ...(props.showStatus ? [buildStatusColumn<T>()] : []),
+    ...(props.showStatus ? [buildStatusColumn<T>(props.keys?.status)] : []),
     ...(ownActionsColumn
       ? [ownActionsColumn]
       : rowActions.length

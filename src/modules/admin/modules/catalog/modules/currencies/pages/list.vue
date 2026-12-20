@@ -6,6 +6,7 @@ import CodeCell from "../components/code-cell.vue";
 import type { Currency } from "../models/currency.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Currency>[] = [
   {
@@ -27,7 +28,8 @@ const columns: GridUiColumnProps<Currency>[] = [
   {
     field: "symbol",
     header: "Símbolo",
-    showFilterMenu: false,
+    sortable: true,
+    ...textFilter("Símbolo", "symbol"),
     type: "custom",
     render: (row: Currency) =>
       h("span", { class: "font-mono text-adm-md text-secondary-900" }, row.symbol),
@@ -37,7 +39,7 @@ const columns: GridUiColumnProps<Currency>[] = [
     header: "ISO 4217",
     sortable: true,
     sortField: "iso_number",
-    showFilterMenu: false,
+    ...textFilter("Código ISO", "iso_number"),
     type: "custom",
     render: (row: Currency) =>
       h(
@@ -58,7 +60,7 @@ const columns: GridUiColumnProps<Currency>[] = [
     header: "Decimales",
     sortable: true,
     sortField: "decimal_places",
-    showFilterMenu: false,
+    ...textFilter("Decimales", "decimal_places"),
     type: "custom",
     render: (row: Currency) =>
       h(

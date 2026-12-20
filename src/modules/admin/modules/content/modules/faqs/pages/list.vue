@@ -5,20 +5,20 @@ import faqService from "../services/faq.service";
 import { richPlainText } from "@/shared/utils/rich-text";
 import type { Faq } from "../models/faq.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Faq>[] = [
   {
     field: "question",
     header: "Pregunta",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Pregunta", "question"),
   },
   {
     field: "answer",
     header: "Respuesta",
-    showFilterMenu: false,
+    ...textFilter("Texto de la respuesta", "answer"),
+    sortable: true,
     /*
      * Las respuestas son párrafos: en una celda de texto plano la columna se
      * estrechaba y la fila crecía a 15+ líneas en móvil. Se recorta a 3 líneas
