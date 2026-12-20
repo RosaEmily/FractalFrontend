@@ -7,6 +7,7 @@ import courseService from "../../courses/services/course.service";
 import type { LearningPath } from "../models/learning-path.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { minValueFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<LearningPath>[] = [
   {
@@ -27,7 +28,11 @@ const columns: GridUiColumnProps<LearningPath>[] = [
   {
     field: "courses",
     header: "Cursos (en orden)",
-    showFilterMenu: false,
+    // `courses.id` sería ambiguo con el pivote learning_path_courses: se califica por tabla.
+    filterKey: "courses.courses.id",
+    sortable: true,
+    sortField: "courses.name",
+    showFilterMenu: true,
     showFilterMatchModes: false,
     // El número comunica el orden de desbloqueo; se muestran todos.
     chipNumbered: true,
@@ -49,7 +54,7 @@ const columns: GridUiColumnProps<LearningPath>[] = [
     field: "price",
     header: "Precio",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Precio mínimo, ej. 100", "price"),
     type: "custom",
     render: (row: LearningPath) =>
       h(

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { h, ref } from "vue";
 import { mdiEyeOutline } from "@mdi/js";
-import { FilterMatchMode } from "@primevue/core";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import ComplaintDetailDialog from "../components/complaint-detail-dialog.vue";
@@ -17,7 +16,7 @@ import {
 } from "../constants/complaint.constant";
 import type { Complaint } from "../models/complaint.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { dateRangeFilter, optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -54,9 +53,9 @@ const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "code",
     header: "Código",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Código, ej. LR-2026", "code"),
+    sortable: true,
+    sortField: "code",
     style: "width: 9.375rem",
     type: "custom",
     render: (row: Complaint) =>
@@ -66,11 +65,10 @@ const columns: GridUiColumnProps<Complaint>[] = [
     field: "fullName",
     header: "Consumidor",
     // Filtra por número de documento (el nombre se guarda en dos columnas).
-    filterKey: "document_number",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
-        type: "custom",
+    ...textFilter("Número de documento", "document_number"),
+    sortable: true,
+    sortField: "last_name",
+    type: "custom",
     render: (row: Complaint) =>
       h("div", { class: "min-w-48" }, [
         h("p", { class: "text-adm-base font-semibold text-secondary-900" }, row.fullName),
@@ -80,27 +78,16 @@ const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "email",
     header: "Correo",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Correo del consumidor", "email"),
+    sortable: true,
     type: "custom",
     render: (row: Complaint) => h("span", { class: "text-adm-sm text-secondary-500 break-all" }, row.email),
   },
   {
     field: "type",
     header: "Tipo",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
-    filterConfig: {
-      component: "select",
-      selectProps: {
-        optionLabel: "label",
-        optionValue: "value",
-        placeholder: "Selecciona un tipo",
-        options: COMPLAINT_TYPE_OPTIONS,
-      },
-    },
+    ...optionsFilter("type", "Selecciona un tipo", COMPLAINT_TYPE_OPTIONS),
+    sortable: true,
     style: "width: 7.5rem",
     type: "custom",
     render: (row: Complaint) => h(StatusPill, { label: row.typeLabel, tone: "accent" }),
@@ -109,6 +96,8 @@ const columns: GridUiColumnProps<Complaint>[] = [
     field: "goodDescription",
     header: "Bien contratado",
     ...textFilter("Producto o servicio", "good_description"),
+    sortable: true,
+    sortField: "good_description",
     type: "custom",
     render: (row: Complaint) =>
       h("p", { class: "min-w-48 line-clamp-2 text-adm-base text-secondary-500", title: row.detail }, [
@@ -140,18 +129,8 @@ const columns: GridUiColumnProps<Complaint>[] = [
   {
     field: "state",
     header: "Estado",
-    showFilterMenu: true,
-    showFilterMatchModes: false,
-    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
-    filterConfig: {
-      component: "select",
-      selectProps: {
-        optionLabel: "label",
-        optionValue: "value",
-        placeholder: "Selecciona un estado",
-        options: COMPLAINT_STATE_OPTIONS,
-      },
-    },
+    ...optionsFilter("state", "Selecciona un estado", COMPLAINT_STATE_OPTIONS),
+    sortable: true,
     style: "width: 8.75rem",
     type: "custom",
     render: (row: Complaint) =>

@@ -6,7 +6,7 @@ import jobOfferService from "../services/job-offer.service";
 import type { JobOffer } from "../models/job-offer.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import { dateRangeFilter } from "@/modules/admin/utils/column-filters";
+import { dateRangeFilter, optionsFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<JobOffer>[] = [
   {
@@ -40,6 +40,7 @@ const columns: GridUiColumnProps<JobOffer>[] = [
   {
     field: "source",
     header: "Fuente",
+    sortable: true,
     showFilterMenu: true,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     type: "custom",
@@ -66,7 +67,12 @@ const columns: GridUiColumnProps<JobOffer>[] = [
     // El diseño marca en rojo las ofertas cuyo scraping falló.
     field: "scrapeFailed",
     header: "Scraping",
-    showFilterMenu: false,
+    // `scrape_status` es texto libre; el adaptador trata "failed" como error.
+    ...optionsFilter("scrape_status", "Estado del scraping", [
+      { label: "Error de scraping", value: "failed" },
+    ]),
+    sortable: true,
+    sortField: "scrape_status",
     type: "custom",
     render: (row: JobOffer) =>
       row.scrapeFailed

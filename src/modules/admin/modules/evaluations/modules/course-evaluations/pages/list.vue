@@ -9,6 +9,8 @@ import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import teacherService from "@/modules/admin/modules/people/modules/teachers/services/teacher.service";
+import { OFFER_TYPE_OPTIONS } from "@/modules/admin/modules/catalog/modules/offers/constants/offer.constant";
+import { minValueFilter, optionsFilter } from "@/modules/admin/utils/column-filters";
 import evaluationTypeService from "@/modules/admin/modules/evaluations/modules/evaluation-types/services/evaluation-type.service";
 
 /*
@@ -34,6 +36,8 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
   {
     field: "courseName",
     header: "Curso / Programa",
+    sortable: true,
+    sortField: "offerCourse.course.name",
     filterKey: "offerCourse.offer_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -65,7 +69,9 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
      */
     field: "offerTypeLabel",
     header: "Tipo",
-    showFilterMenu: false,
+    sortable: true,
+    sortField: "offerCourse.offer.type",
+    ...optionsFilter("offerCourse.offer.type", "Selecciona el tipo", OFFER_TYPE_OPTIONS),
     type: "custom",
     render: (row: CourseEvaluation) =>
       row.offerTypeLabel
@@ -79,6 +85,8 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
   {
     field: "teacherName",
     header: "Docente",
+    sortable: true,
+    sortField: "offerCourse.teacher.user.first_name",
     filterKey: "offerCourse.teacher_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -105,6 +113,8 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
   {
     field: "evaluationTypeName",
     header: "Eval.",
+    sortable: true,
+    sortField: "evaluationType.name",
     filterKey: "evaluation_type_id",
     showFilterMenu: true,
     showFilterMatchModes: false,
@@ -132,7 +142,7 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
     field: "weight",
     header: "Peso",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Peso mínimo, ej. 20", "weight"),
     type: "custom",
     render: (row: CourseEvaluation) =>
       h(
@@ -146,7 +156,7 @@ const columns: GridUiColumnProps<CourseEvaluation>[] = [
     header: "Nota máxima",
     sortable: true,
     sortField: "max_score",
-    showFilterMenu: false,
+    ...minValueFilter("Nota mínima, ej. 20", "max_score"),
     type: "custom",
     render: (row: CourseEvaluation) =>
       h(

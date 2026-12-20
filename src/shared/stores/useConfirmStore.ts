@@ -36,6 +36,8 @@ export const useConfirmStore = defineStore("confirm-store", () => {
       message,
       accept,
       group: "confirmation",
+      acceptProps: { severity: "danger" },
+      defaultFocus: "reject",
     });
   };
 

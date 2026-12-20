@@ -5,15 +5,14 @@ import socialNetworkService from "../services/social-network.service";
 import PlatformCell from "../components/platform-cell.vue";
 import type { SocialNetwork } from "../models/social-network.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<SocialNetwork>[] = [
   {
     field: "name",
     header: "Plataforma",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Plataforma", "name"),
     // El diseño muestra el icono de la red junto al nombre capitalizado.
     type: "custom",
     render: (row: SocialNetwork) => h(PlatformCell, { row }),
@@ -21,7 +20,8 @@ const columns: GridUiColumnProps<SocialNetwork>[] = [
   {
     field: "url",
     header: "URL",
-    showFilterMenu: false,
+    ...textFilter("Dirección web", "url"),
+    sortable: true,
     // Texto mono gris, no enlace subrayado (así está en el diseño).
     type: "custom",
     render: (row: SocialNetwork) =>

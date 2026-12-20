@@ -14,7 +14,7 @@ import {
 import { jobOfferSchema } from "../src/modules/admin/modules/jobs/modules/job-offers/schema";
 import {
   generatePassword,
-  strongPassword,
+  strictPassword,
 } from "../src/shared/utils/password-schema";
 
 describe("correo institucional", () => {
@@ -120,7 +120,7 @@ describe("oferta laboral", () => {
 describe("contraseña generada", () => {
   it("cumple el esquema del campo", () => {
     for (let i = 0; i < 50; i++) {
-      expect(strongPassword().safeParse(generatePassword()).success).toBe(true);
+      expect(strictPassword().safeParse(generatePassword()).success).toBe(true);
     }
   });
 });

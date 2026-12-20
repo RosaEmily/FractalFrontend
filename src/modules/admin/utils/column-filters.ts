@@ -56,6 +56,15 @@ export const optionsFilter = (
   },
 });
 
+/** Valor mínimo sobre una columna numérica (montos, notas, pesos). */
+export const minValueFilter = (placeholder: string, filterKey: string): ColumnFilter => ({
+  filterKey,
+  showFilterMenu: true,
+  showFilterMatchModes: false,
+  filter: { value: null, matchMode: FilterMatchMode.GREATER_THAN_OR_EQUAL_TO },
+  filterConfig: { component: "input", inputProps: { placeholder } },
+});
+
 /** Sí / No sobre una columna 1/0. */
 export const yesNoFilter = (filterKey: string, placeholder: string): ColumnFilter =>
   optionsFilter(filterKey, placeholder, [

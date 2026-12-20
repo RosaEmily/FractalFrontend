@@ -3,7 +3,7 @@ import SectionList from "@/modules/admin/components/Section/list.vue";
 import sponsorService from "../services/sponsor.service";
 import type { Sponsor } from "../models/sponsor.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Sponsor>[] = [
   {
@@ -20,8 +20,7 @@ const columns: GridUiColumnProps<Sponsor>[] = [
     field: "name",
     header: "Nombre",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Nombre", "name"),
   },
 ];
 </script>

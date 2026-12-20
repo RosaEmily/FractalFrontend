@@ -10,6 +10,7 @@ import type { Offer, OfferPhase } from "../models/offer.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { mdiCalendarClockOutline, mdiCalendarEditOutline } from "@mdi/js";
+import { dateRangeFilter, minValueFilter } from "@/modules/admin/utils/column-filters";
 import { OFFER_TYPE_OPTIONS } from "../constants/offer.constant";
 
 /** Tono de la píldora del estado calculado. */
@@ -38,7 +39,11 @@ const columns: GridUiColumnProps<Offer>[] = [
   },
   {
     field: "typeLabel",
+    // `typeLabel` es texto calculado: la columna real es `type`.
+    filterKey: "type",
     header: "Tipo",
+    sortable: true,
+    sortField: "type",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -65,6 +70,8 @@ const columns: GridUiColumnProps<Offer>[] = [
     field: "learningPathName",
     filterKey: "learning_path_id",
     header: "Línea de carrera",
+    sortable: true,
+    sortField: "learningPath.name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -92,6 +99,8 @@ const columns: GridUiColumnProps<Offer>[] = [
     field: "courseNames" as never,
     filterKey: "offerCourses.course_id",
     header: "Curso",
+    sortable: true,
+    sortField: "offerCourses.course.name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },
@@ -120,7 +129,7 @@ const columns: GridUiColumnProps<Offer>[] = [
     // Ordena por el inicio de la matrícula, la fecha de inicio que sí es columna.
     sortable: true,
     sortField: "enrollment_start_date",
-    showFilterMenu: false,
+    ...dateRangeFilter("enrollment_start_date"),
     type: "custom",
     render: (row: Offer) =>
       h(
@@ -148,6 +157,9 @@ const columns: GridUiColumnProps<Offer>[] = [
   {
     field: "seats",
     header: "Cupo",
+    // El texto es "ocupados/total": se ordena por alumnos matriculados.
+    sortable: true,
+    sortField: "enrolled_students_count",
     showFilterMenu: false,
     type: "custom",
     render: (row: Offer) =>
@@ -161,7 +173,7 @@ const columns: GridUiColumnProps<Offer>[] = [
     field: "price",
     header: "Precio",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Precio mínimo, ej. 100", "price"),
     type: "custom",
     render: (row: Offer) =>
       h(

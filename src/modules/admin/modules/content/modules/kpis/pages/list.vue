@@ -4,25 +4,30 @@ import kpiService from "../services/kpi.service";
 import type { Kpi } from "../models/kpi.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 const columns: GridUiColumnProps<Kpi>[] = [
   {
     field: "description",
     header: "Descripción",
     sortable: true,
-    showFilterMenu: true,
-    filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
+    ...textFilter("Descripción", "description"),
   },
   {
     field: "number",
     header: "Número",
     sortable: true,
-    showFilterMenu: false,
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    // Número mínimo: el JSON compara numéricamente.
+    filter: { value: null, matchMode: FilterMatchMode.GREATER_THAN_OR_EQUAL_TO },
+    filterConfig: { component: "input", inputProps: { placeholder: "Número mínimo, ej. 100" } },
   },
   {
     field: "format",
     header: "Formato",
-    showFilterMenu: false,
+    sortable: true,
+    ...textFilter("Formato, ej. {n}%", "format"),
   },
   {
     field: "preview",

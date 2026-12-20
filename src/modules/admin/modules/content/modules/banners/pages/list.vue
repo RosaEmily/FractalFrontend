@@ -10,6 +10,7 @@ import type { GridUiColumnProps } from "@/shared/components/type";
 import dayjs from "dayjs";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { FilterMatchMode } from "@primevue/core";
+import { textFilter } from "@/modules/admin/utils/column-filters";
 
 /** Quita el `**acento**` del título para el listado: es marcado, no contenido. */
 const plainTitle = (title: string | null): string =>
@@ -47,7 +48,8 @@ const columns: GridUiColumnProps<Banner>[] = [
   {
     field: "title",
     header: "Contenido",
-    showFilterMenu: false,
+    ...textFilter("Título del banner", "title"),
+    sortable: true,
     type: "custom",
     render: (row: Banner) =>
       h(StackedCell, {
@@ -60,7 +62,9 @@ const columns: GridUiColumnProps<Banner>[] = [
   {
     field: "cta",
     header: "Botones",
-    showFilterMenu: false,
+    ...textFilter("Texto del botón", "cta"),
+    sortable: true,
+    sortField: "cta",
     type: "custom",
     render: (row: Banner) =>
       row.cta
@@ -115,6 +119,7 @@ const columns: GridUiColumnProps<Banner>[] = [
     field: "order",
     header: "Orden",
     style: "width: 5.625rem",
+    sortable: true,
     showFilterMenu: false,
     type: "custom",
     render: (row: Banner) =>

@@ -1,6 +1,7 @@
 import { safeHref } from "@/shared/utils/safe-url";
 import type { GridUiColumnProps } from "../column/type";
 import { formatNumber } from "@/shared/utils/format";
+import { FilterMatchMode } from "@primevue/core";
 import dayjs from "dayjs";
 import "@/shared/utils/dayjs-date-only";
 import "dayjs/locale/es";
@@ -73,6 +74,13 @@ export const buildFiltersFromColumns = <T>(
     return acc;
   }, {});
 };
+/** Sin valor útil: null, texto vacío o lista vacía (selector múltiple sin marcar). */
+const isEmptyFilterValue = (value: unknown): boolean =>
+  value === null ||
+  value === undefined ||
+  value === "" ||
+  (Array.isArray(value) && value.length === 0);
+
 const isSimpleFilter = (filter: unknown): filter is DataTableFilterMetaData =>
   typeof filter === "object" &&
   filter !== null &&
@@ -93,6 +101,21 @@ export const buildFilterKeyMap = <T>(
     return acc;
   }, {});
 
+const LIST_MATCH_MODES: string[] = [
+  FilterMatchMode.IN,
+  "notin",
+  FilterMatchMode.BETWEEN,
+];
+
+/** Una lista solo tiene sentido con un modo de lista; con otro, se trata como IN. */
+const normalizeListMode = (
+  filter: DataTableFilterMetaData,
+): DataTableFilterMetaData =>
+  Array.isArray(filter.value) &&
+  !LIST_MATCH_MODES.includes(String(filter.matchMode))
+    ? { ...filter, matchMode: FilterMatchMode.IN }
+    : filter;
+
 export const primeToApiFilters = (
   filters: DataTableFilterMeta,
   keyMap: Record<string, string> = {},
@@ -105,8 +128,8 @@ export const primeToApiFilters = (
 
     // 🟢 filtro simple
     if (isSimpleFilter(filter)) {
-      if (filter.value !== null && filter.value !== "") {
-        result[apiField] = filter;
+      if (!isEmptyFilterValue(filter.value)) {
+        result[apiField] = normalizeListMode(filter);
       }
       continue;
     }
@@ -115,10 +138,10 @@ export const primeToApiFilters = (
     if (isOperatorFilter(filter)) {
       const lastValid = [...filter.constraints]
         .reverse()
-        .find((c) => c.value !== null && c.value !== "");
+        .find((c) => !isEmptyFilterValue(c.value));
 
       if (lastValid) {
-        result[apiField] = lastValid;
+        result[apiField] = normalizeListMode(lastValid);
       }
     }
   }

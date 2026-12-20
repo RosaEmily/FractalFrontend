@@ -120,7 +120,7 @@ defineExpose({ load });
       <div class="flex gap-3 rounded-adm-lg border border-line bg-surface-sand p-4">
         <HeroCore :path="mdiShieldCheckOutline" class="mt-0.5 size-5 shrink-0 text-secondary-500" />
         <p class="text-adm-sm leading-relaxed text-secondary-500">
-          Si no reconoces un equipo, ciérralo y cambia tu contraseña desde la pestaña Perfil.
+          Si no reconoces un equipo, ciérralo y cambia tu contraseña desde tu perfil.
         </p>
       </div>
     </aside>

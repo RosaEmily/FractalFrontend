@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { mdiCheck, mdiCheckCircle, mdiCircleOutline, mdiShieldLockOutline } from "@mdi/js";
-import { z } from "zod";
-import { STRICT_PASSWORD_MIN, strictPassword } from "@/shared/utils/password-schema";
 import { ButtonCore, HeroCore, InputPasswordCore, ModalCore } from "@/shared/components";
-import { useFormFields } from "@/shared/composables/useFormFields";
-import { safeRequest } from "@/shared/utils/request";
-import { useToastStore } from "@/shared/stores/useToastStore";
-import profileService from "@/modules/admin/modules/profile/services/profile.service";
-import type { ChangePasswordBodyDTO } from "@/modules/admin/modules/profile/dto/profile.dto";
+import { usePasswordChangeForm } from "@/shared/composables/usePasswordChangeForm";
 
 /**
  * Cambio de contraseña del aula (`AulaChangePasswordModal`, shell.jsx:396).
@@ -16,7 +10,8 @@ import type { ChangePasswordBodyDTO } from "@/modules/admin/modules/profile/dto/
  * ⚠️ No reusa `ChangePassword` del admin: ese viene envuelto en un `CardCore`
  * con su propio título, así que dentro de un modal el encabezado salía DOS
  * veces. Además el diseño apila los tres campos y cierra con un estado de
- * confirmación, no con un toast.
+ * confirmación, no con un toast. La lógica (schema, requisitos, fortaleza)
+ * es la misma que la del perfil del admin: `usePasswordChangeForm`.
  */
 const emit = defineEmits<{ changed: [] }>();
 
@@ -30,80 +25,26 @@ const loading = ref(false);
 const done = ref(false);
 const revokedCount = ref(0);
 
-/** Misma política que la API (`StrongPassword` estricta). */
-const formSchema = z
-  .object({
-    current_password: z
-      .string({ message: "Debes ingresar tu contraseña actual" })
-      .min(1, { message: "Debes ingresar tu contraseña actual" })
-      .max(1024, { message: "Contraseña demasiado larga" }),
-    password: strictPassword("La nueva contraseña es obligatoria"),
-    password_confirmation: z
-      .string({ message: "Debes confirmar la nueva contraseña" })
-      .min(1, { message: "Debes confirmar la nueva contraseña" }),
-  })
-  .refine((data) => data.password === data.password_confirmation, {
-    message: "Las contraseñas no coinciden",
-    path: ["password_confirmation"],
-  })
-  .refine((data) => data.password !== data.current_password, {
-    message: "La nueva contraseña debe ser distinta de la actual",
-    path: ["password"],
-  });
-
-const { fields, errors, handleSubmit, resetForm, setFieldError } =
-  useFormFields<ChangePasswordBodyDTO>({
-    initialValues: {
-      current_password: null,
-      password: null,
-      password_confirmation: null,
-    },
-    schema: formSchema,
-  });
-
-/** Requisitos en vivo: el usuario ve qué le falta antes de enviar (NN/g). */
-const requirements = computed(() => {
-  const value = fields.password.value ?? "";
-
-  return [
-    { label: `${STRICT_PASSWORD_MIN}+ caracteres`, ok: value.length >= STRICT_PASSWORD_MIN && value.length <= 72 },
-    { label: "Una mayúscula", ok: /\p{Lu}/u.test(value) },
-    { label: "Una minúscula", ok: /\p{Ll}/u.test(value) },
-    { label: "Un número", ok: /\d/.test(value) },
-    { label: "Un símbolo (!?#$…)", ok: /[^\p{L}\d]/u.test(value) },
-    { label: "Sin repetir 3 iguales", ok: !!value && !/(.)\1\1/u.test(value) },
-    {
-      label: "Distinta de la actual",
-      ok: !!value && value !== (fields.current_password.value ?? ""),
-    },
-  ];
+const {
+  fields, errors, resetForm, requirements, strength, strengthLabel,
+  strengthTone, matches, submit,
+} = usePasswordChangeForm((revoked) => {
+  revokedCount.value = revoked;
+  done.value = true;
+  emit("changed");
 });
 
-/** Fortaleza 0-4: débil si faltan requisitos, buena al cumplirlos y excelente con 14+. */
-const strength = computed(() => {
-  const value = fields.password.value ?? "";
-  if (!value) return 0;
-  const met = requirements.value.filter((r) => r.ok).length;
-  const total = requirements.value.length;
-  if (met < total) return met >= total - 2 ? 2 : 1;
+const TONE_CLASSES = {
+  none: { bar: "bg-line", text: "text-secondary-400" },
+  danger: { bar: "bg-danger-DEFAULT", text: "text-danger-DEFAULT" },
+  amber: { bar: "bg-amber-DEFAULT", text: "text-amber-DEFAULT" },
+  success: { bar: "bg-success-DEFAULT", text: "text-success-DEFAULT" },
+} as const;
 
-  return value.length >= 14 ? 4 : 3;
-});
-const STRENGTH_META = [
-  { label: "", bar: "bg-line", text: "text-secondary-400" },
-  { label: "Débil", bar: "bg-danger-DEFAULT", text: "text-danger-DEFAULT" },
-  { label: "Aceptable", bar: "bg-amber-DEFAULT", text: "text-amber-DEFAULT" },
-  { label: "Buena", bar: "bg-success-DEFAULT", text: "text-success-DEFAULT" },
-  { label: "Excelente", bar: "bg-success-DEFAULT", text: "text-success-DEFAULT" },
-] as const;
-
-const strengthMeta = computed(() => STRENGTH_META[strength.value] ?? STRENGTH_META[0]);
-
-const matches = computed(
-  () =>
-    !!fields.password_confirmation.value &&
-    fields.password_confirmation.value === fields.password.value,
-);
+const strengthMeta = computed(() => ({
+  label: strengthLabel.value,
+  ...TONE_CLASSES[strengthTone.value],
+}));
 
 // Cada apertura empieza limpia: si no, se vería el éxito del cambio anterior.
 watch(open, (visible) => {
@@ -113,34 +54,7 @@ watch(open, (visible) => {
   resetForm();
 });
 
-const onSubmit = handleSubmit(async (values: ChangePasswordBodyDTO) => {
-  loading.value = true;
-  const { status, data, error } = await safeRequest(
-    () => profileService.changePassword(values),
-    { showAlert: false },
-  );
-  loading.value = false;
-
-  if (status && !error) {
-    revokedCount.value = data ?? 0;
-    done.value = true;
-    emit("changed");
-
-    return;
-  }
-
-  // El backend responde campo a campo: cada error va junto a su input.
-  if (error?.details && !Array.isArray(error.details)) {
-    const details = error.details as Record<string, string[]>;
-    (Object.keys(details) as (keyof ChangePasswordBodyDTO)[]).forEach((key) => {
-      setFieldError(key, details[key as string]?.[0]);
-    });
-
-    return;
-  }
-
-  useToastStore().showToastError({ detail: error?.message });
-});
+const onSubmit = submit((value) => (loading.value = value));
 </script>
 
 <template>
