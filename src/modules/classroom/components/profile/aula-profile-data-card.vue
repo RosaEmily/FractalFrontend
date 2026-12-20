@@ -22,7 +22,11 @@ import {
   ACADEMIC_DEGREE_OPTIONS,
   EDUCATION_LEVEL_OPTIONS,
 } from "@/modules/admin/constants/options";
-import { AGE_LIMIT, birthDateMax, birthDateMin } from "@/modules/admin/constants/age-limits";
+import {
+  AGE_LIMIT,
+  birthDateMax,
+  birthDateMin,
+} from "@/modules/admin/constants/age-limits";
 import { AulaCard } from "../ui";
 import { useAulaProfileForm } from "../../composables/useAulaProfileForm";
 
@@ -43,11 +47,10 @@ const {
   startEditing,
   save,
   cancel,
-} =
-  useAulaProfileForm(
-    () => props.profile,
-    (profile) => emit("updated", profile),
-  );
+} = useAulaProfileForm(
+  () => props.profile,
+  (profile) => emit("updated", profile),
+);
 
 const SECTION_ICON = {
   personal: mdiAccountOutline,
@@ -89,9 +92,15 @@ const SECTION_ICON = {
     >
       <div class="flex items-center justify-between gap-3">
         <span class="text-adm-sm font-semibold text-secondary-900">
-          {{ completion.percent === 100 ? "Ficha completa" : "Ficha al " + completion.percent + "%" }}
+          {{
+            completion.percent === 100
+              ? "Ficha completa"
+              : "Ficha al " + completion.percent + "%"
+          }}
         </span>
-        <span class="font-mono text-adm-xs text-secondary-400">{{ completion.percent }}%</span>
+        <span class="font-mono text-adm-xs text-secondary-400"
+          >{{ completion.percent }}%</span
+        >
       </div>
       <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
         <div
@@ -99,7 +108,10 @@ const SECTION_ICON = {
           :style="{ width: completion.percent + '%' }"
         />
       </div>
-      <p v-if="completion.missing.length" class="mt-2 text-adm-xs leading-relaxed text-secondary-500">
+      <p
+        v-if="completion.missing.length"
+        class="mt-2 text-adm-xs leading-relaxed text-secondary-500"
+      >
         Te falta: {{ completion.missing.join(", ").toLowerCase() }}.
       </p>
     </div>
@@ -107,13 +119,29 @@ const SECTION_ICON = {
     <!-- Modo edición: secciones con título, no una columna larga de campos -->
     <form v-if="editing" class="flex flex-col gap-7" @submit.prevent="save">
       <section class="flex flex-col gap-3.5">
-        <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
+        <h3
+          class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400"
+        >
           <HeroCore :path="SECTION_ICON.personal" class="size-4" />
           Personal
         </h3>
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <InputTextCore v-model="form.first_name" label="Nombres" autocomplete="given-name" :invalid="!!errors.first_name" :message-error="errors.first_name" :maxlength="100" />
-          <InputTextCore v-model="form.last_name" label="Apellidos" autocomplete="family-name" :invalid="!!errors.last_name" :message-error="errors.last_name" :maxlength="100" />
+          <InputTextCore
+            v-model="form.first_name"
+            label="Nombres"
+            autocomplete="given-name"
+            :invalid="!!errors.first_name"
+            :message-error="errors.first_name"
+            :maxlength="100"
+          />
+          <InputTextCore
+            v-model="form.last_name"
+            label="Apellidos"
+            autocomplete="family-name"
+            :invalid="!!errors.last_name"
+            :message-error="errors.last_name"
+            :maxlength="100"
+          />
           <DatePicketCore
             v-if="isStudent"
             v-model="form.birth_date"
@@ -134,17 +162,31 @@ const SECTION_ICON = {
           />
           <!-- El docente no tiene dirección: su teléfono va con sus datos personales, sin una sección de un solo campo. -->
           <InputPhoneCore
-            v-if="isTeacher" v-model="form.phone" name="phone" label="Teléfono" :invalid="!!errors.phone" :message-error="errors.phone" />
+            v-if="isTeacher"
+            v-model="form.phone"
+            name="phone"
+            label="Teléfono"
+            :invalid="!!errors.phone"
+            :message-error="errors.phone"
+          />
         </div>
       </section>
 
       <section v-if="isStudent" class="flex flex-col gap-3.5">
-        <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
+        <h3
+          class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400"
+        >
           <HeroCore :path="SECTION_ICON.contact" class="size-4" />
           Contacto
         </h3>
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <InputPhoneCore v-model="form.phone" name="phone" label="Teléfono" :invalid="!!errors.phone" :message-error="errors.phone" />
+          <InputPhoneCore
+            v-model="form.phone"
+            name="phone"
+            label="Teléfono"
+            :invalid="!!errors.phone"
+            :message-error="errors.phone"
+          />
           <InputTextCore
             v-model="form.address"
             label="Dirección"
@@ -157,7 +199,9 @@ const SECTION_ICON = {
       </section>
 
       <section v-if="isStudent" class="flex flex-col gap-3.5">
-        <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
+        <h3
+          class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400"
+        >
           <HeroCore :path="SECTION_ICON.studies" class="size-4" />
           Formación
         </h3>
@@ -189,7 +233,9 @@ const SECTION_ICON = {
       </section>
 
       <section v-else-if="isTeacher" class="flex flex-col gap-3.5">
-        <h3 class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
+        <h3
+          class="flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400"
+        >
           <HeroCore :path="SECTION_ICON.professional" class="size-4" />
           Perfil profesional
         </h3>
@@ -201,7 +247,13 @@ const SECTION_ICON = {
             option-label="label"
             option-value="value"
           />
-          <InputTextCore v-model="form.specialty" label="Especialidad" :maxlength="150" :invalid="!!errors.specialty" :message-error="errors.specialty" />
+          <InputTextCore
+            v-model="form.specialty"
+            label="Especialidad"
+            :maxlength="150"
+            :invalid="!!errors.specialty"
+            :message-error="errors.specialty"
+          />
           <InputNumberCore
             v-model="form.experience_years"
             label="Años de experiencia"
@@ -248,10 +300,18 @@ const SECTION_ICON = {
             class="size-2 rounded-full"
             :class="dirty ? 'bg-primary-500' : 'bg-line'"
           />
-          <span class="hidden sm:inline">{{ dirty ? "Cambios sin guardar" : "Sin cambios" }}</span>
+          <span class="hidden sm:inline">{{
+            dirty ? "Cambios sin guardar" : "Sin cambios"
+          }}</span>
         </span>
         <div class="flex gap-2">
-          <ButtonCore label="Cancelar" size="small" text class="!w-auto" @click="cancel" />
+          <ButtonCore
+            label="Cancelar"
+            size="small"
+            text
+            class="!w-auto"
+            @click="cancel"
+          />
           <ButtonCore
             label="Guardar"
             size="small"
@@ -267,7 +327,9 @@ const SECTION_ICON = {
     <!-- Modo lectura: mismas secciones -->
     <div v-else class="flex flex-col gap-6">
       <section v-for="section in sections" :key="section.key">
-        <h3 class="mb-1 flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400">
+        <h3
+          class="mb-1 flex items-center gap-2 text-adm-sm font-semibold uppercase tracking-wider text-secondary-400"
+        >
           <HeroCore :path="SECTION_ICON[section.key]" class="size-4" />
           {{ section.title }}
         </h3>
@@ -276,7 +338,9 @@ const SECTION_ICON = {
           :key="label"
           class="flex justify-between gap-3.5 border-b border-line-soft py-3 last:border-0"
         >
-          <span class="shrink-0 text-adm-base text-secondary-500">{{ label }}</span>
+          <span class="shrink-0 text-adm-base text-secondary-500">{{
+            label
+          }}</span>
           <span
             class="max-w-[65%] text-right text-adm-md font-semibold"
             :class="value === '—' ? 'text-secondary-300' : 'text-secondary-900'"

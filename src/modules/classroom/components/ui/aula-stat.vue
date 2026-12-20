@@ -28,9 +28,7 @@ const TONES: Record<string, string> = {
 </script>
 
 <template>
-  <div
-    class="bg-surface-paper border border-line rounded-adm-lg shadow-sm p-5"
-  >
+  <div class="bg-surface-paper border border-line rounded-adm-lg shadow-sm p-5">
     <!-- Icono e indicador arriba; el número manda debajo -->
     <div class="flex items-start justify-between gap-2">
       <span

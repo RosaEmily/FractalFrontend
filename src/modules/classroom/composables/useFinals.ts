@@ -66,9 +66,7 @@ export function useFinals() {
   );
 
   /** Promedio de las notas YA calculadas (lo entrega la API); `—` si ninguna. */
-  const classAverage = computed(() =>
-    formatScore(data.value?.totals.average),
-  );
+  const classAverage = computed(() => formatScore(data.value?.totals.average));
 
   /** Suma de pesos del curso seleccionado, para el stat del cuadro. */
   const weightTotal = computed(() => data.value?.totals.weight_total ?? 0);

@@ -13,9 +13,12 @@ import {
   AulaPill,
 } from "../../components/ui";
 
-const { data, loading, failed, run: load } = useAsyncLoad(() =>
-  coordinatorService.programs(),
-);
+const {
+  data,
+  loading,
+  failed,
+  run: load,
+} = useAsyncLoad(() => coordinatorService.programs());
 const programs = computed<ProgramDTO[]>(() => data.value ?? []);
 
 /** Cursos que piden atención: sin clases generadas o con pesos que no suman 100%. */
@@ -50,19 +53,39 @@ onMounted(load);
     <template v-else>
       <template v-if="programs.length">
         <div class="flex flex-wrap gap-2 mb-4">
-          <AulaPill tone="neutral" size="sm">{{ programs.length }} grupos vigentes</AulaPill>
+          <AulaPill tone="neutral" size="sm"
+            >{{ programs.length }} grupos vigentes</AulaPill
+          >
           <AulaPill v-if="issues.noSessions" tone="warning" size="sm">
-            {{ issues.noSessions }} {{ issues.noSessions === 1 ? "curso sin clases generadas" : "cursos sin clases generadas" }}
+            {{ issues.noSessions }}
+            {{
+              issues.noSessions === 1
+                ? "curso sin clases generadas"
+                : "cursos sin clases generadas"
+            }}
           </AulaPill>
           <AulaPill v-if="issues.badWeights" tone="warning" size="sm">
-            {{ issues.badWeights }} {{ issues.badWeights === 1 ? "curso con pesos incorrectos" : "cursos con pesos incorrectos" }}
+            {{ issues.badWeights }}
+            {{
+              issues.badWeights === 1
+                ? "curso con pesos incorrectos"
+                : "cursos con pesos incorrectos"
+            }}
           </AulaPill>
-          <AulaPill v-if="!issues.noSessions && !issues.badWeights" tone="success" size="sm">
+          <AulaPill
+            v-if="!issues.noSessions && !issues.badWeights"
+            tone="success"
+            size="sm"
+          >
             Todo en orden
           </AulaPill>
         </div>
         <div class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-          <ProgramCard v-for="program in programs" :key="program.id" :program="program" />
+          <ProgramCard
+            v-for="program in programs"
+            :key="program.id"
+            :program="program"
+          />
         </div>
       </template>
 

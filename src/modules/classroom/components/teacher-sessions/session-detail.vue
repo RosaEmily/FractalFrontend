@@ -35,7 +35,10 @@ defineProps<{
           v-if="session.meet_link"
           class="mt-2 inline-flex max-w-full items-center gap-2 rounded-adm-sm border border-line bg-surface-page px-3 py-1.5 font-mono text-adm-sm text-secondary-500"
         >
-          <HeroCore :path="mdiLinkVariant" class="size-3.5 shrink-0 text-secondary-400" />
+          <HeroCore
+            :path="mdiLinkVariant"
+            class="size-3.5 shrink-0 text-secondary-400"
+          />
           <span class="break-all">{{ session.meet_link }}</span>
         </span>
       </div>
@@ -49,7 +52,7 @@ defineProps<{
           v-if="safeWebUrl(session.meet_link) && editable"
           :href="safeWebUrl(session.meet_link) ?? undefined"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="v3-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-pill bg-primary-500 text-white text-adm-sm font-semibold"
         >
           <HeroCore :path="mdiVideoOutline" class="size-4" />

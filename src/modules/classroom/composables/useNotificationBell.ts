@@ -1,5 +1,12 @@
 import { ErrorCode } from "@/shared/constants/error-code";
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  type Ref,
+} from "vue";
 import { useRouter } from "vue-router";
 import { useClickOutsideMulti } from "@/shared/composables/useClickOutside";
 import { safeRequest } from "@/shared/utils/request";

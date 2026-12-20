@@ -13,7 +13,7 @@ import { RouterLink } from 'vue-router'
 import LandingImage from './ui/LandingImage.vue'
 
 export interface TeacherCardData {
-  document_number: string
+  public_id: string
   first_name: string | null
   last_name: string | null
   photo_url: string | null
@@ -159,7 +159,7 @@ const specialtyList = computed<string[]>(() => {
         </svg>
       </a>
       <RouterLink
-        :to="{ name: 'instructor-detail', params: { documentNumber: teacher.document_number } }"
+        :to="{ name: 'instructor-detail', params: { publicId: teacher.public_id } }"
         class="ml-auto font-body text-[0.781rem] font-semibold text-primary-500 flex items-center gap-1 hover:opacity-70 transition-opacity"
       >
         Ver perfil

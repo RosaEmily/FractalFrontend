@@ -3,7 +3,12 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
 import studentService from "../../services/student.service";
 import type { CourseStatusFilter } from "../../repositories/student.repository";
-import { AulaLoadError, AulaEmpty, AulaPageHeader, AulaSkeleton } from "../../components/ui";
+import {
+  AulaLoadError,
+  AulaEmpty,
+  AulaPageHeader,
+  AulaSkeleton,
+} from "../../components/ui";
 import CourseCard from "../../components/course-card.vue";
 
 const {
@@ -11,18 +16,24 @@ const {
   loading,
   failed: loadFailed,
   run: load,
-} = useAsyncLoad((status: CourseStatusFilter) => studentService.overview(status));
+} = useAsyncLoad((status: CourseStatusFilter) =>
+  studentService.overview(status),
+);
 const tab = ref<"active" | "closed" | "all">("active");
 
 /** El conteo en la pestaña evita entrar a una lista vacía para descubrirlo. */
 const tabs = computed(() => [
   {
     key: "active",
-    label: overview.value ? `Activos (${overview.value.counts.active})` : "Activos",
+    label: overview.value
+      ? `Activos (${overview.value.counts.active})`
+      : "Activos",
   },
   {
     key: "closed",
-    label: overview.value ? `Cerrados (${overview.value.counts.closed})` : "Cerrados",
+    label: overview.value
+      ? `Cerrados (${overview.value.counts.closed})`
+      : "Cerrados",
   },
   { key: "all", label: "Todos" },
 ]);
@@ -77,7 +88,10 @@ watch(tab, (status) => load(status));
 
     <AulaSkeleton v-if="loading" kind="table" :rows="4" />
 
-    <div v-else-if="visible.length" class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+    <div
+      v-else-if="visible.length"
+      class="grid grid-cols-1 gap-3.5 xl:grid-cols-2"
+    >
       <CourseCard
         v-for="course in visible"
         :key="course.id"

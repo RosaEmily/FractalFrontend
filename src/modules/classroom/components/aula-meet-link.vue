@@ -58,7 +58,8 @@ const link = computed(() =>
 
 /** Una clase dictada no cambia de enlace: la API lo rechaza. */
 const locked = computed(
-  () => scope.value === "session" && (!props.session || props.session.status !== 0),
+  () =>
+    scope.value === "session" && (!props.session || props.session.status !== 0),
 );
 
 const editing = ref(false);
@@ -91,10 +92,11 @@ const save = async () => {
   }
 
   saving.value = true;
-  const { data } = await safeRequest((): Promise<CourseMeetLinkDTO | SessionMeetLinkDTO | null> =>
-    scope.value === "course"
-      ? teacherService.setCourseMeetLink(props.course.id, value)
-      : teacherService.setSessionMeetLink(props.session!.id, value),
+  const { data } = await safeRequest(
+    (): Promise<CourseMeetLinkDTO | SessionMeetLinkDTO | null> =>
+      scope.value === "course"
+        ? teacherService.setCourseMeetLink(props.course.id, value)
+        : teacherService.setSessionMeetLink(props.session!.id, value),
   );
   saving.value = false;
 
@@ -168,7 +170,8 @@ const save = async () => {
           v-tooltip.top="'Guardar'"
           :disabled="saving"
           @click="save"
-         aria-label="Guardar">
+          aria-label="Guardar"
+        >
           <AulaSpinner v-if="saving" :size="13" />
           <HeroCore v-else :path="mdiCheck" class="size-4" />
         </button>
@@ -178,7 +181,8 @@ const save = async () => {
           v-tooltip.top="'Cancelar'"
           :disabled="saving"
           @click="cancel"
-         aria-label="Cancelar">
+          aria-label="Cancelar"
+        >
           <HeroCore :path="mdiClose" class="size-4" />
         </button>
       </div>
@@ -187,7 +191,10 @@ const save = async () => {
         v-else
         class="flex items-center gap-2.5 rounded-adm-sm border border-line bg-surface-page px-3.5 py-2.5"
       >
-        <HeroCore :path="mdiLinkVariant" class="size-4 shrink-0 text-secondary-400" />
+        <HeroCore
+          :path="mdiLinkVariant"
+          class="size-4 shrink-0 text-secondary-400"
+        />
         <span
           class="min-w-0 flex-1 truncate font-mono text-adm-sm"
           :class="link ? 'text-secondary-500' : 'italic text-secondary-400'"
@@ -204,7 +211,10 @@ const save = async () => {
         </button>
       </div>
 
-      <p v-if="scope === 'session' && session" class="mt-2 text-adm-sm text-secondary-400">
+      <p
+        v-if="scope === 'session' && session"
+        class="mt-2 text-adm-sm text-secondary-400"
+      >
         {{
           locked
             ? "Esta clase ya fue dictada: su enlace no se cambia."

@@ -14,7 +14,7 @@ export interface OfferCourseDTO {
   teacher: string;
   /** Datos del docente que guarda `teachers`; null si el curso no lo tiene. */
   teacher_detail: {
-    document_number: string;
+    public_id: string;
     first_name: string | null;
     last_name: string | null;
     social_networks: { linkedin?: string | null; other?: string | null; instagram?: string | null } | null;

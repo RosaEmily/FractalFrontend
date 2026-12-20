@@ -127,7 +127,7 @@ const hasCart = computed(() => !cart.isEmpty && amount.value > 0);
           <a
             :href="advisorHref()"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             class="font-semibold text-primary-600 underline"
           >Escríbenos por WhatsApp</a>
         </p>

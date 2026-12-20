@@ -80,7 +80,10 @@ const emit = defineEmits<{
       <span
         class="mx-auto mb-3 inline-flex size-10 items-center justify-center rounded-full bg-surface-cream"
       >
-        <HeroCore :path="mdiAlertCircleOutline" class="size-5 text-secondary-400" />
+        <HeroCore
+          :path="mdiAlertCircleOutline"
+          class="size-5 text-secondary-400"
+        />
       </span>
       <p class="text-adm-md font-semibold text-secondary-900">
         No pudimos cargar el buscador

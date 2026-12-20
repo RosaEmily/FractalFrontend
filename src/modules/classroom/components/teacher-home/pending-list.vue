@@ -51,7 +51,9 @@ const router = useRouter();
           >
             {{ item.label }}
           </span>
-          <span class="block line-clamp-2 wrap-break-word text-adm-sm text-secondary-400">
+          <span
+            class="block line-clamp-2 wrap-break-word text-adm-sm text-secondary-400"
+          >
             {{ item.detail }}
           </span>
         </span>

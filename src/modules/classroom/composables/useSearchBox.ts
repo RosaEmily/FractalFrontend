@@ -153,7 +153,11 @@ export function useSearchBox(query: { value: string }) {
   /** Arma el índice la primera vez que se usa el buscador, no al montar la página. */
   const ensureLoaded = async () => {
     // El buscador vive en el layout: al cambiar de rol hay que rearmar el índice.
-    const role = isTeacher.value ? "teacher" : isStudent.value ? "student" : "coordinator";
+    const role = isTeacher.value
+      ? "teacher"
+      : isStudent.value
+        ? "student"
+        : "coordinator";
     if (loadedFor === role) return;
     loadedFor = role;
     const mine = ++indexSeq;
@@ -176,7 +180,6 @@ export function useSearchBox(query: { value: string }) {
   const retryIndex = () => ensureLoaded();
 
   const loadIndex = async () => {
-
     /*
      * Cada rol pide lo suyo: los endpoints del alumno son `authorize:STUDENT` y
      * responderían 403 a un docente.

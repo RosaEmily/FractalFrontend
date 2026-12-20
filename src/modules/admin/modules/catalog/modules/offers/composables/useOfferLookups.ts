@@ -47,7 +47,7 @@ export function useOfferLookups() {
 
   const currencySymbol = (currencyId: unknown) => {
     const currency = currencies.value.find((c) => c.id === Number(currencyId));
-    return currency?.symbol || currency?.code || "";
+    return currency?.symbol ?? "";
   };
 
   return { courses, teachers, learningPaths, currencies, loadingLookups, load, currencySymbol };

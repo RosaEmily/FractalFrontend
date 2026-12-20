@@ -24,6 +24,8 @@ const columns: GridUiColumnProps<Role>[] = [
   {
     field: "permissions",
     header: "Permisos",
+    sortable: true,
+    sortField: "permissions.description",
     // `permissions.id` sería ambiguo con el pivote role_permissions: se califica por tabla.
     filterKey: "permissions.permissions.id",
     showFilterMenu: true,

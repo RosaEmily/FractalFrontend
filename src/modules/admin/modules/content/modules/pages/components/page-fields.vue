@@ -83,7 +83,7 @@ const slugPreview = computed(
       v-if="!autoSlug && fields.slug.value && fields.published.value"
       :href="`/info/${encodeURIComponent(fields.slug.value as string)}`"
       target="_blank"
-      rel="noopener"
+      rel="noopener noreferrer"
       class="font-semibold text-primary-600 underline"
     >
       Ver en la web

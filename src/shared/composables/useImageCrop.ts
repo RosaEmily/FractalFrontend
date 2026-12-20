@@ -12,11 +12,14 @@ import {
 import { encodeWithin, renameForMime } from "@/shared/utils/image-encode";
 import {
   ImageReadError,
+  addRotation,
   canvasEncoder,
   cropFromFile,
   loadImage,
+  rotateLoaded,
   type CropRect,
   type LoadedImage,
+  type Rotation,
 } from "@/shared/utils/image-source";
 
 export interface ImageCropOptions {
@@ -38,6 +41,10 @@ interface Pending {
   file: File;
   image: LoadedImage;
   plan: CropPlan;
+  /** Giro acumulado que el usuario aplicó en el recortador. */
+  rotation: Rotation;
+  /** Medidas del archivo original, sin girar. */
+  source: { width: number; height: number };
 }
 
 /** Reducciones sucesivas cuando ni bajando la calidad la imagen cabe en `maxKb`. */
@@ -63,6 +70,8 @@ export function useImageCrop(options: () => ImageCropOptions) {
     pending.value = null;
   };
 
+  const sizeOf = (image: LoadedImage) => ({ width: image.width, height: image.height });
+
   const fail = (detail: string) => toast.showToastError({ detail });
 
   /** Formato de salida: el del original si el campo lo acepta; si no, el primero aceptado. */
@@ -76,6 +85,7 @@ export function useImageCrop(options: () => ImageCropOptions) {
     rect: CropRect,
     spec: ImageSpec,
     out: { width: number; height: number },
+    turn?: { rotation: Rotation; source: { width: number; height: number } },
   ): Promise<File | null> => {
     const { allowed, maxKb } = options();
     const mime = pickMime(file, allowed);
@@ -89,7 +99,7 @@ export function useImageCrop(options: () => ImageCropOptions) {
         width,
         height: Math.max(1, Math.round((out.height * width) / out.width)),
       };
-      const canvas = await cropFromFile(file, rect, size);
+      const canvas = await cropFromFile(file, rect, size, turn?.rotation, turn?.source);
       const blob = await encodeWithin(canvasEncoder(canvas), { mime, maxKb, allowed });
       canvas.width = canvas.height = 0;
       if (blob) {
@@ -138,7 +148,7 @@ export function useImageCrop(options: () => ImageCropOptions) {
         return null;
       }
       if (plan.action === "crop") {
-        pending.value = { file, image, plan };
+        pending.value = { file, image, plan, rotation: 0, source: sizeOf(image) };
         image = null;
         return null;
       }
@@ -148,7 +158,7 @@ export function useImageCrop(options: () => ImageCropOptions) {
           aspect: spec.width / spec.height,
           minCropWidth: Math.ceil(spec.width / MAX_UPSCALE),
         };
-        pending.value = { file, image, plan: forced };
+        pending.value = { file, image, plan: forced, rotation: 0, source: sizeOf(image) };
         image = null;
         return null;
       }
@@ -179,7 +189,11 @@ export function useImageCrop(options: () => ImageCropOptions) {
     busy.value = true;
     try {
       const { spec } = options();
-      const result = await render(file, rect, spec, outputSize(spec, rect.sw));
+      const { rotation, source } = pending.value;
+      const result = await render(file, rect, spec, outputSize(spec, rect.sw), {
+        rotation,
+        source,
+      });
       if (result) discard();
       return result;
     } catch (error) {
@@ -189,6 +203,31 @@ export function useImageCrop(options: () => ImageCropOptions) {
           : "No se pudo procesar la imagen.",
       );
       return null;
+    } finally {
+      busy.value = false;
+    }
+  };
+
+  /**
+   * Gira la imagen del recortador 90° (la copia reducida al instante; el
+   * archivo original se gira recién al confirmar el recorte).
+   */
+  const rotate = async (delta: 90 | -90) => {
+    const current = pending.value;
+    if (!current || busy.value) return;
+    busy.value = true;
+    try {
+      const image = await rotateLoaded(current.image, delta);
+      current.image.revoke();
+      pending.value = {
+        ...current,
+        image,
+        rotation: addRotation(current.rotation, delta),
+      };
+    } catch (error) {
+      fail(
+        error instanceof ImageReadError ? error.message : "No se pudo girar la imagen.",
+      );
     } finally {
       busy.value = false;
     }
@@ -214,6 +253,7 @@ export function useImageCrop(options: () => ImageCropOptions) {
     busy,
     start,
     confirm,
+    rotate,
     cancel: discard,
     describeOutput,
     enlarges,

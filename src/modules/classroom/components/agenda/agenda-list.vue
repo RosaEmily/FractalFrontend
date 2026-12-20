@@ -48,11 +48,7 @@ defineEmits<{ open: [session: Session] }>();
             {{ formatTimeRange(session.startTime, session.endTime) }}
           </div>
         </div>
-        <AulaPill
-          v-if="toDay(session.date) === today"
-          tone="danger"
-          size="sm"
-        >
+        <AulaPill v-if="toDay(session.date) === today" tone="danger" size="sm">
           Hoy
         </AulaPill>
       </button>

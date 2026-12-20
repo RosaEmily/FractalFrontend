@@ -17,7 +17,7 @@ export const routesLanding: RouteRecordRaw[] = [
     component: () => import("../pages/InstructorsView.vue"),
   },
   {
-    path: "/instructors/:documentNumber",
+    path: "/instructors/:publicId",
     name: "instructor-detail",
     component: () => import("../pages/InstructorDetailView.vue"),
   },

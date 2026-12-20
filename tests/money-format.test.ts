@@ -41,6 +41,20 @@ describe("formatMoney por módulo", () => {
     expect(formatMoney("12.5", { symbol: "$" })).toBe("$ 12.50");
   });
 
+  it("base: nunca pinta el código ISO ni 'NaN'; símbolo y decimales vienen de la API", () => {
+    expect(formatMoney(99, { symbol: "US$" })).toBe("US$ 99.00");
+    expect(formatMoney(99, { symbol: "US$" })).not.toMatch(/\b(USD|PEN)\b/);
+    expect(formatMoney(99, { symbol: null })).toBe("99.00");
+    expect(formatMoney(99, { symbol: "" })).toBe("99.00");
+    expect(formatMoney(1250.5, { symbol: "¥", decimals: 0 })).toBe("¥ 1,251");
+    expect(formatMoney("abc", { symbol: "S/" })).toBe("");
+    expect(formatMoney(Number.NaN, { symbol: "S/", empty: "—" })).toBe("—");
+    expect(formatMoney(undefined, { symbol: "S/" })).toBe("");
+    expect(formatMoney(null, { symbol: "S/" })).toBe("S/ 0.00");
+    // Monedas distintas se formatean por separado: nunca se suman.
+    expect([formatMoney(10, { symbol: "S/" }), formatMoney(10, { symbol: "$" })]).toEqual(["S/ 10.00", "$ 10.00"]);
+  });
+
   it("grid formatCurrency: símbolo de la columna o la fila, posición y vacío", () => {
     const row = { price: 1250.5, cur: "$", int: 10, none: null };
     const col = (extra: object) => ({ field: "price", type: "currency", ...extra }) as never;

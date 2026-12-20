@@ -50,7 +50,9 @@ defineEmits<{ select: [id: number] }>();
       -->
       <span
         class="cursor-not-allowed text-secondary-300"
-        v-tooltip.top="'El alta manual de sesiones todavía no está disponible: las genera coordinación académica desde el horario.'"
+        v-tooltip.top="
+          'El alta manual de sesiones todavía no está disponible: las genera coordinación académica desde el horario.'
+        "
       >
         <HeroCore :path="mdiPlus" class="size-4" />
       </span>

@@ -4,6 +4,7 @@ import { mdiCropFree } from "@mdi/js";
 import type Cropper from "cropperjs";
 import { HeroCore } from "@/shared/components";
 import ImageCropperActions from "./image-cropper-actions.vue";
+import ImageCropperPreview from "./image-cropper-preview.vue";
 import ImageCropperSizeBar from "./image-cropper-size-bar.vue";
 import type { CropRect, LoadedImage } from "@/shared/utils/image-source";
 
@@ -27,6 +28,8 @@ interface Props {
   embedded?: boolean;
   /** Vista previa en vivo del resultado (avatares: «circle»). */
   preview?: "circle" | "square";
+  /** Muestra los botones de girar 90° (la imagen final sale girada). */
+  rotatable?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,14 +38,18 @@ const props = withDefaults(defineProps<Props>(), {
   enlarges: () => false,
   embedded: false,
   preview: undefined,
+  rotatable: false,
 });
 
 const emit = defineEmits<{
   (e: "confirm", rect: CropRect): void;
   (e: "cancel"): void;
+  (e: "rotate", delta: 90 | -90): void;
 }>();
 
 const host = ref<HTMLDivElement | null>(null);
+/** Avatar: el recuadro es un círculo y no hay datos técnicos que mostrar. */
+const round = computed(() => props.preview === 'circle');
 const loading = ref(true);
 const rect = ref<CropRect | null>(null);
 let cropper: Cropper | null = null;
@@ -192,6 +199,13 @@ onMounted(async () => {
   updateRect(selection.x, selection.y, selection.width, selection.height);
 });
 
+/** Rueda del mouse sobre el escenario: acerca o aleja el recuadro. */
+const onWheel = (event: WheelEvent) => {
+  if (loading.value || props.busy) return;
+  event.preventDefault();
+  nudge(event.deltaY < 0 ? -1 : 1);
+};
+
 onBeforeUnmount(() => cropper?.destroy());
 
 const confirm = () => {
@@ -209,14 +223,12 @@ defineExpose({ confirm, reset, loading, rect, tooSmall, blurry, info });
   >
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="flex flex-col gap-0.5">
-        <span
-          class="flex items-center gap-2 text-adm-base font-semibold text-secondary-900"
-        >
+        <span class="flex items-center gap-2 text-adm-base font-semibold text-secondary-900">
           <HeroCore :path="mdiCropFree" class="size-4 text-primary-500" />
           Ajusta el recorte
         </span>
         <span class="text-adm-sm text-secondary-400">
-          Arrastra el recuadro para moverlo y las esquinas para cambiar su tamaño.
+          {{ round ? "Arrastra para encuadrar y acerca con la rueda o el control." : "Arrastra el recuadro para moverlo y las esquinas para cambiar su tamaño." }}
         </span>
       </div>
       <div v-if="chips.length" class="flex flex-wrap gap-1.5">
@@ -243,8 +255,9 @@ defineExpose({ confirm, reset, loading, rect, tooSmall, blurry, info });
     >
       <div
         ref="host"
+        @wheel="onWheel"
         class="image-cropper-stage overflow-hidden rounded-adm-sm"
-        :class="embedded ? 'image-cropper-stage--embedded' : ''"
+        :class="[embedded ? 'image-cropper-stage--embedded' : '', round ? 'image-cropper-stage--round' : '']"
         :style="{
           aspectRatio: `${image.width} / ${image.height}`,
           '--stage-ratio': image.width / image.height,
@@ -252,22 +265,7 @@ defineExpose({ confirm, reset, loading, rect, tooSmall, blurry, info });
       />
     </div>
 
-    <!-- Así quedará: la misma vista previa que verá la gente -->
-    <div
-      v-if="preview"
-      class="flex shrink-0 flex-row items-center gap-3 sm:w-28 sm:flex-col sm:text-center"
-    >
-      <span
-        class="block size-20 shrink-0 overflow-hidden border border-line bg-surface-sand bg-no-repeat shadow-sm"
-        :class="preview === 'circle' ? 'rounded-full' : 'rounded-adm-md'"
-        :style="previewStyle"
-        role="img"
-        aria-label="Vista previa del recorte"
-      />
-      <span class="text-adm-xs leading-snug text-secondary-500">
-        Así se verá tu foto
-      </span>
-    </div>
+    <ImageCropperPreview v-if="preview" :shape="preview" :style-map="previewStyle" />
     </div>
 
     <ImageCropperSizeBar
@@ -278,8 +276,11 @@ defineExpose({ confirm, reset, loading, rect, tooSmall, blurry, info });
       :size-value="sizeValue"
       :loading="loading"
       :busy="busy"
+      :rotatable="rotatable"
+      :compact="round"
       @size="setSize"
       @nudge="nudge"
+      @rotate="emit('rotate', $event)"
     />
 
     <!-- Embebido: las acciones y el estado los pinta el footer fijo del modal. -->

@@ -169,14 +169,30 @@ const clearSessionPermissions = (zone: AppZone) => {
  * permisos van a su propio almacenamiento. Si el perfil no trae el campo (p. ej.
  * el aula reescribe su perfil con lo que ya tenía) se deja lo guardado como está.
  */
+/**
+ * Datos personales que la cookie NO debe guardar: una cookie la lee cualquier
+ * script de la página (un XSS, una extensión). El layout solo pinta nombre,
+ * foto, correo y roles; el teléfono, domicilio y nacimiento viven en `profile`
+ * y las pantallas que los muestran los piden a `auth/profile`.
+ */
+const SENSITIVE_PROFILE_KEYS = ["profile", "phone", "address", "birth_date"] as const;
+
+export const stripSensitiveProfile = (profile: Record<string, unknown>): Record<string, unknown> => {
+  const safe = { ...profile };
+  for (const key of SENSITIVE_PROFILE_KEYS) delete safe[key];
+  return safe;
+};
+
 const splitPermissions = (zone: AppZone, user: string): string => {
   const parsed = safeJsonParse<Record<string, unknown>>(user);
-  if (!parsed || typeof parsed !== "object" || !("permissions" in parsed)) return user;
+  if (!parsed || typeof parsed !== "object") return user;
+
+  if (!("permissions" in parsed)) return JSON.stringify(stripSensitiveProfile(parsed));
 
   const { permissions, ...profile } = parsed;
   setSessionPermissions(zone, permissionNames(permissions));
 
-  return JSON.stringify(profile);
+  return JSON.stringify(stripSensitiveProfile(profile));
 };
 
 export const setSessionUser = (

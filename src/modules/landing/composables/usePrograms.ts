@@ -2,6 +2,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useOfferStore } from '@/modules/landing/stores/useOfferStore'
 import { useToastStore } from '@/shared/stores/useToastStore'
 import type { OfferFilters, OfferFilterState } from '@/modules/landing/models/offer.model'
+import { EMPTY_PRICE_RANGE, priceRangeFor, resolvePriceCurrency } from '@/modules/landing/utils/price-currency'
 import type { OfferQueryParams } from '@/modules/landing/models/offer-query.model'
 
 export const PAGE_SIZE = 9
@@ -41,11 +42,22 @@ export function usePrograms() {
   /*
    * Límites reales de precio/duración: arrancan en un placeholder de 1 solo
    * valor (rango vacío) hasta que `ProgramFilters` resuelve el endpoint de
-   * filtros y emite `ranges-loaded` con `price_range`/`duration_range` de las
-   * ofertas activas. `filters.priceRange`/`durationRange` se siembran con esos
-   * límites reales en ese momento — no hay `[0,3000]`/`[1,12]` fijos.
+   * filtros y emite `ranges-loaded` con el `duration_range` de las ofertas
+   * activas; el precio sale del rango de la moneda por defecto. Ambos se
+   * siembran con límites reales — no hay `[0,3000]`/`[1,12]` fijos.
    */
-  const priceBounds    = ref<[number, number]>([0, 0])
+  const filterOptions = ref<OfferFilters | null>(null)
+
+  /** Rango de precio de la moneda en la que trabaja el slider para esas monedas elegidas. */
+  function priceBoundsFor(currencyIds: number[]): [number, number] {
+    const opts = filterOptions.value
+    const range = opts ? priceRangeFor(opts.currencies, currencyIds, opts.defaultCurrencyId) : EMPTY_PRICE_RANGE
+    return [range.min, range.max]
+  }
+
+  const priceBounds    = computed(() => priceBoundsFor([]))
+  /** Límites de lo APLICADO: dependen de la moneda aplicada, no del borrador. */
+  const appliedPriceBounds = computed(() => priceBoundsFor(appliedFilters.value.currencies))
   const durationBounds = ref<[number, number]>([1, 1])
 
   function emptyFilters(): OfferFilterState {
@@ -78,15 +90,14 @@ export function usePrograms() {
    */
   let rangesSeeded = false
 
-  function onRangesLoaded(priceRange: [number, number], durationRange: [number, number]) {
-    priceBounds.value = priceRange
+  function onRangesLoaded(durationRange: [number, number]) {
     durationBounds.value = durationRange
 
     if (rangesSeeded) return
     rangesSeeded = true
-    filters.value.priceRange = [...priceRange]
+    filters.value.priceRange = [...priceBounds.value]
     filters.value.durationRange = [...durationRange]
-    appliedFilters.value.priceRange = [...priceRange]
+    appliedFilters.value.priceRange = [...priceBounds.value]
     appliedFilters.value.durationRange = [...durationRange]
   }
 
@@ -95,7 +106,6 @@ export function usePrograms() {
    * mismo endpoint) — se usan solo para armar el texto de los chips de filtros
    * activos, no para la lógica de filtrado en sí.
    */
-  const filterOptions = ref<OfferFilters | null>(null)
   function onOptionsLoaded(options: OfferFilters) {
     filterOptions.value = options
   }
@@ -117,7 +127,7 @@ export function usePrograms() {
       chips.push({ key: 'tags', value, label: opt?.name ?? String(value) })
     }
     for (const value of f.teachers) {
-      const opt = opts.teachers.find(o => o.documentNumber === value)
+      const opt = opts.teachers.find(o => o.publicId === value)
       chips.push({ key: 'teachers', value, label: opt?.name ?? value })
     }
     for (const value of f.currencies) {
@@ -149,6 +159,12 @@ export function usePrograms() {
     }
     removeFrom(filters.value[key])
     removeFrom(appliedFilters.value[key])
+    if (key === 'currencies') {
+      // Cambia la moneda del slider: el rango elegido ya no aplica.
+      const bounds = priceBoundsFor(appliedFilters.value.currencies)
+      filters.value.priceRange = [...bounds]
+      appliedFilters.value.priceRange = [...bounds]
+    }
     currentPage.value = 1
     loadPrograms()
   }
@@ -173,7 +189,7 @@ export function usePrograms() {
     if (f.tags.length)       n++
     if (f.teachers.length)   n++
     if (f.currencies.length) n++
-    if (f.priceRange[0] > priceBounds.value[0] || f.priceRange[1] < priceBounds.value[1]) n++
+    if (f.priceRange[0] > appliedPriceBounds.value[0] || f.priceRange[1] < appliedPriceBounds.value[1]) n++
     if (f.durationRange[0] > durationBounds.value[0] || f.durationRange[1] < durationBounds.value[1]) n++
     return n
   })
@@ -205,9 +221,17 @@ export function usePrograms() {
 
     // Solo se manda price_min/max si el usuario angostó el rango real: mandar
     // siempre los límites completos es inofensivo pero innecesario, y evita
-    // filtrar de más si `priceBounds` todavía no cargó (placeholder [0,0]).
-    if (f.priceRange[0] > priceBounds.value[0]) params.price_min = f.priceRange[0]
-    if (f.priceRange[1] < priceBounds.value[1]) params.price_max = f.priceRange[1]
+    // filtrar de más si los límites todavía no cargaron (placeholder [0,0]).
+    // El precio se filtra dentro de la moneda del slider (`price_currency`).
+    const [priceLow, priceHigh] = appliedPriceBounds.value
+    const priceNarrowed = f.priceRange[0] > priceLow || f.priceRange[1] < priceHigh
+    if (f.priceRange[0] > priceLow) params.price_min = f.priceRange[0]
+    if (f.priceRange[1] < priceHigh) params.price_max = f.priceRange[1]
+    const opts = filterOptions.value
+    const priceCurrency = opts && priceNarrowed
+      ? resolvePriceCurrency(opts.currencies, f.currencies, opts.defaultCurrencyId)
+      : null
+    if (priceCurrency) params.price_currency = priceCurrency.id
     if (f.durationRange[0] > durationBounds.value[0]) params.duration_min = f.durationRange[0]
     if (f.durationRange[1] < durationBounds.value[1]) params.duration_max = f.durationRange[1]
 

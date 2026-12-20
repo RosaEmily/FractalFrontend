@@ -1,4 +1,6 @@
 export interface StudentDTO {
+  /** Identificador cifrado para URLs y acciones: el DNI no va en ellas. */
+  public_id: string;
   document_number: string;
   document_type: string | null;
   career_name: string | null;

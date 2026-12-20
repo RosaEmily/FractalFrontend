@@ -104,8 +104,8 @@ onMounted(load);
       </AulaNotice>
 
       <AulaNotice v-else-if="group.current" tone="info" class="mb-5">
-        Estás cursando <strong>{{ group.current.courseName }}</strong
-        >. Los siguientes se desbloquean al cerrarse el acta del anterior.
+        Estás cursando <strong>{{ group.current.courseName }}</strong>. Los
+        siguientes se desbloquean al cerrarse el acta del anterior.
       </AulaNotice>
 
       <h2

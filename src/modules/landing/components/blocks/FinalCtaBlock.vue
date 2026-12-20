@@ -39,7 +39,7 @@ defineProps<{ phone: string | null; whatsappHref: string | null }>()
               Solicitar llamada
             </LandingButton>
           </RouterLink>
-          <a v-if="phone && whatsappHref" :href="whatsappHref" target="_blank" rel="noopener">
+          <a v-if="phone && whatsappHref" :href="whatsappHref" target="_blank" rel="noopener noreferrer">
             <LandingButton variant="on-accent-sec" size="lg" :arrow="false" class="w-full justify-center">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 21L4.5 16.5C2 12 4 6 9 4S20 6 20 12C20 17 14 21 9 18.5L3 21Z" />

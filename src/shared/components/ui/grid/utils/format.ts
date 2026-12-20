@@ -148,3 +148,43 @@ export const primeToApiFilters = (
 
   return result;
 };
+
+const TEXT_MATCH_MODES: string[] = [
+  FilterMatchMode.CONTAINS,
+  FilterMatchMode.NOT_CONTAINS,
+  FilterMatchMode.STARTS_WITH,
+  FilterMatchMode.ENDS_WITH,
+];
+
+const isFreeText = (filter: DataTableFilterMetaData): boolean =>
+  typeof filter.value === "string" &&
+  TEXT_MATCH_MODES.includes(String(filter.matchMode));
+
+/**
+ * Filtros aptos para guardarse en el navegador: se quitan los de texto libre
+ * (DNI, nombre, correo que el usuario escribió) y se conservan los de lista,
+ * fecha o selección. El resto del estado del grid no cambia.
+ */
+export const persistableFilters = (
+  filters: DataTableFilterMeta | undefined,
+): DataTableFilterMeta => {
+  const result: DataTableFilterMeta = {};
+
+  for (const field in filters ?? {}) {
+    const filter = filters?.[field];
+    if (isSimpleFilter(filter)) {
+      if (!isFreeText(filter)) result[field] = filter;
+    } else if (isOperatorFilter(filter)) {
+      result[field] = {
+        ...filter,
+        constraints: filter.constraints.map((c) =>
+          isFreeText(c) ? { ...c, value: null } : c,
+        ),
+      };
+    } else if (filter !== undefined) {
+      result[field] = filter;
+    }
+  }
+
+  return result;
+};

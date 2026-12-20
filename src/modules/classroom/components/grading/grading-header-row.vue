@@ -50,7 +50,8 @@ defineEmits<{
         :disabled="saving"
         v-tooltip.top="'Guardar todo'"
         @click="$emit('save-all')"
-       aria-label="Guardar todo">
+        aria-label="Guardar todo"
+      >
         <AulaSpinner v-if="saving" :size="12" />
         <HeroCore v-else :path="mdiCheck" class="size-3.5" />
       </button>
@@ -60,7 +61,8 @@ defineEmits<{
         class="grid size-7 cursor-pointer place-items-center rounded-pill text-secondary-400"
         v-tooltip.top="'Editar todo'"
         @click="$emit('edit-all')"
-       aria-label="Editar todo">
+        aria-label="Editar todo"
+      >
         <HeroCore :path="mdiPencilOutline" class="size-3.5" />
       </button>
     </span>

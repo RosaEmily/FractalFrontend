@@ -2,7 +2,9 @@ import type { RepositoryBase } from "@/modules/admin/interface/base-repository";
 import type { TeacherDTO, TeacherBodyDTO } from "../dto/teacher.dto";
 
 export interface Teacher {
-  /** La API usa document_number como identificador, no un id numérico. */
+  /** Clave de URLs y acciones: identificador cifrado, nunca el DNI. */
+  public_id: string;
+  /** Dato de la persona (columna y formulario); no sirve como clave. */
   document_number: string;
   document_type: string | null;
   /** "DNI 41022310" — tipo y número juntos, como en el diseño. */

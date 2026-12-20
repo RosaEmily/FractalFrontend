@@ -51,7 +51,7 @@ defineEmits<{ remove: [id: number] }>();
       v-else
       :href="safeWebUrl(material.url) ?? undefined"
       target="_blank"
-      rel="noopener"
+      rel="noopener noreferrer"
       class="inline-flex items-center gap-1.5 shrink-0 text-adm-base font-semibold text-primary-600"
     >
       <HeroCore :path="mdiTrayArrowDown" class="size-4 text-primary-500" />

@@ -30,3 +30,7 @@ export const COMPLAINT_STATE_OPTIONS = (
 export const COMPLAINT_TYPE_OPTIONS = (
   Object.keys(COMPLAINT_TYPE_LABEL) as ComplaintTypeDTO[]
 ).map((value) => ({ label: COMPLAINT_TYPE_LABEL[value], value }));
+
+/** Largo de la respuesta al consumidor; la API valida lo mismo (`RespondRequest`). */
+export const COMPLAINT_RESPONSE_MIN = 10;
+export const COMPLAINT_RESPONSE_MAX = 5000;

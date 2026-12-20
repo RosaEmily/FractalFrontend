@@ -179,6 +179,7 @@ onBeforeUnmount(() => {
 
     <ImageCropper
       v-if="crop.pending.value"
+      :key="crop.pending.value.image.proxyUrl"
       :image="crop.pending.value.image"
       :aspect="crop.pending.value.plan.aspect"
       :min-crop-width="crop.pending.value.plan.minCropWidth"
@@ -186,6 +187,8 @@ onBeforeUnmount(() => {
       :chips="chips"
       :enlarges="crop.enlarges"
       :busy="crop.busy.value"
+      rotatable
+      @rotate="crop.rotate"
       @confirm="onCropConfirm"
       @cancel="crop.cancel"
     />

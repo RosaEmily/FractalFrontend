@@ -14,7 +14,7 @@ const teamTeachers = computed<TeacherCardData[]>(() => {
   const seen = new Map<string, TeacherCardData>();
   for (const course of props.offer.courses) {
     const t = course.teacher_detail;
-    if (t?.document_number && !seen.has(t.document_number)) seen.set(t.document_number, t);
+    if (t?.public_id && !seen.has(t.public_id)) seen.set(t.public_id, t);
   }
   return [...seen.values()];
 });
@@ -47,7 +47,7 @@ const teamTeachers = computed<TeacherCardData[]>(() => {
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
     <TeacherCard
       v-for="(teacher, i) in teamTeachers.slice(0, 3)"
-      :key="teacher.document_number"
+      :key="teacher.public_id"
       :teacher="teacher"
       :index="i"
     />

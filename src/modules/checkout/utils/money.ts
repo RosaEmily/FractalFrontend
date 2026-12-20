@@ -12,6 +12,8 @@ export const formatMoney = (
   amount: number,
   currency?: Pick<CartCurrency, "symbol" | "decimalPlaces"> | null,
 ): string => {
-  const value = formatMoneyBase(amount, { decimals: currency?.decimalPlaces ?? 2 });
-  return currency ? `${currency.symbol} ${value}` : value;
+  return formatMoneyBase(amount, {
+    symbol: currency?.symbol,
+    decimals: currency?.decimalPlaces ?? 2,
+  });
 };

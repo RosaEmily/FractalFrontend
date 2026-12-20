@@ -68,7 +68,10 @@ class StudentRepository {
     const response = await apiFractal.get<LearningPathDTO[]>(
       `${this.route}/learning-paths`,
     );
-    return { ...response, data: (response.data ?? []).map(learningPathAdapter) };
+    return {
+      ...response,
+      data: (response.data ?? []).map(learningPathAdapter),
+    };
   }
 
   async learningPath(
@@ -108,7 +111,9 @@ class StudentRepository {
     };
   }
 
-  async course(id: number | string): Promise<ApiResponse<StudentCourse | null>> {
+  async course(
+    id: number | string,
+  ): Promise<ApiResponse<StudentCourse | null>> {
     const response = await apiFractal.get<StudentCourseDTO>(
       `${this.route}/courses/${id}`,
     );
@@ -164,9 +169,10 @@ class StudentRepository {
    * Testimonio propio de un curso o línea, o null si todavía no lo dejó.
    * Exactamente uno de los dos ids: el backend rechaza mandar ambos.
    */
-  async testimonial(
-    params: { enrollmentCourseId?: number; enrollmentItemId?: number },
-  ): Promise<ApiResponse<StudentTestimonial | null>> {
+  async testimonial(params: {
+    enrollmentCourseId?: number;
+    enrollmentItemId?: number;
+  }): Promise<ApiResponse<StudentTestimonial | null>> {
     const response = await apiFractal.get<StudentTestimonialDTO | null>(
       `${this.route}/testimonials`,
       {

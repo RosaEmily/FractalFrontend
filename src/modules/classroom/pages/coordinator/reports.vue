@@ -45,7 +45,9 @@ const load = async () => {
   loadFailed.value = false;
   const [statsRes, attentionRes] = await Promise.all([
     safeRequest(() => coordinatorService.stats(), { showAlert: false }),
-    safeRequest(() => coordinatorService.attention("reports"), { showAlert: false }),
+    safeRequest(() => coordinatorService.attention("reports"), {
+      showAlert: false,
+    }),
   ]);
   if (!isCurrent()) return;
 
@@ -86,11 +88,7 @@ onBeforeUnmount(latest.cancel);
         <AulaStat
           label="Cobrado del mes"
           :value="
-            revenue.length
-              ? revenue
-                  .map((r) => r.formatted)
-                  .join(' · ')
-              : '—'
+            revenue.length ? revenue.map((r) => r.formatted).join(' · ') : '—'
           "
           delta="por moneda, nunca sumado"
           :icon="mdiCashClock"

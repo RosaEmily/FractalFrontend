@@ -25,11 +25,11 @@ class TeacherRepository {
     };
   }
 
-  async getByDocumentNumber(
-    documentNumber: string,
+  async getByPublicId(
+    publicId: string,
   ): Promise<ApiResponse<TeacherDetail>> {
     const response = await apiClient.get<TeacherDetailDTO>(
-      `${this.route}/${documentNumber}`,
+      `${this.route}/${publicId}`,
     );
     return {
       ...response,

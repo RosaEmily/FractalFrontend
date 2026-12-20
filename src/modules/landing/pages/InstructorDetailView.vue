@@ -25,8 +25,8 @@ const specialtyList = computed(() => {
 });
 
 function loadTeacher() {
-  const documentNumber = String(route.params.documentNumber ?? "");
-  if (documentNumber) store.fetch(documentNumber);
+  const publicId = String(route.params.publicId ?? "");
+  if (publicId) store.fetch(publicId);
 }
 
 watch(

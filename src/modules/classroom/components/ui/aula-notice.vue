@@ -45,11 +45,7 @@ const headClass = computed(() => HEAD_TONES[props.tone] ?? HEAD_TONES.warning);
     class="flex items-start gap-3 px-4 py-3.5 border rounded-adm-md"
     :class="toneClass"
   >
-    <HeroCore
-      :path="icon"
-      class="size-4.5 shrink-0 mt-px"
-      :class="headClass"
-    />
+    <HeroCore :path="icon" class="size-4.5 shrink-0 mt-px" :class="headClass" />
     <div class="min-w-0 flex-1">
       <p v-if="title" class="font-bold text-adm-base" :class="headClass">
         {{ title }}

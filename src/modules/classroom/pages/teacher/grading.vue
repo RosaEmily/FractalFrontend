@@ -150,8 +150,8 @@ const {
                   :index="index"
                   :evaluations="data.evaluations"
                   :grid-columns="gridColumns"
-                  :checked="selectedRows.includes(student.document_number)"
-                  :editing="isEditing(student.document_number)"
+                  :checked="selectedRows.includes(student.enrollment_course_id)"
+                  :editing="isEditing(student.enrollment_course_id)"
                   :saving="saving"
                   :edits="edits"
                   :is-taken="isTaken"
@@ -159,7 +159,7 @@ const {
                   :score-of="scoreOf"
                   :feedback-of="feedbackOf"
                   :cell-key="cellKey"
-                  @toggle="toggleRow(student.document_number)"
+                  @toggle="toggleRow(student.enrollment_course_id)"
                   @edit="
                     (evaluationId, value) =>
                       onEdit(student.enrollment_course_id, evaluationId, value)
@@ -168,12 +168,12 @@ const {
                     (evaluationId) =>
                       toggleFeedback(student.enrollment_course_id, evaluationId)
                   "
-                  @save="saveEditing(student.document_number)"
-                  @start-edit="editing = student.document_number"
+                  @save="saveEditing(student.enrollment_course_id)"
+                  @start-edit="editing = student.enrollment_course_id"
                 />
 
                 <GradingFeedbackRow
-                  v-if="openRow === student.document_number"
+                  v-if="openRow === student.enrollment_course_id"
                   :evaluation-name="openEvaluationName"
                   :value="openFeedbackValue(index)"
                   @update="
@@ -239,7 +239,9 @@ const {
         />
 
         <p
-          v-if="data.students.length && data.evaluations.length && editing !== 'ALL'"
+          v-if="
+            data.students.length && data.evaluations.length && editing !== 'ALL'
+          "
           class="mt-4 text-adm-sm text-secondary-400"
         >
           Pulsa «Registrar notas» para llenar toda la tabla, o el lápiz de una

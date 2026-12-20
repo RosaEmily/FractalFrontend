@@ -89,9 +89,9 @@ const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
     un instructor nace al registrar un usuario con rol TEACHER.
   -->
   <!--
-    ⚠️ `keys.identifier` es obligatorio acá: la PK es `document_number`, no
-    `id`. Sin él, editar apuntaba a `/edit/undefined` y el toggle de estado
-    mandaba `[undefined]` al servidor.
+    ⚠️ `keys.identifier` es obligatorio acá: la clave es `public_id` (token
+    cifrado), no `id` ni el DNI. Sin él, editar apuntaba a `/edit/undefined` y
+    el toggle de estado mandaba `[undefined]` al servidor.
   -->
   <SectionList
     exportable
@@ -107,6 +107,6 @@ const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
     import-route="teachers.import"
     title="Lista de instructores"
     module="people/teachers"
-    :keys="{ identifier: 'document_number', status: 'status' }"
+    :keys="{ identifier: 'public_id', status: 'status' }"
   />
 </template>

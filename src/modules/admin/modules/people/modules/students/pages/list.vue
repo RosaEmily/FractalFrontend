@@ -94,8 +94,8 @@ const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
 </script>
 <template>
   <!--
-    ⚠️ `keys.identifier` es obligatorio acá: la PK es `document_number`, no
-    `id`. Sin él, editar apuntaba a `/edit/undefined` y el toggle de estado
+    ⚠️ `keys.identifier` es obligatorio acá: la clave es `public_id` (token
+    cifrado), no `id` ni el DNI. Sin él, editar apuntaba a `/edit/undefined` y el toggle de estado
     mandaba `[undefined]` al servidor.
   -->
   <SectionList
@@ -112,6 +112,6 @@ const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
     import-route="students.import"
     title="Lista de estudiantes"
     module="people/students"
-    :keys="{ identifier: 'document_number', status: 'status' }"
+    :keys="{ identifier: 'public_id', status: 'status' }"
   />
 </template>

@@ -8,7 +8,11 @@ import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import profileService from "@/modules/admin/modules/profile/services/profile.service";
 import type { Session } from "@/modules/admin/modules/profile/models/profile.model";
-import { mdiClockOutline, mdiMapMarkerOutline, mdiShieldCheckOutline } from "@mdi/js";
+import {
+  mdiClockOutline,
+  mdiMapMarkerOutline,
+  mdiShieldCheckOutline,
+} from "@mdi/js";
 import { AulaBar, AulaCard, AulaPill, AulaSkeleton } from "./ui";
 
 dayjs.extend(relativeTime);
@@ -74,10 +78,16 @@ defineExpose({ load });
     <aside class="flex flex-col gap-4 lg:sticky lg:top-24">
       <AulaCard pad="lg">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-mono text-adm-xs uppercase tracking-[0.06em] text-secondary-400">
+          <span
+            class="font-mono text-adm-xs uppercase tracking-[0.06em] text-secondary-400"
+          >
             Cupo de sesiones
           </span>
-          <AulaPill v-if="!loading" :tone="full ? 'warning' : 'success'" size="sm">
+          <AulaPill
+            v-if="!loading"
+            :tone="full ? 'warning' : 'success'"
+            size="sm"
+          >
             {{ full ? "Completo" : "Disponible" }}
           </AulaPill>
         </div>
@@ -85,7 +95,9 @@ defineExpose({ load });
         <p class="mt-3 font-display text-secondary-900">
           <AulaBar v-if="loading" :w="88" :h="44" />
           <template v-else>
-            <span class="text-5xl font-bold leading-none">{{ sessions.length }}</span>
+            <span class="text-5xl font-bold leading-none">{{
+              sessions.length
+            }}</span>
             <span class="ml-1 text-adm-lg font-semibold text-secondary-400">
               / {{ maxSessions ?? 1 }}
             </span>
@@ -93,7 +105,11 @@ defineExpose({ load });
         </p>
         <p v-if="loading" class="mt-3"><AulaBar w="60%" :h="10" /></p>
         <p v-else class="mt-1 text-adm-sm text-secondary-500">
-          {{ (maxSessions ?? 1) === 1 ? "equipo con sesión abierta" : "equipos con sesión abierta" }}
+          {{
+            (maxSessions ?? 1) === 1
+              ? "equipo con sesión abierta"
+              : "equipos con sesión abierta"
+          }}
         </p>
 
         <div class="mt-4 flex gap-1.5" role="img" :aria-label="usage">
@@ -101,7 +117,15 @@ defineExpose({ load });
             v-for="n in maxSessions ?? 1"
             :key="n"
             class="h-2 min-w-0 flex-1 rounded-pill"
-            :class="loading ? 'bg-line' : n <= sessions.length ? (full ? 'bg-amber-DEFAULT' : 'bg-primary-500') : 'bg-line'"
+            :class="
+              loading
+                ? 'bg-line'
+                : n <= sessions.length
+                  ? full
+                    ? 'bg-amber-DEFAULT'
+                    : 'bg-primary-500'
+                  : 'bg-line'
+            "
           />
         </div>
 
@@ -111,16 +135,25 @@ defineExpose({ load });
             Para entrar desde otro equipo, primero cierra uno de los activos.
           </template>
           <template v-else>
-            Puedes abrir sesión en {{ (maxSessions ?? 1) - sessions.length }}
-            equipo{{ (maxSessions ?? 1) - sessions.length === 1 ? "" : "s" }} más.
+            Puedes abrir sesión en
+            {{ (maxSessions ?? 1) - sessions.length }} equipo{{
+              (maxSessions ?? 1) - sessions.length === 1 ? "" : "s"
+            }}
+            más.
           </template>
         </p>
       </AulaCard>
 
-      <div class="flex gap-3 rounded-adm-lg border border-line bg-surface-sand p-4">
-        <HeroCore :path="mdiShieldCheckOutline" class="mt-0.5 size-5 shrink-0 text-secondary-500" />
+      <div
+        class="flex gap-3 rounded-adm-lg border border-line bg-surface-sand p-4"
+      >
+        <HeroCore
+          :path="mdiShieldCheckOutline"
+          class="mt-0.5 size-5 shrink-0 text-secondary-500"
+        />
         <p class="text-adm-sm leading-relaxed text-secondary-500">
-          Si no reconoces un equipo, ciérralo y cambia tu contraseña desde tu perfil.
+          Si no reconoces un equipo, ciérralo y cambia tu contraseña desde tu
+          perfil.
         </p>
       </div>
     </aside>
@@ -137,11 +170,17 @@ defineExpose({ load });
           v-for="session in sessions"
           :key="session.id"
           class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-adm-lg border bg-surface-paper p-4 shadow-sm"
-          :class="session.is_current ? 'border-success-DEFAULT/40' : 'border-line'"
+          :class="
+            session.is_current ? 'border-success-DEFAULT/40' : 'border-line'
+          "
         >
           <span
             class="inline-flex size-12 shrink-0 items-center justify-center rounded-adm-md"
-            :class="session.is_current ? 'bg-success-soft text-success-DEFAULT' : 'bg-surface-sand text-secondary-500'"
+            :class="
+              session.is_current
+                ? 'bg-success-soft text-success-DEFAULT'
+                : 'bg-surface-sand text-secondary-500'
+            "
           >
             <HeroCore :path="session.icon" class="size-6" />
           </span>
@@ -154,21 +193,42 @@ defineExpose({ load });
               >
                 {{ deviceName(session) }}
               </p>
-              <AulaPill v-if="session.is_current" tone="success" size="sm">Este equipo</AulaPill>
+              <AulaPill v-if="session.is_current" tone="success" size="sm"
+                >Este equipo</AulaPill
+              >
             </div>
-            <dl class="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-adm-sm text-secondary-500">
+            <dl
+              class="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-adm-sm text-secondary-500"
+            >
               <div class="flex items-center gap-1.5">
                 <dt class="sr-only">Ubicación</dt>
-                <HeroCore :path="mdiMapMarkerOutline" class="size-4 text-secondary-400" />
+                <HeroCore
+                  :path="mdiMapMarkerOutline"
+                  class="size-4 text-secondary-400"
+                />
                 <dd>
                   {{ session.location || "Ubicación desconocida" }}
-                  <span class="ml-1 font-mono text-adm-xs text-secondary-400">{{ session.ip_address ?? "" }}</span>
+                  <span class="ml-1 font-mono text-adm-xs text-secondary-400">{{
+                    session.ip_address ?? ""
+                  }}</span>
                 </dd>
               </div>
-              <div class="flex items-center gap-1.5" v-tooltip.top="session.last_activity">
+              <div
+                class="flex items-center gap-1.5"
+                v-tooltip.top="session.last_activity"
+              >
                 <dt class="sr-only">Última actividad</dt>
-                <HeroCore :path="mdiClockOutline" class="size-4 text-secondary-400" />
-                <dd>{{ session.is_current ? "Activa ahora" : "Hace " + lastSeen(session).replace(/^hace /, "") }}</dd>
+                <HeroCore
+                  :path="mdiClockOutline"
+                  class="size-4 text-secondary-400"
+                />
+                <dd>
+                  {{
+                    session.is_current
+                      ? "Activa ahora"
+                      : "Hace " + lastSeen(session).replace(/^hace /, "")
+                  }}
+                </dd>
               </div>
             </dl>
           </div>

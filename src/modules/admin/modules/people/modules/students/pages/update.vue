@@ -36,7 +36,7 @@ import type { StudentBodyDTO } from "../dto/student.dto";
 
 const route = useRoute();
 
-/** La API identifica al estudiante por document_number, no por id. */
+/** La ruta lleva el `public_id` cifrado del alumno, no su DNI. */
 const identifier = ref<string>(String(route.params.id));
 
 /*

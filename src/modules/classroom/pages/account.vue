@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { mdiAccountOutline, mdiMonitorCellphone, mdiSchoolOutline } from "@mdi/js";
+import {
+  mdiAccountOutline,
+  mdiMonitorCellphone,
+  mdiSchoolOutline,
+} from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
 
 /*

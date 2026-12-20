@@ -132,7 +132,7 @@ const NEXT_STEPS = computed(() => [
               v-if="step.href"
               :href="step.href"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               class="shrink-0 self-center text-[0.875rem] font-semibold text-primary-600"
             >
               {{ step.cta }}

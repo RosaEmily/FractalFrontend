@@ -185,8 +185,8 @@ const {
         <p v-if="data.students.length" class="text-adm-sm text-secondary-400">
           Al cerrar el acta se guarda quién y cuándo lo hizo, y con eso los
           aprobados pasan a la cola de certificados. El cálculo ponderado y la
-          comparación contra la mínima aprobatoria los hace la aplicación, no
-          la base de datos.
+          comparación contra la mínima aprobatoria los hace la aplicación, no la
+          base de datos.
         </p>
 
         <AulaEmpty

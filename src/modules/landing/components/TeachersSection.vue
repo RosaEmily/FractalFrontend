@@ -47,7 +47,7 @@ defineProps<{ teachers: Teacher[]; skeleton: boolean }>()
         <template v-else>
           <TeacherCard
             v-for="(teacher, i) in teachers.slice(0, 4)"
-            :key="teacher.document_number"
+            :key="teacher.public_id"
             :teacher="teacher"
             :index="i"
           />

@@ -14,6 +14,7 @@ export interface OfferQueryParams {
   currencies?: number[];
   price_min?: number;
   price_max?: number;
+  price_currency?: number;
   duration_min?: number;
   duration_max?: number;
 }

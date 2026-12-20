@@ -30,7 +30,10 @@ const initials = (name: string) =>
 
 /** Las cuatro cifras de la carga, ya listas para pintar. */
 const stats = (entry: TeacherLoadDTO) => [
-  { label: entry.courses_count === 1 ? "Curso" : "Cursos", value: entry.courses_count },
+  {
+    label: entry.courses_count === 1 ? "Curso" : "Cursos",
+    value: entry.courses_count,
+  },
   { label: entry.students === 1 ? "Alumno" : "Alumnos", value: entry.students },
   { label: "Clases esta semana", value: entry.sessions_week },
   { label: "Asistencia", value: formatPercent(entry.attendance_percent) },
@@ -64,15 +67,29 @@ onMounted(run);
             >
               {{ initials(entry.name) }}
             </span>
-            <p class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight">
+            <p
+              class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight"
+            >
               {{ entry.name }}
             </p>
           </div>
 
-          <dl class="grid grid-cols-2 sm:grid-cols-4 mt-4 rounded-xl border border-line bg-surface-page py-3 divide-x divide-line">
-            <div v-for="stat in stats(entry)" :key="stat.label" class="px-3 text-center">
-              <dd class="font-display text-2xl font-extrabold text-secondary-900">{{ stat.value }}</dd>
-              <dt class="mt-0.5 text-adm-sm text-secondary-500 leading-tight">{{ stat.label }}</dt>
+          <dl
+            class="grid grid-cols-2 sm:grid-cols-4 mt-4 rounded-xl border border-line bg-surface-page py-3 divide-x divide-line"
+          >
+            <div
+              v-for="stat in stats(entry)"
+              :key="stat.label"
+              class="px-3 text-center"
+            >
+              <dd
+                class="font-display text-2xl font-extrabold text-secondary-900"
+              >
+                {{ stat.value }}
+              </dd>
+              <dt class="mt-0.5 text-adm-sm text-secondary-500 leading-tight">
+                {{ stat.label }}
+              </dt>
             </div>
           </dl>
 
@@ -81,7 +98,12 @@ onMounted(run);
               v-for="course in entry.courses"
               :key="course.offer_course_id"
               :course="course.course"
-              :meta="joinMeta(course.offer, `${course.students} ${course.students === 1 ? 'alumno' : 'alumnos'}`)"
+              :meta="
+                joinMeta(
+                  course.offer,
+                  `${course.students} ${course.students === 1 ? 'alumno' : 'alumnos'}`,
+                )
+              "
               :schedules="course.schedules"
             />
           </div>

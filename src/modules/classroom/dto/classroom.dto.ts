@@ -232,7 +232,12 @@ export interface EnrollmentDTO {
   summary: {
     courses: number;
     completed: number;
-    offers: { offer_id: number; name: string; prefix: string | null; count: number }[];
+    offers: {
+      offer_id: number;
+      name: string;
+      prefix: string | null;
+      count: number;
+    }[];
   };
 }
 
@@ -246,7 +251,11 @@ export interface AgendaDTO {
 
 export interface StudentSessionDetailDTO {
   session: SessionDTO;
-  course: { id: number; course_name: string; teacher_name: string | null } | null;
+  course: {
+    id: number;
+    course_name: string;
+    teacher_name: string | null;
+  } | null;
   /** Clases vecinas del mismo curso (±2) para saltar entre ellas. */
   neighbors: SessionDTO[];
 }

@@ -2,7 +2,7 @@ import type { PaginationMeta } from "@/shared/interface/api-response";
 
 export interface Teacher {
   id?: string;
-  document_number: string;
+  public_id: string;
   first_name: string;
   last_name: string;
   photo_url: string;
@@ -50,7 +50,7 @@ export interface TeacherDetailCourse {
 }
 
 export interface TeacherDetail {
-  document_number: string;
+  public_id: string;
   first_name: string;
   last_name: string;
   photo_url: string;

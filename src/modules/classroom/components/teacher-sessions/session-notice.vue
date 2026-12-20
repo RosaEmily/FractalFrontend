@@ -23,8 +23,8 @@ defineEmits<{ close: [] }>();
     tone="info"
     :title="`Asistencia cerrada: ${roster?.summary.present ?? 0} presentes, ${roster?.summary.late ?? 0} tarde, ${roster?.summary.absent ?? 0} ausentes`"
   >
-    La sesión quedó marcada como dictada. Cualquier corrección posterior
-    la hace coordinación académica.
+    La sesión quedó marcada como dictada. Cualquier corrección posterior la hace
+    coordinación académica.
   </AulaNotice>
 
   <AulaNotice
@@ -32,8 +32,8 @@ defineEmits<{ close: [] }>();
     tone="warning"
     :title="`Sesión pendiente de cierre · ${markedCount} de ${roster?.students.length ?? 0} alumnos marcados`"
   >
-    Marca a cada alumno y cierra la sesión. Al cerrarla, la clase pasa a
-    dictada y los alumnos ven su asistencia.
+    Marca a cada alumno y cierra la sesión. Al cerrarla, la clase pasa a dictada
+    y los alumnos ven su asistencia.
     <template #action>
       <!--
         Primario solo cuando están todos marcados: mientras falten, la

@@ -1,0 +1,68 @@
+.photo-saving {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-surface-paper) 94%, transparent);
+  animation: photo-saving-in 0.18s ease-out both;
+}
+
+.photo-saving__ring {
+  position: relative;
+  display: inline-flex;
+  width: 8.5rem;
+  height: 8.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sand);
+}
+
+/* Anillo: pista tenue + arco de acento que gira alrededor de la foto. */
+.photo-saving__ring::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem;
+  border-radius: inherit;
+  border: 0.2rem solid var(--color-line);
+  border-top-color: var(--color-primary-500);
+  animation: photo-saving-spin 0.9s linear infinite;
+}
+
+.photo-saving__img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.photo-saving__label {
+  font-size: var(--text-adm-md);
+  font-weight: 600;
+  color: var(--color-secondary-900);
+}
+
+@keyframes photo-saving-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes photo-saving-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-saving {
+    animation: none;
+  }
+  .photo-saving__ring::before {
+    animation-duration: 3s;
+  }
+}

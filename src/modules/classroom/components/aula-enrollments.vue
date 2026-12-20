@@ -19,11 +19,15 @@ import { formatDate } from "../utils/format";
  * con su portada, estado y avance. Es la pantalla a la que se vuelve para
  * "¿cómo voy?", así que el avance se ve sin entrar al detalle.
  */
-const props = defineProps<{ courses: StudentCourse[] | null; failed?: boolean }>();
+const props = defineProps<{
+  courses: StudentCourse[] | null;
+  failed?: boolean;
+}>();
 
 defineEmits<{ retry: [] }>();
 
-const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url).href;
+const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url)
+  .href;
 
 type Filter = "all" | "active" | "done";
 
@@ -47,10 +51,22 @@ const FILTERS: { key: Filter; label: string }[] = [
 
 const groups = computed(() => {
   const visible = (props.courses ?? []).filter((course) =>
-    filter.value === "all" ? true : filter.value === "done" ? isDone(course) : !isDone(course),
+    filter.value === "all"
+      ? true
+      : filter.value === "done"
+        ? isDone(course)
+        : !isDone(course),
   );
 
-  const map = new Map<number, { id: number; offer: string; prefix: string | null; courses: StudentCourse[] }>();
+  const map = new Map<
+    number,
+    {
+      id: number;
+      offer: string;
+      prefix: string | null;
+      courses: StudentCourse[];
+    }
+  >();
   for (const course of visible) {
     const group = map.get(course.enrollmentId) ?? {
       id: course.enrollmentId,
@@ -97,10 +113,17 @@ const period = (course: StudentCourse) =>
     <!-- Resumen + filtro: una sola línea, sin tarjetas que compitan con la lista -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="text-adm-base text-secondary-500">
-        <strong class="font-semibold text-secondary-900">{{ counts.all }}</strong>
+        <strong class="font-semibold text-secondary-900">{{
+          counts.all
+        }}</strong>
         {{ counts.all === 1 ? "curso" : "cursos" }} ·
-        <strong class="font-semibold text-secondary-900">{{ counts.active }}</strong> en curso ·
-        <strong class="font-semibold text-secondary-900">{{ certificates }}</strong>
+        <strong class="font-semibold text-secondary-900">{{
+          counts.active
+        }}</strong>
+        en curso ·
+        <strong class="font-semibold text-secondary-900">{{
+          certificates
+        }}</strong>
         {{ certificates === 1 ? "certificado" : "certificados" }}
       </p>
 
@@ -128,12 +151,17 @@ const period = (course: StudentCourse) =>
     </div>
 
     <AulaCard v-if="!groups.length" pad="lg">
-      <AulaEmpty title="Nada por aquí" sub="Ningún curso coincide con este filtro." />
+      <AulaEmpty
+        title="Nada por aquí"
+        sub="Ningún curso coincide con este filtro."
+      />
     </AulaCard>
 
     <AulaCard v-for="group in groups" :key="group.id" pad="none">
       <!-- Cabecera de la matrícula -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-surface-sand/60 px-5 py-3.5">
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft bg-surface-sand/60 px-5 py-3.5"
+      >
         <div class="flex min-w-0 items-center gap-2.5">
           <span
             v-if="group.prefix"
@@ -141,7 +169,9 @@ const period = (course: StudentCourse) =>
           >
             {{ group.prefix }}
           </span>
-          <p class="truncate font-display text-adm-md font-bold text-secondary-900">
+          <p
+            class="truncate font-display text-adm-md font-bold text-secondary-900"
+          >
             {{ group.offer }}
           </p>
           <span class="shrink-0 font-mono text-adm-xs text-secondary-400">
@@ -149,7 +179,10 @@ const period = (course: StudentCourse) =>
           </span>
         </div>
         <RouterLink
-          :to="{ name: 'classroom-enrollment', params: { enrollmentId: group.id } }"
+          :to="{
+            name: 'classroom-enrollment',
+            params: { enrollmentId: group.id },
+          }"
           class="inline-flex items-center gap-1 text-adm-sm font-semibold text-primary-600 hover:underline"
         >
           Ver detalle
@@ -181,7 +214,11 @@ const period = (course: StudentCourse) =>
             </AulaPill>
           </div>
           <p class="mt-0.5 truncate text-adm-sm text-secondary-500">
-            {{ course.teacherName ? `Docente: ${course.teacherName}` : "Docente por asignar" }}
+            {{
+              course.teacherName
+                ? `Docente: ${course.teacherName}`
+                : "Docente por asignar"
+            }}
             <template v-if="period(course)"> · {{ period(course) }}</template>
           </p>
           <p
@@ -195,7 +232,9 @@ const period = (course: StudentCourse) =>
 
         <!-- Avance: en móvil ocupa toda la fila -->
         <div class="col-span-2 sm:col-span-1">
-          <div class="mb-1 flex items-center justify-between text-adm-xs text-secondary-500">
+          <div
+            class="mb-1 flex items-center justify-between text-adm-xs text-secondary-500"
+          >
             <span>
               {{
                 course.sessionsTotal
@@ -207,7 +246,9 @@ const period = (course: StudentCourse) =>
               {{ course.sessionsTotal ? `${course.sessionsPercent}%` : "—" }}
             </span>
           </div>
-          <AulaProgress :value="course.sessionsTotal ? course.sessionsPercent : null" />
+          <AulaProgress
+            :value="course.sessionsTotal ? course.sessionsPercent : null"
+          />
         </div>
       </div>
     </AulaCard>

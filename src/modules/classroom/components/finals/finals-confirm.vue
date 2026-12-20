@@ -34,8 +34,7 @@ defineEmits<{
       ponderada del cuadro de evaluación, comparadas contra la mínima
       aprobatoria de {{ formatScore(passingScore) }}, y todas quedarán
       publicadas para los alumnos. El acta guarda tu nombre y la hora del
-      cierre, y
-      <strong class="text-secondary-900">no se puede reabrir</strong>:
+      cierre, y <strong class="text-secondary-900">no se puede reabrir</strong>:
       cualquier corrección posterior la autoriza coordinación académica.
     </p>
     <div class="flex flex-wrap gap-2 mt-4">

@@ -10,8 +10,8 @@ interface SaveState {
   saving: Ref<boolean>;
   edits: Ref<Record<string, number | null>>;
   feedbackEdits: Ref<Record<string, string>>;
-  editing: Ref<string | "ALL" | null>;
-  selectedRows: Ref<string[]>;
+  editing: Ref<number | "ALL" | null>;
+  selectedRows: Ref<number[]>;
 }
 
 /** Guardado de las notas y comentarios tocados. */
@@ -125,16 +125,9 @@ export function useGradingSave({
     return !!saved;
   };
 
-  /** El `enrollment_course_id` de un alumno: las notas se guardan por ese id. */
-  const studentIdOf = (document: string): number | null =>
-    data.value?.students.find((s) => s.document_number === document)
-      ?.enrollment_course_id ?? null;
-
   /** Guarda lo editado y sale del modo edición (icono ✓ de fila o cabecera). */
-  const saveEditing = async (document?: string) => {
-    const ids = document
-      ? [studentIdOf(document)].filter((id): id is number => id !== null)
-      : undefined;
+  const saveEditing = async (studentId?: number) => {
+    const ids = studentId === undefined ? undefined : [studentId];
 
     // Si falló, las notas siguen en edición para no perderlas de vista.
     if (await save(ids)) editing.value = null;
@@ -142,9 +135,7 @@ export function useGradingSave({
 
   /** Guarda solo las filas marcadas con el checkbox. */
   const saveSelected = async () => {
-    const ids = selectedRows.value
-      .map(studentIdOf)
-      .filter((id): id is number => id !== null);
+    const ids = [...selectedRows.value];
 
     if (await save(ids)) {
       selectedRows.value = [];

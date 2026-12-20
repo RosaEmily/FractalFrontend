@@ -24,7 +24,7 @@ const emit = defineEmits<{ (e: "copy"): void }>();
       <a
         :href="safeWebUrl(meetLink) ?? undefined"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         class="v3-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-pill bg-primary-500 text-white text-adm-base font-semibold"
       >
         <HeroCore :path="mdiVideoOutline" class="size-4" />

@@ -62,7 +62,7 @@ export const buildTeacherIndex = (
   );
 
   /*
-   * El DNI va en `meta`, así que se busca por nombre O por documento — es como
+   * El DNI va en `meta`, así que se busca por nombre O por el DNI enmascarado visible — es como
    * el docente identifica a un alumno cuando el nombre se repite.
    *
    * ⚠️ Un alumno en dos cursos sale dos veces, y está bien: el destino es la
@@ -73,7 +73,7 @@ export const buildTeacherIndex = (
       items.push({
         group: "Alumnos",
         label: student.full_name,
-        meta: `DNI ${student.document_number} · ${course}`,
+        meta: `DNI ${student.document_masked} · ${course}`,
         icon: mdiAccountOutline,
         to: { name: "classroom-teacher-grading" },
       }),
@@ -100,14 +100,14 @@ export const buildStudentIndex = (
   const items: SearchItem[] = [];
 
   paths.forEach((path) =>
-      items.push({
-        group: "Líneas de carrera",
-        label: path.offerName,
-        meta: `${path.done} de ${path.total} cursos`,
-        icon: mdiSourceBranch,
-        to: { name: "classroom-path", params: { offerId: path.offerId } },
-      }),
-    );
+    items.push({
+      group: "Líneas de carrera",
+      label: path.offerName,
+      meta: `${path.done} de ${path.total} cursos`,
+      icon: mdiSourceBranch,
+      to: { name: "classroom-path", params: { offerId: path.offerId } },
+    }),
+  );
 
   courses.forEach((course) => {
     items.push({

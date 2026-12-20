@@ -40,7 +40,11 @@ const TONES: Record<string, string> = {
     class="flex w-full items-start gap-3 border-b border-line-soft transition-colors last:border-0 hover:bg-surface-cream/60"
     :class="[
       roomy ? 'px-4.5 py-4' : 'px-4 py-3',
-      notification.read ? '' : roomy ? 'bg-accent-soft/30' : 'bg-accent-soft/40',
+      notification.read
+        ? ''
+        : roomy
+          ? 'bg-accent-soft/30'
+          : 'bg-accent-soft/40',
     ]"
   >
     <button
@@ -52,7 +56,10 @@ const TONES: Record<string, string> = {
         class="relative size-8.5 shrink-0 rounded-adm-sm inline-flex items-center justify-center"
         :class="TONES[notification.tone] ?? (roomy ? TONES.accent : TONES.info)"
       >
-        <HeroCore :path="notificationIcon(notification)" :class="roomy ? 'size-4.5' : 'size-4'" />
+        <HeroCore
+          :path="notificationIcon(notification)"
+          :class="roomy ? 'size-4.5' : 'size-4'"
+        />
         <span
           v-if="!notification.read"
           class="absolute -top-1 -left-1 size-2.5 rounded-pill border-2 border-surface-paper bg-primary-500"
@@ -112,7 +119,9 @@ const TONES: Record<string, string> = {
       @click="$emit('toggle-read', notification)"
     >
       <AulaSpinner
-        v-if="marking === `${notification.entity_type}-${notification.entity_id}`"
+        v-if="
+          marking === `${notification.entity_type}-${notification.entity_id}`
+        "
         :size="11"
       />
       <HeroCore v-else :path="mdiCheck" class="size-3.5" />

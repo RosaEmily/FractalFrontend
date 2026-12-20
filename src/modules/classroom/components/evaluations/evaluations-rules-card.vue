@@ -36,10 +36,7 @@ const { rows, draftOk } = useInjectedEvaluationsBoard();
         <span
           class="grid size-4.5 shrink-0 place-items-center rounded-pill bg-success-soft mt-px"
         >
-          <HeroCore
-            :path="mdiCheck"
-            class="size-2.5 text-success-DEFAULT"
-          />
+          <HeroCore :path="mdiCheck" class="size-2.5 text-success-DEFAULT" />
         </span>
         <span class="text-adm-base text-secondary-500 leading-relaxed">
           {{ rule }}
@@ -48,9 +45,7 @@ const { rows, draftOk } = useInjectedEvaluationsBoard();
     </div>
 
     <div v-if="rows.length && draftOk" class="mt-4.5">
-      <AulaPill tone="success" size="sm">
-        Publicado para los alumnos
-      </AulaPill>
+      <AulaPill tone="success" size="sm"> Publicado para los alumnos </AulaPill>
     </div>
   </AulaCard>
 </template>

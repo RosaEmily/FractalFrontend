@@ -21,18 +21,26 @@ const barClass = computed(() =>
 
 /** Línea de carrera: se despliega para ver cada curso con su docente y horario. */
 const open = ref(false);
-const single = computed(() => (props.quota.is_route ? null : props.quota.courses[0]));
-const free = computed(() => Math.max(props.quota.max - props.quota.enrolled, 0));
+const single = computed(() =>
+  props.quota.is_route ? null : props.quota.courses[0],
+);
+const free = computed(() =>
+  Math.max(props.quota.max - props.quota.enrolled, 0),
+);
 </script>
 
 <template>
   <AulaCard>
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <span class="font-mono text-adm-xs text-secondary-400 tracking-[0.06em] uppercase">
+        <span
+          class="font-mono text-adm-xs text-secondary-400 tracking-[0.06em] uppercase"
+        >
           {{ quota.prefix ?? "Cohorte" }}
         </span>
-        <p class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight mt-1">
+        <p
+          class="font-display text-adm-lg font-bold text-secondary-900 tracking-tight mt-1"
+        >
           {{ quota.name }}
         </p>
       </div>
@@ -40,25 +48,37 @@ const free = computed(() => Math.max(props.quota.max - props.quota.enrolled, 0))
         <AulaPill v-if="quota.is_route" tone="info" size="sm">
           Línea de carrera · {{ quota.courses.length }} cursos
         </AulaPill>
-        <AulaPill :tone="(QUOTA_STATE[quota.state]?.tone ?? 'neutral') as never" size="sm">
+        <AulaPill
+          :tone="(QUOTA_STATE[quota.state]?.tone ?? 'neutral') as never"
+          size="sm"
+        >
           {{ QUOTA_STATE[quota.state]?.label ?? quota.state }}
         </AulaPill>
       </div>
     </div>
 
     <p class="mt-2 flex items-center gap-1.5 text-adm-sm text-secondary-600">
-      <HeroCore :path="quota.is_route ? mdiRoutes : mdiAccountTieOutline" class="size-4 text-secondary-400" />
+      <HeroCore
+        :path="quota.is_route ? mdiRoutes : mdiAccountTieOutline"
+        class="size-4 text-secondary-400"
+      />
       <template v-if="quota.teachers.length">
         {{ quota.teachers.length === 1 ? "Dicta" : "Dictan" }}:
-        <b class="font-semibold text-secondary-900">{{ quota.teachers.join(", ") }}</b>
+        <b class="font-semibold text-secondary-900">{{
+          quota.teachers.join(", ")
+        }}</b>
       </template>
       <span v-else class="text-warning-DEFAULT">Sin docente asignado</span>
     </p>
 
     <div class="flex items-end justify-between gap-3 mt-4">
       <div>
-        <span class="font-display text-3xl font-extrabold text-secondary-900">{{ quota.enrolled }}</span>
-        <span class="text-adm-base text-secondary-500"> / {{ quota.max }} matriculados</span>
+        <span class="font-display text-3xl font-extrabold text-secondary-900">{{
+          quota.enrolled
+        }}</span>
+        <span class="text-adm-base text-secondary-500">
+          / {{ quota.max }} matriculados</span
+        >
       </div>
       <span class="font-mono text-adm-xs text-secondary-400 text-right">
         MÍN {{ quota.min }} · MÁX {{ quota.max }}<br />
@@ -66,7 +86,9 @@ const free = computed(() => Math.max(props.quota.max - props.quota.enrolled, 0))
       </span>
     </div>
 
-    <div class="relative h-1.5 rounded-pill bg-control-off overflow-hidden mt-2.5">
+    <div
+      class="relative h-1.5 rounded-pill bg-control-off overflow-hidden mt-2.5"
+    >
       <div
         class="h-full rounded-pill transition-[width] duration-300"
         :class="barClass"
@@ -83,14 +105,21 @@ const free = computed(() => Math.max(props.quota.max - props.quota.enrolled, 0))
       />
     </div>
 
-    <div v-else-if="quota.courses.length" class="mt-3 pt-3 border-t border-line-soft">
+    <div
+      v-else-if="quota.courses.length"
+      class="mt-3 pt-3 border-t border-line-soft"
+    >
       <button
         type="button"
         class="flex w-full items-center justify-between text-adm-sm font-semibold text-secondary-700 cursor-pointer"
         :aria-expanded="open"
         @click="open = !open"
       >
-        {{ open ? "Ocultar cursos" : `Ver los ${quota.courses.length} cursos, docentes y horarios` }}
+        {{
+          open
+            ? "Ocultar cursos"
+            : `Ver los ${quota.courses.length} cursos, docentes y horarios`
+        }}
         <HeroCore
           :path="mdiChevronDown"
           class="size-5 text-secondary-400 transition-transform"
@@ -110,7 +139,9 @@ const free = computed(() => Math.max(props.quota.max - props.quota.enrolled, 0))
       </div>
     </div>
 
-    <p class="font-mono text-adm-xs text-secondary-400 mt-3 pt-3 border-t border-line-soft">
+    <p
+      class="font-mono text-adm-xs text-secondary-400 mt-3 pt-3 border-t border-line-soft"
+    >
       MATRÍCULA CIERRA EL {{ formatDate(quota.closes_at, true).toUpperCase() }}
     </p>
   </AulaCard>

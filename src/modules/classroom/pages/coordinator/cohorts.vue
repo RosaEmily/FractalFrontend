@@ -14,9 +14,12 @@ import {
 } from "../../components/ui";
 import CohortCard from "../../components/coordinator/cohort-card.vue";
 
-const { data, loading, failed, run: load } = useAsyncLoad(() =>
-  coordinatorService.quotas(),
-);
+const {
+  data,
+  loading,
+  failed,
+  run: load,
+} = useAsyncLoad(() => coordinatorService.quotas());
 const quotas = computed<QuotaDTO[]>(() => data.value ?? []);
 
 /** Cuántos grupos hay en cada estado de cupo, solo los que existen. */
@@ -51,8 +54,15 @@ onMounted(load);
 
     <template v-else-if="quotas.length">
       <div class="flex flex-wrap gap-2 mb-4">
-        <AulaPill tone="neutral" size="sm">{{ quotas.length }} grupos abiertos</AulaPill>
-        <AulaPill v-for="entry in summary" :key="entry.state" :tone="entry.tone as never" size="sm">
+        <AulaPill tone="neutral" size="sm"
+          >{{ quotas.length }} grupos abiertos</AulaPill
+        >
+        <AulaPill
+          v-for="entry in summary"
+          :key="entry.state"
+          :tone="entry.tone as never"
+          size="sm"
+        >
           {{ entry.count }} {{ entry.label.toLowerCase() }}
         </AulaPill>
       </div>

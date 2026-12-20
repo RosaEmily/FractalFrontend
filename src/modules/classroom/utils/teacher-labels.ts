@@ -37,7 +37,9 @@ export interface TeacherPendingItem {
  * Texto de cada tipo de pendiente que decide la API. Solo redacción: qué es
  * pendiente y para qué curso ya viene resuelto.
  */
-export const describePending = (item: TeacherPendingDTO): TeacherPendingItem => {
+export const describePending = (
+  item: TeacherPendingDTO,
+): TeacherPendingItem => {
   const course = item.course_name ?? "El curso";
   const base = { tone: item.tone, to: item.to, course: item.course };
 

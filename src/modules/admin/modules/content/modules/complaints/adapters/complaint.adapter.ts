@@ -38,6 +38,7 @@ export const complaintAdapter = {
     contractedLabel: CONTRACTED_TYPE_LABEL[dto.contracted_type] ?? dto.contracted_type,
     goodDescription: dto.good_description,
     amount: dto.amount_claimed,
+    amountFormat: dto.amount_format ?? null,
     detail: dto.detail,
     consumerRequest: dto.consumer_request,
     state: dto.state,

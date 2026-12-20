@@ -137,7 +137,8 @@ defineEmits<{
           "
           v-tooltip.top="'Comentario para el alumno'"
           @click.stop="$emit('toggle-feedback', evaluation.id)"
-         aria-label="Comentario para el alumno">
+          aria-label="Comentario para el alumno"
+        >
           <HeroCore :path="mdiCommentOutline" class="size-3.5" />
         </button>
       </div>
@@ -159,7 +160,8 @@ defineEmits<{
         :disabled="saving"
         v-tooltip.top="'Guardar'"
         @click="$emit('save')"
-       aria-label="Guardar">
+        aria-label="Guardar"
+      >
         <AulaSpinner v-if="saving" :size="13" />
         <HeroCore v-else :path="mdiCheck" class="size-3.5" />
       </button>
@@ -169,7 +171,8 @@ defineEmits<{
         class="grid size-7.5 cursor-pointer place-items-center rounded-pill text-secondary-400"
         v-tooltip.top="'Editar'"
         @click="$emit('start-edit')"
-       aria-label="Editar">
+        aria-label="Editar"
+      >
         <HeroCore :path="mdiPencilOutline" class="size-3.5" />
       </button>
     </span>

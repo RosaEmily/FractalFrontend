@@ -158,7 +158,11 @@ export interface FormatMoneyOptions {
   empty?: string;
 }
 
-/** Importe con símbolo y decimales fijos: "S/ 1,250.00". Base de los wrappers por módulo. */
+/**
+ * Importe con el símbolo de la moneda y sus decimales: "S/ 1,250.00". Base de los
+ * wrappers por módulo. El símbolo y los decimales los entrega la API; jamás se
+ * pinta el código ISO (PEN/USD) ni se supone una moneda: sin símbolo, solo el número.
+ */
 export const formatMoney = (
   amount: number | string | null | undefined,
   {
@@ -171,6 +175,8 @@ export const formatMoney = (
   if ((amount === null || amount === undefined) && empty !== undefined) {
     return empty;
   }
+  // Un valor no numérico nunca se pinta como "NaN".
+  if (Number.isNaN(Number(amount))) return empty ?? "";
   const number = Number(amount).toLocaleString(locale, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,

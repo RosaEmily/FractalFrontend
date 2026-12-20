@@ -118,7 +118,9 @@ const select = (course: TeacherCourseDTO) => {
           course.id === model
             ? 'border-primary-500 bg-accent-soft'
             : 'border-line bg-surface-paper',
-          isEnabled(course) ? 'cursor-pointer' : 'cursor-not-allowed opacity-45',
+          isEnabled(course)
+            ? 'cursor-pointer'
+            : 'cursor-not-allowed opacity-45',
         ]"
         v-tooltip.top="isEnabled(course) ? undefined : disabledHint"
         @click="select(course)"
