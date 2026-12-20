@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import LandingBadge from '../ui/LandingBadge.vue'
 import LandingImage from '../ui/LandingImage.vue'
+import ProgramInCartTag from './ProgramInCartTag.vue'
 import type { Offer } from '@/modules/landing/models/offer.model'
 import { offerTypeLabel } from '@/modules/landing/constants/labels'
 
@@ -37,6 +38,9 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
         <LandingBadge :variant="STATUS_VARIANT[program.status] ?? 'soft'" size="sm">
           {{ program.status_label }}
         </LandingBadge>
+      </div>
+      <div class="absolute bottom-3 left-3">
+        <ProgramInCartTag :offer-id="program.id" />
       </div>
     </div>
 

@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import NavbarTopStrip from "./navbar/NavbarTopStrip.vue";
 import NavbarMobileMenu from "./navbar/NavbarMobileMenu.vue";
+import NavbarCartLink from "./navbar/NavbarCartLink.vue";
 import LandingButton from "./ui/LandingButton.vue";
 import { hasSession } from "@/shared/utils/session";
 import {
@@ -92,6 +93,7 @@ function isActive(to: string) {
 
     <!-- Desktop CTA -->
     <div class="hidden md:flex items-center gap-2 lg:gap-3">
+      <NavbarCartLink />
       <template v-if="isLoggedIn">
         <!--
           Con sesión de aula: "Mi aula" + chip de avatar y nombre
@@ -147,9 +149,11 @@ function isActive(to: string) {
       </template>
     </div>
 
-    <!-- Mobile hamburger -->
+    <!-- Mobile: carrito + hamburguesa (agrupados para no romper el justify-between) -->
+    <div class="flex items-center gap-2 md:hidden">
+    <NavbarCartLink />
     <button
-      class="md:hidden grid size-10 place-items-center rounded-full border border-line bg-surface-paper text-secondary-900"
+      class="grid size-10 place-items-center rounded-full border border-line bg-surface-paper text-secondary-900"
       @click="mobileOpen = true"
       aria-label="Abrir menú"
     >
@@ -165,6 +169,7 @@ function isActive(to: string) {
         <path d="M3 6H21M3 12H21M3 18H14" />
       </svg>
     </button>
+    </div>
   </header>
 
   <NavbarMobileMenu

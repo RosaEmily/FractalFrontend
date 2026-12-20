@@ -117,11 +117,11 @@ const goToPayment = async () => {
     @primary="goToPayment"
   >
     <StepLayout
-      :index="4"
+      :index="3"
       eyebrow="Método de pago"
       title="Elige cómo pagar."
       sub="Elige el método con el que quieres completar tu matrícula."
-      @back="router.push({ name: 'checkout-buyer' })"
+      @back="router.push({ name: 'checkout-cart' })"
     >
       <div v-if="loading" class="space-y-3">
         <SkeletonCore v-for="n in 4" :key="n" class="bg-surface-cream! rounded-adm-md!" height="4.5rem" />

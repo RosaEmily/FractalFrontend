@@ -20,7 +20,7 @@ const authenticated = ref(false);
 onMounted(() => {
   authenticated.value = hasSession("classroom");
   if (authenticated.value) {
-    router.replace({ name: "checkout-buyer" });
+    router.replace({ name: "checkout-method" });
     return;
   }
   // El paso es una URL recargable: sin esto "Tu pedido" queda vacío.
@@ -30,10 +30,10 @@ onMounted(() => {
 /*
  * El login vive en su propia pantalla, no duplicado acá: es el mismo formulario
  * del aula, con su validación de zona y su manejo de sesión. `redirect` trae de
- * vuelta al checkout con el carrito intacto — vive en localStorage.
+ * vuelta al checkout con el carrito intacto — vive en sessionStorage, que sobrevive a la navegación de la misma pestaña.
  */
 const goLogin = () =>
-  router.push({ name: "classroom-login", query: { redirect: "/checkout/datos" } });
+  router.push({ name: "classroom-login", query: { redirect: "/checkout/pago" } });
 </script>
 
 <template>

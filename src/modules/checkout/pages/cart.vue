@@ -42,9 +42,9 @@ watch(
   },
 );
 
-// Con sesión de aula no hay paso Cuenta: se va directo a los datos.
+// Con sesión de aula no hay paso Cuenta: se va directo a elegir cómo pagar.
 const goNext = () =>
-  router.push({ name: hasSession("classroom") ? "checkout-buyer" : "checkout-auth" });
+  router.push({ name: hasSession("classroom") ? "checkout-method" : "checkout-auth" });
 
 const { advisorHref } = useSiteContact();
 const openAdvisor = () =>

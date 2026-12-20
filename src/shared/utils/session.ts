@@ -3,6 +3,7 @@ import { COOKIE_NAME_EXPIRES, COOKIE_NAME_USER } from "@/shared/config/env.confi
 import { cookieOptions } from "@/shared/config/cookie.config";
 import { safeJsonParse } from "@/shared/utils/safe-json";
 import { permissionNames } from "@/shared/utils/permissions";
+import { wipeCartStorage } from "@/shared/utils/cart-storage";
 
 /**
  * Sesión del lado del cliente, SEPARADA POR ZONA.
@@ -366,6 +367,8 @@ export const handleSessionExpired = () => {
 
   expiring = true;
   clearSession(zone);
+  // El pedido en curso era de esa persona: no lo hereda quien use el equipo después.
+  if (zone === "classroom") wipeCartStorage();
 
   /*
    * ⚠️ El `redirect` es una ruta del ROUTER: `window.location.pathname` trae el

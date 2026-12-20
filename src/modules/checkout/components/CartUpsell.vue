@@ -82,7 +82,7 @@ watch(() => cart.ids.join(","), load);
 
         <button
           type="button"
-          class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-pill border-[1.5px] border-primary-500 bg-accent-soft text-primary-500"
+          class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill border-[1.5px] border-primary-500 bg-accent-soft text-primary-500"
           :aria-label="`Agregar ${offer.name} al carrito`"
           @click="cart.add(offer.offerId)"
         >
