@@ -101,7 +101,7 @@ const summary = computed(() => {
   <div class="flex flex-col gap-3.5">
     <!-- Saludo -->
     <section
-      class="relative overflow-hidden border border-line rounded-adm-xl px-8 py-7 bg-linear-135 from-accent-soft to-admin-bg"
+      class="relative overflow-hidden border border-line rounded-adm-xl px-5 sm:px-8 py-7 bg-linear-135 from-accent-soft to-admin-bg"
     >
       <div
         class="absolute -right-20 -top-22 size-65 rounded-full bg-accent-tint opacity-55 pointer-events-none"
@@ -113,7 +113,7 @@ const summary = computed(() => {
           PANEL ADMINISTRATIVO
         </span>
         <h1
-          class="font-display text-[2.375rem] font-bold leading-tight tracking-tight mt-2.5 text-secondary-900"
+          class="font-display text-[1.75rem] sm:text-[2.375rem] font-bold leading-tight tracking-tight mt-2.5 text-secondary-900"
         >
           Hola<template v-if="firstName">, <span class="text-primary-500">{{ firstName }}</span></template
           >.

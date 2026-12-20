@@ -24,7 +24,7 @@ const emit = defineEmits<{
 
 <template>
   <!-- Mientras llega el perfil: la forma de las dos columnas, no tarjetas vacías -->
-  <div v-if="loading" class="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
+  <div v-if="loading" class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
     <AulaSkeleton kind="panel" />
     <div class="flex flex-col gap-5">
       <AulaSkeleton kind="panel" />
@@ -45,7 +45,7 @@ const emit = defineEmits<{
     />
   </AulaEmpty>
 
-  <div v-else class="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
+  <div v-else class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
     <!-- Columna izquierda: lo que el usuario sí puede cambiar -->
     <AulaProfileDataCard
       :profile="profile"

@@ -63,7 +63,7 @@ onUnmounted(() => clearInterval(timer))
     ]" />
 
     <!-- Contenido -->
-    <div class="relative px-6 md:px-16 pt-18 pb-10 md:pb-0 grid grid-cols-1 md:grid-cols-[1.05fr_1fr] gap-12 md:gap-16 items-center min-h-125 md:min-h-135">
+    <div class="relative px-6 md:px-8 lg:px-16 pt-18 pb-10 md:pb-0 grid grid-cols-1 md:grid-cols-[1.05fr_1fr] gap-12 md:gap-8 lg:gap-16 items-center min-h-125 md:min-h-135">
       <!-- Texto -->
       <div v-if="props.skeleton">
         <SkeletonCore class="bg-secondary-900/10! mb-7" border-radius="9999px" width="10rem" height="1.5rem" />
@@ -85,7 +85,7 @@ onUnmounted(() => clearInterval(timer))
           </span>
         </div>
 
-        <h1 class="font-display font-bold leading-[0.95] tracking-tight text-[clamp(3.5rem,6vw,5.5rem)] text-balance">
+        <h1 class="font-display font-bold leading-[0.95] tracking-tight break-words text-[clamp(2.5rem,8vw,3.5rem)] lg:text-[clamp(3.5rem,6vw,5.5rem)] text-balance">
           <span
             v-for="(part, i) in titleParts"
             :key="i"
@@ -170,7 +170,7 @@ onUnmounted(() => clearInterval(timer))
     </div>
 
     <!-- Barra inferior: meta + controles -->
-    <div v-if="!props.skeleton && slide" :class="['relative border-t px-6 md:px-16 py-5 flex flex-wrap justify-between items-center gap-4', slide.dark ? 'border-white/20' : 'border-line']">
+    <div v-if="!props.skeleton && slide" :class="['relative border-t px-6 md:px-8 lg:px-16 py-5 flex flex-wrap justify-between items-center gap-4', slide.dark ? 'border-white/20' : 'border-line']">
       <!-- Meta datos -->
       <div v-if="metaEntries.length" class="flex flex-wrap gap-8">
         <div v-for="([label, value]) in metaEntries" :key="label">
@@ -183,18 +183,20 @@ onUnmounted(() => clearInterval(timer))
       <!-- Controles -->
       <div v-if="props.banner.length > 1" class="flex items-center gap-4">
         <!-- Dots -->
-        <div class="flex gap-1.5">
+        <div class="flex">
           <button v-for="(_, i) in props.banner" :key="i" type="button" :aria-label="`Ir al banner ${i + 1}`" :aria-current="i === idx" @click="idx = i"
-            :class="[
-              'h-2 rounded-full transition-all duration-300',
+            class="group grid h-11 min-w-6 place-items-center">
+            <span :class="[
+              'block h-2 rounded-full transition-all duration-300',
               i === idx ? 'w-8' : 'w-2',
               slide.dark ? (i === idx ? 'bg-white' : 'bg-white/40') : (i === idx ? 'bg-secondary-900' : 'bg-secondary-900/30'),
             ]" />
+          </button>
         </div>
         <!-- Flechas -->
         <div class="flex gap-1.5">
           <button type="button" aria-label="Banner anterior" @click="prev" :class="[
-            'w-10 h-10 rounded-full border-[0.094rem] inline-flex items-center justify-center transition-colors',
+            'size-11 rounded-full border-[0.094rem] inline-flex items-center justify-center transition-colors',
             slide.dark
               ? 'border-white text-white hover:bg-white hover:text-primary-500 active:bg-white/90'
               : 'border-secondary-900 text-secondary-900 hover:bg-secondary-900 hover:text-white active:bg-black',
@@ -202,7 +204,7 @@ onUnmounted(() => clearInterval(timer))
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M13 8H3 M7 4L3 8L7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <button type="button" aria-label="Banner siguiente" @click="next" :class="[
-            'w-10 h-10 rounded-full border-[0.094rem] inline-flex items-center justify-center transition-colors',
+            'size-11 rounded-full border-[0.094rem] inline-flex items-center justify-center transition-colors',
             slide.dark
               ? 'border-white text-white hover:bg-white hover:text-primary-500 active:bg-white/90'
               : 'border-secondary-900 text-secondary-900 hover:bg-secondary-900 hover:text-white active:bg-black',

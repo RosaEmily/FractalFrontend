@@ -132,6 +132,8 @@
     0 3px 10px rgba(0, 0, 0, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
   white-space: nowrap;
+  max-width: calc(100vw - 2rem);
+  overflow-x: auto;
 }
 
 .adm-bulk-count {
@@ -203,6 +205,12 @@
   align-items: center;
   justify-content: center;
   transition: background .15s, color .15s;
+}
+@media (pointer: coarse) {
+  .adm-bulk-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 .adm-bulk-close:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -336,6 +344,12 @@
   border: none;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
+}
+@media (pointer: coarse) {
+  .adm-pin-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 .adm-pin-btn + .adm-pin-btn {
   border-left: 1px solid var(--color-admin-pane);

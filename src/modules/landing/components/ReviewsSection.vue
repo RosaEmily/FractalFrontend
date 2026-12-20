@@ -49,17 +49,17 @@ function initials(name: string) {
         </template>
       </LandingSectionHeader>
 
-      <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <figure
           v-for="(review, i) in reviews"
           :key="`${i}-${review.name}-${review.program}`"
-          class="relative bg-surface-paper border border-line rounded-2xl p-8 shadow-sm flex flex-col overflow-hidden hover:-translate-y-1 transition-transform duration-300"
+          class="relative bg-surface-paper border border-line rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col md:max-lg:last:odd:col-span-2 overflow-hidden hover:-translate-y-1 transition-transform duration-300"
         >
           <!-- Big quote mark background -->
           <span class="absolute -top-4 -right-2 font-display font-extrabold text-[10rem] leading-[0.7] text-accent-soft pointer-events-none select-none">"</span>
 
           <!-- Stars + program badge -->
-          <div class="relative flex items-center justify-between mb-6">
+          <div class="relative flex flex-wrap items-center justify-between gap-2 mb-6">
             <LandingStars :value="review.stars" :size="15" />
             <LandingBadge v-if="review.program" variant="soft" size="sm">{{ review.program }}</LandingBadge>
           </div>

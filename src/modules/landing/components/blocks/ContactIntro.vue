@@ -27,7 +27,7 @@ defineProps<{
           <p data-zone="intro" class="flex items-center gap-2.5 font-mono text-caption tracking-widest uppercase text-secondary-500 mb-3">
             <span class="w-1.5 h-1.5 rounded-full bg-primary-500" aria-hidden="true" />{{ eyebrow }}
           </p>
-          <h1 data-zone="intro" class="font-display font-bold text-[clamp(3rem,6vw,4.5rem)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
+          <h1 data-zone="intro" class="font-display font-bold text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] tracking-tight text-secondary-900 text-balance">
             {{ title }}<br><span class="text-primary-500">{{ accent }}</span>.
           </h1>
           <p data-zone="intro" class="font-body text-[1.0625rem] text-secondary-500 leading-relaxed mt-3 mb-9 max-w-lg text-pretty">

@@ -73,7 +73,7 @@ defineExpose({ load });
 </script>
 
 <template>
-  <div class="grid items-start gap-5 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
+  <div class="grid items-start gap-5 xl:grid-cols-[18.5rem_minmax(0,1fr)]">
     <!-- Cupo: cifra grande + medidor; sin tono de alarma salvo que importe -->
     <aside class="flex flex-col gap-4 lg:sticky lg:top-24">
       <AulaCard pad="lg">

@@ -200,7 +200,7 @@ onMounted(load);
           v-for="item in tabs"
           :key="item.key"
           type="button"
-          class="px-3.5 py-2 text-adm-base border-b-2 -mb-px whitespace-nowrap transition-colors cursor-pointer"
+          class="px-3.5 py-3 text-adm-base border-b-2 -mb-px whitespace-nowrap transition-colors cursor-pointer"
           :class="
             tab === item.key
               ? 'border-primary-500 text-primary-500 font-semibold'

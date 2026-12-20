@@ -53,6 +53,7 @@ export interface Offer {
   currency_id: number | null;
   courses: OfferCourse[];
   is_sold_out: boolean;
+  enrollment_open: boolean;
   available_slots: number | null;
   status: OfferStatus;
   status_label: string;

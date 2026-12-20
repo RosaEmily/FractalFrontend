@@ -36,7 +36,7 @@ const emit = defineEmits<{
   <div
     class="absolute top-12 bg-surface-paper border border-line rounded-adm-lg shadow-lg z-9999 overflow-hidden"
     :class="
-      compact ? 'left-0 right-0' : 'right-0 w-120 max-w-[calc(100vw-2rem)]'
+      compact ? 'left-0 right-0' : 'right-0 w-120 max-w-[calc(100vw-2rem)] max-md:fixed max-md:inset-x-4 max-md:top-16 max-md:w-auto max-md:max-w-none'
     "
   >
     <!-- Estado 1: todavía no se escribió nada útil. -->

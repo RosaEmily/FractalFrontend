@@ -34,7 +34,7 @@ defineProps<{ offer: Offer }>();
         <div
           v-for="(s, i) in offer.courses[0]?.schedules ?? []"
           :key="i"
-          class="flex items-center justify-between px-5 py-4 bg-surface-page border border-line rounded-xl"
+          class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-surface-page border border-line rounded-xl"
         >
           <div class="flex items-center gap-3.5">
             <div

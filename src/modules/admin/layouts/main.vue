@@ -179,7 +179,7 @@ onMounted(async () => {
         <transition name="fade-scale">
           <div
             v-if="openMenu"
-            class="absolute right-4 lg:right-7 top-16 bg-surface-paper border border-line min-w-64 p-1.5 z-[9999] rounded-adm-md shadow-lg"
+            class="absolute right-4 lg:right-7 top-16 bg-surface-paper border border-line min-w-64 max-w-[calc(100vw-2rem)] p-1.5 z-[9999] rounded-adm-md shadow-lg"
           >
             <!-- Cabecera con la identidad del usuario -->
             <div
@@ -220,9 +220,11 @@ onMounted(async () => {
             <div class="py-1.5">
               <template v-for="(item, index) in MENU_LAYOUT" :key="index">
                 <template v-if="item.name !== 'logout'">
-                  <div
+                  <button
+                    type="button"
+                    role="menuitem"
                     @click="onRedirect(item)"
-                    class="adm-nav-item flex items-center gap-2.5 px-3.5 py-2.5 rounded-adm-sm cursor-pointer text-adm-base text-secondary-900"
+                    class="adm-nav-item w-full min-h-11 text-left flex items-center gap-2.5 px-3.5 py-2.5 rounded-adm-sm cursor-pointer text-adm-base text-secondary-900"
                   >
                     <HeroCore
                       :path="item.icon"
@@ -235,22 +237,24 @@ onMounted(async () => {
                     >
                       {{ item.hint }}
                     </span>
-                  </div>
+                  </button>
                 </template>
               </template>
             </div>
 
             <div class="h-px bg-line-soft mx-1.5" />
 
-            <div
+            <button
               v-for="item in MENU_LAYOUT.filter((i) => i.name === 'logout')"
               :key="item.name"
+              type="button"
+              role="menuitem"
               @click="onRedirect(item)"
-              class="adm-nav-item flex items-center gap-2.5 px-3.5 py-2.5 mt-1.5 rounded-adm-sm cursor-pointer text-adm-base text-danger-DEFAULT font-semibold"
+              class="adm-nav-item w-full min-h-11 text-left flex items-center gap-2.5 px-3.5 py-2.5 mt-1.5 rounded-adm-sm cursor-pointer text-adm-base text-danger-DEFAULT font-semibold"
             >
               <HeroCore :path="item.icon" class="size-4" />
               {{ item.label }}
-            </div>
+            </button>
           </div>
         </transition>
       </div>

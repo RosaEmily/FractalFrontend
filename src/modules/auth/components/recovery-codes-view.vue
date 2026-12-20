@@ -106,7 +106,7 @@ const download = () => {
     </p>
 
     <div
-      class="grid grid-cols-3 gap-2"
+      class="grid grid-cols-2 min-[28rem]:grid-cols-3 gap-2"
       role="group"
       aria-label="Guardar los códigos"
     >
@@ -137,7 +137,7 @@ const download = () => {
         /></template>
       </ButtonCore>
       <ButtonCore
-        class="!w-full max-sm:min-h-11"
+        class="col-span-2 !w-full max-sm:min-h-11 min-[28rem]:col-span-1"
         size="small"
         severity="secondary"
         outlined

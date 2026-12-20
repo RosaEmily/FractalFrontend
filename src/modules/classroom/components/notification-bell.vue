@@ -58,7 +58,7 @@ const groups = useNotificationGroups(items);
       <div
         v-if="open"
         ref="panelRef"
-        class="absolute right-0 top-12 w-100 max-w-[calc(100vw-2rem)] bg-surface-paper border border-line rounded-adm-lg shadow-lg z-9999 overflow-hidden"
+        class="absolute right-0 top-12 w-100 max-w-[calc(100vw-2rem)] max-md:fixed max-md:inset-x-4 max-md:top-16 max-md:w-auto max-md:max-w-none bg-surface-paper border border-line rounded-adm-lg shadow-lg z-9999 overflow-hidden"
       >
         <div class="flex items-center gap-2.5 px-4 py-3.5">
           <span

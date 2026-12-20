@@ -39,7 +39,7 @@ const features = [
   class="bg-surface-page px-6 md:px-16 pt-9 pb-20 relative overflow-hidden"
 >
   <div
-    class="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-12 items-start"
+    class="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12 items-start"
   >
     <!-- Left -->
     <div>
@@ -79,14 +79,13 @@ const features = [
 
       <!-- Meta strip -->
       <div
-        class="mt-9 bg-surface-paper border border-line rounded-xl overflow-hidden grid grid-cols-2 md:grid-cols-4"
+        class="mt-9 bg-line border border-line rounded-xl overflow-hidden grid grid-cols-2 gap-px sm:grid-cols-3"
       >
         <div
           v-for="(m, i) in metaItems"
           :key="m.label"
           :class="[
-            'px-4 py-4 flex items-center gap-3',
-            i > 0 && 'border-l border-line',
+            'px-4 py-4 flex items-center gap-3 bg-surface-paper odd:last:col-span-2 sm:odd:last:col-span-1',
           ]"
         >
           <div

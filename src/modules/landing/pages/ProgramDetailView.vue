@@ -41,7 +41,7 @@ onMounted(loadOffer);
     <template v-if="store.loading">
       <div class="bg-surface-page px-6 md:px-16 py-10">
         <SkeletonCore class="bg-line! mb-8" border-radius="0.25rem" width="12rem" height="1rem" />
-        <div class="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-12">
+        <div class="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-8 lg:gap-12">
           <div class="flex flex-col gap-5">
             <SkeletonCore class="bg-line!" border-radius="9999px" width="8rem" height="1.5rem" />
             <SkeletonCore class="bg-line!" border-radius="0.25rem" width="75%" height="5rem" />

@@ -50,6 +50,13 @@ const total = computed(() =>
  * el sitio donde se estaba. Las líneas las calcula la API, así que se piden al
  * abrir (una sola vez mientras el carrito no cambie).
  */
+/** Programas del carrito cuya línea todavía no llegó del servidor. */
+const pendingRows = computed(() =>
+  cart.validating
+    ? cart.ids.filter((id) => !cart.lines.some((l) => l.offerId === id)).length
+    : 0,
+);
+
 const toggle = (event: Event) => popover.value?.toggle(event);
 
 function onShow() {
@@ -106,10 +113,10 @@ function goTo(name: "checkout-cart" | "programs") {
       </span>
     </button>
 
-    <Popover ref="popover" class="adm-popover" @show="onShow" @hide="onHide">
+    <Popover ref="popover" class="adm-popover cart-popover" @show="onShow" @hide="onHide">
       <section
         aria-label="Resumen de tu carrito"
-        class="w-[min(23rem,calc(100vw-2rem))]"
+        class="w-[min(23rem,calc(100vw-2rem-2px))]"
       >
         <header
           class="flex items-center justify-between border-b border-line px-4 py-3.5"
@@ -194,6 +201,19 @@ function goTo(name: "checkout-cart" | "programs") {
               >
                 <HeroCore :path="mdiClose" class="size-4" />
               </button>
+            </li>
+            <!-- Programa recién agregado: su línea aún viene en camino. -->
+            <li
+              v-for="n in pendingRows"
+              :key="`pending-${n}`"
+              class="flex items-center gap-3 px-4 py-3"
+              aria-hidden="true"
+            >
+              <span class="adm-skeleton size-12 shrink-0 rounded-adm-sm" />
+              <span class="flex-1 space-y-2">
+                <span class="adm-skeleton block h-3 w-3/4 rounded-pill" />
+                <span class="adm-skeleton block h-2.5 w-1/3 rounded-pill" />
+              </span>
             </li>
           </template>
           <!-- Cargando: esqueleto, no un "carrito vacío" que sería falso. -->

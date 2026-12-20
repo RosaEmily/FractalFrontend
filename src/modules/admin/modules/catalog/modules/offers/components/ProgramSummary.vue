@@ -168,7 +168,7 @@ const classesRange = computed(() =>
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       <div class="summary-stat">
         <p class="summary-stat__label">Clases estimadas</p>
         <p class="summary-stat__value">{{ plan?.totalClasses || "—" }}</p>

@@ -30,10 +30,10 @@ defineProps<{ offer: Offer }>();
   <!-- Roadmap nodes -->
   <div class="relative md:px-5">
     <div
-      class="hidden md:block absolute top-9 left-15 right-15 h-0.5 bg-line pointer-events-none"
+      class="hidden lg:block absolute top-9 left-15 right-15 h-0.5 bg-line pointer-events-none"
     />
     <div
-      class="flex flex-col gap-7 md:grid md:grid-cols-[repeat(var(--cols),minmax(0,1fr))] md:gap-0"
+      class="flex flex-col gap-7 md:grid md:grid-cols-3 md:gap-y-10 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-0"
       :style="{ '--cols': offer.courses.length }"
     >
       <div

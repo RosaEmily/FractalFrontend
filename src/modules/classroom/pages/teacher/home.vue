@@ -67,7 +67,7 @@ const {
         Próxima clase + pendientes, lado a lado (`1.35fr 1fr` del diseño).
         Estaban uno debajo del otro y la mitad derecha quedaba desperdiciada.
       -->
-      <div class="grid grid-cols-1 gap-5 mb-6 lg:grid-cols-[1.35fr_1fr]">
+      <div class="grid grid-cols-1 gap-5 mb-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <NextClassCard
           v-if="nextSession"
           :session="nextSession"

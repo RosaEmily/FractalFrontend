@@ -137,7 +137,7 @@ onBeforeUnmount(latest.cancel);
 
       <SessionTaughtCard v-else-if="session.isDone" :session="session" />
 
-      <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-[1fr_20rem]">
+      <div class="grid grid-cols-1 gap-3.5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <SessionNeighboursCard
           v-if="around.length"
           :items="around"

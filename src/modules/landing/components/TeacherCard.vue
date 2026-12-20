@@ -74,8 +74,8 @@ const specialtyList = computed<string[]>(() => {
       img-class="absolute inset-0 w-full h-full object-cover object-top z-10"
     >
       <span
-        class="relative font-display font-extrabold leading-none tracking-tight select-none z-0"
-        :style="{ fontSize: '8.75rem', color: palette.fg, letterSpacing: '-0.05em' }"
+        class="relative font-display font-extrabold leading-none tracking-[-0.05em] text-[6rem] sm:text-[8.75rem] select-none z-0"
+        :style="{ color: palette.fg }"
       >
         {{ initials }}
       </span>
@@ -83,7 +83,7 @@ const specialtyList = computed<string[]>(() => {
 
     <!-- Top labels -->
     <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center z-20">
-      <span v-if="teacher.specialty" class="font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-3/5">
+      <span v-if="teacher.specialty" class="font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-1/2 sm:max-w-3/5">
         {{ teacher.specialty.toString().trim() }}
       </span>
       <span v-if="teacher.experience_years != null" class="ml-auto font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 flex items-center gap-1">

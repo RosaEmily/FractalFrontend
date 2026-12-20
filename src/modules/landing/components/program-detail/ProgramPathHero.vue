@@ -28,7 +28,7 @@ const features = computed(() => [
     class="absolute -right-30 top-15 w-125 h-125 rounded-full bg-accent-soft opacity-40 pointer-events-none"
   />
   <div
-    class="relative grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-12 items-start"
+    class="relative grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12 items-start"
   >
     <div>
       <div class="flex flex-wrap items-center gap-2.5 mb-6">
@@ -71,10 +71,10 @@ const features = computed(() => [
 
       <!-- Stats -->
       <div
-        class="mt-9 bg-surface-paper border border-line rounded-xl overflow-hidden grid grid-cols-2 md:grid-cols-4"
+        class="mt-9 bg-line border border-line rounded-xl overflow-hidden grid grid-cols-2 gap-px sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4"
       >
         <div
-          v-for="(s, i) in [
+          v-for="s in [
             {
               label: 'CURSOS',
               value: offer.courses.length,
@@ -92,7 +92,7 @@ const features = computed(() => [
             },
           ]"
           :key="s.label"
-          :class="['px-5 py-5', i > 0 && 'border-l border-line']"
+          class="bg-surface-paper px-5 py-5"
         >
           <p
             class="font-mono text-[0.5625rem] tracking-widest uppercase text-secondary-400"

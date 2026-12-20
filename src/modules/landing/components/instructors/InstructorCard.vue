@@ -46,13 +46,13 @@ function specialtyList(t: Teacher): string[] {
 
       <!-- Initials -->
       <span
-        class="relative font-display font-extrabold leading-none select-none z-0"
-        :style="{ fontSize: '8.75rem', color: palette.fg, letterSpacing: '-0.05em' }"
+        class="relative font-display font-extrabold leading-none tracking-[-0.05em] text-[6rem] sm:text-[8.75rem] select-none z-0"
+        :style="{ color: palette.fg }"
       >{{ initials(teacher) }}</span>
 
       <!-- Top chips -->
       <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center z-20">
-        <span v-if="specialtyList(teacher)[0]" class="font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-24">
+        <span v-if="specialtyList(teacher)[0]" class="font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-20 sm:max-w-24">
           {{ specialtyList(teacher)[0] }}
         </span>
         <span v-if="teacher.experience_years != null" class="ml-auto font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 flex items-center gap-1 shrink-0">

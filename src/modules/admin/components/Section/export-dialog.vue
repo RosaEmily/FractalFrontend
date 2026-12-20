@@ -104,7 +104,7 @@ const submit = () => {
 
     <section class="export-section">
       <h3 class="export-label">Formato</h3>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           v-for="f in FORMATS"
           :key="f.value"

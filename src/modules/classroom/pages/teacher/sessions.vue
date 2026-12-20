@@ -91,7 +91,7 @@ const {
         @retry="reload"
       />
 
-      <div v-else class="grid grid-cols-1 gap-3.5 lg:grid-cols-[20rem_1fr]">
+      <div v-else class="grid grid-cols-1 gap-3.5 xl:grid-cols-[20rem_minmax(0,1fr)]">
         <SessionList
           :sessions="sessions"
           :summary="summary"

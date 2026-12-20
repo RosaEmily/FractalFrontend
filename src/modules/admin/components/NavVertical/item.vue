@@ -148,7 +148,7 @@ const menuClick = () => {
 
   <li
     v-else
-    class="adm-nav-item relative rounded-adm-sm cursor-pointer flex items-center justify-between px-3 py-2.5 border"
+    class="adm-nav-item relative rounded-adm-sm cursor-pointer flex items-center justify-between px-3 py-3 lg:py-2.5 border"
     :class="[
       hasChildren
         ? 'border-transparent font-semibold text-secondary-900'

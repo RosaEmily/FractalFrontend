@@ -9,13 +9,13 @@ const DEFAULT_TEXT = "AUTODESK AUTHORIZED TRAINING CENTER · PERÚ";
 
 <template>
   <div
-    class="bg-surface-cream border-b border-line px-6 md:px-8 lg:px-16 py-2.5 hidden md:flex whitespace-nowrap justify-between items-center font-mono text-caption tracking-[0.06em] text-secondary-900"
+    class="bg-surface-cream border-b border-line px-6 md:px-8 lg:px-16 py-2.5 hidden md:flex flex-wrap gap-x-6 gap-y-1 justify-between items-center font-mono text-caption tracking-[0.06em] text-secondary-900"
   >
     <span class="flex items-center gap-2.5">
       <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse-dot" />
       {{ topStripText ?? DEFAULT_TEXT }}
     </span>
-    <span class="flex gap-6 opacity-70">
+    <span class="flex flex-wrap gap-x-6 gap-y-1 opacity-70">
       <a
         v-if="phone && telHref"
         :href="telHref"
@@ -40,7 +40,7 @@ const DEFAULT_TEXT = "AUTODESK AUTHORIZED TRAINING CENTER · PERÚ";
       <a
         v-if="email && mailHref"
         :href="mailHref"
-        class="inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
+        class="hidden lg:inline-flex items-center gap-1.5 hover:opacity-70 transition-opacity"
       >
         <svg
           width="12"

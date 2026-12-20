@@ -20,7 +20,7 @@ const emit = defineEmits<{ "change-password": [] }>();
 <template>
   <div
     class="grid min-w-0 grid-cols-1 items-start gap-5"
-    :class="{ 'lg:grid-cols-2': security.showMfa }"
+    :class="{ 'xl:grid-cols-2': security.showMfa }"
   >
     <AulaProfilePasswordCard
       :profile="profile"

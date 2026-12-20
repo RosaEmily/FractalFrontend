@@ -112,7 +112,7 @@ const TONES: Record<string, string> = {
     <button
       v-else
       type="button"
-      class="mt-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-line px-2.5 py-1 text-adm-xs font-semibold text-primary-600 transition-colors hover:border-primary-500 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-primary-500"
+      class="mt-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-pill border border-line px-2.5 py-1 max-md:min-h-11 text-adm-xs font-semibold text-primary-600 transition-colors hover:border-primary-500 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-primary-500"
       :class="{ 'sm:w-28': roomy }"
       v-tooltip.top="'Marcar como leída'"
       aria-label="Marcar como leída"

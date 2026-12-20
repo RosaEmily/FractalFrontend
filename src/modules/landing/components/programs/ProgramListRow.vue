@@ -25,7 +25,7 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
 <template>
   <RouterLink
     :to="`/programs/${program.id}`"
-    class="group grid grid-cols-[8.75rem_1fr_auto] sm:grid-cols-[10rem_1fr_auto] gap-4 sm:gap-6 items-center bg-surface-paper border border-line rounded-2xl p-3.5 sm:p-4.5 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300"
+    class="group grid grid-cols-[6.5rem_1fr] sm:grid-cols-[10rem_1fr_auto] gap-4 sm:gap-6 items-center bg-surface-paper border border-line rounded-2xl p-3.5 sm:p-4.5 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300"
   >
     <!-- Image -->
     <div class="relative overflow-hidden rounded-lg aspect-video bg-line-soft">
@@ -47,7 +47,7 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
         <ProgramInCartTag :offer-id="program.id" />
       </div>
 
-      <h3 class="font-display font-bold text-[1.0625rem] leading-snug tracking-tight text-secondary-900 truncate">
+      <h3 class="font-display font-bold text-[1.0625rem] leading-snug tracking-tight text-secondary-900 break-words">
         {{ program.prefix }} {{ program.name }}
       </h3>
 
@@ -65,9 +65,9 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
     </div>
 
     <!-- Price + CTA -->
-    <div class="text-right shrink-0">
+    <div class="col-span-2 sm:col-span-1 flex items-center justify-between gap-3 sm:block sm:text-right shrink-0">
       <div class="font-display font-extrabold text-[1.375rem] tracking-tight text-secondary-900">{{ program.price }}</div>
-      <LandingButton variant="soft" size="sm" :arrow="false" class="mt-2.5">Ver detalle</LandingButton>
+      <LandingButton variant="soft" size="sm" :arrow="false" class="sm:mt-2.5">Ver detalle</LandingButton>
     </div>
   </RouterLink>
 </template>

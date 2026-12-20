@@ -53,6 +53,7 @@ export interface OfferDTO {
   courses: OfferCourseDTO[];
   /** Cupo agotado; `max_students = 0` (sin límite) nunca lo está. */
   is_sold_out: boolean;
+  enrollment_open: boolean;
   /** Vacantes restantes; null si no hay tope. */
   available_slots: number | null;
   /** Estado calculado por el servidor (America/Lima). */

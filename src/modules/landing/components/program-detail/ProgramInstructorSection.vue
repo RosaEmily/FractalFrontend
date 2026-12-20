@@ -29,7 +29,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
   </div>
 
   <div
-    class="bg-surface-page border border-line rounded-2xl p-12 grid grid-cols-1 md:grid-cols-[20rem_1fr] gap-14 items-center relative overflow-hidden"
+    class="bg-surface-page border border-line rounded-2xl p-6 sm:p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-[20rem_1fr] gap-8 lg:gap-14 items-center relative overflow-hidden"
   >
     <div
       class="absolute -right-15 -bottom-15 w-60 h-60 rounded-full bg-accent-soft opacity-50 pointer-events-none"
@@ -37,7 +37,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
 
     <!-- Photo placeholder -->
     <div
-      class="relative aspect-[4/5] bg-accent-tint rounded-xl flex items-center justify-center overflow-hidden"
+      class="relative aspect-[4/5] max-w-72 w-full mx-auto lg:max-w-none bg-accent-tint rounded-xl flex items-center justify-center overflow-hidden"
     >
       <div
         class="absolute inset-0"
@@ -56,7 +56,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
         "
       />
       <span
-        class="relative font-display text-[8.75rem] font-extrabold text-primary-500 leading-none tracking-tight"
+        class="relative font-display text-[6rem] lg:text-[8.75rem] font-extrabold text-primary-500 leading-none tracking-tight"
       >
         {{ firstCourse ? teacherInitials(firstCourse) : "" }}
       </span>
@@ -76,7 +76,7 @@ const teacher = computed(() => firstCourse.value?.teacher_detail ?? null);
         {{ teacher.experience_years }}+ AÑOS DE EXPERIENCIA
       </p>
       <h3
-        class="font-display text-[2.75rem] font-bold text-secondary-900 mt-3.5 mb-1.5 leading-none tracking-tight"
+        class="font-display text-[2rem] lg:text-[2.75rem] font-bold text-secondary-900 break-words mt-3.5 mb-1.5 leading-none tracking-tight"
       >
         {{ offer.courses[0]?.teacher }}
       </h3>
