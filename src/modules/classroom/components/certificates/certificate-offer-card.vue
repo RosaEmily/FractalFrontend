@@ -35,7 +35,10 @@ const state = reactive<Record<number, CourseState>>(
     props.offer.courses.map((course) => [
       course.offer_course_id,
       {
-        templateId: props.templates.length === 1 ? (props.templates[0]?.id ?? null) : null,
+        templateId:
+          props.templates.length === 1
+            ? (props.templates[0]?.id ?? null)
+            : null,
         issuedDate: null,
         excluded: new Set<number>(),
       },
@@ -52,7 +55,10 @@ const selected = (courseId: number) =>
     .students.filter((s) => !st(courseId).excluded.has(s.enrollment_course_id));
 
 const total = computed(() =>
-  props.offer.courses.reduce((n, c) => n + selected(c.offer_course_id).length, 0),
+  props.offer.courses.reduce(
+    (n, c) => n + selected(c.offer_course_id).length,
+    0,
+  ),
 );
 
 const toggle = (courseId: number, id: number, on: boolean) =>
@@ -154,9 +160,19 @@ const issue = async () => {
           >
             <ToggleCheck
               :label="student.student_name"
-              :on="!st(course.offer_course_id).excluded.has(student.enrollment_course_id)"
+              :on="
+                !st(course.offer_course_id).excluded.has(
+                  student.enrollment_course_id,
+                )
+              "
               class="flex-1"
-              @toggle="toggle(course.offer_course_id, student.enrollment_course_id, $event)"
+              @toggle="
+                toggle(
+                  course.offer_course_id,
+                  student.enrollment_course_id,
+                  $event,
+                )
+              "
             />
             <span class="font-display font-bold text-secondary-900">
               {{ formatScore(student.final_score) }}

@@ -129,7 +129,7 @@ function specialtyList(t: Teacher): string[] {
           </svg>
         </a>
         <RouterLink
-          :to="{ name: 'instructor-detail', params: { documentNumber: teacher.document_number } }"
+          :to="{ name: 'instructor-detail', params: { publicId: teacher.public_id } }"
           class="ml-auto font-body text-[0.781rem] font-semibold text-primary-500 flex items-center gap-1 hover:opacity-70 transition-opacity"
         >
           Ver perfil

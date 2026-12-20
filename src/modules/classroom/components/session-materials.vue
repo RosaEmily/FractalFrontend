@@ -108,7 +108,13 @@ const {
         @click="pending = []"
       />
       <ButtonCore
-        :label="uploading ? 'Subiendo…' : pending.length === 1 ? 'Guardar archivo' : `Guardar ${pending.length} archivos`"
+        :label="
+          uploading
+            ? 'Subiendo…'
+            : pending.length === 1
+              ? 'Guardar archivo'
+              : `Guardar ${pending.length} archivos`
+        "
         size="small"
         class="!w-auto"
         :loading="uploading"

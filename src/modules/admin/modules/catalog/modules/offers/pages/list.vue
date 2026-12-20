@@ -160,7 +160,7 @@ const columns: GridUiColumnProps<Offer>[] = [
     // El texto es "ocupados/total": se ordena por alumnos matriculados.
     sortable: true,
     sortField: "enrolled_students_count",
-    showFilterMenu: false,
+    ...minValueFilter("Mínimo de matriculados, ej. 5", "enrolled_students_count"),
     type: "custom",
     render: (row: Offer) =>
       h(

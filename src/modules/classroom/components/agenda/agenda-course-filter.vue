@@ -35,12 +35,18 @@ defineEmits<{
           ? 'border-dashed border-line-strong bg-transparent text-secondary-400 hover:bg-surface-cream'
           : `${course.tone} text-secondary-900`
       "
-      v-tooltip.top="course.hidden ? 'Mostrar este curso' : 'Ocultar este curso'"
+      v-tooltip.top="
+        course.hidden ? 'Mostrar este curso' : 'Ocultar este curso'
+      "
       @click="$emit('toggle', course.name)"
     >
       <span
         class="flex size-4 shrink-0 items-center justify-center rounded-full"
-        :class="course.hidden ? 'border border-line-strong' : `${course.dot} text-white`"
+        :class="
+          course.hidden
+            ? 'border border-line-strong'
+            : `${course.dot} text-white`
+        "
       >
         <HeroCore v-if="!course.hidden" :path="mdiCheck" size="11" />
       </span>

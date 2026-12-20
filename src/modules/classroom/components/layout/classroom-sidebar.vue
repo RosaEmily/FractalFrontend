@@ -31,7 +31,10 @@ const { collapsed, toggle } = useSidebarCollapsed();
     :class="collapsed ? 'w-19' : 'w-62'"
   >
     <div class="flex pt-6 pb-4 pl-6">
-      <RouterLink :to="{ name: 'home' }" aria-label="Fractal Studio — ir al inicio">
+      <RouterLink
+        :to="{ name: 'home' }"
+        aria-label="Fractal Studio — ir al inicio"
+      >
         <!-- Plegado: el recorte se cierra sobre el isotipo (parte izquierda del logo) -->
         <span
           class="block h-8 overflow-hidden transition-[max-width] duration-300 ease-out motion-reduce:transition-none"
@@ -52,7 +55,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
         v-if="collapsed"
         :href="CLASSROOM_SUPPORT.href"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         class="adm-fade-in mx-auto inline-flex size-10 items-center justify-center rounded-adm-sm bg-success-soft text-success-DEFAULT transition-colors hover:bg-success-DEFAULT hover:text-white"
         v-tooltip.right="CLASSROOM_SUPPORT.action"
         :aria-label="CLASSROOM_SUPPORT.action"
@@ -81,7 +84,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
         <a
           :href="CLASSROOM_SUPPORT.href"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="inline-flex items-center justify-center rounded-pill border border-line bg-surface-paper px-3 py-2 text-adm-sm font-semibold text-secondary-900 transition-colors hover:border-success-DEFAULT hover:text-success-DEFAULT"
         >
           {{ CLASSROOM_SUPPORT.action }}
@@ -92,7 +95,9 @@ const { collapsed, toggle } = useSidebarCollapsed();
       <button
         type="button"
         class="adm-nav-item flex cursor-pointer items-center rounded-adm-sm text-adm-sm text-secondary-500 transition-colors hover:text-secondary-900"
-        :class="collapsed ? 'size-10 justify-center self-center' : 'gap-3 px-3.5 py-2'"
+        :class="
+          collapsed ? 'size-10 justify-center self-center' : 'gap-3 px-3.5 py-2'
+        "
         v-tooltip.right="collapsed ? 'Expandir menú' : undefined"
         :aria-label="collapsed ? 'Expandir menú' : 'Contraer menú'"
         :aria-expanded="!collapsed"
@@ -102,7 +107,9 @@ const { collapsed, toggle } = useSidebarCollapsed();
           :path="collapsed ? mdiChevronDoubleRight : mdiChevronDoubleLeft"
           class="size-4 shrink-0"
         />
-        <span v-if="!collapsed" class="adm-fade-in whitespace-nowrap">Contraer menú</span>
+        <span v-if="!collapsed" class="adm-fade-in whitespace-nowrap"
+          >Contraer menú</span
+        >
       </button>
     </div>
   </aside>

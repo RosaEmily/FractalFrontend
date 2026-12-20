@@ -77,7 +77,9 @@ export const sessionAdapter = (dto: SessionDTO): Session => ({
 });
 
 /** `passed` y la nota mínima los resuelve la API: acá solo se normalizan tipos. */
-const evaluationAdapter = (dto: EvaluationDTO | LatestGradeDTO): Evaluation => ({
+const evaluationAdapter = (
+  dto: EvaluationDTO | LatestGradeDTO,
+): Evaluation => ({
   id: dto.id,
   name: dto.name,
   weight: toNumber(dto.weight) ?? 0,

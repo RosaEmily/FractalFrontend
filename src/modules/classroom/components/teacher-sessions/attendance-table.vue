@@ -76,23 +76,15 @@ defineEmits<{
                   @toggle="$emit('toggleAll')"
                 />
               </th>
-              <th class="text-left px-4.5 py-3.25 font-semibold">
-                Alumno
-              </th>
-              <th
-                class="text-left px-4.5 py-3.25 font-semibold w-32"
-              >
+              <th class="text-left px-4.5 py-3.25 font-semibold">Alumno</th>
+              <th class="text-left px-4.5 py-3.25 font-semibold w-32">
                 Carrera
               </th>
-              <th
-                class="text-left px-4.5 py-3.25 font-semibold w-26"
-              >
+              <th class="text-left px-4.5 py-3.25 font-semibold w-26">
                 Entrada
               </th>
               <!-- 250px reservados: 3 botones píldora no deben apretarse. -->
-              <th
-                class="text-left px-4.5 py-3.25 font-semibold w-62"
-              >
+              <th class="text-left px-4.5 py-3.25 font-semibold w-62">
                 {{ editable ? "Marcar asistencia" : "Asistencia" }}
               </th>
             </tr>
@@ -120,12 +112,10 @@ defineEmits<{
                 <AvatarCell
                   :name="student.full_name"
                   :photo="student.photo_url"
-                  :secondary="`DNI ${student.document_number}`"
+                  :secondary="`DNI ${student.document_masked}`"
                 />
               </td>
-              <td
-                class="px-4.5 py-3.25 text-adm-sm text-secondary-500"
-              >
+              <td class="px-4.5 py-3.25 text-adm-sm text-secondary-500">
                 {{
                   student.career
                     ? (CAREER_LABEL[student.career] ?? student.career)

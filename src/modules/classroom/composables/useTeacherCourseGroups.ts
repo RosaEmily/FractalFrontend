@@ -24,8 +24,7 @@ export function useTeacherCourseGroups() {
       teacherService.coursesOverview("offer"),
     );
     // Una petición cancelada por duplicada no es un fallo: llega por la otra.
-    coursesFailed.value =
-      !!error && error.code !== ErrorCode.REQUEST_CANCELLED;
+    coursesFailed.value = !!error && error.code !== ErrorCode.REQUEST_CANCELLED;
     courses.value = data?.items ?? [];
     groups.value = data?.groups ?? [];
   };

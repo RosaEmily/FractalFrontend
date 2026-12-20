@@ -42,7 +42,7 @@ const {
       <div v-else-if="paginated.length > 0" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
         <InstructorCard
           v-for="(teacher, i) in paginated"
-          :key="teacher.document_number"
+          :key="teacher.public_id"
           :teacher="teacher"
           :palette="palette(i)"
         />

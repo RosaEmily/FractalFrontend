@@ -38,7 +38,12 @@ onMounted(load);
     <button
       type="button"
       class="inline-flex items-center gap-1.5 text-adm-sm text-secondary-500 mb-4 cursor-pointer hover:text-secondary-900"
-      @click="router.push({ name: 'classroom-account', query: { tab: 'enrollments' } })"
+      @click="
+        router.push({
+          name: 'classroom-account',
+          query: { tab: 'enrollments' },
+        })
+      "
     >
       <HeroCore :path="mdiArrowLeft" class="size-3.5" />
       Mis matrículas
@@ -96,7 +101,9 @@ onMounted(load);
           :key="course.id"
           type="button"
           class="adm-row w-full flex items-center justify-between gap-4 px-2 py-3 border-b border-line-soft last:border-0 text-left cursor-pointer"
-          @click="router.push({ name: 'classroom-course', params: { id: course.id } })"
+          @click="
+            router.push({ name: 'classroom-course', params: { id: course.id } })
+          "
         >
           <div class="min-w-0">
             <p class="text-secondary-900 truncate">{{ course.courseName }}</p>

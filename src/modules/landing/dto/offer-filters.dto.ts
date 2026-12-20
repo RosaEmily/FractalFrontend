@@ -11,7 +11,7 @@ export interface OfferFilterTagDTO {
 }
 
 export interface OfferFilterTeacherDTO {
-  document_number: string;
+  public_id: string;
   name: string;
   count: number;
 }
@@ -22,6 +22,8 @@ export interface OfferFilterCurrencyDTO {
   symbol: string;
   name: string;
   count: number;
+  min_price: number | string | null;
+  max_price: number | string | null;
 }
 
 export interface OfferFilterRangeDTO {
@@ -34,6 +36,6 @@ export interface OfferFiltersDTO {
   tags: OfferFilterTagDTO[];
   teachers: OfferFilterTeacherDTO[];
   currencies: OfferFilterCurrencyDTO[];
-  price_range: OfferFilterRangeDTO;
+  default_currency_id: number | null;
   duration_range: OfferFilterRangeDTO;
 }

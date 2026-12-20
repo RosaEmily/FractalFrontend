@@ -13,14 +13,14 @@ export const useTeacherDetailStore = defineStore("landing-teacher-detail", () =>
 
   const latest = useLatestRequest();
 
-  async function fetch(documentNumber: string) {
+  async function fetch(publicId: string) {
     const isCurrent = latest.begin();
     loading.value = true;
     error.value = null;
     // Sin esto, un fallo dejaría a la vista el detalle anterior bajo la URL nueva.
     data.value = null;
     const { data: result, status, error: failure } = await safeRequest(
-      () => teacherService.getByDocumentNumber(documentNumber),
+      () => teacherService.getByPublicId(publicId),
       { showAlert: false },
     );
     if (status) data.value = result;

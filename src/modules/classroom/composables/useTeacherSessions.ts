@@ -228,8 +228,7 @@ export function useTeacherSessions() {
 
     if (data) {
       toastStore.showToastSuccess({ detail: "Clase marcada como dictada." });
-      if (selectedCourse.value)
-        await loadSessions(selectedCourse.value, true);
+      if (selectedCourse.value) await loadSessions(selectedCourse.value, true);
       if (currentSession.value) await loadRoster(currentSession.value.id);
     }
   };
@@ -258,7 +257,8 @@ export function useTeacherSessions() {
     const fromQuery = Number(route.query.course);
     selectedCourse.value =
       courses.value.find((c) => c.id === fromQuery)?.id ??
-      courses.value.find((c) => c.state === "in_progress" && c.has_sessions)?.id ??
+      courses.value.find((c) => c.state === "in_progress" && c.has_sessions)
+        ?.id ??
       courses.value.find((c) => c.has_sessions)?.id ??
       null;
 

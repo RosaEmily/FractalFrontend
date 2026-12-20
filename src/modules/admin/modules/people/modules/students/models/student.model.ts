@@ -1,5 +1,7 @@
 export interface Student {
-  /** La API usa document_number como primary key, no un id numérico. */
+  /** Clave de URLs y acciones: identificador cifrado, nunca el DNI. */
+  public_id: string;
+  /** Dato de la persona (columna y formulario); no sirve como clave. */
   document_number: string;
   document_type: string | null;
   /** "DNI 45211398" — tipo y número juntos, como en el diseño. */

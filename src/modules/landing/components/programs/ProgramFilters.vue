@@ -58,19 +58,21 @@
 
       <!-- Precio -->
       <div class="border-b border-line pb-5 mb-5">
-        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">Precio</span>
+        <span class="font-mono text-micro tracking-widest uppercase text-secondary-400 mb-3.5 block">
+          Precio<template v-if="priceCurrency"> ({{ priceCurrency.code }})</template>
+        </span>
         <template v-if="priceHasRange">
-          <RangeSlider v-model="filters.priceRange" :min="filterOptions.priceRange.min" :max="filterOptions.priceRange.max" />
+          <RangeSlider v-model="filters.priceRange" :min="priceRange.min" :max="priceRange.max" />
           <div class="flex justify-between items-center gap-2 mt-3">
-            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.priceRange[0].toLocaleString() }}</span>
-            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ filters.priceRange[1].toLocaleString() }}</span>
+            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ formatPrice(filters.priceRange[0]) }}</span>
+            <span class="font-mono text-caption text-secondary-900 px-2.5 py-1 rounded-full border border-line bg-surface-paper">{{ formatPrice(filters.priceRange[1]) }}</span>
           </div>
         </template>
         <!-- Un solo valor posible (ej. una única oferta activa): no hay rango que
              mover, así que se muestra el dato fijo en vez de un slider roto
              (min === max hace que PrimeVue divida por cero el porcentaje). -->
         <p v-else class="font-mono text-[0.75rem] text-secondary-500">
-          {{ filterOptions.priceRange.min.toLocaleString() }} (único valor disponible)
+          {{ formatPrice(priceRange.min) }} (único valor disponible)
         </p>
       </div>
 
@@ -95,11 +97,11 @@
         <div class="space-y-2.5">
           <ProgramFilterRow
             v-for="opt in filterOptions.teachers"
-            :key="opt.documentNumber"
+            :key="opt.publicId"
             :label="opt.name"
             :count="opt.count"
-            :checked="filters.teachers.includes(opt.documentNumber)"
-            @toggle="toggleOption(filters.teachers, opt.documentNumber)"
+            :checked="filters.teachers.includes(opt.publicId)"
+            @toggle="toggleOption(filters.teachers, opt.publicId)"
           />
         </div>
       </div>
@@ -121,10 +123,11 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onMounted, ref } from 'vue'
+  import { computed, onMounted, ref, watch } from 'vue'
   import { SkeletonCore } from '@/shared/components'
   import RangeSlider from '../RangeSlider.vue'
   import ProgramFilterRow from './ProgramFilterRow.vue'
+  import { priceRangeFor, resolvePriceCurrency } from '@/modules/landing/utils/price-currency'
   import { offerFiltersService } from '@/modules/landing/services/offer-filters.service'
   import type { OfferFilters, OfferFilterState } from '@/modules/landing/models/offer.model'
 
@@ -145,7 +148,7 @@
    * pedir el mismo endpoint.
    */
   const emit = defineEmits<{
-    'ranges-loaded': [priceRange: [number, number], durationRange: [number, number]]
+    'ranges-loaded': [durationRange: [number, number]]
     'options-loaded': [options: OfferFilters]
     apply: []
   }>()
@@ -157,7 +160,7 @@
     tags: [],
     teachers: [],
     currencies: [],
-    priceRange: { min: 0, max: 1 },
+    defaultCurrencyId: null,
     durationRange: { min: 1, max: 1 },
   }
 
@@ -170,19 +173,38 @@
    * extremo izquierdo. En ese caso no hay rango que filtrar: se muestra el
    * valor fijo en vez del slider.
    */
-  const priceHasRange = computed(() => filterOptions.value.priceRange.max > filterOptions.value.priceRange.min)
+  /*
+   * El slider trabaja dentro de UNA moneda (la elegida o la de por defecto del
+   * backend): precios de monedas distintas no se comparan. Se muestra con el
+   * símbolo de la BD.
+   */
+  const priceCurrency = computed(() => resolvePriceCurrency(
+    filterOptions.value.currencies, filters.value.currencies, filterOptions.value.defaultCurrencyId,
+  ))
+  const priceRange = computed(() => priceRangeFor(
+    filterOptions.value.currencies, filters.value.currencies, filterOptions.value.defaultCurrencyId,
+  ))
+  const priceHasRange = computed(() => priceRange.value.max > priceRange.value.min)
+
+  function formatPrice(value: number): string {
+    return `${priceCurrency.value?.symbol ?? ''} ${value.toLocaleString()}`.trim()
+  }
+
+  // Al cambiar la moneda del slider, el rango elegido de la anterior ya no vale.
+  // (La primera resolución, al cargar las opciones, no cuenta: ya la siembra la vista.)
+  watch(() => priceCurrency.value?.id, (_id, previous) => {
+    if (previous === undefined) return
+    filters.value.priceRange = [priceRange.value.min, priceRange.value.max]
+  })
   const durationHasRange = computed(() => filterOptions.value.durationRange.max > filterOptions.value.durationRange.min)
 
   onMounted(async () => {
     const result = await offerFiltersService.get()
     if (result) {
       filterOptions.value = result
-      emit(
-        'ranges-loaded',
-        [result.priceRange.min, result.priceRange.max],
-        [result.durationRange.min, result.durationRange.max],
-      )
+      // Primero las opciones: el precio inicial sale del rango de la moneda por defecto.
       emit('options-loaded', result)
+      emit('ranges-loaded', [result.durationRange.min, result.durationRange.max])
     }
     loading.value = false
   })
@@ -202,12 +224,13 @@
   }
 
   function resetFilters() {
+    const defaultPrice = priceRangeFor(filterOptions.value.currencies, [], filterOptions.value.defaultCurrencyId)
     filters.value = {
       types: [],
       tags: [],
       teachers: [],
       currencies: [],
-      priceRange: [filterOptions.value.priceRange.min, filterOptions.value.priceRange.max],
+      priceRange: [defaultPrice.min, defaultPrice.max],
       durationRange: [filterOptions.value.durationRange.min, filterOptions.value.durationRange.max],
     }
   }

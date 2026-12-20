@@ -59,7 +59,7 @@ const goLogin = () =>
         -->
         <p class="mt-4 border-t border-line pt-4 text-small leading-relaxed text-secondary-400">
           ¿Aún no tienes cuenta? El acceso se crea con tu matrícula.
-          <a :href="advisorHref()" target="_blank" rel="noopener" class="font-medium text-primary-500 underline">
+          <a :href="advisorHref()" target="_blank" rel="noopener noreferrer" class="font-medium text-primary-500 underline">
             Escríbenos por WhatsApp
           </a>
           y te ayudamos.

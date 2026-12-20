@@ -1,7 +1,7 @@
 export interface TeacherDTO {
   id?: string;
-  /** PK real de `teachers`. Ausente en el listado antes de este cambio. */
-  document_number: string;
+  /** Identificador público opaco del docente (el DNI no sale al público). */
+  public_id: string;
   first_name: string;
   last_name: string;
   photo_url: string;
@@ -35,7 +35,7 @@ export interface TeacherDetailCourseDTO {
 }
 
 export interface TeacherDetailDTO {
-  document_number: string;
+  public_id: string;
   first_name: string;
   last_name: string;
   photo_url: string;

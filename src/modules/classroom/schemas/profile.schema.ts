@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { AGE_LIMIT, isValidBirthDate } from "@/modules/admin/constants/age-limits";
+import {
+  AGE_LIMIT,
+  isValidBirthDate,
+} from "@/modules/admin/constants/age-limits";
 import { STRING_REGEX } from "@/shared/constants/zod";
 
 /**
@@ -30,30 +33,33 @@ const personName = (label: string) =>
     .trim()
     .min(2, `${label} debe tener al menos 2 caracteres`)
     .max(100, `${label} es demasiado largo`)
-    .regex(/^[\p{L} .'-]+$/u, `${label} solo admite letras, espacios, punto, apóstrofo y guion`);
+    .regex(
+      /^[\p{L} .'-]+$/u,
+      `${label} solo admite letras, espacios, punto, apóstrofo y guion`,
+    );
 
 export const aulaProfileSchema = z
   .object({
     first_name: personName("El nombre"),
     last_name: personName("El apellido"),
-    gender: z.enum(["m", "f", "o"], { message: "Selecciona un género" }).nullable().optional(),
-    phone: z.preprocess(
-      (value) => {
-        const text = typeof value === "string" ? value.replace(/[\s-]/g, "") : value;
-        return text === "" || text === "+51" ? null : text;
-      },
-      z
-        .string()
-        .regex(STRING_REGEX.mobilePe, "Debe ser un móvil peruano de 9 dígitos que empiece en 9")
-        .nullable()
-        .optional(),
-    ),
+    gender: z
+      .enum(["m", "f", "o"], { message: "Selecciona un género" })
+      .nullable()
+      .optional(),
+    phone: z.preprocess((value) => {
+      const text =
+        typeof value === "string" ? value.replace(/[\s-]/g, "") : value;
+      return text === "" || text === "+51" ? null : text;
+    }, z.string().regex(STRING_REGEX.mobilePe, "Debe ser un móvil peruano de 9 dígitos que empiece en 9").nullable().optional()),
     address: optionalText("La dirección", 3, 255),
     birth_date: z.preprocess(
       blank,
       z
         .string()
-        .refine(isValidBirthDate, `Debes tener entre ${AGE_LIMIT.min} y ${AGE_LIMIT.max} años`)
+        .refine(
+          isValidBirthDate,
+          `Debes tener entre ${AGE_LIMIT.min} y ${AGE_LIMIT.max} años`,
+        )
         .nullable()
         .optional(),
     ),
@@ -74,7 +80,11 @@ export const aulaProfileSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.career === "other" && !data.other_career) {
-      ctx.addIssue({ code: "custom", path: ["other_career"], message: "Indica cuál es tu carrera" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["other_career"],
+        message: "Indica cuál es tu carrera",
+      });
     }
     if (data.academic_degree === "other" && !data.other_academic_degree) {
       ctx.addIssue({

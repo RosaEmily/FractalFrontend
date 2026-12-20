@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { HeroCore } from "@/shared/components";
-import {
-  mdiCertificateOutline,
-  mdiDownload,
-  mdiStar,
-} from "@mdi/js";
+import { mdiCertificateOutline, mdiDownload, mdiStar } from "@mdi/js";
 import type { StudentCertificate } from "../models/classroom.model";
 import type { StudentTestimonial } from "../models/testimonial.model";
 import { AulaCard, AulaPill } from "./ui";
@@ -85,10 +81,7 @@ const emit = defineEmits<{
               :path="mdiStar"
               class="size-3"
               :class="
-                star <=
-                Math.round(
-                  testimonial.rating,
-                )
+                star <= Math.round(testimonial.rating)
                   ? 'text-amber-DEFAULT'
                   : 'text-line'
               "
@@ -100,11 +93,7 @@ const emit = defineEmits<{
             @click="emit('testimonial', certificate)"
           >
             <HeroCore :path="mdiStar" class="size-3" />
-            {{
-              testimonial
-                ? "Editar testimonio"
-                : "Deja tu testimonio"
-            }}
+            {{ testimonial ? "Editar testimonio" : "Deja tu testimonio" }}
           </button>
         </div>
       </div>

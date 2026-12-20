@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import type { Session } from "../../models/classroom.model";
 import { AulaCard } from "../ui";
 import { HOUR_ROW_REM } from "../../composables/useStudentAgenda";

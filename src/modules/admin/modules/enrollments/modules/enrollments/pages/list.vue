@@ -160,6 +160,8 @@ const columns: GridUiColumnProps<Enrollment>[] = [
     field: "paymentStatus",
     filterKey: "payment_status",
     header: "Pago",
+    sortable: true,
+    sortField: "payment_status",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.EQUALS },

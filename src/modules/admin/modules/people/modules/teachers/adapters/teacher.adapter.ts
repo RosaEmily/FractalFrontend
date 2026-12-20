@@ -3,6 +3,7 @@ import type { TeacherDTO } from "../dto/teacher.dto";
 
 export const teacherAdapter = {
   one: (dto: TeacherDTO): Teacher => ({
+    public_id: dto.public_id,
     document_number: dto.document_number,
     document_type: dto.document_type,
     // El diseño muestra "DNI 41022310" en una sola celda.

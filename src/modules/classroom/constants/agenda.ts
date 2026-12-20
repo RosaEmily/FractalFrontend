@@ -13,7 +13,8 @@ export const AGENDA_TONES = [
     dot: "bg-info-DEFAULT",
   },
   {
-    event: "border-success-DEFAULT bg-success-DEFAULT/10 hover:bg-success-DEFAULT/20",
+    event:
+      "border-success-DEFAULT bg-success-DEFAULT/10 hover:bg-success-DEFAULT/20",
     dot: "bg-success-DEFAULT",
   },
   {

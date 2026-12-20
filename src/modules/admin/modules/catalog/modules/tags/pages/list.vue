@@ -36,6 +36,8 @@ const columns: GridUiColumnProps<Tag>[] = [
   {
     field: "coursesCount",
     header: "Cursos",
+    sortable: true,
+    sortField: "courses_count",
     showFilterMenu: false,
     type: "custom",
     render: (row: Tag) =>

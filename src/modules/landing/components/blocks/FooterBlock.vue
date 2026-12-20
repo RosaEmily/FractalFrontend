@@ -40,7 +40,7 @@ const gridColumns = computed(() => `1.5fr repeat(${props.columns.length}, minmax
         </p>
         <p v-if="socialLinks.length" data-zone="social" class="font-mono text-micro text-secondary-400 tracking-widest uppercase mb-3">Síguenos</p>
         <div class="flex gap-2" data-zone="social">
-          <a v-for="s in socialLinks" :key="s.name" :href="s.href" target="_blank" rel="noopener"
+          <a v-for="s in socialLinks" :key="s.name" :href="s.href" target="_blank" rel="noopener noreferrer"
             class="w-9 h-9 rounded-full bg-surface-paper border border-line text-secondary-900 inline-flex items-center justify-center hover:-translate-y-0.5 transition-transform duration-200">
             <!-- Facebook -->
             <svg v-if="s.name === 'facebook'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">

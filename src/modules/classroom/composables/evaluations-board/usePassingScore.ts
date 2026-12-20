@@ -4,7 +4,9 @@ import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../../services/teacher.service";
 
 /** `0` es una nota válida: solo vacío o no numérico es "sin nota". */
-const toNumberOrNull = (value: number | string | null | undefined): number | null => {
+const toNumberOrNull = (
+  value: number | string | null | undefined,
+): number | null => {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
@@ -35,7 +37,8 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
   ) => {
     customScore.value = toNumberOrNull(score);
     useCustomScore.value = Boolean(isCustom);
-    if (inherited !== undefined) inheritedScore.value = toNumberOrNull(inherited);
+    if (inherited !== undefined)
+      inheritedScore.value = toNumberOrNull(inherited);
   };
 
   /** Vuelve a la nota heredada del curso, sin guardar todavía. */
@@ -50,7 +53,9 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
    * `silent` la encadena al guardado del cuadro sin un segundo toast: el docente
    * pulsó un botón, así que espera un solo mensaje.
    */
-  const savePassingScore = async ({ silent = false } = {}): Promise<boolean> => {
+  const savePassingScore = async ({
+    silent = false,
+  } = {}): Promise<boolean> => {
     if (!selectedCourse.value) return false;
 
     /*
@@ -84,7 +89,11 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
      * heredada del curso. Sin usarla, el campo seguía mostrando el valor que el
      * docente acababa de descartar.
      */
-    applyPassingScore(saved.passing_score, saved.is_custom, saved.inherited_passing_score);
+    applyPassingScore(
+      saved.passing_score,
+      saved.is_custom,
+      saved.inherited_passing_score,
+    );
 
     if (!silent) {
       toastStore.showToastSuccess({ detail: "Nota aprobatoria actualizada." });

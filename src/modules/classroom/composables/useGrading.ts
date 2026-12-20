@@ -92,7 +92,8 @@ export function useGrading() {
     // Otra pantalla (el buscador) pidió lo mismo y la deduplicación abortó esta:
     // se reintenta una vez en vez de dejar la tabla en blanco.
     const retried =
-      first.error?.code === ErrorCode.REQUEST_CANCELLED && version === loadVersion
+      first.error?.code === ErrorCode.REQUEST_CANCELLED &&
+      version === loadVersion
         ? await safeRequest(() => teacherService.gradebook(offerCourseId))
         : first;
     const result = retried.data;

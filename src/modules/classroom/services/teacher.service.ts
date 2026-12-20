@@ -150,7 +150,10 @@ class TeacherService {
     offerCourseId: number,
     meetLink: string | null,
   ): Promise<CourseMeetLinkDTO | null> {
-    const response = await teacherRepository.setCourseMeetLink(offerCourseId, meetLink);
+    const response = await teacherRepository.setCourseMeetLink(
+      offerCourseId,
+      meetLink,
+    );
     return response.data;
   }
 
@@ -158,7 +161,10 @@ class TeacherService {
     classSessionId: number,
     meetLink: string | null,
   ): Promise<SessionMeetLinkDTO | null> {
-    const response = await teacherRepository.setSessionMeetLink(classSessionId, meetLink);
+    const response = await teacherRepository.setSessionMeetLink(
+      classSessionId,
+      meetLink,
+    );
     return response.data;
   }
 

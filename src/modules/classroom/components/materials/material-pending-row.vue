@@ -21,8 +21,12 @@ const extensionOf = (name: string) => name.split(".").pop()?.slice(0, 4) ?? "";
       {{ extensionOf(file.name) }}
     </span>
     <div class="flex-1 min-w-0">
-      <p class="text-adm-base font-semibold text-secondary-900 truncate">{{ file.name }}</p>
-      <p class="font-mono text-adm-xs text-secondary-400 truncate mt-0.5">{{ formatBytes(file.size) }}</p>
+      <p class="text-adm-base font-semibold text-secondary-900 truncate">
+        {{ file.name }}
+      </p>
+      <p class="font-mono text-adm-xs text-secondary-400 truncate mt-0.5">
+        {{ formatBytes(file.size) }}
+      </p>
     </div>
     <AulaPill tone="accent" size="sm">Por subir</AulaPill>
     <button

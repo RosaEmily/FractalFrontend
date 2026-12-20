@@ -130,7 +130,8 @@ export interface TeacherSessionsDTO {
 
 export interface RosterStudentDTO {
   enrollment_course_id: number;
-  document_number: string;
+  /** DNI enmascarado ("****5678"): el completo no llega al docente. */
+  document_masked: string | null;
   first_name: string;
   last_name: string;
   full_name: string;
@@ -220,7 +221,7 @@ export interface GradebookScoreDTO {
 
 export interface GradebookStudentDTO {
   enrollment_course_id: number;
-  document_number: string;
+  document_masked: string | null;
   full_name: string;
   scores: GradebookScoreDTO[];
   accumulated: number;
@@ -237,7 +238,7 @@ export interface GradebookDTO {
 
 export interface FinalsStudentDTO {
   enrollment_course_id: number;
-  document_number: string;
+  document_masked: string | null;
   first_name: string;
   last_name: string;
   full_name: string;

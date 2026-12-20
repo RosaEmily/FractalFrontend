@@ -60,8 +60,8 @@ onMounted(load);
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span>
           Se emitieron {{ lastIssued.length }}
-          {{ lastIssued.length === 1 ? "certificado" : "certificados" }}.
-          Puedes bajarlos en un ZIP, cada PDF con DNI, nombre, curso y fecha.
+          {{ lastIssued.length === 1 ? "certificado" : "certificados" }}. Puedes
+          bajarlos en un ZIP, cada PDF con DNI, nombre, curso y fecha.
         </span>
         <button
           type="button"
@@ -95,8 +95,8 @@ onMounted(load);
       </div>
 
       <AulaNotice v-if="!pending.templates.length" tone="warning" class="mt-4">
-        No hay plantillas activas. Pide a un administrador que cree una antes
-        de emitir.
+        No hay plantillas activas. Pide a un administrador que cree una antes de
+        emitir.
       </AulaNotice>
     </template>
 

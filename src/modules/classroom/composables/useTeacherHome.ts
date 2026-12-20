@@ -3,10 +3,7 @@ import { useRouter } from "vue-router";
 import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
 import teacherService from "../services/teacher.service";
-import type {
-  TeacherCoursesDTO,
-  TeacherSessionsDTO,
-} from "../dto/teacher.dto";
+import type { TeacherCoursesDTO, TeacherSessionsDTO } from "../dto/teacher.dto";
 import { formatPercent } from "../utils/format";
 import {
   describePending,
@@ -33,9 +30,7 @@ export function useTeacherHome() {
   const summary = computed(() => overview.value?.summary ?? null);
   const sessionsSummary = computed(() => sessions.value?.summary ?? null);
 
-  const today = computed(
-    () => sessionsSummary.value?.today ?? todayLima(),
-  );
+  const today = computed(() => sessionsSummary.value?.today ?? todayLima());
 
   const activeCourses = computed(() => summary.value?.active_courses ?? 0);
   const students = computed(() => summary.value?.students ?? 0);

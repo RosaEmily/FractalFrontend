@@ -54,8 +54,16 @@ const open = (group: LearningPath) => {
       @retry="load"
     />
 
-    <div v-else-if="paths.length" class="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-      <AulaCard v-for="group in paths" :key="group.offerId" hover @click="open(group)">
+    <div
+      v-else-if="paths.length"
+      class="grid grid-cols-1 gap-3.5 xl:grid-cols-2"
+    >
+      <AulaCard
+        v-for="group in paths"
+        :key="group.offerId"
+        hover
+        @click="open(group)"
+      >
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
             <span
@@ -84,7 +92,9 @@ const open = (group: LearningPath) => {
         <AulaProgress :value="group.percent" show-label class="mt-2.5" />
 
         <!-- Chips en el orden de la malla: el número es el desbloqueo -->
-        <div class="flex flex-wrap gap-1.5 mt-4 pt-3.5 border-t border-line-soft">
+        <div
+          class="flex flex-wrap gap-1.5 mt-4 pt-3.5 border-t border-line-soft"
+        >
           <span
             v-for="(course, index) in group.courses"
             :key="course.id"

@@ -202,7 +202,12 @@ export interface EnrollmentDetail {
   summary: {
     courses: number;
     completed: number;
-    offers: { offerId: number; name: string; prefix: string | null; count: number }[];
+    offers: {
+      offerId: number;
+      name: string;
+      prefix: string | null;
+      count: number;
+    }[];
   };
 }
 

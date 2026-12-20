@@ -21,7 +21,9 @@ const set = (value: number) => {
       </svg>
       <span
         class="absolute inset-0 overflow-hidden"
-        :style="{ width: `${Math.max(0, Math.min(1, rating - (n - 1))) * 100}%` }"
+        :style="{
+          width: `${Math.max(0, Math.min(1, rating - (n - 1))) * 100}%`,
+        }"
       >
         <svg viewBox="0 0 24 24" class="size-10">
           <path :d="STAR" class="fill-amber-DEFAULT" />

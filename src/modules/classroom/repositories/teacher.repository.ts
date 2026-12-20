@@ -93,7 +93,9 @@ class TeacherRepository {
     );
   }
 
-  async evaluations(offerCourseId: number): Promise<ApiResponse<EvaluationsDTO | null>> {
+  async evaluations(
+    offerCourseId: number,
+  ): Promise<ApiResponse<EvaluationsDTO | null>> {
     return apiFractal.get<EvaluationsDTO>(
       `${this.route}/courses/${offerCourseId}/evaluations`,
     );
@@ -130,7 +132,9 @@ class TeacherRepository {
     );
   }
 
-  async gradebook(offerCourseId: number): Promise<ApiResponse<GradebookDTO | null>> {
+  async gradebook(
+    offerCourseId: number,
+  ): Promise<ApiResponse<GradebookDTO | null>> {
     return apiFractal.get<GradebookDTO>(
       `${this.route}/courses/${offerCourseId}/gradebook`,
     );

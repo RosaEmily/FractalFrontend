@@ -27,3 +27,17 @@
 .image-cropper-stage--embedded {
   --stage-height: max(100dvh - 31rem, 11rem);
 }
+
+/* Avatar: el recuadro es un círculo y lo de fuera se oscurece (como el
+   recortador de fotos de perfil de Google). La sombra enorme del propio
+   recuadro hace de máscara, así que se oculta la del recortador (rectangular). */
+.image-cropper-stage--round cropper-shade,
+.image-cropper-stage--round cropper-grid,
+.image-cropper-stage--round cropper-handle[action$="-resize"] {
+  display: none;
+}
+.image-cropper-stage--round cropper-selection {
+  border-radius: var(--radius-pill);
+  outline: 2px solid var(--color-white);
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+}

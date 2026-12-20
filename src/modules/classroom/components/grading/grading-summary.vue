@@ -23,7 +23,9 @@ defineEmits<{ (e: "capture"): void }>();
         <dd class="font-display text-adm-xl font-extrabold text-secondary-900">
           {{ students }}
         </dd>
-        <span class="text-secondary-500">{{ students === 1 ? "alumno" : "alumnos" }}</span>
+        <span class="text-secondary-500">{{
+          students === 1 ? "alumno" : "alumnos"
+        }}</span>
       </div>
       <div class="flex items-baseline gap-1.5">
         <dd class="font-display text-adm-xl font-extrabold text-secondary-900">

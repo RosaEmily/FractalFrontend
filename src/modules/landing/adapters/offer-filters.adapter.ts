@@ -5,7 +5,7 @@ import type {
 import type { OfferFilterRange, OfferFilters } from "../models/offer.model";
 
 /*
- * Con ninguna oferta activa, `price_range`/`duration_range` llegan
+ * Con ninguna oferta activa, `duration_range` y el rango de cada moneda llegan
  * `{ min: null, max: null }` (sin filas que agregar). El slider necesita
  * SIEMPRE un rango numérico: se cae a `fallback` en vez de propagar `null`.
  */
@@ -25,12 +25,19 @@ export const OfferFiltersAdapter = {
     types: dto.types,
     tags: dto.tags,
     teachers: dto.teachers.map((t) => ({
-      documentNumber: t.document_number,
+      publicId: t.public_id,
       name: t.name,
       count: t.count,
     })),
-    currencies: dto.currencies,
-    priceRange: toRange(dto.price_range, { min: 0, max: 1 }),
+    currencies: dto.currencies.map((c) => ({
+      id: c.id,
+      code: c.code,
+      symbol: c.symbol,
+      name: c.name,
+      count: c.count,
+      priceRange: toRange({ min: c.min_price, max: c.max_price }, { min: 0, max: 1 }),
+    })),
+    defaultCurrencyId: dto.default_currency_id,
     durationRange: toRange(dto.duration_range, { min: 1, max: 1 }),
   }),
 };

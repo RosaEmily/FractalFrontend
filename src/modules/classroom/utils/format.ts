@@ -171,8 +171,7 @@ export const formatMoney = (
   decimals = 2,
 ): string => {
   if (amount === null || amount === undefined) return "—";
-  const value = formatMoneyBase(amount, { decimals });
-  return symbol ? `${symbol} ${value}` : value;
+  return formatMoneyBase(amount, { symbol, decimals });
 };
 
 /** Peso de archivo legible: 6291456 → `6 MB`. */
@@ -189,7 +188,11 @@ const RELATIVE_LIMIT_DAYS = 30;
 
 /** Milisegundos UTC de un `YYYY-MM-DD`, para restar días calendario sin desfase horario. */
 const dayStamp = (day: string): number => {
-  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+  const [year, month, date] = day.split("-").map(Number) as [
+    number,
+    number,
+    number,
+  ];
 
   return Date.UTC(year, month - 1, date);
 };

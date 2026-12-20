@@ -78,11 +78,7 @@ onMounted(load);
 
     <template v-else>
       <!-- Próxima clase: lo primero que el alumno viene a mirar -->
-      <AulaCard
-        v-if="nextSession"
-        tone="ink"
-        class="mb-5"
-      >
+      <AulaCard v-if="nextSession" tone="ink" class="mb-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0">
             <span
@@ -183,7 +179,9 @@ onMounted(load);
             </div>
             <span
               class="font-display text-adm-lg font-bold shrink-0"
-              :class="grade.passed ? 'text-success-DEFAULT' : 'text-danger-DEFAULT'"
+              :class="
+                grade.passed ? 'text-success-DEFAULT' : 'text-danger-DEFAULT'
+              "
             >
               {{ formatScore(grade.score) }}
             </span>

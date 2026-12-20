@@ -17,9 +17,7 @@ import { DEFAULT_MAX_SCORE } from "./evaluations-board/constants";
 import { useEvaluationRows } from "./evaluations-board/useEvaluationRows";
 import { usePassingScore } from "./evaluations-board/usePassingScore";
 
-export {
-  DEFAULT_MAX_SCORE,
-} from "./evaluations-board/constants";
+export { DEFAULT_MAX_SCORE } from "./evaluations-board/constants";
 
 export function useEvaluationsBoard() {
   const route = useRoute();
@@ -68,7 +66,8 @@ export function useEvaluationsBoard() {
   );
 
   const saveRows = async ({ silent = false } = {}) => {
-    if (!selectedCourse.value || rowsError.value || loadFailed.value) return false;
+    if (!selectedCourse.value || rowsError.value || loadFailed.value)
+      return false;
 
     /*
      * La nota aprobatoria se guarda SIEMPRE, incluso si el cuadro no cambió: es
@@ -142,14 +141,19 @@ export function useEvaluationsBoard() {
      * La escala sale de lo guardado (todas las filas comparten `max_score`); un
      * cuadro vacío parte del default institucional.
      */
-    maxScore.value = Number(result?.evaluations[0]?.max_score) || DEFAULT_MAX_SCORE;
+    maxScore.value =
+      Number(result?.evaluations[0]?.max_score) || DEFAULT_MAX_SCORE;
 
     /*
      * La nota vigente y su origen vienen del endpoint. Antes se asumía el default
      * institucional y `is_custom = false`, así que una nota propia del grupo se
      * mostraba como 13 heredado en cuanto se recargaba la pantalla.
      */
-    applyPassingScore(result?.passing_score, result?.is_custom, result?.inherited_passing_score);
+    applyPassingScore(
+      result?.passing_score,
+      result?.is_custom,
+      result?.inherited_passing_score,
+    );
 
     loadingTable.value = false;
   };
@@ -212,7 +216,8 @@ export function useEvaluationsBoard() {
     loadFailed,
     coursesFailed,
     init,
-    reload: () => (selectedCourse.value ? load(selectedCourse.value) : undefined),
+    reload: () =>
+      selectedCourse.value ? load(selectedCourse.value) : undefined,
     savingScore,
     customScore,
     useCustomScore,

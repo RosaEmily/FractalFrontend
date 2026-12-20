@@ -78,7 +78,8 @@ export function useGradingView(
   /** Nombre del curso seleccionado: el aviso de notas faltantes lo nombra. */
   const courseName = computed(
     () =>
-      courses.value.find((c) => c.id === selectedCourse.value)?.course_name ?? "",
+      courses.value.find((c) => c.id === selectedCourse.value)?.course_name ??
+      "",
   );
 
   const missing = computed(() =>
@@ -97,13 +98,16 @@ export function useGradingView(
       const scores = (data.value?.students ?? [])
         .map(
           (s) =>
-            s.scores.find((x) => x.course_evaluation_id === evaluation.id)?.score,
+            s.scores.find((x) => x.course_evaluation_id === evaluation.id)
+              ?.score,
         )
         .filter((s): s is number => s !== null && s !== undefined);
 
       result.set(
         evaluation.id,
-        scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
+        scores.length
+          ? scores.reduce((a, b) => a + b, 0) / scores.length
+          : null,
       );
     });
 

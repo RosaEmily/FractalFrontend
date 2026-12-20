@@ -38,11 +38,13 @@ defineProps<{
           <div class="flex min-w-0 items-center gap-2.75">
             <AulaAvatar :name="student.full_name" :index="index" />
             <div class="min-w-0">
-              <div class="truncate text-adm-md font-semibold text-secondary-900">
+              <div
+                class="truncate text-adm-md font-semibold text-secondary-900"
+              >
                 {{ student.full_name }}
               </div>
               <div class="font-mono text-adm-xs text-secondary-400">
-                DNI {{ student.document_number }}
+                DNI {{ student.document_masked }}
               </div>
             </div>
           </div>

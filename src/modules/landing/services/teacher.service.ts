@@ -7,10 +7,10 @@ class TeacherService {
     return resp.data;
   }
 
-  async getByDocumentNumber(
-    documentNumber: string,
+  async getByPublicId(
+    publicId: string,
   ): Promise<TeacherDetail | null> {
-    const resp = await teacherRepository.getByDocumentNumber(documentNumber);
+    const resp = await teacherRepository.getByPublicId(publicId);
     return resp.data;
   }
 }

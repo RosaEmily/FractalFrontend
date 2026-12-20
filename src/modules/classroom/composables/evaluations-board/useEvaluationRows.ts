@@ -53,8 +53,9 @@ export function useEvaluationRows(data: Ref<EvaluationsDTO | null>) {
   /** Suma en vivo de lo que se está editando. */
   const draftWeight = computed(
     () =>
-      Math.round(rows.value.reduce((sum, r) => sum + (r.weight ?? 0), 0) * 100) /
-      100,
+      Math.round(
+        rows.value.reduce((sum, r) => sum + (r.weight ?? 0), 0) * 100,
+      ) / 100,
   );
 
   /**
@@ -96,7 +97,8 @@ export function useEvaluationRows(data: Ref<EvaluationsDTO | null>) {
       evaluation_type_id: types.value[0]?.id ?? null,
       weight: Math.max(
         0,
-        Math.round(((weightTarget.value ?? 100) - draftWeight.value) * 100) / 100,
+        Math.round(((weightTarget.value ?? 100) - draftWeight.value) * 100) /
+          100,
       ),
       graded_count: 0,
     });

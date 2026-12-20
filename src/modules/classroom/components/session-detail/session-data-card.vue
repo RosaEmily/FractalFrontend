@@ -2,11 +2,7 @@
 import { HeroCore } from "@/shared/components";
 import { mdiCalendarBlankOutline } from "@mdi/js";
 import type { StudentSessionDetail } from "../../models/classroom.model";
-import {
-  formatDate,
-  formatTimeRange,
-  weekdayLabel,
-} from "../../utils/format";
+import { formatDate, formatTimeRange, weekdayLabel } from "../../utils/format";
 import { AulaCard } from "../ui";
 
 /** Datos de la sesión y acceso al curso. */

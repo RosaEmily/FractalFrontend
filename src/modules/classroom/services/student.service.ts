@@ -1,9 +1,6 @@
 import studentRepository from "../repositories/student.repository";
 import type { CourseStatusFilter } from "../repositories/student.repository";
-import type {
-  NotificationDTO,
-  NotificationsDTO,
-} from "../dto/classroom.dto";
+import type { NotificationDTO, NotificationsDTO } from "../dto/classroom.dto";
 import type {
   EnrollmentDetail,
   LearningPath,

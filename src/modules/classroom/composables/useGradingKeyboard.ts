@@ -21,7 +21,8 @@ export const onGradeEnter = (event: KeyboardEvent) => {
   ];
   const column = cell.dataset.gradeCol;
   const sameColumn = cells.filter(
-    (el) => el.closest<HTMLElement>("[data-grade-col]")?.dataset.gradeCol === column,
+    (el) =>
+      el.closest<HTMLElement>("[data-grade-col]")?.dataset.gradeCol === column,
   );
   const next =
     sameColumn[sameColumn.indexOf(input as HTMLInputElement) + 1] ??

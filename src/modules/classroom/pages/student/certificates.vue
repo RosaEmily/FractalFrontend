@@ -69,7 +69,8 @@ async function loadTestimonials(list: StudentCertificate[]) {
 
   results.forEach((result, index) => {
     const certificate = list[index];
-    if (certificate) testimonials.value[certificate.enrollmentCourseId] = result.data;
+    if (certificate)
+      testimonials.value[certificate.enrollmentCourseId] = result.data;
   });
 }
 
@@ -141,14 +142,22 @@ onMounted(load);
         <AulaStat
           label="Promedio general"
           :value="formatScore(summary?.average)"
-          :delta="summary?.average == null ? 'Sin cursos cerrados' : 'de tus notas finales'"
+          :delta="
+            summary?.average == null
+              ? 'Sin cursos cerrados'
+              : 'de tus notas finales'
+          "
           tone="info"
         />
       </div>
 
       <AulaNotice v-if="summary?.pendingCertificates" tone="info" class="mb-5">
         {{ summary.pendingCertificates }}
-        {{ summary.pendingCertificates === 1 ? "curso aprobado está" : "cursos aprobados están" }}
+        {{
+          summary.pendingCertificates === 1
+            ? "curso aprobado está"
+            : "cursos aprobados están"
+        }}
         en cola de emisión. El certificado aparece acá cuando coordinación lo
         emite.
       </AulaNotice>

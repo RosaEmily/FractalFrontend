@@ -19,6 +19,7 @@ export interface Complaint {
   contractedLabel: string;
   goodDescription: string;
   amount: string | null;
+  amountFormat: string | null;
   detail: string;
   consumerRequest: string;
   state: ComplaintStateDTO;

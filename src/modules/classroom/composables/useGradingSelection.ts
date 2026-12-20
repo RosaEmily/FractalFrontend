@@ -9,14 +9,14 @@ import type { GradebookDTO } from "../dto/teacher.dto";
  * tabla de 30×5 celdas no es un campo minado donde cualquier clic cambia algo.
  */
 export function useGradingSelection(data: Ref<GradebookDTO | null>) {
-  /** Qué filas están en edición: el documento de un alumno, `"ALL"`, o nada. */
-  const editing = ref<string | "ALL" | null>(null);
+  /** Qué filas están en edición: el `enrollment_course_id` de un alumno, `"ALL"`, o nada. */
+  const editing = ref<number | "ALL" | null>(null);
 
-  const isEditing = (document: string): boolean =>
-    editing.value === "ALL" || editing.value === document;
+  const isEditing = (studentId: number): boolean =>
+    editing.value === "ALL" || editing.value === studentId;
 
   /** Alumnos marcados para guardar en lote. */
-  const selectedRows = ref<string[]>([]);
+  const selectedRows = ref<number[]>([]);
 
   /*
    * El checkbox solo tiene sentido en filas que se están editando: al salir de
@@ -24,11 +24,13 @@ export function useGradingSelection(data: Ref<GradebookDTO | null>) {
    * se puede guardar.
    */
   watch(editing, () => {
-    selectedRows.value = selectedRows.value.filter((doc) => isEditing(doc));
+    selectedRows.value = selectedRows.value.filter((id) => isEditing(id));
   });
 
   const editableRows = computed(() =>
-    (data.value?.students ?? []).filter((s) => isEditing(s.document_number)),
+    (data.value?.students ?? []).filter((s) =>
+      isEditing(s.enrollment_course_id),
+    ),
   );
 
   const allRowsSelected = computed(
@@ -40,13 +42,13 @@ export function useGradingSelection(data: Ref<GradebookDTO | null>) {
   const toggleAllRows = () => {
     selectedRows.value = allRowsSelected.value
       ? []
-      : editableRows.value.map((s) => s.document_number);
+      : editableRows.value.map((s) => s.enrollment_course_id);
   };
 
-  const toggleRow = (document: string) => {
-    const index = selectedRows.value.indexOf(document);
+  const toggleRow = (studentId: number) => {
+    const index = selectedRows.value.indexOf(studentId);
 
-    if (index === -1) selectedRows.value.push(document);
+    if (index === -1) selectedRows.value.push(studentId);
     else selectedRows.value.splice(index, 1);
   };
 

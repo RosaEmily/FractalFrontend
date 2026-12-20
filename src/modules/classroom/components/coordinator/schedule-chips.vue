@@ -15,11 +15,16 @@ defineProps<{ schedules: ScheduleSlotDTO[] }>();
         :key="`${slot.day}-${slot.start}`"
         class="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface-paper px-2.5 py-1 text-adm-sm text-secondary-600"
       >
-        <HeroCore :path="mdiClockOutline" class="size-3.5 text-primary-DEFAULT" />
+        <HeroCore
+          :path="mdiClockOutline"
+          class="size-3.5 text-primary-DEFAULT"
+        />
         <b class="font-semibold text-secondary-900">{{ slot.day }}</b>
         {{ slot.start }}–{{ slot.end }}
       </span>
     </template>
-    <span v-else class="text-adm-sm text-secondary-400">Horario por definir</span>
+    <span v-else class="text-adm-sm text-secondary-400"
+      >Horario por definir</span
+    >
   </div>
 </template>

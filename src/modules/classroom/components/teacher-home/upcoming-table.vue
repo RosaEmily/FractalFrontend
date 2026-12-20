@@ -10,8 +10,8 @@ defineProps<{ sessions: TeacherSessionDTO[] }>();
 const router = useRouter();
 
 /** Columnas de "Próximas clases", tal cual el diseño (`teacher.jsx:73`). */
-const UPCOMING_COLUMNS = "5.75rem minmax(11.875rem,1fr) 9.6875rem 7.1875rem 5.3125rem";
-
+const UPCOMING_COLUMNS =
+  "5.75rem minmax(11.875rem,1fr) 9.6875rem 7.1875rem 5.3125rem";
 </script>
 
 <template>

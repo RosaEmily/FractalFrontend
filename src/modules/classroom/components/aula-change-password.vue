@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { mdiCheck, mdiCheckCircle, mdiCircleOutline, mdiShieldLockOutline } from "@mdi/js";
-import { ButtonCore, HeroCore, InputPasswordCore, ModalCore } from "@/shared/components";
+import {
+  mdiCheck,
+  mdiCheckCircle,
+  mdiCircleOutline,
+  mdiShieldLockOutline,
+} from "@mdi/js";
+import {
+  ButtonCore,
+  HeroCore,
+  InputPasswordCore,
+  ModalCore,
+} from "@/shared/components";
 import { usePasswordChangeForm } from "@/shared/composables/usePasswordChangeForm";
 
 /**
@@ -26,8 +36,15 @@ const done = ref(false);
 const revokedCount = ref(0);
 
 const {
-  fields, errors, resetForm, requirements, strength, strengthLabel,
-  strengthTone, matches, submit,
+  fields,
+  errors,
+  resetForm,
+  requirements,
+  strength,
+  strengthLabel,
+  strengthTone,
+  matches,
+  submit,
 } = usePasswordChangeForm((revoked) => {
   revokedCount.value = revoked;
   done.value = true;
@@ -58,18 +75,18 @@ const onSubmit = submit((value) => (loading.value = value));
 </script>
 
 <template>
-  <ModalCore
-    v-model:visible="open"
-    modal
-    class="w-[min(27rem,92vw)]"
-  >
+  <ModalCore v-model:visible="open" modal class="w-[min(27rem,92vw)]">
     <template #header>
       <div v-if="!done" class="flex items-center gap-3.5">
-        <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-adm-md bg-accent-soft text-primary-600">
+        <span
+          class="inline-flex size-11 shrink-0 items-center justify-center rounded-adm-md bg-accent-soft text-primary-600"
+        >
           <HeroCore :path="mdiShieldLockOutline" class="size-6" />
         </span>
         <div class="min-w-0">
-          <p class="font-display text-adm-xl font-bold leading-tight text-secondary-900">
+          <p
+            class="font-display text-adm-xl font-bold leading-tight text-secondary-900"
+          >
             Cambiar contraseña
           </p>
           <p class="mt-0.5 text-adm-sm text-secondary-500">
@@ -81,7 +98,9 @@ const onSubmit = submit((value) => (loading.value = value));
 
     <!-- Paso 2: confirmación dentro del modal. -->
     <div v-if="done" class="flex flex-col items-center py-4 text-center">
-      <span class="inline-flex size-16 items-center justify-center rounded-full bg-success-soft text-success-DEFAULT">
+      <span
+        class="inline-flex size-16 items-center justify-center rounded-full bg-success-soft text-success-DEFAULT"
+      >
         <HeroCore :path="mdiCheck" class="size-9" />
       </span>
       <p class="mt-4 font-display text-adm-xl font-bold text-secondary-900">
@@ -95,7 +114,12 @@ const onSubmit = submit((value) => (loading.value = value));
         }}
       </p>
       <div class="mt-6">
-        <ButtonCore label="Listo" size="small" class="!w-auto" @click="open = false" />
+        <ButtonCore
+          label="Listo"
+          size="small"
+          class="!w-auto"
+          @click="open = false"
+        />
       </div>
     </div>
 
@@ -123,7 +147,11 @@ const onSubmit = submit((value) => (loading.value = value));
         :invalid="!!errors.password"
         :message-error="errors.password"
       />
-      <div v-if="strength" class="-mt-1 flex items-center gap-3" aria-live="polite">
+      <div
+        v-if="strength"
+        class="-mt-1 flex items-center gap-3"
+        aria-live="polite"
+      >
         <div class="grid flex-1 grid-cols-4 gap-1">
           <span
             v-for="n in 4"
@@ -132,18 +160,27 @@ const onSubmit = submit((value) => (loading.value = value));
             :class="n <= strength ? strengthMeta.bar : 'bg-line'"
           />
         </div>
-        <span class="w-20 text-right text-adm-xs font-semibold" :class="strengthMeta.text">
+        <span
+          class="w-20 text-right text-adm-xs font-semibold"
+          :class="strengthMeta.text"
+        >
           {{ strengthMeta.label }}
         </span>
       </div>
-      <ul class="-mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5" aria-label="Requisitos">
+      <ul
+        class="-mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5"
+        aria-label="Requisitos"
+      >
         <li
           v-for="req in requirements"
           :key="req.label"
           class="flex items-center gap-1.5 text-adm-xs transition-colors"
           :class="req.ok ? 'text-success-DEFAULT' : 'text-secondary-400'"
         >
-          <HeroCore :path="req.ok ? mdiCheckCircle : mdiCircleOutline" class="size-3.5 shrink-0" />
+          <HeroCore
+            :path="req.ok ? mdiCheckCircle : mdiCircleOutline"
+            class="size-3.5 shrink-0"
+          />
           {{ req.label }}
         </li>
       </ul>
@@ -155,12 +192,17 @@ const onSubmit = submit((value) => (loading.value = value));
         :invalid="!!errors.password_confirmation"
         :message-error="errors.password_confirmation"
       />
-      <p v-if="matches" class="-mt-1 flex items-center gap-1.5 text-adm-xs font-medium text-success-DEFAULT">
+      <p
+        v-if="matches"
+        class="-mt-1 flex items-center gap-1.5 text-adm-xs font-medium text-success-DEFAULT"
+      >
         <HeroCore :path="mdiCheckCircle" class="size-3.5" />
         Las contraseñas coinciden
       </p>
 
-      <p class="rounded-adm-sm bg-surface-sand px-3.5 py-2.5 text-adm-xs leading-relaxed text-secondary-500">
+      <p
+        class="rounded-adm-sm bg-surface-sand px-3.5 py-2.5 text-adm-xs leading-relaxed text-secondary-500"
+      >
         Al cambiarla cerraremos tus demás sesiones. Esta seguirá abierta.
       </p>
     </form>

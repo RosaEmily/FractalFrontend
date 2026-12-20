@@ -88,11 +88,84 @@ export const loadImage = async (file: File): Promise<LoadedImage> => {
   };
 };
 
-/** Recorta `rect` (px del original) del archivo y lo deja en `out` px exactos. */
+/** Giros en sentido horario, en grados. */
+export type Rotation = 0 | 90 | 180 | 270;
+
+/** Suma `delta` grados (múltiplo de 90) a un giro y lo mantiene en 0–270. */
+export const addRotation = (current: Rotation, delta: 90 | -90): Rotation =>
+  ((((current + delta) % 360) + 360) % 360) as Rotation;
+
+/**
+ * Gira la copia reducida del recortador `delta` grados y devuelve una imagen
+ * nueva con las medidas ya intercambiadas. NO toca el archivo original: el giro
+ * se aplica al recorte final con `cropFromFile`.
+ */
+export const rotateLoaded = async (
+  image: LoadedImage,
+  delta: 90 | -90,
+): Promise<LoadedImage> => {
+  const source = new Image();
+  source.src = image.proxyUrl;
+  await source.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = image.proxyHeight;
+  canvas.height = image.proxyWidth;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new ImageReadError("Tu navegador no permite procesar imágenes.");
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((delta * Math.PI) / 180);
+  ctx.drawImage(source, -image.proxyWidth / 2, -image.proxyHeight / 2);
+
+  const blob = await toPngBlob(canvas);
+  canvas.width = canvas.height = 0;
+  if (!blob) throw new ImageReadError("No se pudo girar la imagen.");
+
+  const proxyUrl = URL.createObjectURL(blob);
+  return {
+    width: image.height,
+    height: image.width,
+    proxyUrl,
+    proxyWidth: image.proxyHeight,
+    proxyHeight: image.proxyWidth,
+    revoke: () => URL.revokeObjectURL(proxyUrl),
+  };
+};
+
+/**
+ * Pasa un recorte hecho sobre la imagen ya girada (`rotation`) al mismo trozo
+ * del archivo original, que sigue sin girar. `width`/`height` son las medidas
+ * del original.
+ */
+export const toSourceRect = (
+  rect: CropRect,
+  rotation: Rotation,
+  width: number,
+  height: number,
+): CropRect => {
+  switch (rotation) {
+    case 90:
+      return { sx: rect.sy, sy: height - rect.sx - rect.sw, sw: rect.sh, sh: rect.sw };
+    case 180:
+      return { sx: width - rect.sx - rect.sw, sy: height - rect.sy - rect.sh, sw: rect.sw, sh: rect.sh };
+    case 270:
+      return { sx: width - rect.sy - rect.sh, sy: rect.sx, sw: rect.sh, sh: rect.sw };
+    default:
+      return rect;
+  }
+};
+
+/**
+ * Recorta `rect` (px de la imagen vista, ya girada `rotation`) del archivo y lo
+ * deja en `out` px exactos.
+ */
 export const cropFromFile = async (
   file: File,
   rect: CropRect,
   out: { width: number; height: number },
+  rotation: Rotation = 0,
+  /** Medidas del archivo ORIGINAL (sin girar); necesarias si `rotation` ≠ 0. */
+  source?: { width: number; height: number },
 ): Promise<HTMLCanvasElement> => {
   const canvas = document.createElement("canvas");
   canvas.width = out.width;
@@ -101,10 +174,25 @@ export const cropFromFile = async (
   if (!ctx) throw new ImageReadError("Tu navegador no permite procesar imágenes.");
   ctx.imageSmoothingQuality = "high";
 
+  // Con giro de 90/270 el trozo del original tiene los lados cambiados.
+  const swapped = rotation === 90 || rotation === 270;
+  const from =
+    rotation === 0 || !source
+      ? rect
+      : toSourceRect(rect, rotation, source.width, source.height);
+  const bitmapSize = swapped
+    ? { width: out.height, height: out.width }
+    : { width: out.width, height: out.height };
+
+  // El trozo se dibuja girado alrededor del centro del lienzo de salida.
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate((rotation * Math.PI) / 180);
+  ctx.translate(-bitmapSize.width / 2, -bitmapSize.height / 2);
+
   try {
-    const bitmap = await createImageBitmap(file, rect.sx, rect.sy, rect.sw, rect.sh, {
-      resizeWidth: out.width,
-      resizeHeight: out.height,
+    const bitmap = await createImageBitmap(file, from.sx, from.sy, from.sw, from.sh, {
+      resizeWidth: bitmapSize.width,
+      resizeHeight: bitmapSize.height,
       resizeQuality: "high",
     });
     ctx.drawImage(bitmap, 0, 0);
@@ -112,7 +200,7 @@ export const cropFromFile = async (
   } catch {
     // Navegadores sin recorte en `createImageBitmap`: se decodifica completo.
     const full = await createImageBitmap(file);
-    ctx.drawImage(full, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, out.width, out.height);
+    ctx.drawImage(full, from.sx, from.sy, from.sw, from.sh, 0, 0, bitmapSize.width, bitmapSize.height);
     full.close();
   }
   return canvas;

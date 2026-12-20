@@ -43,7 +43,10 @@ const facts = computed(() => {
 
 <template>
   <header class="flex items-center gap-4 sm:gap-5">
-    <div v-if="!profile" class="size-16 shrink-0 animate-pulse rounded-full bg-line sm:size-20" />
+    <div
+      v-if="!profile"
+      class="size-16 shrink-0 animate-pulse rounded-full bg-line sm:size-20"
+    />
     <AulaAvatar
       v-else
       :name="fullName"
@@ -60,14 +63,20 @@ const facts = computed(() => {
     />
 
     <div class="min-w-0">
-      <span class="font-mono text-adm-xs uppercase tracking-[0.08em] text-secondary-400">
+      <span
+        class="font-mono text-adm-xs uppercase tracking-[0.08em] text-secondary-400"
+      >
         Mi cuenta
       </span>
       <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 class="font-display text-aula-title font-bold leading-[1.05] tracking-tight text-secondary-900">
+        <h1
+          class="font-display text-aula-title font-bold leading-[1.05] tracking-tight text-secondary-900"
+        >
           {{ fullName || "Mi cuenta" }}
         </h1>
-        <AulaPill v-if="profile" tone="accent" size="sm">{{ roleLabel }}</AulaPill>
+        <AulaPill v-if="profile" tone="accent" size="sm">{{
+          roleLabel
+        }}</AulaPill>
       </div>
 
       <ul v-if="facts.length" class="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5">
@@ -76,7 +85,10 @@ const facts = computed(() => {
           :key="fact.key"
           class="flex min-w-0 items-center gap-1.5 text-adm-base text-secondary-500"
         >
-          <HeroCore :path="fact.icon" class="size-4 shrink-0 text-secondary-400" />
+          <HeroCore
+            :path="fact.icon"
+            class="size-4 shrink-0 text-secondary-400"
+          />
           <span class="truncate">{{ fact.text }}</span>
         </li>
       </ul>

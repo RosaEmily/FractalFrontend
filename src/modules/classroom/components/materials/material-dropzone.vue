@@ -48,7 +48,8 @@ const onDrop = (event: DragEvent) => {
       Arrastra archivos o haz clic para elegirlos
     </p>
     <p class="text-adm-sm text-secondary-500 mt-1 text-center">
-      PDF, Word, diapositivas, Excel, Revit, AutoCAD o ZIP · hasta 50 MB por archivo
+      PDF, Word, diapositivas, Excel, Revit, AutoCAD o ZIP · hasta 50 MB por
+      archivo
     </p>
     <input
       ref="fileInput"

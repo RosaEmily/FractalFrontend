@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { mdiCertificateOutline, mdiEyeOutline } from "@mdi/js";
-import { ButtonCore, HeroCore, ModalCore, TextAreaCore } from "@/shared/components";
+import {
+  ButtonCore,
+  HeroCore,
+  ModalCore,
+  TextAreaCore,
+} from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import studentService from "../services/student.service";
@@ -126,7 +131,9 @@ function close() {
   <ModalCore
     v-model:visible="open"
     modal
-    :header="done ? ' ' : isEdit ? 'Editar tu testimonio' : 'Deja tu testimonio'"
+    :header="
+      done ? ' ' : isEdit ? 'Editar tu testimonio' : 'Deja tu testimonio'
+    "
     class="w-[min(40rem,94vw)]"
   >
     <!-- Confirmación dentro del modal, mismo patrón que el cambio de contraseña. -->
@@ -134,7 +141,9 @@ function close() {
       <p class="font-display text-adm-xl font-bold text-secondary-900">
         {{ isEdit ? "Testimonio actualizado" : "¡Gracias por tu testimonio!" }}
       </p>
-      <p class="mx-auto mt-2 max-w-sm text-adm-base leading-relaxed text-secondary-500">
+      <p
+        class="mx-auto mt-2 max-w-sm text-adm-base leading-relaxed text-secondary-500"
+      >
         Coordinación lo revisa antes de publicarlo en la web.
       </p>
       <div class="mt-6 flex justify-center">
@@ -148,15 +157,23 @@ function close() {
       class="flex flex-col gap-6 pt-1"
       @submit.prevent="onSubmit"
     >
-      <div class="flex items-center gap-3.5 rounded-adm-md border border-line bg-surface-sand px-4 py-3.5">
-        <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-adm-sm bg-surface-paper text-primary-600">
+      <div
+        class="flex items-center gap-3.5 rounded-adm-md border border-line bg-surface-sand px-4 py-3.5"
+      >
+        <span
+          class="inline-flex size-10 shrink-0 items-center justify-center rounded-adm-sm bg-surface-paper text-primary-600"
+        >
           <HeroCore :path="mdiCertificateOutline" class="size-5" />
         </span>
         <div class="min-w-0">
-          <p class="font-mono text-adm-xs uppercase tracking-wider text-secondary-400">
+          <p
+            class="font-mono text-adm-xs uppercase tracking-wider text-secondary-400"
+          >
             Estás opinando sobre
           </p>
-          <p class="font-display text-adm-lg font-bold leading-snug text-secondary-900">
+          <p
+            class="font-display text-adm-lg font-bold leading-snug text-secondary-900"
+          >
             {{ offer?.name }}
           </p>
         </div>
@@ -169,7 +186,9 @@ function close() {
         <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
           <AulaStarRating v-model="rating" />
           <div class="flex items-center gap-3">
-            <span class="min-w-20 font-display text-adm-lg font-bold text-amber-DEFAULT">
+            <span
+              class="min-w-20 font-display text-adm-lg font-bold text-amber-DEFAULT"
+            >
               {{ ratingLabel }}
             </span>
             <input
@@ -185,7 +204,8 @@ function close() {
           </div>
         </div>
         <span class="mt-2 block text-adm-xs text-secondary-400">
-          Clic en la mitad de la estrella para medias, o escribe el número exacto.
+          Clic en la mitad de la estrella para medias, o escribe el número
+          exacto.
         </span>
       </div>
 
@@ -203,8 +223,13 @@ function close() {
         </p>
       </div>
 
-      <p class="flex items-start gap-2 rounded-adm-sm bg-surface-page px-3.5 py-3 text-adm-xs leading-relaxed text-secondary-500">
-        <HeroCore :path="mdiEyeOutline" class="mt-0.5 size-4 shrink-0 text-secondary-400" />
+      <p
+        class="flex items-start gap-2 rounded-adm-sm bg-surface-page px-3.5 py-3 text-adm-xs leading-relaxed text-secondary-500"
+      >
+        <HeroCore
+          :path="mdiEyeOutline"
+          class="mt-0.5 size-4 shrink-0 text-secondary-400"
+        />
         <span>
           Coordinación lo revisa antes de publicarlo. Si se publica, aparecerá
           en la web con tu nombre, tu carrera y el nombre del curso. Puedes
@@ -214,7 +239,13 @@ function close() {
     </form>
 
     <template v-if="!done" #footer>
-      <ButtonCore label="Cancelar" size="small" text class="!w-auto" @click="close" />
+      <ButtonCore
+        label="Cancelar"
+        size="small"
+        text
+        class="!w-auto"
+        @click="close"
+      />
       <ButtonCore
         :label="isEdit ? 'Guardar cambios' : 'Enviar testimonio'"
         size="small"

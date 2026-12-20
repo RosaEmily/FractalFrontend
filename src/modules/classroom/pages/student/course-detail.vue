@@ -35,9 +35,9 @@ const router = useRouter();
 const course = ref<StudentCourse | null>(null);
 const loading = ref(true);
 const failed = ref(false);
-const tab = ref<
-  "sessions" | "materials" | "grades" | "attendance" | "closing"
->("sessions");
+const tab = ref<"sessions" | "materials" | "grades" | "attendance" | "closing">(
+  "sessions",
+);
 
 /**
  * Carga del contenido de la pestaña.
@@ -55,7 +55,10 @@ watch(tab, () => {
 
 const tabs = computed(() => [
   { key: "sessions", label: `Clases (${course.value?.sessionsTotal ?? 0})` },
-  { key: "materials", label: `Material (${course.value?.materials.length ?? 0})` },
+  {
+    key: "materials",
+    label: `Material (${course.value?.materials.length ?? 0})`,
+  },
   { key: "grades", label: "Notas" },
   { key: "attendance", label: "Asistencia" },
   {
@@ -145,7 +148,7 @@ onMounted(load);
             v-if="safeWebUrl(course.nextSession?.meetLink)"
             :href="safeWebUrl(course.nextSession?.meetLink) ?? undefined"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             class="v3-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-pill bg-primary-500 text-white text-adm-base font-semibold"
           >
             <HeroCore :path="mdiVideoOutline" class="size-4" />

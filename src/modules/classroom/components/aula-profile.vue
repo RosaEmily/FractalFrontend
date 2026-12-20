@@ -26,10 +26,7 @@ const emit = defineEmits<{
 
 <template>
   <!-- Mientras llega el perfil: la forma de las dos columnas, no tarjetas vacías -->
-  <div
-    v-if="loading"
-    class="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]"
-  >
+  <div v-if="loading" class="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
     <AulaSkeleton kind="panel" />
     <div class="flex flex-col gap-5">
       <AulaSkeleton kind="panel" />
@@ -42,12 +39,20 @@ const emit = defineEmits<{
     title="No pudimos cargar tu perfil"
     sub="Revisa tu conexión e inténtalo de nuevo."
   >
-    <ButtonCore label="Reintentar" size="small" class="!w-auto" @click="emit('retry')" />
+    <ButtonCore
+      label="Reintentar"
+      size="small"
+      class="!w-auto"
+      @click="emit('retry')"
+    />
   </AulaEmpty>
 
   <div v-else class="grid grid-cols-1 gap-5 lg:grid-cols-[1.25fr_1fr]">
     <!-- Columna izquierda: lo que el usuario sí puede cambiar -->
-    <AulaProfileDataCard :profile="profile" @updated="emit('updated', $event)" />
+    <AulaProfileDataCard
+      :profile="profile"
+      @updated="emit('updated', $event)"
+    />
 
     <!-- Columna derecha: foto, datos bloqueados y contraseña -->
     <div class="order-first flex flex-col gap-5 lg:order-none">

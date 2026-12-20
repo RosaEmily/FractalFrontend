@@ -48,11 +48,13 @@ export function useGradingFeedback(
 
     return (
       data.value?.students.find((s) => s.enrollment_course_id === id)
-        ?.document_number ?? null
+        ?.enrollment_course_id ?? null
     );
   });
 
-  const openEvaluationId = computed(() => openParts.value?.evaluationId ?? null);
+  const openEvaluationId = computed(
+    () => openParts.value?.evaluationId ?? null,
+  );
 
   const openEvaluationName = computed(
     () =>
@@ -78,7 +80,11 @@ export function useGradingFeedback(
       ? ""
       : feedbackOf(studentIndex, openEvaluationId.value);
 
-  const onFeedback = (studentId: number, evaluationId: number, value: string) => {
+  const onFeedback = (
+    studentId: number,
+    evaluationId: number,
+    value: string,
+  ) => {
     feedbackEdits.value[cellKey(studentId, evaluationId)] = value;
   };
 

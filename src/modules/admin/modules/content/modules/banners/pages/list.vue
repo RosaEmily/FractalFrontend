@@ -10,7 +10,7 @@ import type { GridUiColumnProps } from "@/shared/components/type";
 import dayjs from "dayjs";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { FilterMatchMode } from "@primevue/core";
-import { textFilter } from "@/modules/admin/utils/column-filters";
+import { minValueFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 /** Quita el `**acento**` del título para el listado: es marcado, no contenido. */
 const plainTitle = (title: string | null): string =>
@@ -120,7 +120,7 @@ const columns: GridUiColumnProps<Banner>[] = [
     header: "Orden",
     style: "width: 5.625rem",
     sortable: true,
-    showFilterMenu: false,
+    ...minValueFilter("Orden mínimo, ej. 2", "order"),
     type: "custom",
     render: (row: Banner) =>
       h(

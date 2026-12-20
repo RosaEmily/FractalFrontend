@@ -32,13 +32,12 @@ const {
         v-if="editingScale"
         type="button"
         class="grid size-6.5 place-items-center rounded-pill bg-success-soft text-success-DEFAULT disabled:opacity-60"
-        :class="
-          savingScore || savingRows ? 'cursor-default' : 'cursor-pointer'
-        "
+        :class="savingScore || savingRows ? 'cursor-default' : 'cursor-pointer'"
         v-tooltip.top="'Guardar'"
         :disabled="savingScore || savingRows"
         @click="saveScale"
-       aria-label="Guardar">
+        aria-label="Guardar"
+      >
         <AulaSpinner v-if="savingScore || savingRows" :size="12" />
         <HeroCore v-else :path="mdiCheck" class="size-3.5" />
       </button>
@@ -48,7 +47,8 @@ const {
         class="cursor-pointer grid size-6.5 place-items-center rounded-pill text-secondary-400 hover:text-secondary-900"
         v-tooltip.top="'Editar'"
         @click="editingScale = true"
-       aria-label="Editar">
+        aria-label="Editar"
+      >
         <HeroCore :path="mdiPencilOutline" class="size-3.5" />
       </button>
     </div>
@@ -74,9 +74,7 @@ const {
       </div>
 
       <div>
-        <p class="text-adm-sm text-secondary-500 mb-1.5">
-          Mínima aprobatoria
-        </p>
+        <p class="text-adm-sm text-secondary-500 mb-1.5">Mínima aprobatoria</p>
         <div class="inline-flex items-center gap-2">
           <InputNumberCore
             v-if="editingScale"
@@ -131,6 +129,5 @@ const {
         Restaurar a {{ formatScore(inheritedScore) }}
       </button>
     </div>
-
   </AulaCard>
 </template>

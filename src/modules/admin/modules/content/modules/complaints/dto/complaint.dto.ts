@@ -20,6 +20,7 @@ export interface ComplaintDTO {
   offer_id: number | null;
   good_description: string;
   amount_claimed: string | null;
+  amount_format?: string | null;
   currency_id: number | null;
   detail: string;
   consumer_request: string;
@@ -34,4 +35,16 @@ export interface ComplaintDTO {
 export interface ComplaintRespondBodyDTO {
   state: "in_progress" | "answered";
   response?: string | null;
+}
+
+/** Respuesta de `respond`: la hoja actualizada y si el correo al consumidor salió. */
+export interface ComplaintRespondResultDTO {
+  mail_sent: boolean;
+}
+
+/** Vista previa del correo con la respuesta escrita; no guarda ni envía nada. */
+export interface ComplaintPreviewDTO {
+  subject: string;
+  to: string;
+  html: string;
 }

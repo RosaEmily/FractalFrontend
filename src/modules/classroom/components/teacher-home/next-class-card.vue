@@ -3,11 +3,7 @@ import { safeWebUrl } from "@/shared/utils/safe-url";
 import { HeroCore } from "@/shared/components";
 import { mdiVideoOutline } from "@mdi/js";
 import type { TeacherSessionDTO } from "../../dto/teacher.dto";
-import {
-  formatDate,
-  formatTimeRange,
-  weekdayLabel,
-} from "../../utils/format";
+import { formatDate, formatTimeRange, weekdayLabel } from "../../utils/format";
 
 defineProps<{
   session: TeacherSessionDTO;
@@ -70,7 +66,7 @@ defineEmits<{ go: [] }>();
         v-if="safeWebUrl(session.meet_link)"
         :href="safeWebUrl(session.meet_link) ?? undefined"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         class="inline-flex cursor-pointer items-center gap-2 rounded-pill bg-white px-4 py-2.5 text-adm-base font-semibold text-secondary-900"
       >
         <HeroCore :path="mdiVideoOutline" class="size-4" />
