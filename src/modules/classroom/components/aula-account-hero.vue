@@ -47,20 +47,16 @@ const facts = computed(() => {
       v-if="!profile"
       class="size-16 shrink-0 animate-pulse rounded-full bg-line sm:size-20"
     />
-    <AulaAvatar
-      v-else
-      :name="fullName"
-      :photo="profile.photo_url"
-      :size="80"
-      class="hidden sm:inline-flex"
-    />
-    <AulaAvatar
-      v-if="profile"
-      :name="fullName"
-      :photo="profile.photo_url"
-      :size="64"
-      class="sm:hidden"
-    />
+    <!-- Dos tamaños, uno por ancho: el display va en un contenedor porque el
+         propio avatar declara el suyo y una clase `hidden` suelta compite con él. -->
+    <template v-else>
+      <div class="hidden shrink-0 sm:block">
+        <AulaAvatar :name="fullName" :photo="profile.photo_url" :size="80" />
+      </div>
+      <div class="shrink-0 sm:hidden">
+        <AulaAvatar :name="fullName" :photo="profile.photo_url" :size="64" />
+      </div>
+    </template>
 
     <div class="min-w-0">
       <span

@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import { useLogin } from "../composables/useLogin";
+import AuthShell from "../components/AuthShell.vue";
 import RoleChoice from "../components/role-choice.vue";
-import LoginBrandPanel from "../components/LoginBrandPanel.vue";
 import LoginFormPanel from "../components/LoginFormPanel.vue";
+import MfaStepPanel from "../components/mfa-step-panel.vue";
+import { CaptchaFieldUi } from "@/shared/components";
 
 const {
   fields,
@@ -13,6 +15,10 @@ const {
   isClassroom,
   wrongDoor,
   pendingRoles,
+  challenge,
+  captcha,
+  onMfaSession,
+  backToPassword,
   chooseRole,
   onSubmit,
 } = useLogin();
@@ -30,31 +36,35 @@ const {
     @choose="chooseRole"
   />
 
-  <div v-else class="min-h-dvh flex flex-col bg-admin-bg">
-    <!-- Franja de seguridad: el diseño la usa para dar contexto de acceso -->
-    <div
-      class="bg-secondary-900 text-white px-7 py-2 flex items-center justify-between font-mono text-adm-xs tracking-[0.08em]"
+  <AuthShell v-else :variant="variant">
+    <!-- Paso 2: la contraseña fue correcta, falta el código. Todavía no hay sesión. -->
+    <MfaStepPanel
+      v-if="challenge"
+      v-model:challenge="challenge"
+      :on-session="onMfaSession"
+      @back="backToPassword"
+    />
+    <LoginFormPanel
+      v-else
+      v-model:email="fields.email.value"
+      v-model:password="fields.password.value"
+      :variant="variant"
+      :is-classroom="isClassroom"
+      :wrong-door="wrongDoor"
+      :message-error="messageError"
+      :loading="loading"
+      :errors="errors"
+      @submit="onSubmit"
     >
-      <span class="inline-flex items-center gap-2">
-        <span class="size-1.5 rounded-pill bg-success-DEFAULT" />
-        CONEXIÓN SEGURA · HTTPS
-      </span>
-      <span class="text-white/70">UTC-5 / LIMA</span>
-    </div>
-
-    <div class="flex-1 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] min-h-0">
-      <LoginBrandPanel :variant="variant" />
-      <LoginFormPanel
-        v-model:email="fields.email.value"
-        v-model:password="fields.password.value"
-        :variant="variant"
-        :is-classroom="isClassroom"
-        :wrong-door="wrongDoor"
-        :message-error="messageError"
-        :loading="loading"
-        :errors="errors"
-        @submit="onSubmit"
-      />
-    </div>
-  </div>
+      <template #captcha>
+        <CaptchaFieldUi
+          v-model:answer="captcha.answer.value"
+          :image="captcha.image.value"
+          :loading="captcha.loading.value"
+          :failed="captcha.failed.value"
+          @refresh="captcha.load()"
+        />
+      </template>
+    </LoginFormPanel>
+  </AuthShell>
 </template>

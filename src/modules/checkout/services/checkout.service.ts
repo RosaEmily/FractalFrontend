@@ -1,4 +1,5 @@
 import { checkoutRepository } from "../repositories/checkout.repository";
+import type { PurchaseCaptchaDTO } from "../dto/checkout.dto";
 import type {
   CartLine,
   CartValidation,
@@ -28,8 +29,13 @@ class CheckoutService {
   async purchase(
     offerIds: number[],
     paymentMethodId: number,
+    captcha: PurchaseCaptchaDTO,
   ): Promise<PurchaseResult | null> {
-    const resp = await checkoutRepository.purchase(offerIds, paymentMethodId);
+    const resp = await checkoutRepository.purchase(
+      offerIds,
+      paymentMethodId,
+      captcha,
+    );
     return resp.data;
   }
 }

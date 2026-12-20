@@ -105,8 +105,8 @@ const roleLabel = computed(() => {
       </div>
 
       <!-- Stats: solo los que la API puede responder de verdad -->
-      <div class="pt-4 flex w-full lg:w-auto border border-line rounded-adm-md overflow-hidden">
-        <div class="px-4.5 py-2.5 min-w-0 flex-1 lg:flex-none">
+      <div class="pt-4 flex flex-wrap sm:flex-nowrap w-full lg:w-auto border border-line rounded-adm-md overflow-hidden">
+        <div class="px-4.5 py-2.5 min-w-0 flex-1 basis-1/2 sm:basis-auto lg:flex-none">
           <div
             class="font-mono text-[0.563rem] text-secondary-400 tracking-widest uppercase"
           >
@@ -116,7 +116,7 @@ const roleLabel = computed(() => {
             {{ lastAccessLabel }}
           </div>
         </div>
-        <div class="px-4.5 py-2.5 min-w-0 flex-1 lg:flex-none border-l border-line">
+        <div class="px-4.5 py-2.5 min-w-0 flex-1 basis-1/2 sm:basis-auto lg:flex-none border-l border-line">
           <div
             class="font-mono text-[0.563rem] text-secondary-400 tracking-widest uppercase"
           >
@@ -128,7 +128,7 @@ const roleLabel = computed(() => {
             {{ sessionsCount }}
           </div>
         </div>
-        <div class="px-4.5 py-2.5 min-w-0 flex-1 lg:flex-none border-l border-line">
+        <div class="px-4.5 py-2.5 min-w-0 flex-1 basis-full sm:basis-auto lg:flex-none border-t sm:border-t-0 sm:border-l border-line">
           <div
             class="font-mono text-[0.563rem] text-secondary-400 tracking-widest uppercase"
           >

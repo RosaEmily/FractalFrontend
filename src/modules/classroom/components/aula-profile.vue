@@ -5,7 +5,6 @@ import { AulaEmpty, AulaSkeleton } from "./ui";
 import AulaProfileDataCard from "./profile/aula-profile-data-card.vue";
 import AulaProfilePhotoCard from "./profile/aula-profile-photo-card.vue";
 import AulaProfileLockedCard from "./profile/aula-profile-locked-card.vue";
-import AulaProfilePasswordCard from "./profile/aula-profile-password-card.vue";
 
 /**
  * Perfil del aula (`StuProfile` / `StaffProfile` del diseño).
@@ -13,14 +12,13 @@ import AulaProfilePasswordCard from "./profile/aula-profile-password-card.vue";
  * ⚠️ NO es el `PersonalInfo` del admin, que solo edita nombre, género y
  * `max_sessions`. El diseño del aula pide la ficha académica completa —
  * teléfono, dirección, formación— y la reparte en DOS columnas: lo editable a
- * la izquierda, y a la derecha la foto, lo que corrige administración y la
- * contraseña.
+ * la izquierda, y a la derecha la foto y lo que corrige administración. La
+ * contraseña y los dos pasos están en el tab Seguridad.
  */
 defineProps<{ profile: Profile | null; loading?: boolean }>();
 const emit = defineEmits<{
   retry: [];
   updated: [Profile];
-  "change-password": [];
 }>();
 </script>
 
@@ -54,7 +52,7 @@ const emit = defineEmits<{
       @updated="emit('updated', $event)"
     />
 
-    <!-- Columna derecha: foto, datos bloqueados y contraseña -->
+    <!-- Columna derecha: foto y datos bloqueados -->
     <div class="order-first flex flex-col gap-5 lg:order-none">
       <AulaProfilePhotoCard
         :profile="profile"
@@ -64,11 +62,6 @@ const emit = defineEmits<{
       <AulaProfileLockedCard
         v-if="profile?.document_number || profile?.email"
         :profile="profile"
-      />
-
-      <AulaProfilePasswordCard
-        :profile="profile"
-        @change-password="emit('change-password')"
       />
     </div>
   </div>

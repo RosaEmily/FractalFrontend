@@ -2,9 +2,9 @@
 /**
  * Selector de roles en chips (`usuarios.jsx` del diseño).
  *
- * El diseño los dibuja como píldoras que se marcan con un check, no como un
- * multiselect: los roles son pocos y elegirlos abre campos adicionales abajo,
- * así que conviene verlos todos a la vez en vez de detrás de un desplegable.
+ * Tarjetas que se marcan con un check, no un multiselect: los roles son pocos y
+ * elegirlos abre campos adicionales abajo, así que conviene verlos todos a la
+ * vez. Cada una explica qué permite el rol, porque el nombre solo no basta.
  */
 import { HeroCore, SkeletonCore } from "@/shared/components";
 import { mdiCheck } from "@mdi/js";
@@ -12,6 +12,8 @@ import { mdiCheck } from "@mdi/js";
 interface RoleOption {
   id: number;
   name: string;
+  /** Qué permite el rol: sin esto un código como QA_COORD_ACADEMICO no se entiende. */
+  description?: string | null;
 }
 
 const props = defineProps<{
@@ -50,7 +52,7 @@ const toggle = (id: number) => {
     </label>
 
     <div v-if="props.loading" class="flex flex-wrap gap-2" aria-hidden="true">
-      <SkeletonCore v-for="n in 3" :key="n" width="6rem" height="2rem" border-radius="var(--radius-pill)" />
+      <SkeletonCore v-for="n in 3" :key="n" width="12rem" height="4rem" border-radius="var(--radius-adm-md)" />
     </div>
 
     <div
@@ -68,22 +70,30 @@ const toggle = (id: number) => {
       </button>
     </div>
 
-    <div v-else class="flex flex-wrap gap-2">
+    <div v-else class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       <button
         v-for="role in props.options"
         :key="role.id"
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-pill border-[1.5px] px-3.5 py-1.5 text-adm-sm font-semibold transition-colors"
+        class="flex min-w-0 flex-col items-start gap-1 rounded-adm-md border-[1.5px] px-3.5 py-2.5 text-left transition-colors"
         :class="
           isChecked(role.id)
-            ? 'border-primary-500 bg-accent-soft text-primary-600'
-            : 'border-line bg-surface-paper text-secondary-500 hover:border-secondary-300'
+            ? 'border-primary-500 bg-accent-soft'
+            : 'border-line bg-surface-paper hover:border-secondary-300'
         "
         :aria-pressed="isChecked(role.id)"
         @click="toggle(role.id)"
       >
-        <HeroCore v-if="isChecked(role.id)" :path="mdiCheck" size="12" />
-        {{ role.name }}
+        <span
+          class="inline-flex items-center gap-1.5 text-adm-sm font-semibold"
+          :class="isChecked(role.id) ? 'text-primary-600' : 'text-secondary-700'"
+        >
+          <HeroCore v-if="isChecked(role.id)" :path="mdiCheck" size="12" />
+          {{ role.name }}
+        </span>
+        <span class="text-adm-xs leading-snug text-secondary-400">
+          {{ role.description || "Sin descripción." }}
+        </span>
       </button>
     </div>
 

@@ -1,5 +1,7 @@
 import { computed, inject, onMounted, provide, ref, watch, type InjectionKey } from 'vue'
 import { safeRequest } from '@/shared/utils/request'
+import { useCaptcha } from '@/shared/composables/useCaptcha'
+import { ErrorCode } from '@/shared/constants/error-code'
 import { getDocumentRule } from '@/modules/admin/constants/documents'
 import { offerService } from '../services/offer.service'
 import { offerFiltersService } from '../services/offer-filters.service'
@@ -14,6 +16,8 @@ export function useComplaintForm() {
 
   const sending = ref(false)
   const sendError = ref<string | null>(null)
+  const captcha = useCaptcha()
+  const captchaError = ref<string | null>(null)
   const receipt = ref<ComplaintReceiptDTO | null>(null)
   const submitted = ref(false)
 
@@ -88,6 +92,11 @@ export function useComplaintForm() {
       document.querySelector<HTMLElement>('form [aria-invalid="true"], form .p-invalid')?.focus()
       return
     }
+    captchaError.value = null
+    if (!captcha.filled.value) {
+      captchaError.value = 'Escribe el código de la imagen.'
+      return
+    }
     sending.value = true
     sendError.value = null
 
@@ -116,12 +125,20 @@ export function useComplaintForm() {
         consumer_request: f.consumerRequest.trim(),
         consent: f.consent,
         website: website.value,
+        ...captcha.payload(),
       }),
       { showAlert: false },
     )
     sending.value = false
+    // La imagen sirve para un solo intento: se pide otra pase lo que pase.
+    void captcha.load()
 
     if (error) {
+      // Captcha vencido o mal escrito: se corrige en su campo y el formulario se conserva.
+      if (error.code === ErrorCode.CAPTCHA_INVALID || error.code === ErrorCode.CAPTCHA_REQUIRED) {
+        captchaError.value = error.message
+        return
+      }
       const details = error.details && !Array.isArray(error.details)
         ? Object.values(error.details as Record<string, string[]>)[0]?.[0]
         : null
@@ -143,7 +160,7 @@ export function useComplaintForm() {
   }
 
   return {
-    form, website, sending, sendError, receipt, submitted, errors, docRule, guardianDocRule,
+    captcha, captchaError, form, website, sending, sendError, receipt, submitted, errors, docRule, guardianDocRule,
     offerOptions, currencyOptions, onBlur, submit, reset,
   }
 }

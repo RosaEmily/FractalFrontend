@@ -1,4 +1,6 @@
 const AuthPage = () => import("../pages/AuthPage.vue");
+const ForgotPasswordPage = () => import("../pages/ForgotPasswordPage.vue");
+const ResetPasswordPage = () => import("../pages/ResetPasswordPage.vue");
 const LayoutMain = () => import("@/modules/layouts/main.vue");
 import type { RouteRecordRaw } from "vue-router";
 
@@ -42,6 +44,42 @@ export const routesAuth: RouteRecordRaw[] = [
               title: "Aula virtual",
             },
           },
+        },
+      },
+      {
+        path: "forgot-password",
+        name: "forgot-password",
+        component: ForgotPasswordPage,
+        meta: {
+          loginVariant: "admin",
+          page: { base: { title: "Recuperar contraseña" } },
+        },
+      },
+      {
+        path: "reset-password",
+        name: "reset-password",
+        component: ResetPasswordPage,
+        meta: {
+          loginVariant: "admin",
+          page: { base: { title: "Nueva contraseña" } },
+        },
+      },
+      {
+        path: "aula/forgot-password",
+        name: "classroom-forgot-password",
+        component: ForgotPasswordPage,
+        meta: {
+          loginVariant: "classroom",
+          page: { base: { title: "Recuperar contraseña" } },
+        },
+      },
+      {
+        path: "aula/reset-password",
+        name: "classroom-reset-password",
+        component: ResetPasswordPage,
+        meta: {
+          loginVariant: "classroom",
+          page: { base: { title: "Nueva contraseña" } },
         },
       },
     ],

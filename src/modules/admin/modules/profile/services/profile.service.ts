@@ -1,7 +1,7 @@
 import profileRepository from "../repositories/profile.repository";
 import type { Profile, Session } from "../models/profile.model";
 import type {
-  ChangePasswordBodyDTO,
+  ChangePasswordRequestDTO,
   AulaProfileUpdateBodyDTO,
   ProfileUpdateBodyDTO,
 } from "../dto/profile.dto";
@@ -21,7 +21,7 @@ class ProfileService {
   }
 
   /** Devuelve cuántas sesiones se cerraron al cambiar la contraseña. */
-  async changePassword(body: ChangePasswordBodyDTO): Promise<number> {
+  async changePassword(body: ChangePasswordRequestDTO): Promise<number> {
     const resp = await profileRepository.changePassword(body);
     return resp.data?.revoked_sessions ?? 0;
   }

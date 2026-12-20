@@ -27,7 +27,13 @@ defineEmits<{ choose: [role: string] }>();
 <template>
   <div class="min-h-dvh flex items-center justify-center bg-admin-bg p-6">
     <div class="w-full max-w-115">
-      <ImageCore image-class="h-8" :src="Logo" />
+      <RouterLink
+        :to="{ name: 'home' }"
+        class="inline-flex w-fit rounded-adm-sm"
+        aria-label="Ir a la página principal de Fractal Studio"
+      >
+        <ImageCore image-class="h-8" :src="Logo" />
+      </RouterLink>
 
       <p
         class="font-mono text-adm-xs text-secondary-400 uppercase tracking-[0.06em] mt-7"

@@ -26,9 +26,13 @@ const FEATURE_ICONS = [
     <!-- retícula tipo plano, marca de la casa -->
     <div class="pointer-events-none absolute inset-0 opacity-50 login-grid" />
 
-    <div class="relative">
+    <RouterLink
+      :to="{ name: 'home' }"
+      class="relative inline-flex w-fit rounded-adm-sm"
+      aria-label="Ir a la página principal de Fractal Studio"
+    >
       <ImageCore image-class="h-10" :src="Logo" />
-    </div>
+    </RouterLink>
 
     <div class="relative mt-auto max-w-120">
       <span class="font-mono text-adm-xs text-secondary-500 tracking-[0.08em]">

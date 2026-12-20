@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { mdiCheckCircle, mdiCircleOutline } from "@mdi/js";
+import { mdiCheckCircle, mdiCircleOutline, mdiLightbulbOnOutline } from "@mdi/js";
 
 import { useToastStore } from "@/shared/stores/useToastStore";
 import { usePasswordChangeForm } from "@/shared/composables/usePasswordChangeForm";
-import { CardCore, ButtonCore, HeroCore, InputPasswordCore } from "@/shared/components";
+import {
+  ButtonCore,
+  CaptchaFieldUi,
+  CardCore,
+  HeroCore,
+  InputPasswordCore,
+} from "@/shared/components";
+import PasswordStatus from "./password-status.vue";
 
+defineProps<{ lastChange?: string | null; sessionsCount: number }>();
 const emit = defineEmits<{ (e: "changed"): void }>();
 
 const loading = ref(false);
 
 const {
   fields, errors, resetForm, requirements, strength, strengthLabel,
-  strengthTone, matches, submit,
+  strengthTone, matches, submit, captcha, captchaError,
 } = usePasswordChangeForm((revoked) => {
   useToastStore().showToastSuccess({
     detail: revoked
@@ -32,11 +40,17 @@ const TONE_CLASSES = {
 
 const tone = computed(() => TONE_CLASSES[strengthTone.value]);
 
+const TIPS = [
+  "Usa una frase larga en lugar de una palabra.",
+  "No repitas contraseñas entre servicios.",
+  "Revisa tus sesiones activas y cierra las que no reconozcas.",
+];
+
 const onSubmit = submit((value) => (loading.value = value));
 </script>
 
 <template>
-  <CardCore>
+  <CardCore class="h-full">
     <template #title>
       <span class="font-display text-adm-xl font-bold tracking-tight text-secondary-900">
         Cambiar contraseña
@@ -44,10 +58,12 @@ const onSubmit = submit((value) => (loading.value = value));
     </template>
 
     <form @submit.prevent="onSubmit">
-      <div class="space-y-4">
+      <div class="space-y-5">
+        <PasswordStatus :last-change="lastChange" :sessions-count="sessionsCount" />
+
         <p class="text-adm-sm text-secondary-500">
-          Usa una contraseña única que no uses en otros sitios. Verás en vivo
-          qué requisitos te faltan.
+          Usa una contraseña única. Al cambiarla se cierran tus demás sesiones y
+          solo queda abierta esta.
         </p>
 
         <InputPasswordCore
@@ -83,7 +99,7 @@ const onSubmit = submit((value) => (loading.value = value));
 
         <p
           v-if="matches"
-          class="flex items-center gap-1.5 text-adm-xs font-medium text-success-DEFAULT"
+          class="-mt-2 flex items-center gap-1.5 text-adm-xs font-medium text-success-DEFAULT"
         >
           <HeroCore :path="mdiCheckCircle" class="size-3.5" />
           Las contraseñas coinciden
@@ -113,6 +129,33 @@ const onSubmit = submit((value) => (loading.value = value));
             >
               <HeroCore :path="req.ok ? mdiCheckCircle : mdiCircleOutline" class="size-4 shrink-0" />
               {{ req.label }}
+            </li>
+          </ul>
+        </div>
+
+        <CaptchaFieldUi
+          v-model:answer="captcha.answer.value"
+          :image="captcha.image.value"
+          :loading="captcha.loading.value"
+          :failed="captcha.failed.value"
+          :error="captchaError"
+          @refresh="captcha.load()"
+        />
+
+        <!-- Consejos integrados en la misma tarjeta. -->
+        <div class="rounded-adm-md border border-line-soft bg-surface-sand px-4 py-3.5">
+          <p class="mb-2 flex items-center gap-1.5 font-mono text-adm-xs uppercase tracking-wider text-secondary-500">
+            <HeroCore :path="mdiLightbulbOnOutline" class="size-3.5" />
+            Consejos
+          </p>
+          <ul class="space-y-1.5">
+            <li
+              v-for="tip in TIPS"
+              :key="tip"
+              class="flex gap-2 text-adm-sm leading-relaxed text-secondary-600"
+            >
+              <span class="mt-2 size-1.5 shrink-0 rounded-full bg-primary-500" />
+              {{ tip }}
             </li>
           </ul>
         </div>

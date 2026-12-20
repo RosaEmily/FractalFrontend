@@ -8,6 +8,7 @@ import {
 } from "@mdi/js";
 import {
   ButtonCore,
+  CaptchaFieldUi,
   HeroCore,
   InputPasswordCore,
   ModalCore,
@@ -45,6 +46,8 @@ const {
   strengthTone,
   matches,
   submit,
+  captcha,
+  captchaError,
 } = usePasswordChangeForm((revoked) => {
   revokedCount.value = revoked;
   done.value = true;
@@ -69,6 +72,8 @@ watch(open, (visible) => {
 
   done.value = false;
   resetForm();
+  // La imagen anterior pudo vencer (90 s): cada apertura pide una nueva.
+  void captcha.load();
 });
 
 const onSubmit = submit((value) => (loading.value = value));
@@ -142,6 +147,7 @@ const onSubmit = submit((value) => (loading.value = value));
       <InputPasswordCore
         v-model="fields.password.value"
         label="Nueva contraseña"
+        autocomplete="new-password"
         toggle-mask
         :feedback="false"
         :invalid="!!errors.password"
@@ -187,6 +193,7 @@ const onSubmit = submit((value) => (loading.value = value));
       <InputPasswordCore
         v-model="fields.password_confirmation.value"
         label="Confirmar nueva contraseña"
+        autocomplete="new-password"
         toggle-mask
         :feedback="false"
         :invalid="!!errors.password_confirmation"
@@ -199,6 +206,15 @@ const onSubmit = submit((value) => (loading.value = value));
         <HeroCore :path="mdiCheckCircle" class="size-3.5" />
         Las contraseñas coinciden
       </p>
+
+      <CaptchaFieldUi
+        v-model:answer="captcha.answer.value"
+        :image="captcha.image.value"
+        :loading="captcha.loading.value"
+        :failed="captcha.failed.value"
+        :error="captchaError"
+        @refresh="captcha.load()"
+      />
 
       <p
         class="rounded-adm-sm bg-surface-sand px-3.5 py-2.5 text-adm-xs leading-relaxed text-secondary-500"

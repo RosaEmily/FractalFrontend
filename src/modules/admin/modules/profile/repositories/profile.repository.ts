@@ -4,7 +4,7 @@ import type { Profile, Session } from "../models/profile.model";
 import type {
   ProfileDTO,
   SessionDTO,
-  ChangePasswordBodyDTO,
+  ChangePasswordRequestDTO,
   ChangePasswordResponseDTO,
   AulaProfileUpdateBodyDTO,
   ProfileUpdateBodyDTO,
@@ -85,7 +85,7 @@ class ProfileRepository {
   }
 
   async changePassword(
-    body: ChangePasswordBodyDTO,
+    body: ChangePasswordRequestDTO,
   ): Promise<ApiResponse<ChangePasswordResponseDTO | null>> {
     return await apiFractal.post<ChangePasswordResponseDTO>(
       `${this.route}/change-password`,

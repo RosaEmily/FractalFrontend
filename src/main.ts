@@ -12,6 +12,8 @@ import "./style.css";
 import { z } from "zod";
 import { spanishErrorMap } from "@/shared/utils/zod/error-map";
 import { CONFIG } from "@/shared/constants/primevue";
+import { setReauthHandler } from "@/shared/helpers/axios/reauth";
+import { useReauthStore } from "@/shared/stores/useReauthStore";
 import {
   setErrorScreenHandler,
   setSessionExpiredHandler,
@@ -59,6 +61,8 @@ window.addEventListener("unhandledrejection", (event) => {
 const app = createApp(App);
 
 app.use(createPinia());
+// Acciones sensibles: la API pide reconfirmar la identidad y el diálogo global lo resuelve.
+setReauthHandler((context) => useReauthStore().request(context));
 app.use(router);
 z.setErrorMap(spanishErrorMap);
 app.use(PrimeVue, CONFIG);

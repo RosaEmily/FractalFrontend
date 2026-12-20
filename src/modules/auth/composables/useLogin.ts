@@ -22,6 +22,8 @@ import {
   syncClassroomUser,
 } from "@/modules/classroom/composables/useClassroomRole";
 import { loginSchema } from "../constants/loginSchema";
+import type { MfaChallenge } from "../models/mfa.model";
+import { useCaptcha } from "@/shared/composables/useCaptcha";
 import { LOGIN_VARIANTS, type LoginVariantKey } from "../constants/login";
 
 export const useLogin = () => {
@@ -31,6 +33,12 @@ export const useLogin = () => {
 
   const loading = ref<boolean>(false);
   const messageError = ref<string | null>(null);
+
+  /** Paso 2: con verificación en más de un paso activa el login no abre sesión todavía. */
+  const challenge = ref<MfaChallenge | null>(null);
+
+  /** Captcha propio: el login es un flujo crítico, siempre se pide. */
+  const captcha = useCaptcha();
 
   /**
    * Qué puerta es esta. La ruta lo declara en `meta.loginVariant`; sin el dato
@@ -52,6 +60,7 @@ export const useLogin = () => {
    */
   onMounted(() => {
     clearSession(variant.value.zone);
+    void captcha.load();
   });
 
   const isClassroom = computed(() => variant.value.stats !== undefined);
@@ -117,7 +126,8 @@ export const useLogin = () => {
    * ni en los logs), el correo ya viene escrito. La contraseña nunca viaja.
    */
   function emailFromOtherDoor(): string {
-    const value = (history.state as { loginEmail?: unknown } | null)?.loginEmail;
+    const value = (history.state as { loginEmail?: unknown } | null)
+      ?.loginEmail;
     return typeof value === "string" && value.length <= 254 ? value.trim() : "";
   }
 
@@ -143,7 +153,10 @@ export const useLogin = () => {
     () => {
       // `resetForm` vacía la contraseña sin dejar el error "Ingresa tu contraseña".
       resetForm({
-        values: { email: emailFromOtherDoor() || fields.email.value, password: "" },
+        values: {
+          email: emailFromOtherDoor() || fields.email.value,
+          password: "",
+        },
       });
       messageError.value = null;
       wrongDoor.value = false;
@@ -167,22 +180,139 @@ export const useLogin = () => {
     clearSession(variant.value.zone);
   };
 
+  /**
+   * Con la sesión ya abierta por el backend (cookie HttpOnly): carga el perfil,
+   * comprueba que corresponde a esta puerta y entra. Lo comparten el login sin
+   * verificación extra y el paso 2.
+   */
+  const finishLogin = async (expires_at: string) => {
+    /*
+     * El perfil se carga acá, antes de navegar: el guard del router lee los
+     * roles de esta cookie, así que si se dejara para el layout de destino
+     * la primera navegación correría sin roles y caería en 403.
+     */
+    const { data: user } = await safeRequest(() => meService.me(), {
+      showAlert: false,
+    });
+
+    /*
+     * Sin perfil no se puede decidir el destino ni comprobar el rol, así que
+     * la sesión se descarta: dejar el token puesto llevaría al usuario a una
+     * zona donde cada petición respondería 401.
+     */
+    if (!user) {
+      await discardSession();
+      messageError.value =
+        "No pudimos cargar tu perfil. Vuelve a intentarlo en unos segundos.";
+      return;
+    }
+
+    /*
+     * El perfil que llega tiene que corresponder a ESTA puerta. La API ya
+     * rechaza la zona equivocada al autenticar, así que esto solo se cumple
+     * si `auth/me` resolvió una sesión distinta de la recién creada.
+     *
+     * Pasó de verdad: mientras el backend elegía mal entre las dos cookies
+     * (ver `X-Fractal-Zone`), entrar al aula guardaba el perfil del ADMIN
+     * bajo la cookie del aula, y el guard rebotaba cada pantalla del alumno.
+     *
+     * Guardar un perfil ajeno deja al usuario encerrado, así que se descarta
+     * la sesión en vez de persistirla.
+     */
+    const userRoles = roleNames(user.roles);
+
+    /*
+     * Al panel entra quien tenga alguno de los roles del panel O permisos
+     * concedidos: un rol propio (p. ej. «OPERADOR») no está en la lista de
+     * nombres, pero sus permisos lo acreditan.
+     */
+    const belongsHere =
+      userRoles.some((role) => variant.value.roles.includes(role)) ||
+      (variant.value.zone === "admin" && (user.permissions ?? []).length > 0);
+
+    if (!belongsHere) {
+      await discardSession();
+      messageError.value =
+        "No pudimos confirmar tu acceso a esta zona. Vuelve a intentarlo.";
+      return;
+    }
+
+    /*
+     * El TOKEN no se guarda: viaja en una cookie HttpOnly que puso el
+     * backend y que este código no puede leer. Acá solo van el perfil y la
+     * caducidad, bajo el nombre de ESTA zona — así el panel y el aula pueden
+     * estar abiertos a la vez sin pisarse el perfil, igual que ya ocurre con
+     * las dos cookies de sesión del backend.
+     */
+    setSessionUser(variant.value.zone, safeJsonStringify(user), expires_at);
+
+    toastStore.showToastSuccess({
+      detail: "Se ha iniciado sesión correctamente.",
+    });
+
+    /*
+     * Con más de un rol del aula se pregunta con cuál entrar, en vez de
+     * decidirlo por precedencia: el menú y la home cambian por completo según
+     * el rol, y quien es alumno y docente a la vez no tiene por qué caer
+     * siempre en el mismo lado (`aula/login.jsx`).
+     *
+     * Un `redirect` pendiente gana: si venía de una pantalla concreta, ahí es
+     * donde quiere volver, y el guard ya ajusta la vista al rol de esa ruta.
+     */
+    const raw = route.query.redirect;
+    // Solo rutas internas: un valor repetido (array) o con "//" o "\" se ignora.
+    const redirect =
+      typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : undefined;
+    const mine = classroomRolesOf(userRoles);
+
+    if (variant.value.zone === "classroom" && mine.length > 1 && !redirect) {
+      pendingRoles.value = mine;
+      return;
+    }
+
+    enterClassroom(userRoles, redirect);
+  };
+
   const onSubmit = handleSubmit(async (values) => {
+    // Doble clic o Enter repetido: una sola petición (el captcha sirve una vez).
+    if (loading.value) return;
     try {
-      loading.value = true;
       messageError.value = null;
       wrongDoor.value = false;
+      if (!captcha.filled.value) {
+        messageError.value = "Por seguridad, escribe el código de la imagen.";
+        return;
+      }
+      loading.value = true;
       /*
        * La zona decide qué cookie emite el backend y qué roles admite. El rechazo
        * por puerta equivocada lo resuelve la API con un 403: acá ya no se
        * comprueba el rol después de tener sesión abierta.
        */
       const { data, status, error } = await safeRequest(
-        () => authService.login({ ...values, zone: variant.value.zone }),
+        () =>
+          authService.login({
+            ...values,
+            zone: variant.value.zone,
+            ...captcha.payload(),
+          }),
         { showAlert: false },
       );
 
       if (!status && error) {
+        // Cada captcha sirve una sola vez: tras cualquier intento fallido se carga otro.
+        void captcha.load();
+        if (
+          error.code === ErrorCode.CAPTCHA_REQUIRED ||
+          error.code === ErrorCode.CAPTCHA_INVALID
+        ) {
+          messageError.value =
+            error.code === ErrorCode.CAPTCHA_REQUIRED
+              ? "Por seguridad, escribe el código de la imagen."
+              : error.message;
+          return;
+        }
+
         /*
          * ⚠️ Dos errores distintos viajan como 403, y tratarlos igual confundía:
          * quedarse sin cupo de sesiones mostraba el cartel de "puerta
@@ -208,109 +338,53 @@ export const useLogin = () => {
         return;
       }
 
-      if (data) {
-        const { expires_at } = data;
+      if (data?.kind === "mfa") {
+        // Contraseña correcta, falta el segundo paso: todavía no hay sesión.
+        challenge.value = data.challenge;
+        return;
+      }
 
-        /*
-         * El perfil se carga acá, antes de navegar: el guard del router lee los
-         * roles de esta cookie, así que si se dejara para el layout de destino
-         * la primera navegación correría sin roles y caería en 403.
-         */
-        const { data: user } = await safeRequest(() => meService.me(), {
-          showAlert: false,
-        });
-
-        /*
-         * Sin perfil no se puede decidir el destino ni comprobar el rol, así que
-         * la sesión se descarta: dejar el token puesto llevaría al usuario a una
-         * zona donde cada petición respondería 401.
-         */
-        if (!user) {
-          await discardSession();
-          messageError.value =
-            "No pudimos cargar tu perfil. Vuelve a intentarlo en unos segundos.";
-          return;
-        }
-
-        /*
-         * El perfil que llega tiene que corresponder a ESTA puerta. La API ya
-         * rechaza la zona equivocada al autenticar, así que esto solo se cumple
-         * si `auth/me` resolvió una sesión distinta de la recién creada.
-         *
-         * Pasó de verdad: mientras el backend elegía mal entre las dos cookies
-         * (ver `X-Fractal-Zone`), entrar al aula guardaba el perfil del ADMIN
-         * bajo la cookie del aula, y el guard rebotaba cada pantalla del alumno.
-         *
-         * Guardar un perfil ajeno deja al usuario encerrado, así que se descarta
-         * la sesión en vez de persistirla.
-         */
-        const userRoles = roleNames(user.roles);
-
-        /*
-         * Al panel entra quien tenga alguno de los roles del panel O permisos
-         * concedidos: un rol propio (p. ej. «OPERADOR») no está en la lista de
-         * nombres, pero sus permisos lo acreditan.
-         */
-        const belongsHere =
-          userRoles.some((role) => variant.value.roles.includes(role)) ||
-          (variant.value.zone === "admin" &&
-            (user.permissions ?? []).length > 0);
-
-        if (!belongsHere) {
-          await discardSession();
-          messageError.value =
-            "No pudimos confirmar tu acceso a esta zona. Vuelve a intentarlo.";
-          return;
-        }
-
-        /*
-         * El TOKEN no se guarda: viaja en una cookie HttpOnly que puso el
-         * backend y que este código no puede leer. Acá solo van el perfil y la
-         * caducidad, bajo el nombre de ESTA zona — así el panel y el aula pueden
-         * estar abiertos a la vez sin pisarse el perfil, igual que ya ocurre con
-         * las dos cookies de sesión del backend.
-         */
-        setSessionUser(variant.value.zone, safeJsonStringify(user), expires_at);
-
-        toastStore.showToastSuccess({
-          detail: "Se ha iniciado sesión correctamente.",
-        });
-
-        /*
-         * Con más de un rol del aula se pregunta con cuál entrar, en vez de
-         * decidirlo por precedencia: el menú y la home cambian por completo según
-         * el rol, y quien es alumno y docente a la vez no tiene por qué caer
-         * siempre en el mismo lado (`aula/login.jsx`).
-         *
-         * Un `redirect` pendiente gana: si venía de una pantalla concreta, ahí es
-         * donde quiere volver, y el guard ya ajusta la vista al rol de esa ruta.
-         */
-        const raw = route.query.redirect;
-        // Solo rutas internas: un valor repetido (array) o con "//" o "\" se ignora.
-        const redirect =
-          typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : undefined;
-        const mine = classroomRolesOf(userRoles);
-
-        if (
-          variant.value.zone === "classroom" &&
-          mine.length > 1 &&
-          !redirect
-        ) {
-          pendingRoles.value = mine;
-          return;
-        }
-
-        enterClassroom(userRoles, redirect);
+      if (data?.kind === "session") {
+        await finishLogin(data.session.expires_at);
+        // El captcha ya se gastó: si el acceso no se completó hace falta otra imagen.
+        if (messageError.value) void captcha.load();
       }
     } catch {
       messageError.value =
         "No pudimos iniciar sesión. Vuelve a intentarlo en unos segundos.";
+      void captcha.load();
     } finally {
       loading.value = false;
     }
   });
 
+  /** Paso 2 resuelto: el backend ya abrió la sesión, falta cargar el perfil y entrar. */
+  const onMfaSession = async (expiresAt: string) => {
+    messageError.value = null;
+    try {
+      await finishLogin(expiresAt);
+    } catch {
+      messageError.value =
+        "No pudimos iniciar sesión. Vuelve a intentarlo en unos segundos.";
+    }
+    // Sin acceso (perfil que no carga, zona equivocada): el panel del código ya
+    // no sirve y el mensaje solo se ve en el formulario.
+    if (messageError.value) backToPassword(messageError.value);
+  };
+
+  /** El desafío venció o el usuario quiere cambiar de cuenta: vuelve a la contraseña. */
+  const backToPassword = (message?: string) => {
+    challenge.value = null;
+    messageError.value = message ?? null;
+    void captcha.load();
+    resetForm({ values: { email: fields.email.value, password: "" } });
+  };
+
   return {
+    challenge,
+    captcha,
+    onMfaSession,
+    backToPassword,
     fields,
     errors,
     loading,

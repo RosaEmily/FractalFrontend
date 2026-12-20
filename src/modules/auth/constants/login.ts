@@ -44,6 +44,10 @@ export interface LoginVariant {
   wrongDoorMessage: string;
   /** Enlace que se ofrece junto a ese mensaje. */
   wrongDoorLink: { label: string; to: string };
+  /** Pantalla de «olvidé mi contraseña» de esta puerta. */
+  forgotRoute: string;
+  /** Pantalla de login de esta puerta (para volver). */
+  loginRoute: string;
 }
 
 export const LOGIN_VARIANTS: Record<LoginVariantKey, LoginVariant> = {
@@ -70,6 +74,8 @@ export const LOGIN_VARIANTS: Record<LoginVariantKey, LoginVariant> = {
     wrongDoorMessage:
       "Tus datos son correctos. Tu cuenta es de alumno o docente y usa otro acceso.",
     wrongDoorLink: { label: "Entrar por el aula virtual", to: "classroom-login" },
+    forgotRoute: "forgot-password",
+    loginRoute: "login",
   },
 
   classroom: {
@@ -91,6 +97,8 @@ export const LOGIN_VARIANTS: Record<LoginVariantKey, LoginVariant> = {
     wrongDoorMessage:
       "Tus datos son correctos. Tu cuenta es del personal de Fractal Studio y usa otro acceso.",
     wrongDoorLink: { label: "Entrar por el panel administrativo", to: "login" },
+    forgotRoute: "classroom-forgot-password",
+    loginRoute: "classroom-login",
   },
 };
 

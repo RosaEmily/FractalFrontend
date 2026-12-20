@@ -1,8 +1,10 @@
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { z } from "zod";
 import { strictPassword } from "@/shared/utils/password-schema";
 import { passwordRequirements } from "@/shared/utils/password-requirements";
 import { useFormFields } from "@/shared/composables/useFormFields";
+import { useCaptcha } from "@/shared/composables/useCaptcha";
+import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import profileService from "@/modules/admin/modules/profile/services/profile.service";
@@ -37,7 +39,12 @@ const formSchema = z
 
 /**
  * Formulario de cambio de contraseña compartido por el aula (modal) y el
- * perfil del admin: schema, requisitos en vivo, fortaleza y envío.
+ * perfil del admin: schema, requisitos en vivo, fortaleza, captcha y envío.
+ *
+ * El captcha es obligatorio y de un solo uso: se pide otra imagen tras cada
+ * intento. La reconfirmación (428) la resuelve el interceptor sin tocar el
+ * formulario; la imagen vence a los 90 s, así que si la persona tarda en el
+ * diálogo se le pide escribir una nueva.
  */
 export function usePasswordChangeForm(onChanged: (revoked: number) => void) {
   const { fields, errors, handleSubmit, resetForm, setFieldError } =
@@ -49,6 +56,9 @@ export function usePasswordChangeForm(onChanged: (revoked: number) => void) {
       },
       schema: formSchema,
     });
+
+  const captcha = useCaptcha();
+  const captchaError = ref<string | null>(null);
 
   /** Requisitos en vivo: el usuario ve qué le falta antes de enviar. */
   const requirements = computed(() =>
@@ -77,12 +87,26 @@ export function usePasswordChangeForm(onChanged: (revoked: number) => void) {
 
   const submit = (setLoading: (value: boolean) => void) =>
     handleSubmit(async (values: ChangePasswordBodyDTO) => {
+      captchaError.value = null;
+      if (!captcha.filled.value) {
+        captchaError.value = "Escribe el código de la imagen.";
+
+        return;
+      }
+
       setLoading(true);
       const { status, data, error } = await safeRequest(
-        () => profileService.changePassword(values),
+        () =>
+          profileService.changePassword({
+            ...values,
+            ...captcha.payload(),
+          }),
         { showAlert: false },
       );
       setLoading(false);
+
+      // La imagen ya se gastó (acierte o no): siempre se pide otra.
+      void captcha.load();
 
       if (status && !error) {
         onChanged(data ?? 0);
@@ -90,9 +114,24 @@ export function usePasswordChangeForm(onChanged: (revoked: number) => void) {
         return;
       }
 
+      // La persona canceló la reconfirmación: no hubo ningún error que mostrar.
+      if (error?.code === ErrorCode.REAUTH_CANCELLED) return;
+
+      if (
+        error?.code === ErrorCode.CAPTCHA_INVALID ||
+        error?.code === ErrorCode.CAPTCHA_REQUIRED
+      ) {
+        captchaError.value = error.message;
+
+        return;
+      }
+
       // El backend responde campo a campo: cada error va junto a su input.
       if (error?.details && !Array.isArray(error.details)) {
         const details = error.details as Record<string, string[]>;
+        const captchaMessage =
+          details.captcha_answer?.[0] ?? details.captcha_token?.[0];
+        if (captchaMessage) captchaError.value = captchaMessage;
         (Object.keys(details) as (keyof ChangePasswordBodyDTO)[]).forEach((key) => {
           setFieldError(key, details[key as string]?.[0]);
         });
@@ -105,6 +144,6 @@ export function usePasswordChangeForm(onChanged: (revoked: number) => void) {
 
   return {
     fields, errors, resetForm, requirements, strength, strengthLabel,
-    strengthTone, matches, submit,
+    strengthTone, matches, submit, captcha, captchaError,
   };
 }
