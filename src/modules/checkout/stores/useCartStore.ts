@@ -7,13 +7,18 @@ import type {
 } from "../models/checkout.model";
 import { checkoutService } from "../services/checkout.service";
 import { hasSession } from "@/shared/utils/session";
-
-const STORAGE_KEY = "fractal.cart";
+import {
+  CART_RESET_EVENT,
+  CART_STORAGE_KEY,
+  CART_TTL_MS,
+} from "@/shared/constants/cart";
 
 /**
  * Carrito de compra.
  *
- * Vive en el cliente y se persiste en `localStorage`, pero **solo guarda ids**:
+ * Vive en el cliente y se persiste en `sessionStorage` (la pestaña, no el
+ * navegador: al cerrarla el pedido se va) con vigencia de 7 días, y se vacía
+ * al terminar la sesión del aula. **Solo guarda ids**:
  * el visitante puede no tener sesión cuando agrega el primer programa, así que
  * no hay dónde guardarlo en el servidor todavía. Al pagar, el backend revalida
  * todo — el carrito es una intención, no una reserva.
@@ -35,17 +40,29 @@ export const useCartStore = defineStore("cart", () => {
   const currency = computed(() => lines.value[0]?.currency ?? null);
   let validateRequestId = 0;
 
-  /** Acepta también el formato anterior (objetos con `offerId`). */
+  /**
+   * Lee el carrito de la pestaña. Un carrito vencido, corrupto o del formato
+   * anterior (lista suelta, o guardado en `localStorage`) se descarta.
+   */
   function readStorage(): number[] {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(parsed)) return [];
-      const found = parsed
-        .map((entry) =>
-          typeof entry === "number" ? entry : Number(entry?.offerId),
-        )
-        .filter((id) => Number.isInteger(id) && id > 0);
+      // El carrito viejo vivía para siempre en localStorage: se borra para que
+      // no reaparezca con programas de visitas anteriores.
+      localStorage.removeItem(CART_STORAGE_KEY);
+
+      const raw = sessionStorage.getItem(CART_STORAGE_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : null;
+      const saved = parsed as { ids?: unknown; savedAt?: unknown } | null;
+      if (!saved || !Array.isArray(saved.ids)) return [];
+      if (
+        typeof saved.savedAt !== "number" ||
+        Date.now() - saved.savedAt > CART_TTL_MS
+      ) {
+        return [];
+      }
+      const found = saved.ids.filter(
+        (id): id is number => Number.isInteger(id) && id > 0,
+      );
       return [...new Set(found)];
     } catch {
       // Un carrito corrupto no debe romper la landing entera.
@@ -55,7 +72,14 @@ export const useCartStore = defineStore("cart", () => {
 
   function persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids.value));
+      if (ids.value.length === 0) {
+        sessionStorage.removeItem(CART_STORAGE_KEY);
+        return;
+      }
+      sessionStorage.setItem(
+        CART_STORAGE_KEY,
+        JSON.stringify({ ids: ids.value, savedAt: Date.now() }),
+      );
     } catch {
       // Modo incógnito o cuota llena: el carrito sigue vivo en memoria.
     }
@@ -107,6 +131,15 @@ export const useCartStore = defineStore("cart", () => {
     persist();
   }
 
+  /** Empieza una compra con SOLO este programa ("Inscribirme ahora"). */
+  function replace(offerId: number) {
+    ids.value = [offerId];
+    lines.value = [];
+    problems.value = [];
+    totals.value = null;
+    persist();
+  }
+
   function clear() {
     ids.value = [];
     lines.value = [];
@@ -153,6 +186,16 @@ export const useCartStore = defineStore("cart", () => {
     }
   }
 
+  // La sesión del aula terminó: el pedido en curso se va con ella.
+  if (typeof window !== "undefined") {
+    window.addEventListener(CART_RESET_EVENT, () => {
+      ids.value = [];
+      lines.value = [];
+      problems.value = [];
+      totals.value = null;
+    });
+  }
+
   return {
     ids,
     lines,
@@ -168,6 +211,7 @@ export const useCartStore = defineStore("cart", () => {
     has,
     problemOf,
     add,
+    replace,
     remove,
     clear,
     validate,

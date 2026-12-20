@@ -8,14 +8,12 @@
 export const CHECKOUT_STEPS = [
   { key: "cart", label: "Carrito" },
   { key: "auth", label: "Cuenta" },
-  { key: "buyer", label: "Datos" },
   { key: "method", label: "Pago" },
 ] as const;
 
 export type CheckoutStep =
   | "cart"
   | "auth"
-  | "buyer"
   | "method"
   | "card"
   | "success"

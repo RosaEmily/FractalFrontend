@@ -1,20 +1,37 @@
 <script setup lang="ts">
-import { toRef } from "vue";
+import { ref, toRef } from "vue";
+import { mdiCartPlus, mdiCheckCircle, mdiTrashCanOutline, mdiUndo } from "@mdi/js";
+import { HeroCore } from "@/shared/components";
 import LandingButton from "../ui/LandingButton.vue";
 import { useProgramEnrollment } from "../../composables/useProgramEnrollment";
 import type { Offer } from "../../models/offer.model";
 
 const props = defineProps<{ offer: Offer; features: string[] }>();
 
-const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrollment(
+const { soldOut, inCart, cartCount, enroll, addToCart, removeFromCart, openAdvisor, priceFormatted } = useProgramEnrollment(
   toRef(props, "offer"),
 );
+
+/*
+ * Tras quitar, se ofrece "Deshacer" en la misma ficha: quitar está a un clic y
+ * es fácil de pulsar por error. Se apaga al volver a agregar por cualquier vía.
+ */
+const justRemoved = ref(false);
+
+const remove = () => {
+  removeFromCart();
+  justRemoved.value = true;
+};
+const add = () => {
+  addToCart();
+  justRemoved.value = false;
+};
 </script>
 
 <template>
-<div class="sticky top-6 self-start">
+<div class="self-start md:sticky md:top-6">
   <div
-    class="bg-surface-paper border border-line rounded-xl p-7 shadow-md"
+    class="bg-surface-paper border border-line rounded-xl p-5 shadow-md sm:p-7"
   >
     <div class="flex justify-between items-center mb-4">
       <span
@@ -43,7 +60,7 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
     </div>
 
     <div
-      class="font-display text-[3.5rem] font-extrabold text-secondary-900 leading-none tracking-tight"
+      class="font-display text-[2.75rem] font-extrabold sm:text-[3.5rem] text-secondary-900 leading-none tracking-tight"
     >
       {{ priceFormatted }}
     </div>
@@ -63,6 +80,56 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
       >
         {{ inCart ? "Ver mi carrito" : "Inscribirme ahora" }}
       </LandingButton>
+      <template v-if="!soldOut && !inCart">
+        <LandingButton
+          variant="secondary"
+          size="lg"
+          :arrow="false"
+          class="w-full justify-center"
+          @click="add"
+        >
+          <HeroCore :path="mdiCartPlus" class="size-5 shrink-0" />
+          Agregar al carrito
+        </LandingButton>
+        <!-- Confirmación: sin ella, agregar no se nota (el botón solo cambia de texto) -->
+        <p
+          v-if="justRemoved"
+          role="status"
+          class="animate-fadeup flex items-center justify-center gap-2 font-body text-small text-secondary-500"
+        >
+          Quitado del carrito
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1 min-h-9 rounded-full px-2.5 py-1 font-semibold text-primary-600 transition-colors duration-150 hover:bg-accent-soft"
+            @click="add"
+          >
+            <HeroCore :path="mdiUndo" class="size-4" />
+            Deshacer
+          </button>
+        </p>
+      </template>
+      <!-- En el carrito: confirmación con la salida ("Quitar") en el mismo bloque. -->
+      <div
+        v-else-if="!soldOut"
+        role="status"
+        class="animate-fadeup flex items-center gap-3 rounded-full bg-success-soft py-1.5 pr-1.5 pl-4"
+      >
+        <HeroCore :path="mdiCheckCircle" class="size-5 shrink-0 text-success-DEFAULT" />
+        <span class="min-w-0 flex-1 font-body text-small leading-tight font-semibold text-success-DEFAULT">
+          En tu carrito
+          <span class="block font-normal text-secondary-500">
+            {{ cartCount === 1 ? "1 programa" : `${cartCount} programas` }} en total
+          </span>
+        </span>
+        <button
+          type="button"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 min-h-11 rounded-full bg-surface-paper px-3.5 py-2 font-body text-small font-semibold text-secondary-500 shadow-sm transition-all duration-150 hover:bg-danger-soft hover:text-danger-DEFAULT hover:shadow-md focus-visible:bg-danger-soft focus-visible:text-danger-DEFAULT active:scale-95"
+          @click="remove"
+        >
+          <HeroCore :path="mdiTrashCanOutline" class="size-4" />
+          Quitar
+        </button>
+      </div>
       <div
         v-else
         class="rounded-adm-md border border-amber-DEFAULT/40 bg-amber-soft px-4 py-3 text-center font-body text-small leading-relaxed text-secondary-500"
@@ -71,7 +138,7 @@ const { soldOut, inCart, enroll, openAdvisor, priceFormatted } = useProgramEnrol
         de la siguiente.
       </div>
       <LandingButton
-        variant="soft"
+        variant="ghost"
         size="md"
         :arrow="false"
         class="w-full justify-center"

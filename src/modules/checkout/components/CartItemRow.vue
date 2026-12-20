@@ -71,13 +71,11 @@ const doRemove = () => {
       </p>
     </div>
 
-      <span class="shrink-0 font-display text-lg font-extrabold tracking-tight whitespace-nowrap text-secondary-900 md:hidden">
-        {{ formatMoney(item.price, item.currency) }}
-      </span>
     </div>
 
-    <div class="mt-3.5 flex items-center justify-between gap-4 border-t border-line-soft pt-3.5 md:mt-0 md:flex-col md:items-end md:gap-2.5 md:border-0 md:pt-0">
-      <span class="hidden font-display text-[1.438rem] font-extrabold tracking-tight whitespace-nowrap text-secondary-900 md:inline">
+    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-line-soft pt-3.5 md:mt-0 md:flex-col md:items-end md:gap-2.5 md:border-0 md:pt-0">
+      <!-- En móvil el precio ocupa su propia línea: junto al título chocaba con la etiqueta. -->
+      <span class="basis-full font-display text-xl font-extrabold tracking-tight whitespace-nowrap text-secondary-900 md:basis-auto md:text-[1.438rem]">
         {{ formatMoney(item.price, item.currency) }}
       </span>
       <span class="font-mono text-[0.656rem] tracking-[0.04em] text-secondary-400">
@@ -85,7 +83,7 @@ const doRemove = () => {
       </span>
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-1.5 text-[0.781rem] text-secondary-400 transition-colors hover:text-danger-DEFAULT"
+        class="-mr-2 flex min-h-11 cursor-pointer items-center gap-1.5 px-2 text-[0.781rem] text-secondary-400 transition-colors hover:text-danger-DEFAULT"
         @click="confirmRemove = true"
       >
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">

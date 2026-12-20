@@ -10,7 +10,7 @@ import {
 import { useOnline } from "@/shared/composables/useOnline";
 import { hasSession } from "@/shared/utils/session";
 import CheckoutStepBar from "../components/CheckoutStepBar.vue";
-import ConfirmDialog from "../components/ConfirmDialog.vue";
+import CancelPurchaseDialog from "../components/CancelPurchaseDialog.vue";
 import type { CheckoutStep } from "../constants/steps";
 import { useCartStore } from "../stores/useCartStore";
 import { formatMoney } from "../utils/money";
@@ -107,13 +107,8 @@ const cancelPurchase = () => {
       </div>
     </header>
 
-    <ConfirmDialog
+    <CancelPurchaseDialog
       :open="confirmCancel"
-      danger
-      title="¿Cancelar esta compra?"
-      body="Perderás los ítems de tu carrito y el progreso de este pedido. Puedes volver a empezar cuando quieras desde el catálogo."
-      confirm-label="Sí, cancelar"
-      cancel-label="Seguir comprando"
       @confirm="cancelPurchase"
       @dismiss="confirmCancel = false"
     />
@@ -126,13 +121,19 @@ const cancelPurchase = () => {
          registró la matrícula y no hay nada que abandonar. -->
     <footer
       v-if="props.showSteps"
-      class="z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line bg-surface-paper/92 px-4.5 py-3.5 backdrop-blur-md sm:px-8 lg:px-16"
+      class="z-30 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line bg-surface-paper/92 px-4.5 py-3 sm:gap-y-3 sm:py-3.5 backdrop-blur-md sm:px-8 lg:px-16"
     >
-      <LandingButton variant="secondary" size="sm" :arrow="false" @click="confirmCancel = true">
+      <!-- Discreto a propósito: salir no debe competir con "Proceder al pago".
+           El alto mínimo de 44 px lo hace cómodo de tocar sin que destaque. -->
+      <button
+        type="button"
+        class="order-2 min-h-11 w-full cursor-pointer rounded-pill px-2 font-body text-small font-medium text-secondary-500 underline-offset-2 transition-colors duration-150 hover:text-danger-DEFAULT hover:underline focus-visible:text-danger-DEFAULT sm:order-none sm:w-auto"
+        @click="confirmCancel = true"
+      >
         Cancelar compra
-      </LandingButton>
+      </button>
 
-      <div class="flex items-center gap-3 sm:gap-5">
+      <div class="order-1 flex w-full items-center justify-between gap-3 sm:order-none sm:w-auto sm:justify-start sm:gap-5">
         <!-- Total siempre visible en móvil, donde el resumen queda más abajo. -->
         <span v-if="cart.totals" class="flex flex-col leading-tight sm:hidden">
           <span class="font-mono text-micro tracking-[0.06em] text-secondary-400 uppercase">Total</span>

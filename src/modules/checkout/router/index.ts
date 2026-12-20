@@ -3,8 +3,8 @@ import type { RouteRecordRaw } from "vue-router";
 /*
  * Checkout: quinto módulo raíz, junto a landing, auth, admin y classroom.
  *
- * El carrito es público —se puede armar sin cuenta—, pero desde el paso de
- * datos hacia adelante hace falta sesión de AULA: la matrícula se crea contra
+ * El carrito es público —se puede armar sin cuenta—, pero desde la cuenta
+ * hacia adelante hace falta sesión de AULA: la matrícula se crea contra
  * la ficha de estudiante del token. Por eso `meta.roles` es STUDENT y no ADMIN:
  * un administrador no tiene ficha y no puede comprarse un programa.
  */
@@ -25,14 +25,10 @@ export const routesCheckout: RouteRecordRaw[] = [
         meta: { page: { base: { title: "Cuenta · Checkout" } } },
       },
       {
+        // El antiguo paso "Datos" solo mostraba nombre y correo (ya visibles en la
+        // cabecera): se quitó. La ruta queda para enlaces o `redirect` viejos.
         path: "datos",
-        name: "checkout-buyer",
-        component: () => import("../pages/buyer.vue"),
-        meta: {
-          auth: true,
-          roles: ["STUDENT"],
-          page: { base: { title: "Datos · Checkout" } },
-        },
+        redirect: { name: "checkout-method" },
       },
       {
         path: "pago",

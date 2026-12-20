@@ -177,7 +177,7 @@ const pay = async () => {
 <template>
   <CheckoutLayout step="card">
     <StepLayout
-      :index="4"
+      :index="3"
       :eyebrow="`MÉTODO · ${(method?.name ?? '').toUpperCase()}`"
       title="Completa tu pago."
       :sub="method ? SUB[method.type].replace('{name}', method.name) : ''"
@@ -197,7 +197,7 @@ const pay = async () => {
               <span class="co-card-chip h-8 w-10.5 rounded-adm-sm" />
               <PayMark name="visa" :height="26" />
             </div>
-            <p class="relative mt-6.5 font-mono text-[1.313rem] tracking-[0.12em]">
+            <p class="relative mt-6.5 font-mono text-base tracking-[0.08em] sm:text-[1.313rem] sm:tracking-[0.12em]">
               •••• •••• •••• ••••
             </p>
             <div class="relative mt-4.5 flex justify-between font-mono text-xs">

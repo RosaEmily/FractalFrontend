@@ -92,7 +92,7 @@ const caption = computed(
       />
     </li>
   </ol>
-  <p v-if="compact" class="font-mono text-[0.563rem] tracking-[0.1em] whitespace-nowrap text-secondary-400 uppercase">
+  <p v-if="compact" class="font-mono text-micro tracking-[0.1em] whitespace-nowrap text-secondary-400 uppercase">
     {{ caption }}
   </p>
   </div>

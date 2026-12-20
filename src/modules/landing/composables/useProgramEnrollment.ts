@@ -11,17 +11,33 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
   // El cupo agotado lo decide el backend (`is_sold_out`); el front solo lo lee.
   const soldOut = computed(() => offer.value?.is_sold_out ?? false);
 
+  /** Programas en el carrito, para decirle al visitante qué lleva. */
+  const cartCount = computed(() => cart.count);
+
   const inCart = computed(() => (offer.value ? cart.has(offer.value.id) : false));
 
   /*
-   * Agrega al carrito y lleva al checkout. No compra: el alumno revisa el carrito
-   * primero, y así puede sumar más programas (una matrícula admite varios).
+   * "Inscribirme ahora" empieza una compra con SOLO este programa, y lleva al
+   * checkout. Si ya está en el carrito, lo muestra tal cual (sin vaciarlo).
+   * No compra: el alumno revisa el pedido primero.
    */
   const enroll = () => {
     if (!offer.value || soldOut.value) return;
 
-    cart.add(offer.value.id);
+    if (!inCart.value) cart.replace(offer.value.id);
     router.push({ name: "checkout-cart" });
+  };
+
+  /** Suma el programa a lo que ya hay y se queda en la ficha, para seguir mirando. */
+  const addToCart = () => {
+    if (!offer.value || soldOut.value) return;
+
+    cart.add(offer.value.id);
+  };
+
+  /** Lo saca del carrito sin salir de la ficha: se puede volver a agregar al instante. */
+  const removeFromCart = () => {
+    if (offer.value) cart.remove(offer.value.id);
   };
 
   /** Consulta por WhatsApp con el programa ya mencionado, para no repetirlo. */
@@ -40,5 +56,5 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
    */
   const priceFormatted = computed(() => offer.value?.price || "—");
 
-  return { soldOut, inCart, enroll, openAdvisor, priceFormatted };
+  return { soldOut, inCart, cartCount, enroll, addToCart, removeFromCart, openAdvisor, priceFormatted };
 }
