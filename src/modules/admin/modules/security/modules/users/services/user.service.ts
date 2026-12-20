@@ -9,6 +9,10 @@ class UserService extends BaseService<
   constructor() {
     super(UserRepository);
   }
+
+  resetFactors(id: number | string) {
+    return UserRepository.resetFactors(id);
+  }
 }
 
 export default new UserService();

@@ -14,6 +14,7 @@ import drawer from "@primeuix/themes/aura/drawer";
 import iconfield from "@primeuix/themes/aura/iconfield";
 import image from "@primeuix/themes/aura/image";
 import inputnumber from "@primeuix/themes/aura/inputnumber";
+import inputotp from "@primeuix/themes/aura/inputotp";
 import inputtext from "@primeuix/themes/aura/inputtext";
 import message from "@primeuix/themes/aura/message";
 import multiselect from "@primeuix/themes/aura/multiselect";
@@ -52,6 +53,7 @@ export default {
     iconfield,
     image,
     inputnumber,
+    inputotp,
     inputtext,
     message,
     multiselect,

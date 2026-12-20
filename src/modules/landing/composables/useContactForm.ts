@@ -2,6 +2,8 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 import { z } from 'zod'
 import { isValidPhone } from '@/shared/components/core/input/phone/countries'
 import { safeRequest } from '@/shared/utils/request'
+import { useCaptcha } from '@/shared/composables/useCaptcha'
+import { ErrorCode } from '@/shared/constants/error-code'
 import { offerService } from '../services/offer.service'
 import { contactMessageService } from '../services/contact-message.service'
 
@@ -38,6 +40,8 @@ export function useContactForm() {
   const sendError = ref<string | null>(null)
   /* Señuelo anti-bots: un visitante real nunca lo ve, así que nunca lo llena. */
   const website = ref('')
+  const captcha = useCaptcha()
+  const captchaError = ref<string | null>(null)
 
   const errors = ref<Partial<Record<FieldName, string>>>({})
   const touched = ref<Partial<Record<FieldName, boolean>>>({})
@@ -78,6 +82,11 @@ export function useContactForm() {
       document.querySelector<HTMLElement>('form .p-invalid, form .p-inputtext[aria-invalid="true"]')?.focus()
       return
     }
+    captchaError.value = null
+    if (!captcha.filled.value) {
+      captchaError.value = 'Escribe el código de la imagen.'
+      return
+    }
     sending.value = true
     sendError.value = null
 
@@ -93,12 +102,20 @@ export function useContactForm() {
         message: f.message.trim(),
         consent: f.consent,
         website: website.value,
+        ...captcha.payload(),
       }),
       { showAlert: false },
     )
 
     sending.value = false
+    // La imagen sirve para un solo intento: se pide otra pase lo que pase.
+    void captcha.load()
     if (error) {
+      // Captcha vencido o mal escrito: se corrige en su campo y el formulario se conserva.
+      if (error.code === ErrorCode.CAPTCHA_INVALID || error.code === ErrorCode.CAPTCHA_REQUIRED) {
+        captchaError.value = error.message
+        return
+      }
       // Un campo mal llenado trae el detalle por campo; si no, el mensaje general.
       const details = error.details && !Array.isArray(error.details)
         ? Object.values(error.details as Record<string, string[]>)[0]?.[0]
@@ -127,5 +144,5 @@ export function useContactForm() {
     ]
   })
 
-  return { form, sent, sending, sendError, website, errors, onBlur, submit, resetForm, programOptions }
+  return { captcha, captchaError, form, sent, sending, sendError, website, errors, onBlur, submit, resetForm, programOptions }
 }

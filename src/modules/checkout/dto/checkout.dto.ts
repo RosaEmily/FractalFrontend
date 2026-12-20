@@ -43,3 +43,9 @@ export interface CartValidationDTO {
 }
 
 export type PurchaseResultDTO = PurchaseResult;
+
+/** Captcha de la compra: una imagen, un intento. */
+export interface PurchaseCaptchaDTO {
+  captcha_token?: string;
+  captcha_answer?: string;
+}

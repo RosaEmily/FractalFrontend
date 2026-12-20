@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { Checkbox } from 'primevue'
-import { InputPhoneCore, InputTextCore, SelectCore, TextAreaCore } from '@/shared/components'
+import { CaptchaFieldUi, InputPhoneCore, InputTextCore, SelectCore, TextAreaCore } from '@/shared/components'
 import MessageCore from '@/shared/components/core/message/index.vue'
 import LabelCore from '@/shared/components/core/label/index.vue'
 import { useContactForm } from '../../composables/useContactForm'
 
 defineProps<{ formNote: string }>()
 
-const { form, sent, sending, sendError, website, errors, onBlur, submit, resetForm, programOptions } = useContactForm()
+const { captcha, captchaError, form, sent, sending, sendError, website, errors, onBlur, submit, resetForm, programOptions } = useContactForm()
 </script>
 
 <template>
@@ -119,6 +119,15 @@ const { form, sent, sending, sendError, website, errors, onBlur, submit, resetFo
             </label>
             <MessageCore v-if="errors.consent" :text="errors.consent" severity="error" variant="simple" />
           </div>
+
+          <CaptchaFieldUi
+            v-model:answer="captcha.answer.value"
+            :image="captcha.image.value"
+            :loading="captcha.loading.value"
+            :failed="captcha.failed.value"
+            :error="captchaError"
+            @refresh="captcha.load()"
+          />
 
           <p v-if="sendError" role="alert" class="font-body text-small text-danger-DEFAULT">
             {{ sendError }}

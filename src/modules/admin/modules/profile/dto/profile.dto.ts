@@ -91,3 +91,9 @@ export interface ChangePasswordBodyDTO {
   password: string | null;
   password_confirmation: string | null;
 }
+
+/** Lo que viaja a la API: el formulario más el captcha (ausente si `CAPTCHA_ENABLED=false`). */
+export interface ChangePasswordRequestDTO extends ChangePasswordBodyDTO {
+  captcha_token?: string;
+  captcha_answer?: string;
+}

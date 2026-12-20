@@ -53,6 +53,20 @@ export async function safeRequest<T>(
       };
     }
 
+    // La persona canceló la reconfirmación: no es un fallo, no hay cartel ni log.
+    if (e instanceof BusinessError && e.code === ErrorCode.REAUTH_CANCELLED) {
+      return {
+        status: false,
+        data: null,
+        error: {
+          code: e.code,
+          message: e.message,
+          details: {},
+          httpCode: e.httpCode,
+        },
+      };
+    }
+
     const error: SafeRequestError = {
       code: "UNKNOWN_ERROR",
       message: "Ups, ocurrió algo inesperado. Por favor, intenta más tarde.",

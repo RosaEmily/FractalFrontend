@@ -9,6 +9,7 @@ import type {
   CartLineDTO,
   CartValidationDTO,
   PaymentMethodDTO,
+  PurchaseCaptchaDTO,
   PurchaseResultDTO,
 } from "../dto/checkout.dto";
 import type {
@@ -63,12 +64,14 @@ class CheckoutRepository {
   async purchase(
     offerIds: number[],
     paymentMethodId: number,
+    captcha: PurchaseCaptchaDTO,
   ): Promise<ApiResponse<PurchaseResult>> {
     return await apiClient.post<PurchaseResultDTO>(
       `${this.route}/purchase`,
       {
         offer_id: offerIds,
         payment_method_id: paymentMethodId,
+        ...captcha,
       },
       /*
        * `background`: un fallo no debe sacar al usuario a /500 con el cobro

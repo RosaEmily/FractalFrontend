@@ -3,7 +3,8 @@ import { ErrorCode } from "@/shared/constants/error-code";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
-import { InputTextCore, SkeletonCore } from "@/shared/components";
+import { CaptchaFieldUi, InputTextCore, SkeletonCore } from "@/shared/components";
+import { useCaptcha } from "@/shared/composables/useCaptcha";
 import { isUncertainFailure, safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import CheckoutLayout from "../layouts/main.vue";
@@ -23,6 +24,18 @@ const toast = useToastStore();
 const method = ref<PaymentMethod | null>(null);
 const loading = ref(true);
 const paying = ref(false);
+
+/**
+ * Captcha propio: la compra es un flujo crítico. Cada imagen admite UN intento
+ * y vence a los 90 s, así que tras cualquier fallo se pide otra; el botón queda
+ * bloqueado hasta que haya imagen y respuesta.
+ */
+const captcha = useCaptcha();
+const captchaError = ref<string | null>(null);
+const canPay = computed(
+  () =>
+    !captcha.enabled.value || (!!captcha.token.value && captcha.filled.value),
+);
 
 const methodId = Number(route.query.method);
 
@@ -72,6 +85,12 @@ onMounted(async () => {
 const pay = async () => {
   if (paying.value || !method.value) return;
 
+  captchaError.value = null;
+  if (!canPay.value) {
+    captchaError.value = "Escribe el código de la imagen.";
+    return;
+  }
+
   // Se bloquea ANTES del primer await: un doble clic llega mientras se valida.
   paying.value = true;
 
@@ -98,7 +117,8 @@ const pay = async () => {
   }
 
   const { data, error } = await safeRequest(
-    () => checkoutService.purchase(cart.offerIds, method.value!.id),
+    () =>
+      checkoutService.purchase(cart.offerIds, method.value!.id, captcha.payload()),
     { showAlert: false },
   );
 
@@ -106,7 +126,19 @@ const pay = async () => {
   if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
   paying.value = false;
 
+  // La imagen ya se gastó (acierte o no): siempre se pide otra si seguimos aquí.
+  if (!data) void captcha.load();
+
   if (!data) {
+    // Captcha mal resuelto o vencido: se corrige aquí, sin ir al rechazo.
+    if (
+      error?.code === ErrorCode.CAPTCHA_INVALID ||
+      error?.code === ErrorCode.CAPTCHA_REQUIRED
+    ) {
+      captchaError.value = error.message;
+      return;
+    }
+
     // Sin respuesta (red, 5xx): el cobro puede haberse confirmado en el servidor.
     // No se declara rechazo ni se limpia el carrito: se pide revisar antes de reintentar.
     if (!error || isUncertainFailure(error)) {
@@ -158,12 +190,11 @@ const pay = async () => {
         <div v-if="method.type === 'card'" class="rounded-adm-lg border border-line bg-surface-paper p-7">
           <!-- Tarjeta ilustrativa: da contexto de qué se está llenando. -->
           <div
-            class="relative mb-6 overflow-hidden rounded-adm-lg p-6 text-white"
-            style="background: linear-gradient(135deg, #1F1A14 0%, #2D2418 100%)"
+            class="co-card-bg relative mb-6 overflow-hidden rounded-adm-lg p-6 text-white"
           >
             <span class="absolute -top-8 -right-8 size-35 rounded-pill bg-primary-500 opacity-25" />
             <div class="relative flex items-center justify-between">
-              <span class="h-8 w-10.5 rounded-adm-sm" style="background: linear-gradient(135deg,#E8C16B,#B8923B)" />
+              <span class="co-card-chip h-8 w-10.5 rounded-adm-sm" />
               <PayMark name="visa" :height="26" />
             </div>
             <p class="relative mt-6.5 font-mono text-[1.313rem] tracking-[0.12em]">
@@ -241,12 +272,23 @@ const pay = async () => {
           </p>
         </div>
 
+        <!-- Verificación de seguridad antes de confirmar. -->
+        <CaptchaFieldUi
+          v-model:answer="captcha.answer.value"
+          class="mt-5"
+          :image="captcha.image.value"
+          :loading="captcha.loading.value"
+          :failed="captcha.failed.value"
+          :error="captchaError"
+          @refresh="captcha.load()"
+        />
+
         <LandingButton
           variant="primary"
           size="lg"
           :arrow="false"
           class="mt-5.5 w-full justify-center"
-          :disabled="paying"
+          :disabled="paying || !canPay"
           :aria-busy="paying"
           @click="pay"
         >

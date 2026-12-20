@@ -13,4 +13,6 @@ export interface AuthRequestDTO {
   password: string;
   /** Por qué puerta entra: decide la cookie que emite el backend. */
   zone?: string;
+  captcha_token?: string;
+  captcha_answer?: string;
 }

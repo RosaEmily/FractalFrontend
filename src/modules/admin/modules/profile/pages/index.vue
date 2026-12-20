@@ -5,6 +5,7 @@ import { Tabs, TabList, Tab, TabPanels, TabPanel } from "primevue";
 
 import { safeRequest } from "@/shared/utils/request";
 import { useLoadingStore } from "@/shared/stores/useLoadingStore";
+import { useSecurityConfigStore } from "@/shared/stores/useSecurityConfigStore";
 
 import {
   mdiAccountOutline,
@@ -17,12 +18,14 @@ import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import ProfileHeader from "../components/profile-header.vue";
 import PersonalInfo from "../components/personal-info.vue";
 import ChangePassword from "../components/change-password.vue";
-import SecurityStatus from "../components/security-status.vue";
+import TwoFactorCard from "../components/two-factor-card.vue";
 import AulaSessions from "@/modules/classroom/components/aula-sessions.vue";
 
 import profileService from "../services/profile.service";
 import type { Profile, Session } from "../models/profile.model";
 
+const security = useSecurityConfigStore();
+void security.ensureLoaded();
 const route = useRoute();
 const router = useRouter();
 
@@ -153,12 +156,21 @@ onMounted(loadProfile);
         </TabPanel>
 
         <TabPanel value="security">
-          <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
-            <ChangePassword @changed="onPasswordChanged" />
-            <SecurityStatus
-              :last-change="profile?.password_changed_at"
-              :sessions-count="sessionsCount"
-            />
+          <!-- Escritorio: contraseña a la izquierda, verificación en dos pasos a la derecha (misma altura). Móvil: una columna, contraseña primero. -->
+          <div
+            class="grid grid-cols-1 items-stretch gap-4"
+            :class="{ 'lg:grid-cols-2': security.showMfa }"
+          >
+            <div class="min-w-0">
+              <ChangePassword
+                :last-change="profile?.password_changed_at"
+                :sessions-count="sessionsCount"
+                @changed="onPasswordChanged"
+              />
+            </div>
+            <div v-if="security.showMfa" class="min-w-0">
+              <TwoFactorCard />
+            </div>
           </div>
         </TabPanel>
 

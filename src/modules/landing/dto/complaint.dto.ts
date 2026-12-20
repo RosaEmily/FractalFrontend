@@ -24,6 +24,9 @@ export interface ComplaintBodyDTO {
   consent: boolean;
   /** Señuelo anti-bots: siempre vacío en un envío real. */
   website: string;
+  /** Captcha propio: la imagen sirve para un solo intento. */
+  captcha_token?: string;
+  captcha_answer?: string;
 }
 
 /** Constancia que devuelve la API al registrar la hoja. */

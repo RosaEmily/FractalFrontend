@@ -5,6 +5,7 @@ import {
   mdiAccountOutline,
   mdiMonitorCellphone,
   mdiSchoolOutline,
+  mdiShieldLockOutline,
 } from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
 
@@ -30,6 +31,7 @@ import { AulaTabs } from "../components/ui";
 import AulaAccountHero from "../components/aula-account-hero.vue";
 import AulaProfile from "../components/aula-profile.vue";
 import AulaEnrollments from "../components/aula-enrollments.vue";
+import AulaSecurity from "../components/aula-security.vue";
 import AulaSessions from "../components/aula-sessions.vue";
 import AulaChangePassword from "../components/aula-change-password.vue";
 import type { AulaTabItem } from "../components/ui";
@@ -49,12 +51,13 @@ const router = useRouter();
 const { isStudent } = useClassroomRole();
 
 /*
- * ⚠️ TRES tabs, no cuatro: en el diseño la contraseña NO es una pestaña
- * (`StuAccount`, student2.jsx:561) — vive dentro de Perfil, en la columna
- * derecha, junto a la foto y los datos bloqueados.
+ * Seguridad (contraseña y verificación en dos pasos) es su propio tab: así
+ * Perfil queda solo con la ficha. La contraseña se sigue cambiando en un modal.
  */
 const TABS = computed(() =>
-  isStudent.value ? ["info", "enrollments", "sessions"] : ["info", "sessions"],
+  isStudent.value
+    ? ["info", "enrollments", "security", "sessions"]
+    : ["info", "security", "sessions"],
 );
 
 const tabFromQuery = (value: unknown): string =>
@@ -157,6 +160,12 @@ const tabItems = computed<AulaTabItem[]>(() => {
     });
   }
 
+  items.push({
+    key: "security",
+    label: "Seguridad",
+    icon: mdiShieldLockOutline,
+  });
+
   /*
    * ⚠️ El contador solo aparece cuando la lista YA se cargó, y eso ocurre al
    * abrir el tab: `auth/sessions` lo pide el propio componente, que no se monta
@@ -212,6 +221,12 @@ onMounted(async () => {
           :loading="profileLoading"
           @retry="loadProfile"
           @updated="onProfileUpdated"
+        />
+      </div>
+
+      <div v-else-if="activeTab === 'security'">
+        <AulaSecurity
+          :profile="profile"
           @change-password="passwordOpen = true"
         />
       </div>

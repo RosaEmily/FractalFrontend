@@ -4,6 +4,7 @@ import { handleHttpError, handleSessionExpired } from "@/shared/utils/session";
 import { ErrorCode } from "@/shared/constants/error-code";
 import type { ApiResponse } from "@/shared/interface/api-response";
 import { bodyFingerprint } from "@/shared/utils/body-fingerprint";
+import { REAUTH_HEADER, requestReauth } from "./reauth";
 import axios, {
   isAxiosError,
   type AxiosInstance,
@@ -252,7 +253,8 @@ export class ApiRequest {
     url: string,
     data: unknown,
     config: AxiosRequestConfig | undefined,
-    isWrite: boolean
+    isWrite: boolean,
+    reauthenticated = false
   ): Promise<ApiResponse<T>> {
     const key = this.requestKey(method, url, config);
     const controller = isWrite ? new AbortController() : this.getController(key);
@@ -271,7 +273,37 @@ export class ApiRequest {
       }
 
       if (error instanceof RequestError) {
-        throw new BusinessError(error.message, error.code, error.errors, error.httpCode);
+        const business = new BusinessError(error.message, error.code, error.errors, error.httpCode);
+
+        /*
+         * 🔐 Acción sensible: la API pide reconfirmar la identidad. Se abre el
+         * diálogo global y, con el token que entrega, se reintenta UNA vez la
+         * misma petición. Si la persona cancela no se hizo ningún cambio.
+         */
+        if (isWrite && !reauthenticated && business.code === ErrorCode.REAUTH_REQUIRED) {
+          const details = business.errors as Record<string, unknown>;
+          const token = await requestReauth({ mfa: details?.mfa === true });
+
+          if (!token) {
+            throw new BusinessError(
+              "No confirmaste tu identidad, así que no se hizo ningún cambio.",
+              ErrorCode.REAUTH_CANCELLED,
+              [],
+              428
+            );
+          }
+
+          return this.send<T>(
+            method,
+            url,
+            data,
+            { ...config, headers: { ...config?.headers, [REAUTH_HEADER]: token } },
+            isWrite,
+            true
+          );
+        }
+
+        throw business;
       }
 
       throw error;

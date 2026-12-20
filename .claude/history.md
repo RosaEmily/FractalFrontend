@@ -39,7 +39,7 @@ Todos los `.vue` quedaron bajo 300 líneas (≈36 archivos; los 3 composables m�
 largos también: `useEvaluationsBoard`, `useManageSessions`, `useGrading`), con el
 CSS en archivos `.css`. El refactor dejó 2 componentes sin importar
 (`AulaPill`, `ReportBar`) que ni `vue-tsc` ni el build detectan; se corrigieron y
-`tests/vue-component-imports.test.ts` lo vigila (además salió un `AulaSkeleton`
+`tests/architecture/vue-component-imports.test.ts` lo vigila (además salió un `AulaSkeleton`
 sin importar en `courses.vue`, anterior al refactor). COORDINATOR ya entra por
 `/aula/login` (ver `auth.md`). El guard ya no cierra la sesión de un usuario del
 aula que abre la URL de otro rol. El selector de matrícula de certificados muestra

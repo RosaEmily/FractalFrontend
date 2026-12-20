@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Checkbox } from 'primevue'
 import MessageCore from '@/shared/components/core/message/index.vue'
+import { CaptchaFieldUi } from '@/shared/components'
 import { useComplaintFormContext } from '../../composables/complaintForm'
 
-const { form, errors, sending, sendError } = useComplaintFormContext()
+const { captcha, captchaError, form, errors, sending, sendError } = useComplaintFormContext()
 </script>
 
 <template>
@@ -16,6 +17,15 @@ const { form, errors, sending, sendError } = useComplaintFormContext()
       </label>
       <MessageCore v-if="errors.consent" :text="errors.consent" severity="error" variant="simple" />
     </div>
+
+    <CaptchaFieldUi
+      v-model:answer="captcha.answer.value"
+      :image="captcha.image.value"
+      :loading="captcha.loading.value"
+      :failed="captcha.failed.value"
+      :error="captchaError"
+      @refresh="captcha.load()"
+    />
 
     <p v-if="sendError" role="alert" class="font-body text-small text-danger-DEFAULT">{{ sendError }}</p>
 

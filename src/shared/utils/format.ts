@@ -183,3 +183,28 @@ export const formatMoney = (
   });
   return symbol ? `${symbol} ${number}` : number;
 };
+
+const SECONDS_PER_MINUTE = 60;
+const SECONDS_PER_HOUR = 3600;
+const SECONDS_PER_DAY = 86400;
+
+/**
+ * Duración legible en las dos unidades mayores: «45 s», «1 min 25 s»,
+ * «2 h 5 min», «1 día 3 h». Las unidades en cero se omiten.
+ */
+export const formatDuration = (totalSeconds: number): string => {
+  const total = Math.max(0, Math.floor(totalSeconds));
+  const days = Math.floor(total / SECONDS_PER_DAY);
+  const hours = Math.floor((total % SECONDS_PER_DAY) / SECONDS_PER_HOUR);
+  const minutes = Math.floor((total % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
+  const seconds = total % SECONDS_PER_MINUTE;
+
+  const parts = [
+    days ? `${days} ${days === 1 ? "día" : "días"}` : "",
+    hours ? `${hours} h` : "",
+    minutes ? `${minutes} min` : "",
+    seconds || !total ? `${seconds} s` : "",
+  ].filter(Boolean);
+
+  return parts.slice(0, 2).join(" ");
+};

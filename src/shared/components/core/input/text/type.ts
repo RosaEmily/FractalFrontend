@@ -17,6 +17,11 @@ export interface InputTextCoreProps {
   pt?: InputTextProps["pt"];
   ptOptions?: InputTextProps["ptOptions"];
   unstyled?: InputTextProps["unstyled"];
+  /** Sugerencia al navegador (p. ej. `one-time-code`, `email`); llega al `<input>`. */
+  autocomplete?: string;
+  /** Teclado móvil (`numeric` para códigos). */
+  inputmode?: "text" | "numeric" | "decimal" | "tel" | "email" | "search" | "url" | "none";
+  autofocus?: boolean;
   /** Tope duro de caracteres: el navegador impide teclear de más. */
   maxlength?: number;
   messageError?: string | null;

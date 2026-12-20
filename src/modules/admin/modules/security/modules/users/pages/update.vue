@@ -6,6 +6,7 @@ import { useRoute } from "vue-router";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 
 import userService from "../services/user.service";
+import UserResetFactors from "../components/user-reset-factors.vue";
 import UserFormFields from "../components/form/user-form-fields.vue";
 import { useUserFormState } from "../composables/useUserFormState";
 import { useUserFormSchema } from "../composables/useUserFormSchema";
@@ -93,6 +94,7 @@ const formSchema = useUserFormSchema({
 </script>
 
 <template>
+  <div class="flex flex-col gap-4">
   <CrudForm
     title="Actualizar Usuario"
     :schema="formSchema"
@@ -131,4 +133,6 @@ const formSchema = useUserFormSchema({
       />
     </template>
   </CrudForm>
+  <UserResetFactors v-if="!loadingData && !loadFailed" :user-id="identifier" />
+  </div>
 </template>

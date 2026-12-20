@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onMounted, ref, watch } from "vue";
 import Tabs from "primevue/tabs";
 import TabList from "primevue/tablist";
 import Tab from "primevue/tab";
@@ -46,10 +47,29 @@ const VARIANTS = {
 } as const;
 
 const styles = () => VARIANTS[props.variant];
+
+/**
+ * En pantallas angostas la barra hace scroll horizontal: la pestaña activa se
+ * trae a la vista (al montar y al cambiar), o quedaba cortada fuera del borde.
+ */
+const root = ref<{ $el: HTMLElement } | null>(null);
+
+function revealActive() {
+  nextTick(() => {
+    root.value?.$el
+      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      ?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  });
+}
+
+onMounted(revealActive);
+// También cuando cambian las pestañas: un contador que llega tarde las ensancha.
+watch(() => [model.value, props.items], revealActive, { deep: true });
 </script>
 
 <template>
   <Tabs
+    ref="root"
     :value="model as TabsCoreValue"
     unstyled
     @update:value="model = $event"
