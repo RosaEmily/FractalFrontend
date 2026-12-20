@@ -32,4 +32,35 @@
   .p-datatable-tbody > tr:hover {
     background: var(--color-admin-row-hover);
   }
+
+  /*
+   * Selección (izquierda) y Acciones (derecha) quedan fijas al hacer scroll
+   * horizontal. PrimeVue ya las deja `sticky`; aquí solo se separa la columna
+   * fija del contenido que pasa por debajo, con una sombra en el borde.
+   */
+  .p-datatable-frozen-column {
+    z-index: 1;
+  }
+
+  /* El cuerpo hereda el color de su fila (rayada u hover). */
+  td.p-datatable-frozen-column {
+    background: inherit;
+  }
+
+  /*
+   * La cabecera necesita fondo PROPIO y opaco: si es transparente, las
+   * columnas que pasan por debajo se mezclan con el título fijo.
+   */
+  th.p-datatable-frozen-column {
+    background: var(--color-admin-bg);
+    z-index: 2;
+  }
+
+  .p-datatable-frozen-column[style*="inset-inline-end"] {
+    box-shadow: var(--shadow-frozen-left);
+  }
+
+  .p-datatable-frozen-column:not([style*="inset-inline-end"]) {
+    box-shadow: var(--shadow-frozen-right);
+  }
 }

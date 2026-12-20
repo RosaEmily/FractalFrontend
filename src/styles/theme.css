@@ -148,6 +148,8 @@
   --shadow-md:     0 0.25rem 0.5rem rgba(31,26,20,0.04), 0 0.5rem 1rem rgba(31,26,20,0.06);
   --shadow-lg:     0 0.5rem 1rem rgba(31,26,20,0.06), 0 1rem 2.5rem rgba(31,26,20,0.08);
   --shadow-accent: 0 0.5rem 1.5rem rgba(233,78,27,0.22);
+  --shadow-frozen-left: -0.5rem 0 1rem -0.75rem rgba(31,26,20,0.16);  /* columna fija a la derecha: separa del contenido que pasa por debajo */
+  --shadow-frozen-right: 0.5rem 0 1rem -0.75rem rgba(31,26,20,0.16);  /* columna fija a la izquierda */
   --shadow-sticky-bar: 0 -0.5rem 1rem -0.75rem rgba(31,26,20,0.16);  /* barra de acciones fija: separa del contenido que pasa por debajo */
   /* legado */
   --shadow-card:    0rem 0.25rem 0.75rem 0rem #96a7b9b2;

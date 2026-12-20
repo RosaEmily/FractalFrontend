@@ -13,6 +13,7 @@ import { buildFilterKeyMap } from "./utils/format";
 import { useScrollHint } from "./composables/use-scroll-hint";
 import { useGridState } from "./composables/use-grid-state";
 import { useGridFetch } from "./composables/use-grid-fetch";
+import { useFrozenColumns } from "./composables/use-frozen-columns";
 
 // -------------------- PROPS --------------------
 // Los tipos genéricos de PrimeVue (`dataKey`, `columns`) colapsan a `any`; con
@@ -48,6 +49,7 @@ const {
   syncPrevState,
   shouldRefresh,
 } = useGridState(props);
+const { frozen } = useFrozenColumns();
 
 /*
  * Anchos para el esqueleto: se derivan de las columnas reales para que las
@@ -185,6 +187,7 @@ defineExpose<GridUiTableExpose>({
       v-if="selectionMode"
       :selectionMode="selectionMode"
       :exportable="false"
+      :frozen="frozen.left"
       style="width: 2.25rem"
     />
     <!--
@@ -195,7 +198,7 @@ defineExpose<GridUiTableExpose>({
     <GridUiColumn
       v-for="(col, index) in columns"
       :col="col"
-      :key="`${String(col.field)}-${index}`"
+      :key="`${String(col.field)}-${index}-${frozen.left}-${frozen.right}`"
     />
 
     <!--

@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, type Ref } from "vue";
+import { computed, ref, type ComputedRef, type Ref } from "vue";
 import { useRouter } from "vue-router";
 import {
   mdiCheck,
@@ -33,14 +33,15 @@ export function useSectionBulkActions<T>({
   const toastStore = useToastStore();
   const confirmStore = useConfirmStore();
 
-  const rowsSelect = computed<T[]>(() => (gripUiRefs.value?.rowsSelected as T[] | undefined) ?? []);
+  const rowsSelect = computed<T[]>(
+    () => (gripUiRefs.value?.rowsSelected as T[] | undefined) ?? [],
+  );
 
   const getSelectedIds = () =>
     rowsSelect.value.map(
       (item) =>
         (item as Record<string, number | string>)[keys.value.identifier] as
-          | number
-          | string,
+          number | string,
     );
 
   const validateSelection = (ids: (number | string)[]) => {
@@ -54,6 +55,9 @@ export function useSectionBulkActions<T>({
     return true;
   };
 
+  /** Mientras corre una acción masiva la barra se bloquea: evita el doble clic. */
+  const busy = ref(false);
+
   const executeAction = async ({
     action,
     successToast,
@@ -66,13 +70,20 @@ export function useSectionBulkActions<T>({
     const ids = getSelectedIds();
     if (!validateSelection(ids)) return;
 
-    const { status, error } = await safeRequest(() => action(ids));
+    if (busy.value) return;
+    busy.value = true;
+    try {
+      const { status, error } = await safeRequest(() => action(ids));
 
-    if (status && !error) {
-      successToast();
-      // Idem: los datos cambiaron en el servidor aunque orden y filtros sigan
-      // iguales, así que el refetch va forzado.
-      await gripUiRefs.value?.refreshData(false, true);
+      // Si falla, la selección se conserva para poder reintentar.
+      if (status && !error) {
+        successToast();
+        // Idem: los datos cambiaron en el servidor aunque orden y filtros sigan
+        // iguales, así que el refetch va forzado.
+        await gripUiRefs.value?.refreshData(false, true);
+      }
+    } finally {
+      busy.value = false;
     }
   };
 
@@ -204,6 +215,7 @@ export function useSectionBulkActions<T>({
   });
 
   return {
+    busy,
     selectedCount,
     actionsMassive,
     enableSelected,
