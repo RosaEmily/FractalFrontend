@@ -49,7 +49,7 @@ const failure = useReportError();
     <div
       class="bg-surface-paper border border-line rounded-adm-lg overflow-hidden shadow-sm"
     >
-      <header class="px-5.5 py-4 flex items-center gap-3">
+      <header class="px-4 sm:px-5.5 py-4 flex items-center gap-3">
         <h2
           class="font-display text-adm-xl font-bold text-secondary-900 tracking-tight"
         >
@@ -68,7 +68,7 @@ const failure = useReportError();
         <div
           v-for="n in 6"
           :key="n"
-          class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] items-center gap-4 px-5.5 py-3.5 border-t border-line-soft"
+          class="grid grid-cols-[2fr_1fr_1fr_1fr_1fr] items-center gap-2 sm:gap-4 px-4 sm:px-5.5 py-3.5 border-t border-line-soft"
         >
           <span class="adm-skeleton block h-3.5 w-3/4 rounded-adm-sm" />
           <span class="adm-skeleton block h-3.5 w-1/2 rounded-adm-sm ml-auto" />

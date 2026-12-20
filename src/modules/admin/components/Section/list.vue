@@ -199,9 +199,11 @@ const {
           </template>
           <template #end>
             <div
-              class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end"
+              class="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end"
             >
-              <FrozenColumnsToggle />
+              <div class="hidden sm:block">
+                <FrozenColumnsToggle />
+              </div>
               <div class="flex items-center gap-2">
                 <ButtonCore
                   v-if="allowExport"

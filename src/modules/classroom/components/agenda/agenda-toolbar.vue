@@ -26,7 +26,7 @@ const VIEWS = [
     <template v-if="view !== 'list'">
       <button
         type="button"
-        class="cursor-pointer rounded-pill border border-line bg-surface-paper px-4 py-1.5 text-adm-sm font-semibold text-secondary-700 transition-colors hover:border-primary-500 hover:text-primary-600"
+        class="cursor-pointer max-md:min-h-11 rounded-pill border border-line bg-surface-paper px-4 py-1.5 text-adm-sm font-semibold text-secondary-700 transition-colors hover:border-primary-500 hover:text-primary-600"
         @click="$emit('today')"
       >
         Hoy
@@ -34,7 +34,7 @@ const VIEWS = [
       <div class="flex items-center">
         <button
           type="button"
-          class="adm-icon-btn"
+          class="adm-icon-btn inline-flex items-center justify-center max-lg:size-11"
           :aria-label="view === 'week' ? 'Semana anterior' : 'Mes anterior'"
           @click="$emit('shift', -1)"
         >
@@ -42,7 +42,7 @@ const VIEWS = [
         </button>
         <button
           type="button"
-          class="adm-icon-btn"
+          class="adm-icon-btn inline-flex items-center justify-center max-lg:size-11"
           :aria-label="view === 'week' ? 'Semana siguiente' : 'Mes siguiente'"
           @click="$emit('shift', 1)"
         >
@@ -68,7 +68,7 @@ const VIEWS = [
         type="button"
         role="tab"
         :aria-selected="view === item.key"
-        class="cursor-pointer rounded-pill px-3.5 py-1 text-adm-sm transition-colors"
+        class="cursor-pointer max-md:min-h-11 rounded-pill px-3.5 py-1 text-adm-sm transition-colors"
         :class="
           view === item.key
             ? 'bg-accent-soft font-semibold text-primary-600'

@@ -161,8 +161,7 @@ const openCourse = ref<number>(0);
         >
           <!-- v4: solo lo que tiene tabla detrás — los horarios del curso
                (si hay más de uno) y sus etiquetas. -->
-          <div class="pt-5 grid grid-cols-1 md:grid-cols-[3.75rem_1fr] gap-6">
-            <div class="hidden md:block" />
+          <div class="pt-5 md:pl-21">
             <div>
               <div v-if="c.schedules?.length > 1" class="mb-4">
                 <p class="font-mono text-micro tracking-widest uppercase text-secondary-500 mb-2.5">

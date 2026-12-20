@@ -52,6 +52,8 @@
 .adm-pagination__nav {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.1875rem;
 }
 
@@ -83,6 +85,14 @@
 .adm-pg-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Táctil: área mínima de 2.75rem sin agrandar el botón visual en escritorio. */
+@media (pointer: coarse) {
+  .adm-pg-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 .adm-pg-btn--num {

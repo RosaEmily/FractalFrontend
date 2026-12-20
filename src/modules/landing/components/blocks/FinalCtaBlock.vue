@@ -12,18 +12,18 @@ defineProps<{ phone: string | null; whatsappHref: string | null }>()
 </script>
 
 <template>
-  <section class="bg-surface-paper px-6 md:px-16 pt-16 pb-28">
+  <section class="bg-surface-paper px-4 sm:px-6 md:px-16 pt-16 pb-16 md:pb-28">
     <!-- Inner accent card -->
-    <div class="bg-primary-500 rounded-3xl px-8 md:px-16 py-20 relative overflow-hidden shadow-accent">
+    <div class="bg-primary-500 rounded-3xl px-6 sm:px-8 md:px-16 py-12 md:py-20 relative overflow-hidden shadow-accent">
       <!-- Decorative circles -->
       <div class="absolute -right-30 -top-30 w-95 h-95 rounded-full bg-white/8 pointer-events-none" />
       <div class="absolute right-10 -bottom-45 w-70 h-70 rounded-full bg-white/6 pointer-events-none" />
 
-      <div class="relative grid grid-cols-1 md:grid-cols-[1.4fr_1fr] gap-14 items-end">
+      <div class="relative grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-8 lg:gap-14 items-end">
         <!-- Left: text -->
         <div>
           <LandingEyebrow :index="8" :light="true">EMPIEZA HOY · ASESORÍA GRATUITA</LandingEyebrow>
-          <h2 class="font-display font-bold text-[clamp(3rem,6vw,5rem)] leading-[0.95] tracking-tight text-white text-balance mt-5">
+          <h2 class="font-display font-bold text-[clamp(2.5rem,6vw,5rem)] leading-[0.95] tracking-tight text-white text-balance mt-5">
             ¿Listo para tu próximo <span class="italic">nivel</span>?
           </h2>
           <p class="font-body text-[1.0625rem] leading-relaxed text-white/90 mt-5 max-w-lg text-pretty">

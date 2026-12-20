@@ -19,7 +19,7 @@ defineProps<{
 <template>
   <div
     :class="[
-      'rounded-lg p-5 sm:p-8 flex flex-col relative overflow-hidden border',
+      'rounded-lg p-4 sm:p-8 flex flex-col min-w-0 relative overflow-hidden border',
       accent
         ? 'bg-primary-500 border-primary-500 shadow-accent'
         : 'bg-surface-paper border-line shadow-sm hover:-translate-y-1 transition-transform duration-300',
@@ -27,18 +27,18 @@ defineProps<{
   >
     <div
       :class="[
-        'w-13 h-13 rounded-xl flex items-center justify-center mb-6',
+        'w-13 h-13 rounded-xl flex items-center justify-center mb-4 sm:mb-6',
         accent ? 'bg-white/18' : 'bg-accent-soft',
       ]"
       :style="{ color: accent ? 'white' : 'var(--color-primary-500)' }"
       v-html="svgIcon"
     />
 
-    <div class="flex items-baseline gap-0.5 font-display font-bold leading-none tracking-tight mb-5">
+    <div class="flex flex-wrap items-baseline gap-0.5 font-display font-bold leading-none tracking-tight mb-5">
       <span v-if="prefix" :class="['text-[1.5rem] sm:text-[2rem] mr-0.5', accent ? 'text-white/70' : 'text-primary-500']">
         {{ prefix }}
       </span>
-      <span :class="['text-[3.25rem] sm:text-[4.5rem]', accent ? 'text-white' : 'text-secondary-900']">
+      <span :class="['text-[2.5rem] sm:text-[4.5rem]', accent ? 'text-white' : 'text-secondary-900']">
         {{ value }}
       </span>
       <span v-if="suffix" :class="['text-[1.5rem] sm:text-[2rem]', accent ? 'text-white/70' : 'text-primary-500']">

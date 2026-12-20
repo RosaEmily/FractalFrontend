@@ -29,11 +29,11 @@ const gridColumns = computed(() => `1.5fr repeat(${props.columns.length}, minmax
   <footer class="bg-surface-cream">
     <!-- Contenido principal -->
     <div
-      class="pt-16 pb-10 px-6 md:px-16 grid grid-cols-1 md:[grid-template-columns:var(--footer-cols)] gap-12"
+      class="pt-16 pb-10 px-6 md:px-16 grid grid-cols-2 lg:[grid-template-columns:var(--footer-cols)] gap-x-6 gap-y-10 lg:gap-12"
       :style="{ '--footer-cols': gridColumns }"
     >
       <!-- Branding -->
-      <div>
+      <div class="col-span-2 lg:col-span-1">
         <img src="@/assets/fractal.png" alt="Fractal Studio" class="h-10 w-auto" data-zone="brand" />
         <p data-zone="brand" class="font-body text-[0.875rem] leading-relaxed text-secondary-500 mt-6 mb-6 max-w-xs">
           {{ brandText }}
@@ -76,7 +76,7 @@ const gridColumns = computed(() => `1.5fr repeat(${props.columns.length}, minmax
               v-bind="item.href.startsWith('/')
                 ? { to: item.href }
                 : { href: item.href, target: item.external ? '_blank' : '_self', rel: item.external ? 'noopener' : undefined }"
-              class="font-body text-[0.844rem] text-secondary-900 inline-flex items-center gap-2 hover:opacity-60 transition-opacity"
+              class="font-body text-[0.844rem] text-secondary-900 break-words min-w-0 inline-flex items-center gap-2 hover:opacity-60 transition-opacity"
               @click="$emit('link-click', $event, item.href)">
               <FooterIcon v-if="item.icon && item.icon !== 'pin' && item.icon !== 'whatsapp'" :name="item.icon" class="shrink-0 text-primary-500" />
               <svg v-else-if="item.icon === 'pin'" width="14" height="14" viewBox="0 0 24 24" fill="none" class="shrink-0 text-primary-500" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22S20 14 20 9A8 8 0 1 0 4 9C4 14 12 22 12 22Z"/><circle cx="12" cy="9" r="3"/></svg>

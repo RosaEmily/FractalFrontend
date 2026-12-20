@@ -46,6 +46,7 @@ const {
   <ModalCore
     :model-value="visible"
     modal
+    content-class="max-h-[75dvh] overflow-y-auto"
     :draggable="false"
     :close-on-escape="true"
     :style="{ width: '28rem' }"

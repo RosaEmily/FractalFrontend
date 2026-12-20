@@ -63,7 +63,7 @@ function isActive(to: string) {
 
   <!-- Main nav -->
   <header
-    class="bg-surface-page/85 backdrop-blur-md border-b border-line px-6 md:px-8 lg:px-16 py-4 flex justify-between items-center"
+    class="bg-surface-page/85 backdrop-blur-md border-b border-line px-6 lg:px-16 py-4 flex justify-between items-center"
   >
     <!-- Logo -->
     <RouterLink to="/" class="flex items-center shrink-0">
@@ -75,7 +75,7 @@ function isActive(to: string) {
     </RouterLink>
 
     <!-- Desktop nav -->
-    <nav class="hidden md:flex gap-5 lg:gap-8 font-body text-[0.9375rem] font-medium">
+    <nav class="hidden lg:flex gap-8 font-body text-[0.9375rem] font-medium">
       <RouterLink
         v-for="item in navItems"
         :key="item.key"
@@ -92,7 +92,7 @@ function isActive(to: string) {
     </nav>
 
     <!-- Desktop CTA -->
-    <div class="hidden md:flex items-center gap-2 lg:gap-3">
+    <div class="hidden lg:flex items-center gap-3">
       <NavbarCartLink />
       <template v-if="isLoggedIn">
         <!--
@@ -150,10 +150,10 @@ function isActive(to: string) {
     </div>
 
     <!-- Mobile: carrito + hamburguesa (agrupados para no romper el justify-between) -->
-    <div class="flex items-center gap-2 md:hidden">
+    <div class="flex items-center gap-2 lg:hidden">
     <NavbarCartLink />
     <button
-      class="grid size-10 place-items-center rounded-full border border-line bg-surface-paper text-secondary-900"
+      class="grid size-11 place-items-center rounded-full border border-line bg-surface-paper text-secondary-900"
       @click="mobileOpen = true"
       aria-label="Abrir menú"
     >

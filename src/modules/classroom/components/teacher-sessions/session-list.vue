@@ -65,7 +65,7 @@ defineEmits<{ select: [id: number] }>();
       v-for="session in sessions"
       :key="session.id"
       type="button"
-      class="adm-row w-full grid grid-cols-[3.375rem_1fr_5.75rem] items-center gap-2 px-4 py-2.5 border-t border-line-soft text-left cursor-pointer"
+      class="adm-row w-full grid grid-cols-[3.375rem_minmax(0,1fr)_5.75rem] items-center gap-2 px-4 py-2.5 border-t border-line-soft text-left cursor-pointer"
       :class="session.id === selectedSession ? 'bg-accent-soft' : ''"
       @click="$emit('select', session.id)"
     >

@@ -194,7 +194,7 @@ const period = (course: StudentCourse) =>
       <div
         v-for="course in group.courses"
         :key="course.id"
-        class="grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-3 border-b border-line-soft px-5 py-4 last:border-0 sm:grid-cols-[5.5rem_1fr_13rem]"
+        class="grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-3 border-b border-line-soft px-5 py-4 last:border-0 md:grid-cols-[5.5rem_1fr_13rem]"
       >
         <img
           :src="course.courseImage || placeholder"

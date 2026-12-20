@@ -75,7 +75,7 @@ const currentTitle = computed(() => {
       >
         <button
           type="button"
-          class="adm-icon-btn lg:hidden"
+          class="adm-icon-btn inline-flex size-11 items-center justify-center lg:hidden"
           aria-label="Abrir menú"
           @click="drawerOpen = true"
         >
@@ -116,7 +116,7 @@ const currentTitle = computed(() => {
         -->
         <button
           type="button"
-          class="adm-icon-btn md:hidden"
+          class="adm-icon-btn inline-flex size-11 items-center justify-center md:hidden"
           aria-label="Buscar"
           @click="router.push({ name: 'classroom-search' })"
         >

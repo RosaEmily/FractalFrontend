@@ -121,6 +121,9 @@ export const useCartStore = defineStore("cart", () => {
     // Los totales y líneas del servidor eran de OTRO carrito: se vuelven a pedir.
     totals.value = null;
     persist();
+    // Se pide ya, en segundo plano: cuando el visitante abra el resumen la
+    // respuesta suele estar lista y no espera a que empiece la petición.
+    void validate();
   }
 
   function remove(offerId: number) {

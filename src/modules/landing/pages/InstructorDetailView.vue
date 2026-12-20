@@ -44,7 +44,7 @@ onMounted(loadTeacher);
     <template v-if="store.loading">
       <div class="bg-surface-page px-6 md:px-16 py-10">
         <SkeletonCore class="bg-line! mb-8" border-radius="0.25rem" width="12rem" height="1rem" />
-        <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-12">
+        <div class="grid grid-cols-1 md:grid-cols-[14rem_1fr] lg:grid-cols-[300px_1fr] gap-8 lg:gap-12">
           <SkeletonCore class="aspect-4/5 h-auto! bg-line!" border-radius="0.75rem" />
           <div class="flex flex-col gap-4">
             <SkeletonCore class="bg-line!" border-radius="9999px" width="14rem" height="1.5rem" />
@@ -83,7 +83,7 @@ onMounted(loadTeacher);
 
       <!-- HERO -->
       <section class="bg-surface-page px-6 md:px-16 pt-9 pb-18">
-        <div class="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-12 items-start">
+        <div class="grid grid-cols-1 md:grid-cols-[14rem_1fr] lg:grid-cols-[300px_1fr] gap-8 lg:gap-12 items-start">
           <!-- Photo / Placeholder -->
           <div class="relative aspect-4/5 bg-accent-tint rounded-xl flex items-center justify-center overflow-hidden">
             <div
@@ -173,7 +173,7 @@ onMounted(loadTeacher);
               { label: 'PROGRAMAS ASOCIADOS', value: teacher.programs_count },
             ]"
             :key="k.label"
-            :class="['py-8 text-center', i > 0 && 'sm:border-l border-line']"
+            :class="['py-8 text-center', i > 0 && 'border-t sm:border-t-0 sm:border-l border-line']"
           >
             <div class="font-display text-[2.25rem] font-extrabold text-secondary-900 tracking-tight">{{ k.value }}</div>
             <p class="font-mono text-micro tracking-widest uppercase text-secondary-400 mt-1.5">{{ k.label }}</p>

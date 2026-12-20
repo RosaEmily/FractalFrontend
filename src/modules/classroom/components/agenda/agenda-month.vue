@@ -23,11 +23,12 @@ defineEmits<{
 
 <template>
   <AulaCard class="overflow-hidden !p-0">
+    <div class="overflow-x-auto"><div class="min-w-[40rem]">
     <div class="grid grid-cols-7 border-b border-line bg-surface-cream">
       <div
         v-for="key in WEEKDAY_ORDER"
         :key="key"
-        class="px-2 py-2.5 text-center font-mono text-[0.594rem] tracking-[0.06em] text-secondary-400"
+        class="px-2 py-2.5 text-center font-mono text-adm-xs tracking-[0.06em] text-secondary-400"
       >
         {{ (WEEKDAY_LABEL[key] ?? key).slice(0, 3).toUpperCase() }}
       </div>
@@ -99,7 +100,7 @@ defineEmits<{
         <button
           v-if="cell.sessions.length > 2"
           type="button"
-          class="cursor-pointer self-start rounded-adm-sm px-1 text-left font-mono text-[0.594rem] text-secondary-500 hover:bg-surface-cream hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500"
+          class="cursor-pointer self-start rounded-adm-sm px-1 text-left font-mono text-adm-xs text-secondary-500 hover:bg-surface-cream hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500"
           v-tooltip.top="'Ver el día completo'"
           @click="$emit('openDay', cell.date)"
         >
@@ -107,5 +108,6 @@ defineEmits<{
         </button>
       </div>
     </div>
+    </div></div>
   </AulaCard>
 </template>

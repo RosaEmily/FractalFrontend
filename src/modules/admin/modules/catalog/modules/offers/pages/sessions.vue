@@ -127,7 +127,7 @@ onMounted(load);
           v-for="group in groups"
           v-else
           :key="group.offerCourseId"
-          class="border-[1.5px] border-line rounded-adm-sm overflow-hidden"
+          class="border-[1.5px] border-line rounded-adm-sm overflow-x-auto"
         >
           <!-- Cabecera del curso: quién lo dicta, cuándo y su avance. -->
           <div
@@ -169,7 +169,7 @@ onMounted(load);
             v-for="(session, index) in group.sessions"
             v-else
             :key="session.id"
-            class="grid grid-cols-[5.625rem_5.625rem_8.125rem_1.5fr_6.875rem] gap-2.5 items-center px-4 py-2.5"
+            class="grid min-w-[32.5rem] grid-cols-[5.625rem_5.625rem_8.125rem_1.5fr_6.875rem] gap-2.5 items-center px-4 py-2.5"
             :class="
               index === group.sessions.length - 1
                 ? ''

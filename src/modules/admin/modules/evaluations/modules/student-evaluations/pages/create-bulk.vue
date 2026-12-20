@@ -235,11 +235,11 @@ const onSubmit = async () => {
           <div
             v-for="row in card.rows"
             :key="row.courseEvaluationId"
-            class="grid grid-cols-[130px_1fr_90px_32px] items-center gap-2 transition-opacity"
+            class="grid grid-cols-[1fr_5.625rem_2rem] sm:grid-cols-[130px_1fr_90px_32px] items-center gap-2 transition-opacity"
             :class="{ 'opacity-40': !row.include }"
           >
             <span
-              class="truncate text-xs font-semibold text-secondary-500"
+              class="col-span-3 sm:col-span-1 truncate text-xs font-semibold text-secondary-500"
               v-tooltip.top="row.evaluationName"
             >
               {{ row.evaluationName }}

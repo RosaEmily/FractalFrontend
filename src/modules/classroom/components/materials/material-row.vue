@@ -22,7 +22,7 @@ defineEmits<{ remove: [id: number] }>();
   >
     <!-- Cuadro con el tipo, no un badge de color: el diseño lo hace neutro. -->
     <span
-      class="size-9 shrink-0 grid place-items-center rounded-adm-sm bg-surface-paper border border-line font-mono text-[0.563rem] font-bold text-secondary-500 uppercase"
+      class="size-9 shrink-0 grid place-items-center rounded-adm-sm bg-surface-paper border border-line font-mono text-adm-xs font-bold text-secondary-500 uppercase"
     >
       {{ material.type }}
     </span>

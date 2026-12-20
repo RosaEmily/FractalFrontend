@@ -104,7 +104,7 @@ onBeforeUnmount(stop);
     </div>
 
     <div
-      class="relative flex h-20 w-full items-center justify-center overflow-hidden rounded-adm-sm border border-line bg-surface-paper"
+      class="relative mx-auto flex aspect-[252/76] w-full max-w-72 items-center justify-center overflow-hidden rounded-adm-sm border border-line bg-surface-paper"
     >
       <span
         v-if="loading || (!image && !failed)"
@@ -124,7 +124,7 @@ onBeforeUnmount(stop);
         <img
           :src="image ?? ''"
           alt="Código de verificación: letras y números en una imagen"
-          class="h-full w-full object-cover"
+          class="size-full object-contain"
         />
         <!-- Barra que se vacía durante la vida de la imagen; reinicia con cada una. -->
         <span

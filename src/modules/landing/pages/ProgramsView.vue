@@ -31,7 +31,7 @@ const {
       <div class="flex items-center justify-between mb-8 lg:hidden">
         <button
           @click="drawerOpen = true"
-          class="inline-flex items-center gap-2 px-4 py-2.5 border border-line rounded-full font-body text-[0.875rem] font-medium text-secondary-700 bg-surface-paper hover:bg-surface-cream transition-colors"
+          class="inline-flex min-h-11 items-center gap-2 px-4 border border-line rounded-full font-body text-[0.875rem] font-medium text-secondary-700 bg-surface-paper hover:bg-surface-cream transition-colors"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 6H21M6 12H18M9 18H15"/>
@@ -44,7 +44,7 @@ const {
         </button>
         <SelectCore
           v-model="sortBy"
-          class="landing-select w-48"
+          class="landing-select w-40 xs:w-48"
           :options="sortOptions"
           option-label="label"
           option-value="value"
@@ -54,7 +54,7 @@ const {
       <div class="flex gap-8">
         <!-- Sidebar (desktop) -->
         <aside class="hidden lg:block shrink-0" style="width: 17.5rem">
-          <div class="sticky top-10 bg-surface-paper border border-line rounded-lg p-6">
+          <div class="sticky top-10 max-h-[calc(100vh-5rem)] overflow-y-auto bg-surface-paper border border-line rounded-lg p-6">
             <ProgramsSidebarHeader :active-filter-count="activeFilterCount" />
 
             <ProgramFilters v-model="filters" @ranges-loaded="onRangesLoaded" @options-loaded="onOptionsLoaded" @apply="applyFilters" />

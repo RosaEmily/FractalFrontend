@@ -36,7 +36,7 @@ const quickContacts = computed(() => {
           <img src="@/assets/fractal.png" alt="Fractal Studio" class="h-9 w-auto" />
           <button
             type="button"
-            class="grid size-10 place-items-center rounded-full bg-secondary-900 text-white"
+            class="grid size-11 place-items-center rounded-full bg-secondary-900 text-white"
             aria-label="Cerrar menú"
             @click="closeCallback"
           >

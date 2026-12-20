@@ -68,7 +68,7 @@ const save = async () => {
     header="Orden de los banners"
     modal
     :draggable="false"
-    :style="{ width: '34rem' }"
+    :style="{ width: '34rem', maxWidth: '95vw' }"
   >
     <p class="mb-3 text-adm-sm text-secondary-500">
       El primero de la lista es el primero que se ve en la web.

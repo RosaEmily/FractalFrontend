@@ -221,14 +221,14 @@ useEventListener(window, "beforeunload", onBeforeUnload);
         <ButtonCore
           as="RouterLink"
           :to="{ name: redirectOnCancel ?? props.redirect }"
-          class="!w-auto"
+          class="!w-auto flex-1 sm:flex-none"
           severity="secondary"
           outlined
           :label="cancelLabel"
         />
         <ButtonCore
           v-if="isCreating && allowCreateAnother"
-          class="!w-auto"
+          class="!w-auto flex-1 sm:flex-none"
           type="button"
           severity="secondary"
           outlined
@@ -238,7 +238,7 @@ useEventListener(window, "beforeunload", onBeforeUnload);
           @click="submitAndCreateAnother"
         />
         <ButtonCore
-          class="!w-auto"
+          class="!w-auto flex-1 sm:flex-none"
           type="submit"
           :label="submitLabel"
           :loading="loading"

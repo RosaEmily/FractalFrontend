@@ -56,7 +56,7 @@ const gridCols = computed(() => {
           :key="sponsor.id"
           class="border-r border-b border-line flex items-center justify-center min-h-22 sm:min-h-28 px-4 py-6 sm:px-6 sm:py-9"
         >
-          <div class="flex items-center gap-2.5 font-display font-extrabold text-base sm:text-[1.375rem] text-secondary-900 tracking-tight opacity-70 text-center">
+          <div class="flex items-center gap-2.5 min-w-0 break-words font-display font-extrabold text-base sm:text-[1.375rem] text-secondary-900 tracking-tight opacity-70 text-center">
             <span class="size-3 sm:size-3.5 rotate-45 shrink-0" :style="{ background: SPONSOR_COLORS[i % 4] }" />
             {{ sponsor.name }}
           </div>

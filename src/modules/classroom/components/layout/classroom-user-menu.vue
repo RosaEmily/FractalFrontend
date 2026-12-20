@@ -119,7 +119,7 @@ const logout = async () => {
       <div
         v-if="openMenu"
         ref="panelRef"
-        class="absolute right-0 top-12 bg-surface-paper border border-line min-w-64 p-1.5 z-9999 rounded-adm-lg shadow-lg"
+        class="absolute right-0 top-12 bg-surface-paper border border-line min-w-64 max-w-[calc(100vw-2rem)] p-1.5 z-9999 rounded-adm-lg shadow-lg"
       >
         <div
           class="px-3.5 pt-3.5 pb-3 border-b border-line-soft flex items-center gap-3"

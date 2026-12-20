@@ -11,6 +11,13 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
   // El cupo agotado lo decide el backend (`is_sold_out`); el front solo lo lee.
   const soldOut = computed(() => offer.value?.is_sold_out ?? false);
 
+  /*
+   * `enrollment_open` lo calcula el backend con la misma regla del checkout
+   * (ventana de matrícula). Un programa "En curso" con matrícula abierta sí se compra.
+   */
+  const enrollmentClosed = computed(() => offer.value?.enrollment_open === false);
+  const canBuy = computed(() => !soldOut.value && !enrollmentClosed.value);
+
   /** Programas en el carrito, para decirle al visitante qué lleva. */
   const cartCount = computed(() => cart.count);
 
@@ -22,7 +29,7 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
    * No compra: el alumno revisa el pedido primero.
    */
   const enroll = () => {
-    if (!offer.value || soldOut.value) return;
+    if (!offer.value || !canBuy.value) return;
 
     if (!inCart.value) cart.replace(offer.value.id);
     router.push({ name: "checkout-cart" });
@@ -30,7 +37,7 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
 
   /** Suma el programa a lo que ya hay y se queda en la ficha, para seguir mirando. */
   const addToCart = () => {
-    if (!offer.value || soldOut.value) return;
+    if (!offer.value || !canBuy.value) return;
 
     cart.add(offer.value.id);
   };
@@ -56,5 +63,5 @@ export function useProgramEnrollment(offer: Ref<Offer | null>) {
    */
   const priceFormatted = computed(() => offer.value?.price || "—");
 
-  return { soldOut, inCart, cartCount, enroll, addToCart, removeFromCart, openAdvisor, priceFormatted };
+  return { soldOut, enrollmentClosed, canBuy, inCart, cartCount, enroll, addToCart, removeFromCart, openAdvisor, priceFormatted };
 }

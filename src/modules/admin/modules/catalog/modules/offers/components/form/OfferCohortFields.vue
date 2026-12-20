@@ -36,7 +36,7 @@ const emit = defineEmits<{
     @update:model-value="emit('field', 'name', $event)"
   />
 
-  <div class="grid grid-cols-2 gap-3.5">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
     <InputNumberCore
       :model-value="fields.min_students!.value as number"
       label="Cupo mínimo"
@@ -57,7 +57,7 @@ const emit = defineEmits<{
     />
   </div>
 
-  <div class="grid grid-cols-[1fr_14rem] gap-3.5">
+  <div class="grid grid-cols-1 sm:grid-cols-[1fr_14rem] gap-3.5">
     <InputNumberCore
       :model-value="fields.price!.value as number"
       label="Precio"

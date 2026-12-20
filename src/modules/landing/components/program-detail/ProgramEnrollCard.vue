@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, toRef } from "vue";
-import { mdiCartPlus, mdiCheckCircle, mdiTrashCanOutline, mdiUndo } from "@mdi/js";
+import { mdiCalendarClock, mdiCartPlus, mdiCheckCircle, mdiTrashCanOutline, mdiUndo } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
 import LandingButton from "../ui/LandingButton.vue";
 import { useProgramEnrollment } from "../../composables/useProgramEnrollment";
@@ -8,7 +8,7 @@ import type { Offer } from "../../models/offer.model";
 
 const props = defineProps<{ offer: Offer; features: string[] }>();
 
-const { soldOut, inCart, cartCount, enroll, addToCart, removeFromCart, openAdvisor, priceFormatted } = useProgramEnrollment(
+const { soldOut, enrollmentClosed, canBuy, inCart, cartCount, enroll, addToCart, removeFromCart, openAdvisor, priceFormatted } = useProgramEnrollment(
   toRef(props, "offer"),
 );
 
@@ -29,7 +29,7 @@ const add = () => {
 </script>
 
 <template>
-<div class="self-start md:sticky md:top-6">
+<div class="self-start lg:sticky lg:top-6">
   <div
     class="bg-surface-paper border border-line rounded-xl p-5 shadow-md sm:p-7"
   >
@@ -68,11 +68,19 @@ const add = () => {
       Pago único, con IGV incluido. ¿Necesitas financiamiento? Escríbenos por WhatsApp.
     </p>
 
+    <p
+      v-if="offer?.status === 'ongoing' && canBuy"
+      class="mt-4 rounded-xl bg-success-soft px-4 py-3 font-body text-small leading-snug text-secondary-500"
+    >
+      <span class="font-semibold text-success-DEFAULT">Las clases ya comenzaron</span>,
+      pero la matrícula sigue abierta: aún puedes unirte.
+    </p>
+
     <div class="flex flex-col gap-2 mt-6">
       <!-- Agotado no ofrece comprar: el botón llevaría a un carrito
            que el backend rechaza. Se ofrece el asesor en su lugar. -->
       <LandingButton
-        v-if="!soldOut"
+        v-if="canBuy"
         variant="primary"
         size="lg"
         class="w-full justify-center"
@@ -80,7 +88,7 @@ const add = () => {
       >
         {{ inCart ? "Ver mi carrito" : "Inscribirme ahora" }}
       </LandingButton>
-      <template v-if="!soldOut && !inCart">
+      <template v-if="canBuy && !inCart">
         <LandingButton
           variant="secondary"
           size="lg"
@@ -110,25 +118,38 @@ const add = () => {
       </template>
       <!-- En el carrito: confirmación con la salida ("Quitar") en el mismo bloque. -->
       <div
-        v-else-if="!soldOut"
+        v-else-if="canBuy"
         role="status"
         class="animate-fadeup flex items-center gap-3 rounded-full bg-success-soft py-1.5 pr-1.5 pl-4"
       >
         <HeroCore :path="mdiCheckCircle" class="size-5 shrink-0 text-success-DEFAULT" />
         <span class="min-w-0 flex-1 font-body text-small leading-tight font-semibold text-success-DEFAULT">
-          En tu carrito
-          <span class="block font-normal text-secondary-500">
-            {{ cartCount === 1 ? "1 programa" : `${cartCount} programas` }} en total
+          <span class="whitespace-nowrap">En tu carrito</span>
+          <span class="block font-normal whitespace-nowrap text-secondary-500">
+            {{ cartCount === 1 ? "1 programa" : `${cartCount} programas` }}
           </span>
         </span>
         <button
           type="button"
-          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 min-h-11 rounded-full bg-surface-paper px-3.5 py-2 font-body text-small font-semibold text-secondary-500 shadow-sm transition-all duration-150 hover:bg-danger-soft hover:text-danger-DEFAULT hover:shadow-md focus-visible:bg-danger-soft focus-visible:text-danger-DEFAULT active:scale-95"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 min-h-11 rounded-full bg-surface-paper px-3 py-2 font-body text-small font-semibold text-secondary-500 shadow-sm transition-all duration-150 hover:bg-danger-soft hover:text-danger-DEFAULT hover:shadow-md focus-visible:bg-danger-soft focus-visible:text-danger-DEFAULT active:scale-95"
           @click="remove"
         >
           <HeroCore :path="mdiTrashCanOutline" class="size-4" />
           Quitar
         </button>
+      </div>
+      <div
+        v-else-if="enrollmentClosed"
+        role="status"
+        class="flex items-start gap-3 rounded-xl border border-amber-DEFAULT/30 bg-amber-soft p-4"
+      >
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-paper text-amber-DEFAULT">
+          <HeroCore :path="mdiCalendarClock" class="size-5" />
+        </span>
+        <p class="min-w-0 font-body text-small leading-snug text-secondary-500">
+          <span class="block font-semibold text-secondary-900">Matrícula no disponible</span>
+          Por ahora no hay inscripciones abiertas para este programa. Escríbenos y te avisamos cuando se abran.
+        </p>
       </div>
       <div
         v-else
@@ -138,8 +159,8 @@ const add = () => {
         de la siguiente.
       </div>
       <LandingButton
-        variant="ghost"
-        size="md"
+        :variant="canBuy ? 'ghost' : 'secondary'"
+        :size="canBuy ? 'md' : 'lg'"
         :arrow="false"
         class="w-full justify-center"
         @click="openAdvisor"
