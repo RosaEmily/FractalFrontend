@@ -6,9 +6,10 @@ import {
   SplitButtonCore,
   ToolbarCore,
 } from "@/shared/components";
+import FrozenColumnsToggle from "@/modules/admin/components/ui/frozen-columns-toggle.vue";
 import type { GridUiTableExpose } from "@/shared/components/type";
 import { computed, ref, useTemplateRef } from "vue";
-import { mdiTrayArrowDown } from "@mdi/js";
+import { mdiPlus, mdiTrayArrowDown } from "@mdi/js";
 import ExportDialog from "./export-dialog.vue";
 import { useFileExport } from "@/shared/composables/useFileExport";
 import { useRouter } from "vue-router";
@@ -62,7 +63,8 @@ let lastParams: Record<string, unknown> = {};
 /** Registros del último resultado (con filtros): sin datos no hay nada que exportar. */
 const lastTotal = ref(0);
 const totalOf = (result: unknown): number => {
-  const r = result as { meta?: { total?: number }; items?: unknown[] } | unknown[] | null;
+  const r = result as
+    { meta?: { total?: number }; items?: unknown[] } | unknown[] | null;
   if (Array.isArray(r)) return r.length;
   return r?.meta?.total ?? r?.items?.length ?? 0;
 };
@@ -155,6 +157,7 @@ const {
   disableSelected,
   deleteSelected,
   runBulkAction,
+  busy: bulkBusy,
 } = useSectionBulkActions<T>({
   props,
   gripUiRefs,
@@ -173,6 +176,7 @@ const {
       :sort-field="sortField"
       :sort-order="sortOrder"
       :selection-mode="hasBulkActions ? 'multiple' : undefined"
+      :data-key="keys.identifier"
       lazy
     >
       <template #empty-action>
@@ -194,52 +198,67 @@ const {
             </div>
           </template>
           <template #end>
-            <ButtonCore
-              v-if="allowExport"
-              class="mr-2 !w-auto"
-              label="Exportar"
-              severity="secondary"
-              outlined
-              size="small"
-              @click="exportOpen = true"
+            <div
+              class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end"
             >
-              <template #icon>
-                <HeroCore :path="mdiTrayArrowDown" class="size-3.5" />
-              </template>
-            </ButtonCore>
-            <SplitButtonCore
-              v-if="allowCreate"
-              label="Crear"
-              severity="contrast"
-              @click="router.push(`/admin/${props.module}/create`)"
-              :model="actionsMassive"
-              auto-z-index
-            >
-              <!--
+              <FrozenColumnsToggle />
+              <div class="flex items-center gap-2">
+                <ButtonCore
+                  v-if="allowExport"
+                  class="adm-export-btn !w-auto"
+                  label="Exportar"
+                  aria-label="Exportar"
+                  severity="secondary"
+                  outlined
+                  size="small"
+                  @click="exportOpen = true"
+                >
+                  <template #icon>
+                    <HeroCore :path="mdiTrayArrowDown" class="size-3.5" />
+                  </template>
+                </ButtonCore>
+                <SplitButtonCore
+                  v-if="allowCreate"
+                  label="Crear"
+                  severity="contrast"
+                  @click="router.push(`/admin/${props.module}/create`)"
+                  :model="actionsMassive"
+                  auto-z-index
+                >
+                  <template #icon>
+                    <HeroCore :path="mdiPlus" class="size-3.5" />
+                  </template>
+                  <!--
                 Cada acción con su icono en cuadrito de color, como el
                 `AdmMenuItem` del diseño. Deshabilitado = 40% de opacidad.
               -->
-              <template #item="{ item }">
-                <span v-if="item.header" class="adm-menu-header">
-                  {{ item.label }}
-                </span>
-                <button
-                  v-else
-                  type="button"
-                  class="adm-menu-item"
-                  :class="[
-                    `adm-menu-item--${item.tone ?? 'default'}`,
-                    { 'adm-menu-item--disabled': item.disabled },
-                  ]"
-                  :disabled="!!item.disabled"
-                >
-                  <span class="adm-menu-item__icon">
-                    <HeroCore v-if="item.icon" :path="item.icon" size="13" />
-                  </span>
-                  <span>{{ item.label }}</span>
-                </button>
-              </template>
-            </SplitButtonCore>
+                  <template #item="{ item }">
+                    <span v-if="item.header" class="adm-menu-header">
+                      {{ item.label }}
+                    </span>
+                    <button
+                      v-else
+                      type="button"
+                      class="adm-menu-item"
+                      :class="[
+                        `adm-menu-item--${item.tone ?? 'default'}`,
+                        { 'adm-menu-item--disabled': item.disabled },
+                      ]"
+                      :disabled="!!item.disabled"
+                    >
+                      <span class="adm-menu-item__icon">
+                        <HeroCore
+                          v-if="item.icon"
+                          :path="item.icon"
+                          size="13"
+                        />
+                      </span>
+                      <span>{{ item.label }}</span>
+                    </button>
+                  </template>
+                </SplitButtonCore>
+              </div>
+            </div>
           </template>
         </ToolbarCore>
       </template>
@@ -260,6 +279,7 @@ const {
   -->
   <BulkBar
     :count="selectedCount"
+    :busy="bulkBusy"
     :show-status="allowStatus && !!services.status"
     :show-delete="allowDelete && !!services.delete"
     :actions="bulkActions"
