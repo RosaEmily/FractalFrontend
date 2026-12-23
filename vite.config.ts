@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
 import path from "path";
 
@@ -26,6 +26,7 @@ const securityPolicy = (): Plugin => {
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' https: data: blob:",
         "worker-src 'self' blob:",
+        "frame-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
@@ -35,20 +36,22 @@ const securityPolicy = (): Plugin => {
   };
 };
 
-export default defineConfig({
+// Hosts que acepta el servidor de desarrollo. No afecta al build publicado.
+const devHosts = (mode: string) =>
+  (loadEnv(mode, __dirname, "").DEV_ALLOWED_HOSTS || "local.fractal.com")
+    .split(",")
+    .map((host) => host.trim())
+    .filter(Boolean);
+
+export default defineConfig(({ mode }) => ({
   server: {
     host: "0.0.0.0",
     port: 5173,
     strictPort: true,
     cors: {
-      origin: [
-        "http://local.fractal.com",
-        "https://local.fractal.com",
-        "http://local.fractal.com:5173",
-        "https://local.fractal.com:5173",
-      ],
+      origin: devHosts(mode).flatMap((host) => [`http://${host}`, `https://${host}`]),
     },
-    allowedHosts: ["local.fractal.com"],
+    allowedHosts: devHosts(mode),
     fs: {
       strict: true,
       allow: [path.resolve(__dirname)],
@@ -71,4 +74,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-});
+}));

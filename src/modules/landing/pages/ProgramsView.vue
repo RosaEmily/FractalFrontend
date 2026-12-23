@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import ServiceState from '@/shared/components/ui/service-state/index.vue'
+import { useServiceReload } from '@/shared/composables/useServiceStatus'
 import { SkeletonCore } from "@/shared/components";
 import LandingLayout from '../layouts/LandingLayout.vue'
 import ProgramCard from '../components/programs/ProgramCard.vue'
@@ -19,6 +22,17 @@ const {
   activeFilterChips, activeFilterCount, applyFilters, removeFilterValue, clearAllFilters,
   programs, totalCount, totalPages, pageNumbers, onPageChange, loadPrograms,
 } = usePrograms()
+
+const unavailable = computed(() => !offerStore.loading && !!offerStore.error && !programs.value.length)
+
+/** Los filtros se piden aparte: al recuperar la API se vuelven a montar. */
+const filtersKey = ref(0)
+async function retryCatalog() {
+  await loadPrograms()
+  if (!offerStore.error) filtersKey.value += 1
+}
+
+useServiceReload(() => (offerStore.error ? retryCatalog() : undefined))
 </script>
 
 <template>
@@ -26,7 +40,15 @@ const {
     <ProgramsPageHeader v-model:sort-by="sortBy" />
 
     <!-- Main content -->
-    <section class="bg-surface-page px-6 md:px-16 py-10 pb-24">
+    <ServiceState
+      v-if="unavailable"
+      size="page"
+      title="No pudimos cargar los programas"
+      @retry="retryCatalog"
+    />
+
+    <!-- `v-show`: los filtros siguen montados y conservan la selección. -->
+    <section v-show="!unavailable" class="bg-surface-page px-6 md:px-16 py-10 pb-24">
       <!-- Mobile controls -->
       <div class="flex items-center justify-between mb-8 lg:hidden">
         <button
@@ -57,7 +79,7 @@ const {
           <div class="sticky top-10 max-h-[calc(100vh-5rem)] overflow-y-auto bg-surface-paper border border-line rounded-lg p-6">
             <ProgramsSidebarHeader :active-filter-count="activeFilterCount" />
 
-            <ProgramFilters v-model="filters" @ranges-loaded="onRangesLoaded" @options-loaded="onOptionsLoaded" @apply="applyFilters" />
+            <ProgramFilters :key="filtersKey" v-model="filters" @ranges-loaded="onRangesLoaded" @options-loaded="onOptionsLoaded" @apply="applyFilters" />
           </div>
         </aside>
 
@@ -84,12 +106,6 @@ const {
               :class="viewMode === 'grid' ? 'aspect-video h-auto!' : ''"
               :height="viewMode === 'grid' ? undefined : '7rem'"
             />
-          </div>
-
-          <div v-else-if="offerStore.error && !programs.length" class="flex flex-col items-center justify-center py-24">
-            <p class="font-display font-bold text-[1.25rem] text-secondary-700">No pudimos cargar los programas</p>
-            <p class="font-body text-[0.875rem] mt-2 text-secondary-400">Revisa tu conexión e inténtalo de nuevo</p>
-            <button type="button" class="mt-4 font-body text-[0.875rem] font-semibold text-primary-500 underline cursor-pointer" @click="loadPrograms">Reintentar</button>
           </div>
 
           <template v-else>

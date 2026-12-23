@@ -17,10 +17,10 @@ export const CertificateAdapter = {
     code: dto.code,
     // Cruda para el formulario de edición; el listado usa `issuedDateLabel`.
     issuedDate: dto.issued_date
-      ? dayjs(dto.issued_date).format("YYYY-MM-DD")
+      ? dayjs(dto.issued_date.slice(0, 10)).format("YYYY-MM-DD")
       : null,
     issuedDateLabel: dto.issued_date
-      ? dayjs(dto.issued_date).format("DD/MM/YYYY")
+      ? dayjs(dto.issued_date.slice(0, 10)).format("DD/MM/YYYY")
       : "—",
     studentName: dto.student_name ?? null,
     studentDocument: dto.student_document ?? null,

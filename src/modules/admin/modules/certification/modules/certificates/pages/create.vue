@@ -9,6 +9,7 @@ import CreateBulk from "./create-bulk.vue";
 import { SelectCore, DatePicketCore } from "@/shared/components";
 import EnrollmentCourseSelect from "@/modules/admin/components/ui/enrollment-course-select.vue";
 import certificateService from "../services/certificate.service";
+import { issuedDateSchema } from "../constants/issued-date";
 import templateService from "../../templates/services/template.service";
 import type { CertificateBodyDTO } from "../dto/certificate.dto";
 
@@ -33,7 +34,7 @@ const formSchema = z.object({
     message: "Selecciona el curso de la matrícula",
   }),
   certificate_template_id: z.number({ message: "Selecciona la plantilla" }),
-  issued_date: z.string().nullable().optional(),
+  issued_date: issuedDateSchema,
 });
 </script>
 
@@ -78,6 +79,7 @@ const formSchema = z.object({
           v-model="fields.issued_date.value"
           label="Fecha de emisión"
           dayjs-format-value="YYYY-MM-DD"
+          :max-date="new Date()"
           :invalid="!!errors.issued_date"
           :message-error="errors.issued_date"
         />

@@ -18,7 +18,9 @@ const { receipt, reset } = useComplaintFormContext()
         <p class="font-mono text-[1.5rem] font-semibold text-primary-500 tracking-wide">{{ receipt.code }}</p>
       </div>
       <p class="font-body text-[0.9375rem] text-secondary-500 max-w-md">
-        Te enviamos una copia a tu correo. Te responderemos a más tardar el
+        <template v-if="receipt.mail_sent">Te enviamos una copia a tu correo.</template>
+        <template v-else>No pudimos enviarte la copia por correo: guarda tu código.</template>
+        Te responderemos a más tardar el
         <strong class="text-secondary-900">{{ formatComplaintDate(receipt.due_at) }}</strong>.
       </p>
     </template>

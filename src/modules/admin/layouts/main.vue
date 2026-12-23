@@ -23,6 +23,7 @@ import {
   setSessionUser,
 } from "@/shared/utils/session";
 import { safeRequest } from "@/shared/utils/request";
+import { warnLogoutFailed } from "@/shared/utils/logout-warning";
 import type { MeResponse } from "../models/auth.model";
 import { useRoute, useRouter } from "vue-router";
 import { MENU_LAYOUT } from "../constants/layout";
@@ -67,13 +68,14 @@ const logout = async () => {
   logoutLoading.value = true;
   // Si el token ya venció, el logout responde 401 y el interceptor se encarga;
   // no debe impedir que se limpie la sesión local.
-  await safeRequest(() => authService.logout(), { showAlert: false });
+  const { error } = await safeRequest(() => authService.logout(), { showAlert: false });
   // Solo la del panel: si el usuario tiene el aula abierta en otra pestaña, esa
   // sesión sigue siendo válida y el backend tampoco la cierra.
   clearSession("admin");
   // El store sobrevive a la navegación: sin vaciarlo, el siguiente usuario heredaría los permisos.
   userStore.setUserData({ firstName: "", lastName: "", role: "", roleDescription: "", roles: [], permissions: [], email: "", photo: null });
   router.push({ name: "login" });
+  warnLogoutFailed(error);
   logoutLoading.value = false;
   logoutEnable.value = false;
 };

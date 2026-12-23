@@ -2,6 +2,7 @@ import { onBeforeUnmount, ref } from "vue";
 import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "./useLatestRequest";
+import { useServiceReload } from "./useServiceStatus";
 
 interface AsyncLoadOptions {
   /** Alerta global de `safeRequest` ante un fallo. Por defecto sí. */
@@ -26,7 +27,10 @@ export function useAsyncLoad<T, A extends unknown[] = []>(
   const failed = ref(false);
   const latest = useLatestRequest();
 
+  let lastArgs: A | null = null;
+
   const execute = async (silent: boolean, args: A) => {
+    lastArgs = args;
     const isCurrent = latest.begin();
     if (!silent) loading.value = true;
     failed.value = false;
@@ -40,6 +44,10 @@ export function useAsyncLoad<T, A extends unknown[] = []>(
   };
 
   onBeforeUnmount(latest.cancel);
+  // Si falló y la API vuelve a intentarse, se repite la misma lectura.
+  useServiceReload(() =>
+    failed.value && lastArgs ? execute(data.value !== null, lastArgs) : undefined,
+  );
 
   return {
     data,
