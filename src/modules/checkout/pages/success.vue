@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useAsyncLoad } from "@/shared/composables/useAsyncLoad";
+import studentService from "@/modules/classroom/services/student.service";
 import { useSiteContact } from "@/modules/landing/composables/useSiteContact";
 import { useRoute, useRouter } from "vue-router";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
@@ -13,8 +15,18 @@ const router = useRouter();
 /** El id de la matrícula ES el número de pedido: no hay otro correlativo. */
 const enrollmentId = route.query.enrollment as string | undefined;
 
-// Sin matrícula no hay compra que confirmar: abrir la URL a mano no debe decir "pagada".
-if (!enrollmentId) router.replace({ name: "checkout-cart" });
+/*
+ * El parámetro de la URL no prueba nada: la API solo devuelve matrículas pagadas
+ * y del propio alumno. Hasta que responda no se muestra éxito.
+ */
+const { data: enrollment, loading, run } = useAsyncLoad(
+  () => studentService.enrollment(enrollmentId!),
+  { showAlert: false },
+);
+
+// Sin matrícula no hay compra que confirmar.
+if (enrollmentId && /^\d+$/.test(enrollmentId)) run();
+else router.replace({ name: "checkout-cart" });
 
 const { advisorHref } = useSiteContact();
 
@@ -44,7 +56,45 @@ const NEXT_STEPS = computed(() => [
 
 <template>
   <CheckoutLayout step="success" :show-steps="false">
-    <div class="mx-auto max-w-lg py-6 text-center">
+    <div
+      v-if="loading"
+      class="mx-auto max-w-lg py-6 text-center text-secondary-500"
+      role="status"
+    >
+      Verificando tu matrícula…
+    </div>
+
+    <div v-else-if="!enrollment" class="mx-auto max-w-lg py-6 text-center">
+      <h1
+        class="font-display text-3xl font-bold tracking-tight text-secondary-900"
+      >
+        No pudimos verificar tu matrícula
+      </h1>
+      <p class="mt-3 text-[0.938rem] leading-relaxed text-secondary-500">
+        Revisa tus cursos en el aula antes de intentar pagar de nuevo.
+      </p>
+      <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <LandingButton
+          variant="primary"
+          size="lg"
+          class="justify-center"
+          @click="run()"
+        >
+          Reintentar
+        </LandingButton>
+        <LandingButton
+          variant="secondary"
+          size="lg"
+          :arrow="false"
+          class="justify-center"
+          @click="router.push({ name: 'classroom-home' })"
+        >
+          Ir al aula
+        </LandingButton>
+      </div>
+    </div>
+
+    <div v-else class="mx-auto max-w-lg py-6 text-center">
       <div
         class="mx-auto grid size-16 place-items-center rounded-pill bg-success-soft"
       >
@@ -74,7 +124,6 @@ const NEXT_STEPS = computed(() => [
       <p class="mt-3 text-[0.938rem] leading-relaxed text-secondary-500">
         Guardamos tu matrícula
         <span
-          v-if="enrollmentId"
           class="font-mono font-semibold text-secondary-900"
         >
           #{{ enrollmentId }}

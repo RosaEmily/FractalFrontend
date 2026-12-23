@@ -3,6 +3,7 @@ import { RequestError } from "@/shared/errors/request.error";
 import { handleHttpError, handleSessionExpired } from "@/shared/utils/session";
 import { ErrorCode } from "@/shared/constants/error-code";
 import type { ApiResponse } from "@/shared/interface/api-response";
+import { reportServiceFailure, reportServiceSuccess } from "@/shared/composables/useServiceStatus";
 import { bodyFingerprint } from "@/shared/utils/body-fingerprint";
 import { REAUTH_HEADER, requestReauth } from "./reauth";
 import axios, {
@@ -68,7 +69,10 @@ export class ApiRequest {
 
   private setUpInterceptors() {
     this.axios.interceptors.response.use(
-      (response: AxiosResponse) => response,
+      (response: AxiosResponse) => {
+        reportServiceSuccess();
+        return response;
+      },
 
       async (error: unknown) => {
         /*
@@ -94,6 +98,7 @@ export class ApiRequest {
            * pantalla lo muestre en su sitio y conserve lo que el usuario
            * escribió. `httpCode` 0 = "no hubo respuesta".
            */
+          if ((error.config?.method ?? "get") === "get") reportServiceFailure();
           const timedOut = error.code === "ECONNABORTED" || error.code === "ETIMEDOUT";
           return Promise.reject(
             new RequestError(
@@ -266,6 +271,16 @@ export class ApiRequest {
         ...config,
         signal: controller.signal,
       });
+      // Una API caída puede contestar 200 con la página de error de PHP o del proxy.
+      const body: unknown = response.data;
+      if (typeof body === "string" && body.trimStart().startsWith("<") && !config?.responseType) {
+        reportServiceFailure();
+        throw new RequestError(
+          "No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.",
+          ErrorCode.NETWORK_ERROR,
+          0,
+        );
+      }
       return response.data;
     } catch (error: unknown) {
       if (error === null) {

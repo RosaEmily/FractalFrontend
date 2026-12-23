@@ -46,6 +46,8 @@ const apiAxios = axios.create({
  */
 apiAxios.interceptors.request.use((config) => {
   config.headers.set(ZONE_HEADER, zoneFromPath(window.location.pathname));
+  // Zona del navegador: la API la usa en sesiones, cortes de reportes y emisión de certificados.
+  config.headers.set("Timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
   return config;
 });
 

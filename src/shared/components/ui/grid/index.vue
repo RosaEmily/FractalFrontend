@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ServiceState from "@/shared/components/ui/service-state/index.vue";
+import { useServiceReload } from "@/shared/composables/useServiceStatus";
 import { ref, computed, onMounted, provide } from "vue";
 import DataTable from "primevue/datatable";
 import Column from "primevue/column";
@@ -8,7 +10,6 @@ import EmptyStateUi from "../empty-state/index.vue";
 import AdmPagination from "@/modules/admin/components/ui/adm-pagination.vue";
 
 import { type GridUiTableExpose, type GridUiTableProps, GridKey } from "./type";
-import ButtonCore from "@/shared/components/core/buttons/index.vue";
 import { buildFilterKeyMap } from "./utils/format";
 import { useScrollHint } from "./composables/use-scroll-hint";
 import { useGridState } from "./composables/use-grid-state";
@@ -80,6 +81,8 @@ const { isLoading, error, refreshData, markRestored } = useGridFetch(props, {
 
 /** Reintenta la carga tras un error. */
 const retry = () => refreshData(true);
+// Con la API caída, la tabla también se recupera sola.
+useServiceReload(() => (error.value ? refreshData(true) : undefined));
 
 // -------------------- PAGINACIÓN --------------------
 /** Cambio de página: `AdmPagination` ya emite la página en base 1. */
@@ -213,13 +216,11 @@ defineExpose<GridUiTableExpose>({
     -->
     <template #empty>
       <TableSkeleton v-if="isLoading" :columns="skeletonColumns" />
-      <EmptyStateUi
+      <ServiceState
         v-else-if="error"
         title="No pudimos cargar los datos"
-        description="Ocurrió un problema al obtener los registros."
-      >
-        <ButtonCore label="Reintentar" class="!w-auto" @click="retry" />
-      </EmptyStateUi>
+        @retry="retry"
+      />
       <EmptyStateUi
         v-else
         title="No se encontraron registros"

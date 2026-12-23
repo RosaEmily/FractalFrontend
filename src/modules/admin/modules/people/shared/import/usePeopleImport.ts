@@ -1,4 +1,6 @@
 import { computed, onUnmounted, ref, shallowRef } from "vue";
+import { onBeforeRouteLeave } from "vue-router";
+import { useConfirmStore } from "@/shared/stores/useConfirmStore";
 import { useEventListener } from "@/shared/composables/useEventListener";
 import { downloadCsv } from "@/shared/utils/csv";
 import { createImportWorker } from "./worker-client";
@@ -26,6 +28,9 @@ export function usePeopleImport(props: {
   const processed = ref(0);
   const created = ref(0);
   const failed = ref(0);
+  /** Cuentas creadas que ya salieron en un reporte descargado. */
+  const saved = ref(0);
+  const confirmStore = useConfirmStore();
   const rows = shallowRef<PreviewRow[]>([]);
   const visibleTotal = ref(0);
   const page = ref(0);
@@ -93,7 +98,7 @@ export function usePeopleImport(props: {
       summary.value = null;
       rows.value = [];
       phase.value = "review";
-      processed.value = created.value = failed.value = nextOffset = 0;
+      processed.value = created.value = failed.value = saved.value = nextOffset = 0;
       worker?.dispose();
       worker = createImportWorker();
       filename.value = file?.name ?? "Datos pegados desde Excel";
@@ -114,8 +119,29 @@ export function usePeopleImport(props: {
     }
   }
 
+  /** Las contraseñas temporales solo viven en esta pantalla. */
+  const unsaved = () => sending.value || created.value > saved.value;
+
   function warnBeforeLeaving(event: BeforeUnloadEvent) {
-    if (sending.value) event.preventDefault();
+    if (unsaved()) event.preventDefault();
+  }
+
+  function confirmDiscard(): Promise<boolean> {
+    if (!unsaved()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      confirmStore.showConfirm({
+        header: "Reporte sin descargar",
+        message:
+          "Las contraseñas temporales se perderán. Descarga el reporte antes de salir.",
+        acceptLabel: "Salir sin descargar",
+        rejectLabel: "Quedarme",
+        acceptProps: { severity: "danger" },
+        defaultFocus: "reject",
+        accept: () => resolve(true),
+        reject: () => resolve(false),
+        onHide: () => resolve(false),
+      });
+    });
   }
 
   async function start() {
@@ -174,6 +200,7 @@ export function usePeopleImport(props: {
   async function report(localErrors = false) {
     if (!worker) return;
     downloading.value = true;
+    const included = created.value;
     try {
       const blob = await worker.call<Blob>({
         type: localErrors ? "errors" : "report",
@@ -184,6 +211,7 @@ export function usePeopleImport(props: {
       link.download = `${localErrors ? "errores" : "resultado"}-${props.entity}.csv`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (!localErrors) saved.value = included;
     } catch (cause) {
       error.value = message(cause);
     } finally {
@@ -191,7 +219,8 @@ export function usePeopleImport(props: {
     }
   }
 
-  function reset() {
+  async function reset() {
+    if (!(await confirmDiscard())) return;
     worker?.dispose();
     worker = null;
     phase.value = "review";
@@ -201,9 +230,10 @@ export function usePeopleImport(props: {
     text.value = "";
     error.value = "";
     filename.value = "";
-    processed.value = created.value = failed.value = nextOffset = 0;
+    processed.value = created.value = failed.value = saved.value = nextOffset = 0;
   }
 
+  onBeforeRouteLeave(confirmDiscard);
   useEventListener(window, "beforeunload", warnBeforeLeaving);
   onUnmounted(() => {
     alive = false;

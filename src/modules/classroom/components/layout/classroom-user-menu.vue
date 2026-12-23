@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { HeroCore, ModalConfirmationUi } from "@/shared/components";
 import { useClickOutsideMulti } from "@/shared/composables/useClickOutside";
 import { safeRequest } from "@/shared/utils/request";
+import { warnLogoutFailed } from "@/shared/utils/logout-warning";
 import { clearSession } from "@/shared/utils/session";
 import { wipeCartStorage } from "@/shared/utils/cart-storage";
 import authService from "@/modules/admin/services/auth.service";
@@ -75,13 +76,14 @@ const logout = async () => {
   loggingOut.value = true;
   // Si el token ya venció el logout responde 401 y el interceptor se encarga;
   // no debe impedir que se limpie la sesión local.
-  await safeRequest(() => authService.logout(), { showAlert: false });
+  const { error } = await safeRequest(() => authService.logout(), { showAlert: false });
   // Solo la del aula: la sesión del panel, si está abierta, sigue viva — el
   // backend borra únicamente la cookie de la zona en la que se hizo logout.
   clearSession("classroom");
   // El pedido en curso es de esa persona: no lo hereda quien use el equipo después.
   wipeCartStorage();
   await router.push({ name: "classroom-login" });
+  warnLogoutFailed(error);
   loggingOut.value = false;
   confirmLogout.value = false;
 };

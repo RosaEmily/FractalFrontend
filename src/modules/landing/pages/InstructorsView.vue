@@ -5,10 +5,11 @@ import InstructorsHeader from '../components/instructors/InstructorsHeader.vue'
 import InstructorsFilters from '../components/instructors/InstructorsFilters.vue'
 import InstructorCard from '../components/instructors/InstructorCard.vue'
 import InstructorsPagination from '../components/instructors/InstructorsPagination.vue'
+import ServiceState from '@/shared/components/ui/service-state/index.vue'
 import { useInstructorsView } from '../composables/instructorsView'
 
 const {
-  loading, search, activeFilter, currentPage, palette, stats, SPECIALTY_FILTERS,
+  loading, failed, loadTeachers, search, activeFilter, currentPage, palette, stats, SPECIALTY_FILTERS,
   totalRecords, totalPages, paginated, pageNumbers, setFilter, goPage,
 } = useInstructorsView()
 </script>
@@ -49,6 +50,7 @@ const {
       </div>
 
       <!-- Empty -->
+      <ServiceState v-else-if="failed" size="page" title="No pudimos cargar los instructores" @retry="loadTeachers" />
       <div v-else class="flex flex-col items-center justify-center py-24 text-secondary-400">
         <p class="font-display font-bold text-[1.25rem] text-secondary-700">Sin resultados</p>
         <p class="font-body text-[0.875rem] mt-2">Prueba con otro nombre o especialidad</p>

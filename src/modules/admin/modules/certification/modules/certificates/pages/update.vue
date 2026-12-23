@@ -7,6 +7,7 @@ import { useRoute } from "vue-router";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import { InputTextCore, SelectCore, DatePicketCore } from "@/shared/components";
 import certificateService from "../services/certificate.service";
+import { issuedDateSchema } from "../constants/issued-date";
 import templateService from "../../templates/services/template.service";
 import type { CertificateBodyDTO } from "../dto/certificate.dto";
 
@@ -23,7 +24,7 @@ const initialValues = ref<CertificateUpdateValues>({
 
 const formSchema = z.object({
   certificate_template_id: z.number({ message: "Selecciona la plantilla" }),
-  issued_date: z.string().nullable().optional(),
+  issued_date: issuedDateSchema,
 });
 
 /*
@@ -98,6 +99,7 @@ const { loadingData, loadFailed, load } = useEditLoad(
           v-model="fields.issued_date.value"
           label="Fecha de emisión"
           dayjs-format-value="YYYY-MM-DD"
+          :max-date="new Date()"
           :invalid="!!errors.issued_date"
           :message-error="errors.issued_date"
         />

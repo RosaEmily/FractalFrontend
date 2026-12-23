@@ -177,6 +177,7 @@ const onSubmit = async () => {
             <DatePicketCore
               v-model="card.issuedDate"
               dayjs-format-value="YYYY-MM-DD"
+              :max-date="new Date()"
               placeholder="Fecha de emisión (hoy si se deja vacía)"
             />
           </div>

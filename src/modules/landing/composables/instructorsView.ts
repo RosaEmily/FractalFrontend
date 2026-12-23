@@ -1,4 +1,5 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useServiceReload } from '@/shared/composables/useServiceStatus'
 import { useLatestRequest } from '@/shared/composables/useLatestRequest'
 import { safeRequest } from '@/shared/utils/request'
 import { teacherService } from '@/modules/landing/services/teacher.service'
@@ -18,6 +19,7 @@ const PALETTES = [
 export function useInstructorsView() {
   const teachers     = ref<Teacher[]>([])
   const loading      = ref(false)
+  const failed       = ref(false)
   const search       = ref('')
   const activeFilter = ref('Todos')
   const currentPage  = ref(1)
@@ -43,6 +45,7 @@ export function useInstructorsView() {
       specialty: activeFilter.value === 'Todos' ? undefined : activeFilter.value,
     }), { showAlert: false })
     if (!isCurrent()) return
+    failed.value = !status
     if (status && data) {
       teachers.value = data.teachers
       totalRecords.value = data.meta?.total ?? data.teachers.length
@@ -56,6 +59,8 @@ export function useInstructorsView() {
     }
     loading.value = false
   }
+
+  useServiceReload(() => (failed.value ? loadTeachers() : undefined))
 
   watch(search, () => {
     clearTimeout(searchTimer)
@@ -90,7 +95,7 @@ export function useInstructorsView() {
   onMounted(loadTeachers)
 
   return {
-    loading, search, activeFilter, currentPage, palette, stats, SPECIALTY_FILTERS,
+    loading, failed, loadTeachers, search, activeFilter, currentPage, palette, stats, SPECIALTY_FILTERS,
     totalRecords, totalPages, paginated, pageNumbers, setFilter, goPage,
   }
 }

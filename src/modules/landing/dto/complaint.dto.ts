@@ -33,4 +33,6 @@ export interface ComplaintBodyDTO {
 export interface ComplaintReceiptDTO {
   code: string;
   due_at: string;
+  /** `false` si la copia por correo no salió (fallo de envío o tope diario del destinatario). */
+  mail_sent: boolean;
 }
