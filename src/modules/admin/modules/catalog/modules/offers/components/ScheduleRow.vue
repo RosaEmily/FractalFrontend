@@ -5,7 +5,8 @@
  * mueve el fin, cambiar el fin recalcula la duración y cambiar el inicio
  * conserva la duración.
  */
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { viewerSchedule, weeklyToLima } from "@/shared/utils/viewer-time";
 import {
   SelectCore,
   DatePicketCore,
@@ -40,8 +41,25 @@ const pick = (minutes: number) => {
   emit("change");
 };
 
+/* Lo que se ve está en la zona del navegador; `schedule` sigue en hora de Lima. */
+const view = computed(() => viewerSchedule(props.schedule));
+/* El selector de hora solo entiende `HH:mm:ss`. */
+const clockValue = (time: string) => (time ? `${time}:00` : "");
+
 const setDay = (day: unknown) => {
-  emit("day", String(day ?? ""));
+  emit("day", weeklyToLima(String(day ?? ""), view.value.startTime).day);
+};
+
+const setStart = (value: unknown) => {
+  const lima = weeklyToLima(view.value.day, String(value ?? ""));
+  if (lima.day !== props.schedule.dayOfWeek) emit("day", lima.day);
+  setScheduleStart(props.schedule, lima.time);
+  emit("change");
+};
+
+const setEnd = (value: unknown) => {
+  setScheduleEnd(props.schedule, weeklyToLima(view.value.day, String(value ?? "")).time);
+  emit("change");
 };
 </script>
 
@@ -50,7 +68,7 @@ const setDay = (day: unknown) => {
     <div class="flex flex-wrap items-center gap-2">
       <SelectCore
         class="w-36"
-        :model-value="schedule.dayOfWeek"
+        :model-value="view.day"
         optionLabel="label"
         optionValue="value"
         placeholder="Día"
@@ -59,34 +77,27 @@ const setDay = (day: unknown) => {
       />
       <DatePicketCore
         class="w-28"
-        :model-value="schedule.startTime"
+        :model-value="clockValue(view.startTime)"
         time-only
         hour-format="24"
         :step-minute="15"
         placeholder="Inicio"
         dayjs-format-input="HH:mm"
         dayjs-format-value="HH:mm:ss"
-        @update:model-value="
-          setScheduleStart(schedule, String($event ?? ''));
-          $emit('change');
-        "
+        @update:model-value="setStart"
       />
       <span class="text-adm-sm text-secondary-400">hasta</span>
       <DatePicketCore
         class="w-28"
-        :model-value="schedule.endTime"
+        :model-value="clockValue(view.endTime)"
         time-only
         hour-format="24"
         :step-minute="5"
         placeholder="Fin"
         dayjs-format-input="HH:mm"
         dayjs-format-value="HH:mm:ss"
-        @update:model-value="
-          setScheduleEnd(schedule, String($event ?? ''));
-          $emit('change');
-        "
+        @update:model-value="setEnd"
       />
-      <span class="text-adm-sm text-secondary-400">hora de Lima</span>
       <div class="ml-auto flex items-center gap-1.5">
         <button
           type="button"

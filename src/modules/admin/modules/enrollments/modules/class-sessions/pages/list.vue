@@ -1,14 +1,25 @@
 <script setup lang="ts">
 import { safeWebUrl } from "@/shared/utils/safe-url";
 import { h } from "vue";
+import dayjs from "dayjs";
+import { limaToViewer } from "@/shared/utils/viewer-time";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
+import TagCore from "@/shared/components/core/tag/index.vue";
 import classSessionService from "../services/class-session.service";
 import type { ClassSession } from "../models/class-session.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
+
+const slotLabel = (row: ClassSession): string => {
+  if (!row.sessionDateRaw || !row.startTime) return row.sessionDate;
+  const start = limaToViewer(row.sessionDateRaw, row.startTime);
+  const day = dayjs(start.date, "YYYY-MM-DD").format("DD/MM/YYYY");
+
+  return `${day} ${start.time.slice(0, 5)}`;
+};
 
 const columns: GridUiColumnProps<ClassSession>[] = [
   {
@@ -63,7 +74,7 @@ const columns: GridUiColumnProps<ClassSession>[] = [
   },
   {
     field: "sessionDate",
-    header: "Fecha (hora de Lima)",
+    header: "Fecha y hora",
     ...dateRangeFilter("session_date"),
     sortable: true,
     sortField: "session_date",
@@ -73,7 +84,7 @@ const columns: GridUiColumnProps<ClassSession>[] = [
         h(
           "span",
           { class: "font-mono text-adm-sm text-secondary-500" },
-          row.sessionDate,
+          slotLabel(row),
         ),
         // Aviso: la clase cae en feriado. Se mantiene o se mueve desde Editar.
         row.holiday
@@ -110,6 +121,36 @@ const columns: GridUiColumnProps<ClassSession>[] = [
           )
         : h("span", { class: "text-secondary-400" }, "—"),
   },
+  {
+    // En una clase `status` es el ciclo (pendiente/dictada), no habilitado/deshabilitado.
+    style: "width: 8.125rem",
+    field: "status",
+    header: "Estado",
+    sortable: true,
+    sortField: "status",
+    showFilterMenu: true,
+    showFilterMatchModes: false,
+    filter: { value: null, matchMode: FilterMatchMode.EQUALS },
+    filterConfig: {
+      component: "select",
+      selectProps: {
+        options: [
+          { value: 0, name: "Pendiente" },
+          { value: 1, name: "Dictada" },
+        ],
+        optionLabel: "name",
+        optionValue: "value",
+        placeholder: "Ingrese estado",
+      },
+    },
+    type: "custom",
+    render: (row: ClassSession) =>
+      h(TagCore, {
+        value: row.status === 1 ? "Dictada" : "Pendiente",
+        severity: row.status === 1 ? "success" : "warn",
+        rounded: true,
+      }),
+  },
 ];
 </script>
 <template>
@@ -126,6 +167,7 @@ const columns: GridUiColumnProps<ClassSession>[] = [
       delete: (ids: (number | string)[]) => classSessionService.delete(ids),
     }"
     :show-updated-at="false"
+    :show-status="false"
     title="Clases"
     module="academic/class-sessions"
   />

@@ -10,6 +10,7 @@ import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { safeRequest } from "@/shared/utils/request";
+import { limaToViewer } from "@/shared/utils/viewer-time";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
@@ -146,6 +147,11 @@ const removeRow = (scheduleId: number) => {
   rows.value = rows.value.filter((r) => r.scheduleId !== scheduleId);
 };
 
+const viewerDate = (row: BulkRow): string =>
+  row.startTime
+    ? limaToViewer(row.sessionDate, row.startTime).date
+    : row.sessionDate;
+
 const submitLabel = computed(() => {
   const n = rows.value.length;
   return n ? `Crear ${n} clase${n === 1 ? "" : "s"}` : "Crear clases";
@@ -259,7 +265,7 @@ const onSubmit = async () => {
         v-for="row in rows"
         :key="row.scheduleId"
         :title="row.courseName"
-        :meta="`${row.scheduleLabel} · ${row.sessionDate} · hora de Lima`"
+        :meta="`${row.scheduleLabel} · ${viewerDate(row)}`"
       >
         <template #action>
           <button
@@ -284,7 +290,7 @@ const onSubmit = async () => {
           v-if="isDuplicateDate(row.sessionDate, row.existingDates)"
           class="mt-2 text-xs text-amber-deep"
         >
-          Este horario ya tiene una clase el {{ row.sessionDate }}: se
+          Este horario ya tiene una clase el {{ viewerDate(row) }}: se
           actualizará con estos datos.
         </p>
       </BulkCourseCard>

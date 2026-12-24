@@ -305,6 +305,7 @@ export interface TeacherSearchSessionDTO {
   name: string | null;
   topic: string | null;
   course_name: string;
+  offer_name: string;
   session_date: string;
   start_time: string | null;
   end_time: string | null;
@@ -334,5 +335,6 @@ export interface TeacherSearchDTO {
     name: string;
     weight: string | number;
     course_name: string;
+    offer_name: string;
   }[];
 }

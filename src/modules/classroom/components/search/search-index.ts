@@ -38,7 +38,7 @@ export const buildTeacherIndex = (found: TeacherSearchDTO): SearchItem[] => [
   ...found.sessions.map((session) => ({
     group: "Clases",
     label: session.topic ?? session.name ?? "Sesión",
-    meta: `${session.course_name} · ${formatDate(session.session_date, true)}`,
+    meta: `${session.course_name} · ${session.offer_name} · ${formatDate(session.session_date, true)}`,
     icon: mdiCalendarBlankOutline,
     to: {
       name: "classroom-teacher-sessions",
@@ -65,7 +65,7 @@ export const buildTeacherIndex = (found: TeacherSearchDTO): SearchItem[] => [
   ...found.evaluations.map((evaluation) => ({
     group: "Evaluaciones",
     label: evaluation.name,
-    meta: `${evaluation.course_name} · peso ${Number(evaluation.weight)}%`,
+    meta: `${evaluation.course_name} · ${evaluation.offer_name} · peso ${Number(evaluation.weight)}%`,
     icon: mdiChartBoxOutline,
     to: {
       name: "classroom-teacher-evaluations",

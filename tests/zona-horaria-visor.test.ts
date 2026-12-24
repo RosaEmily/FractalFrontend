@@ -7,7 +7,7 @@ import { localizeNotification, localizeTeacherSessions } from "@/modules/classro
 import { OfferAdapter } from "@/modules/admin/modules/catalog/modules/offers/adapters/offer.adapter";
 import { classTodayAdapter } from "@/modules/admin/modules/home/adapters/dashboard.adapter";
 import { endMinutes } from "@/modules/classroom/utils/agenda-layout";
-import { formatMoment, viewerDay, viewerSlot, viewerZoneName } from "@/shared/utils/viewer-time";
+import { formatMoment, limaToViewer, viewerDay, viewerSchedule, viewerSlot, viewerToLima, viewerZoneName, weeklyToLima } from "@/shared/utils/viewer-time";
 
 vi.mock("vue-router", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -291,5 +291,28 @@ describe("pantallas", () => {
     });
 
     expect(view.root.textContent).toMatch(/Miércoles\s*02:00–04:00/);
+  });
+});
+
+describe("panel: hora de quien mira ↔ hora de Lima", () => {
+  afterAll(() => {
+    process.env.TZ = originalTz;
+  });
+
+  const slot = { dayOfWeek: "monday", startTime: "19:00:00", endTime: "22:00:00" };
+
+  it("en Lima no cambia nada", () => {
+    process.env.TZ = "America/Lima";
+    expect(limaToViewer("2030-01-07", "19:00:00")).toEqual({ date: "2030-01-07", time: "19:00:00" });
+    expect(viewerToLima("2030-01-07", "19:00:00")).toEqual({ date: "2030-01-07", time: "19:00:00" });
+    expect(viewerSchedule(slot)).toEqual({ day: "monday", startTime: "19:00", endTime: "22:00" });
+  });
+
+  it("en Madrid cambia de día y la vuelta recupera el valor de Lima", () => {
+    process.env.TZ = "Europe/Madrid";
+    expect(limaToViewer("2030-01-07", "19:00:00")).toEqual({ date: "2030-01-08", time: "01:00:00" });
+    expect(viewerToLima("2030-01-08", "01:00:00")).toEqual({ date: "2030-01-07", time: "19:00:00" });
+    expect(viewerSchedule(slot)).toEqual({ day: "tuesday", startTime: "01:00", endTime: "04:00" });
+    expect(weeklyToLima("tuesday", "01:00:00")).toEqual({ day: "monday", time: "19:00:00" });
   });
 });

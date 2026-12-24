@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import dayjs from "dayjs";
 import { mdiClose } from "@mdi/js";
+import { limaToViewer } from "@/shared/utils/viewer-time";
 
 import {
   HeroCore,
@@ -9,7 +12,7 @@ import {
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
 import type { ScheduleBlockView, SessionRow } from "../utils/sessions-schedule";
 
-defineProps<{
+const props = defineProps<{
   row: SessionRow;
   block: ScheduleBlockView;
   takenDates: Date[];
@@ -18,6 +21,17 @@ const emit = defineEmits<{
   remove: [];
   patch: [patch: Partial<SessionRow>];
 }>();
+
+/* El calendario elige el día de Lima; se avisa cuando para quien mira es otro. */
+const otherDay = computed(() => {
+  const start = props.block.schedule.startTime;
+  if (!props.row.sessionDate || !start) return "";
+  const view = limaToViewer(props.row.sessionDate, start).date;
+
+  return view === props.row.sessionDate
+    ? ""
+    : `Para ti: ${dayjs(view, "YYYY-MM-DD").format("DD/MM/YYYY")}`;
+});
 </script>
 
 <template>
@@ -43,6 +57,7 @@ const emit = defineEmits<{
       :max-date="block.limits.max"
       :disabled-days="block.disabledDays"
       :disabled-dates="takenDates"
+      :hint-label="otherDay"
     />
     <InputTextCore
       :model-value="row.topic"

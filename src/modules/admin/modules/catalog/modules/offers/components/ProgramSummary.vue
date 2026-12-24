@@ -11,6 +11,7 @@ import type { OfferCourseItem } from "../models/offer.model";
 import type { OfferPlan } from "../models/offer-plan.model";
 import { dayLabel } from "../utils/offer-form";
 import { formatMoney } from "@/shared/utils/format";
+import { viewerSchedule } from "@/shared/utils/viewer-time";
 
 const props = defineProps<{
   name: string;
@@ -56,11 +57,11 @@ const rows = computed(() =>
       start: dayLabel(item.startDate),
       schedule: item.schedules.length
         ? item.schedules
-            .map(
-              (sch) =>
-                `${DAY_SHORT[sch.dayOfWeek] ?? "—"} ${sch.startTime.slice(0, 5)}–${sch.endTime.slice(0, 5)}`,
-            )
-            .join(" · ") + " (hora de Lima)"
+            .map((sch) => {
+              const view = viewerSchedule(sch);
+              return `${DAY_SHORT[view.day] ?? "—"} ${view.startTime}–${view.endTime}`;
+            })
+            .join(" · ")
         : "sin horario",
       conflict: course?.conflict ?? false,
     };
