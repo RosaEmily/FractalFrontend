@@ -1,15 +1,11 @@
-import { computed, ref } from "vue";
+import { computed, onScopeDispose, ref, watch } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import studentService from "../services/student.service";
 import teacherService from "../services/teacher.service";
 import coordinatorService from "../services/coordinator.service";
 import { useClassroomRole } from "./useClassroomRole";
 import type { LearningPath, StudentCourse } from "../models/classroom.model";
-import type {
-  GradebookDTO,
-  TeacherCourseDTO,
-  TeacherSessionDTO,
-} from "../dto/teacher.dto";
+import type { TeacherCourseDTO, TeacherSearchDTO } from "../dto/teacher.dto";
 import type { QuotaDTO } from "../dto/coordinator.dto";
 import {
   buildCoordinatorIndex,
@@ -18,6 +14,9 @@ import {
   searchIndex,
   type SearchItem,
 } from "../components/search/search-index";
+
+/** Espera tras la última tecla antes de preguntar al servidor. */
+const TEACHER_SEARCH_DELAY = 300;
 
 export function useSearchBox(query: { value: string }) {
   const courses = ref<StudentCourse[]>([]);
@@ -32,17 +31,11 @@ export function useSearchBox(query: { value: string }) {
   const isStudent = computed(() => activeRole.value === "STUDENT");
   const isTeacher = computed(() => activeRole.value === "TEACHER");
 
+  /** Solo para las sugerencias: el docente busca en el servidor. */
   const teacherCourses = ref<TeacherCourseDTO[]>([]);
-  const teacherSessions = ref<TeacherSessionDTO[]>([]);
-
-  /**
-   * Alumnos y evaluaciones por curso del docente.
-   *
-   * El diseño incluye ambos en su índice (notify.jsx:142): buscar a un alumno
-   * por nombre o DNI es el caso de uso principal del docente. Salen del
-   * `gradebook`, que devuelve las dos cosas en UNA llamada por curso.
-   */
-  const teacherGradebooks = ref<{ course: string; data: GradebookDTO }[]>([]);
+  const teacherFound = ref<TeacherSearchDTO | null>(null);
+  const searching = ref(false);
+  const searchFailed = ref(false);
   const cohorts = ref<QuotaDTO[]>([]);
 
   /** Mientras se arma el índice el panel no debe decir «Sin resultados». */
@@ -51,18 +44,12 @@ export function useSearchBox(query: { value: string }) {
   const indexFailed = ref(false);
 
   /**
-   * Índice de búsqueda armado en el cliente.
-   *
-   * No hay endpoint de búsqueda: los datos del alumno ya están cargados y son
-   * pocos (sus cursos, clases y evaluaciones). Pedirlos otra vez al servidor por
-   * cada tecla sería peor que recorrerlos acá.
+   * Alumno y coordinación arman el índice en el cliente: sus datos son pocos y
+   * ya están cargados. El del docente sale de `teacher/search`, que evita pedir
+   * un cuadro de notas por curso.
    */
   const teacherIndex = computed<SearchItem[]>(() =>
-    buildTeacherIndex(
-      teacherCourses.value,
-      teacherSessions.value,
-      teacherGradebooks.value,
-    ),
+    teacherFound.value ? buildTeacherIndex(teacherFound.value) : [],
   );
 
   const studentIndex = computed<SearchItem[]>(() =>
@@ -73,15 +60,9 @@ export function useSearchBox(query: { value: string }) {
     buildCoordinatorIndex(cohorts.value),
   );
 
-  /**
-   * Qué puede encontrar cada rol. Texto literal del diseño (notify.jsx:167).
-   *
-   * ⚠️ El del docente dice "alumnos por nombre o DNI" pero su índice solo tiene
-   * cursos y clases: se ajusta a lo que la pantalla realmente busca, o prometería
-   * una búsqueda que no existe.
-   */
+  /** Qué puede encontrar cada rol (diseño, notify.jsx:167). */
   const helpText = computed(() => {
-    if (isTeacher.value) return "Cursos, temas de clase y evaluaciones.";
+    if (isTeacher.value) return "Cursos, alumnos, temas de clase y evaluaciones.";
     if (isStudent.value) {
       return "Cursos, líneas de carrera, temas de clase, evaluaciones, certificados y matrículas.";
     }
@@ -109,42 +90,65 @@ export function useSearchBox(query: { value: string }) {
    * esta instalación. Salen del índice REAL, así que siempre dan resultado.
    */
   const suggestions = computed(() =>
-    [...new Set(index.value.map((item) => item.label))]
+    [
+      ...new Set(
+        isTeacher.value
+          ? teacherCourses.value.map((course) => course.course_name)
+          : index.value.map((item) => item.label),
+      ),
+    ]
       .filter((label) => label.length <= 28)
       .slice(0, 4),
   );
 
   const results = computed(() => searchIndex(index.value, query.value));
 
-  /** Cursos, clases, alumnos y evaluaciones del docente. */
   const loadTeacher = async () => {
-    const [coursesResp, sessionsResp] = await Promise.all([
-      safeRequest(() => teacherService.courses(), { showAlert: false }),
-      safeRequest(() => teacherService.sessions(), { showAlert: false }),
-    ]);
-    if (coursesResp.error || sessionsResp.error) indexFailed.value = true;
-    teacherCourses.value = coursesResp.data ?? [];
-    teacherSessions.value = sessionsResp.data?.items ?? [];
-
-    /*
-     * Un `gradebook` por curso, en paralelo. Son pocos —un docente lleva 2 o 3
-     * cursos— y cada uno trae sus alumnos Y sus evaluaciones, así que no hay un
-     * endpoint más barato. Si alguno falla, el índice se arma sin él en vez de
-     * quedarse sin buscador.
-     */
-    const books = await Promise.all(
-      teacherCourses.value.map(async (course) => {
-        const { data } = await safeRequest(
-          () => teacherService.gradebook(course.id),
-          { showAlert: false },
-        );
-
-        return data ? { course: course.course_name, data } : null;
-      }),
-    );
-
-    teacherGradebooks.value = books.filter((b) => b !== null);
+    const { data, error } = await safeRequest(() => teacherService.courses(), {
+      showAlert: false,
+    });
+    // Sin sugerencias el buscador funciona igual: se reintenta al volver a abrirlo.
+    if (error) loadedFor = null;
+    teacherCourses.value = data ?? [];
   };
+
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  let searchSeq = 0;
+
+  const searchTeacher = async (term: string, mine: number) => {
+    const { data, error } = await safeRequest(
+      () => teacherService.search(term),
+      { showAlert: false },
+    );
+    // Una respuesta vieja no pisa la de lo último escrito.
+    if (mine !== searchSeq) return;
+    searching.value = false;
+    searchFailed.value = !!error || !data;
+    teacherFound.value = data ?? null;
+  };
+
+  const scheduleSearch = (delay: number) => {
+    clearTimeout(searchTimer);
+    const mine = ++searchSeq;
+    const term = query.value.trim().slice(0, 100);
+    searchFailed.value = false;
+    searching.value = isTeacher.value && term.length >= 2;
+
+    if (!searching.value) {
+      teacherFound.value = null;
+      return;
+    }
+    searchTimer = setTimeout(() => void searchTeacher(term, mine), delay);
+  };
+
+  watch(
+    () => query.value,
+    () => scheduleSearch(TEACHER_SEARCH_DELAY),
+  );
+  onScopeDispose(() => {
+    clearTimeout(searchTimer);
+    searchSeq++;
+  });
 
   /** Rol del que ya se armó (o se está armando) el índice. */
   let loadedFor: string | null = null;
@@ -176,8 +180,11 @@ export function useSearchBox(query: { value: string }) {
     }
   };
 
-  /** Reintento manual tras un fallo del índice. */
-  const retryIndex = () => ensureLoaded();
+  /** Reintento manual tras un fallo del índice o de la búsqueda. */
+  const retryIndex = () => {
+    if (isTeacher.value) scheduleSearch(0);
+    return ensureLoaded();
+  };
 
   const loadIndex = async () => {
     /*
@@ -234,8 +241,14 @@ export function useSearchBox(query: { value: string }) {
     suggestions,
     results,
     ensureLoaded,
-    indexLoading,
-    indexFailed,
+    indexLoading: computed(() =>
+      isTeacher.value
+        ? searching.value && !results.value.length
+        : indexLoading.value,
+    ),
+    indexFailed: computed(() =>
+      isTeacher.value ? searchFailed.value : indexFailed.value,
+    ),
     retryIndex,
   };
 }

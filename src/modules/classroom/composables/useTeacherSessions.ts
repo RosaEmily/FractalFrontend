@@ -6,6 +6,7 @@ import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../services/teacher.service";
 import { useAttendanceSelection } from "./useAttendanceSelection";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
+import { useRouteQueryChange } from "./useRouteQueryChange";
 import type {
   CourseMeetLinkDTO,
   RosterDTO,
@@ -182,6 +183,9 @@ export function useTeacherSessions() {
   const latestSessions = useLatestRequest();
   const latestRoster = useLatestRequest();
 
+  /** Clase pedida por la URL (`?session=`) mientras cargan las de su curso. */
+  let wantedSession: number | null = null;
+
   /** `silent`: recarga tras cerrar una clase, sin volver al esqueleto. */
   const loadSessions = async (offerCourseId: number, silent = false) => {
     const isCurrent = latestSessions.begin();
@@ -195,8 +199,11 @@ export function useTeacherSessions() {
     sessionsFailed.value = !data && !!error;
     sessions.value = data?.items ?? [];
     summary.value = data?.summary ?? null;
-    // Se abre en la primera clase sin dictar, que es la que toca marcar.
+    // Sin clase pedida, la primera sin dictar: es la que toca marcar.
+    const wanted = sessions.value.find((s) => s.id === wantedSession)?.id;
+    wantedSession = null;
     selectedSession.value =
+      wanted ??
       sessions.value.find((s) => s.status === 0)?.id ??
       sessions.value[0]?.id ??
       null;
@@ -258,7 +265,9 @@ export function useTeacherSessions() {
     loading.value = true;
     await loadCourses();
 
-    // El curso puede venir preseleccionado desde "Mis cursos".
+    // El curso puede venir preseleccionado desde "Mis cursos"; curso y clase,
+    // desde el buscador.
+    wantedSession = Number(route.query.session) || null;
     const fromQuery = Number(route.query.course);
     selectedCourse.value =
       courses.value.find((c) => c.id === fromQuery)?.id ??
@@ -271,6 +280,18 @@ export function useTeacherSessions() {
   };
 
   onMounted(init);
+
+  useRouteQueryChange((query) => {
+    const course = courses.value.find((c) => c.id === Number(query.course))?.id;
+    wantedSession = Number(query.session) || null;
+
+    if (course && course !== selectedCourse.value) {
+      selectedCourse.value = course;
+    } else if (sessions.value.some((s) => s.id === wantedSession)) {
+      selectedSession.value = wantedSession;
+      wantedSession = null;
+    }
+  });
 
   /** Reintenta las clases del curso elegido; si no hay ninguno, todo. */
   const reload = () =>

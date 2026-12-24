@@ -13,6 +13,7 @@ import { useToastStore } from "@/shared/stores/useToastStore";
 import { useUnsavedGuard } from "@/shared/composables/useUnsavedGuard";
 import teacherService from "../services/teacher.service";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
+import { useRouteQueryChange } from "./useRouteQueryChange";
 import type { EvaluationsDTO } from "../dto/teacher.dto";
 import { DEFAULT_MAX_SCORE } from "./evaluations-board/constants";
 import { useEvaluationRows } from "./evaluations-board/useEvaluationRows";
@@ -222,6 +223,11 @@ export function useEvaluationsBoard() {
   };
 
   onMounted(init);
+
+  useRouteQueryChange((query) => {
+    const course = courses.value.find((c) => c.id === Number(query.course))?.id;
+    if (course) selectedCourse.value = course;
+  });
 
   return {
     courses,

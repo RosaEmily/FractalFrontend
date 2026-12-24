@@ -1,7 +1,19 @@
 // F-02 (zona del checkout desde la web pública) y F-13 (carrito con sesión de docente).
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
-import { fakeNetwork, flush } from "./auditoria3-helpers";
+import { fakeNetwork, flush, mount } from "./auditoria3-helpers";
+
+vi.mock("@/modules/checkout/layouts/main.vue", async () => {
+  const { defineComponent, h } = await import("vue");
+  return {
+    default: defineComponent({
+      props: { primary: { type: String, default: "" } },
+      setup: (props, { slots }) => () => h("div", [slots.default?.(), h("output", props.primary)]),
+    }),
+  };
+});
+vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn() }), RouterLink: {} }));
+vi.mock("@/modules/landing/composables/useSiteContact", () => ({ useSiteContact: () => ({ advisorHref: () => "" }) }));
 
 let status = 200;
 const calls = fakeNetwork(() => ({ status, data: { valid: true, lines: [], problems: [], totals: null } }));
@@ -56,5 +68,38 @@ describe("carrito desde una página pública", () => {
     expect(redirect).not.toHaveBeenCalled();
     expect(session.hasSession("classroom")).toBe(false);
     expect(useCartStore().ids).toEqual([]);
+  });
+});
+
+describe("carrito sin cuenta de alumno", () => {
+  beforeEach(() => {
+    status = 200;
+    sessionStorage.clear();
+  });
+
+  const render = async (roles: string[]) => {
+    await login(roles);
+    sessionStorage.setItem("fractal.cart", JSON.stringify({ ids: [3], savedAt: Date.now() }));
+    const PrimeVue = (await import("primevue/config")).default;
+    const Cart = (await import("@/modules/checkout/pages/cart.vue")).default;
+    const view = mount(Cart, {}, (app) => app.use(createPinia()).use(PrimeVue));
+    await flush();
+    return view;
+  };
+
+  it.each(["TEACHER", "COORDINATOR"])("%s ve el aviso y no el botón de pago", async (role) => {
+    const { root, unmount } = await render([role]);
+
+    expect(root.textContent).toContain("Para inscribirte necesitas una cuenta de alumno");
+    expect(root.querySelector("output")?.textContent).toBe("");
+    unmount();
+  });
+
+  it("un alumno no ve el aviso", async () => {
+    const { root, unmount } = await render(["STUDENT"]);
+
+    expect(root.textContent).not.toContain("Para inscribirte necesitas");
+    expect(root.querySelector("output")?.textContent).toBe("Proceder al pago");
+    unmount();
   });
 });

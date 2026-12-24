@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from "vue";
 import { useEventListener } from "@/shared/composables/useEventListener";
-import { useRouter } from "vue-router";
+import { useRouter, type RouteLocationPathRaw } from "vue-router";
 import { HeroCore, InputTextCore } from "@/shared/components";
 import { useClickOutsideMulti } from "@/shared/composables/useClickOutside";
 import { mdiMagnify, mdiClose } from "@mdi/js";
@@ -142,7 +142,8 @@ useClickOutsideMulti([boxRef, panelRef], () => (open.value = false));
 const go = (item: SearchItem) => {
   open.value = false;
   query.value = "";
-  router.push(item.to);
+  // `force`: repetir el mismo resultado vuelve a posicionar la pantalla abierta.
+  router.push({ ...(item.to as RouteLocationPathRaw), force: true });
 };
 
 useEventListener(window, "keydown", onKeydown);

@@ -20,10 +20,12 @@ import type {
   RosterDTO,
   TeacherCourseDTO,
   TeacherCoursesDTO,
+  TeacherSearchDTO,
   TeacherSessionsDTO,
 } from "../dto/teacher.dto";
 import {
   localizeNotifications,
+  localizeSearchSession,
   localizeTeacherSession,
   localizeTeacherSessions,
 } from "../utils/viewer-classroom";
@@ -70,6 +72,13 @@ class TeacherService {
   async sessions(offerCourseId?: number): Promise<TeacherSessionsDTO | null> {
     const response = await teacherRepository.sessions(offerCourseId);
     return localizeTeacherSessions(response.data);
+  }
+
+  async search(query: string): Promise<TeacherSearchDTO | null> {
+    const { data } = await teacherRepository.search(query);
+    return (
+      data && { ...data, sessions: data.sessions.map(localizeSearchSession) }
+    );
   }
 
   async roster(classSessionId: number): Promise<RosterDTO | null> {

@@ -8,11 +8,7 @@ import {
   mdiAccountOutline,
 } from "@mdi/js";
 import type { LearningPath, StudentCourse } from "../../models/classroom.model";
-import type {
-  GradebookDTO,
-  TeacherCourseDTO,
-  TeacherSessionDTO,
-} from "../../dto/teacher.dto";
+import type { TeacherSearchDTO } from "../../dto/teacher.dto";
 import type { QuotaDTO } from "../../dto/coordinator.dto";
 import { formatDate } from "../../utils/format";
 import { PROGRESS_LABEL } from "../../constants/labels";
@@ -27,71 +23,56 @@ export interface SearchItem {
 
 export type SearchResults = [string, SearchItem[]][];
 
-/** Índice del docente: sus cursos de cohorte y sus clases. */
-export const buildTeacherIndex = (
-  teacherCourses: TeacherCourseDTO[],
-  teacherSessions: TeacherSessionDTO[],
-  teacherGradebooks: { course: string; data: GradebookDTO }[],
-): SearchItem[] => {
-  const items: SearchItem[] = [];
-
-  teacherCourses.forEach((course) =>
-    items.push({
-      group: "Mis cursos",
-      label: course.course_name,
-      meta: `${course.offer_name} · ${course.students_count} alumnos`,
-      icon: mdiBookOpenPageVariantOutline,
-      to: {
-        name: "classroom-teacher-grading",
-        query: { course: String(course.id) },
+/** Índice del docente: las coincidencias que devuelve `teacher/search`. */
+export const buildTeacherIndex = (found: TeacherSearchDTO): SearchItem[] => [
+  ...found.courses.map((course) => ({
+    group: "Mis cursos",
+    label: course.course_name,
+    meta: `${course.offer_name} · ${course.students_count} alumnos`,
+    icon: mdiBookOpenPageVariantOutline,
+    to: {
+      name: "classroom-teacher-grading",
+      query: { course: String(course.id) },
+    },
+  })),
+  ...found.sessions.map((session) => ({
+    group: "Clases",
+    label: session.topic ?? session.name ?? "Sesión",
+    meta: `${session.course_name} · ${formatDate(session.session_date, true)}`,
+    icon: mdiCalendarBlankOutline,
+    to: {
+      name: "classroom-teacher-sessions",
+      query: {
+        course: String(session.offer_course_id),
+        session: String(session.id),
       },
-    }),
-  );
-
-  teacherSessions.forEach((session) =>
-    items.push({
-      group: "Clases",
-      label: session.topic ?? session.name ?? "Sesión",
-      meta: `${session.course_name} · ${formatDate(session.session_date, true)}`,
-      icon: mdiCalendarBlankOutline,
-      to: {
-        name: "classroom-teacher-sessions",
-        query: { session: String(session.id) },
-      },
-    }),
-  );
-
+    },
+  })),
   /*
-   * El DNI va en `meta`, así que se busca por nombre O por el DNI enmascarado visible — es como
-   * el docente identifica a un alumno cuando el nombre se repite.
-   *
-   * ⚠️ Un alumno en dos cursos sale dos veces, y está bien: el destino es la
-   * grilla de notas de UN curso, así que son dos resultados distintos.
+   * El DNI va en `meta`, así que se busca por nombre O por el DNI enmascarado
+   * visible. Un alumno en dos cursos sale dos veces: son dos destinos.
    */
-  teacherGradebooks.forEach(({ course, data }) => {
-    data.students.forEach((student) =>
-      items.push({
-        group: "Alumnos",
-        label: student.full_name,
-        meta: `DNI ${student.document_masked} · ${course}`,
-        icon: mdiAccountOutline,
-        to: { name: "classroom-teacher-grading" },
-      }),
-    );
-
-    data.evaluations.forEach((evaluation) =>
-      items.push({
-        group: "Evaluaciones",
-        label: evaluation.name,
-        meta: `${course} · peso ${evaluation.weight}%`,
-        icon: mdiChartBoxOutline,
-        to: { name: "classroom-teacher-evaluations" },
-      }),
-    );
-  });
-
-  return items;
-};
+  ...found.students.map((student) => ({
+    group: "Alumnos",
+    label: student.full_name,
+    meta: `DNI ${student.document_masked} · ${student.course_name} · ${student.offer_name}`,
+    icon: mdiAccountOutline,
+    to: {
+      name: "classroom-teacher-grading",
+      query: { course: String(student.offer_course_id) },
+    },
+  })),
+  ...found.evaluations.map((evaluation) => ({
+    group: "Evaluaciones",
+    label: evaluation.name,
+    meta: `${evaluation.course_name} · peso ${Number(evaluation.weight)}%`,
+    icon: mdiChartBoxOutline,
+    to: {
+      name: "classroom-teacher-evaluations",
+      query: { course: String(evaluation.offer_course_id) },
+    },
+  })),
+];
 
 export const buildStudentIndex = (
   courses: StudentCourse[],
@@ -132,7 +113,7 @@ export const buildStudentIndex = (
       items.push({
         group: "Evaluaciones",
         label: evaluation.name,
-        meta: `${course.courseName} · peso ${evaluation.weight}%`,
+        meta: `${course.courseName} · peso ${Number(evaluation.weight)}%`,
         icon: mdiChartBoxOutline,
         to: { name: "classroom-course", params: { id: course.id } },
       }),

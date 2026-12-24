@@ -3,32 +3,27 @@ import {
   buildTeacherIndex,
   searchIndex,
 } from "@/modules/classroom/components/search/search-index";
-import type { GradebookDTO } from "@/modules/classroom/dto/teacher.dto";
+import type { TeacherSearchDTO } from "@/modules/classroom/dto/teacher.dto";
 
-const COURSE = "Curso A";
-const MASKED = "****5678";
-
-const gradebook = {
-  evaluations: [],
+const found: TeacherSearchDTO = {
+  courses: [],
+  sessions: [],
   students: [
     {
       enrollment_course_id: 7,
-      document_masked: MASKED,
+      offer_course_id: 1,
       full_name: "Ana Pérez",
-      scores: [],
-      accumulated: 0,
-      evaluated_weight: 0,
+      document_masked: "****5678",
+      course_name: "Curso A",
+      offer_name: "Grupo 1",
     },
   ],
-  totals: { weight_total: 0, weights_ok: true, students: 1 },
-} as GradebookDTO;
+  evaluations: [],
+};
+const MASKED = "****5678";
 
 describe("buscador del docente", () => {
-  const index = buildTeacherIndex(
-    [],
-    [],
-    [{ course: COURSE, data: gradebook }],
-  );
+  const index = buildTeacherIndex(found);
 
   it("muestra el DNI enmascarado y no el completo", () => {
     expect(index[0]?.meta).toContain(MASKED);
@@ -38,5 +33,40 @@ describe("buscador del docente", () => {
   it("encuentra al alumno por nombre y por el DNI enmascarado", () => {
     expect(searchIndex(index, "ana")).toHaveLength(1);
     expect(searchIndex(index, "5678")).toHaveLength(1);
+  });
+
+  it("distingue el grupo y cada resultado abre su curso y clase", () => {
+    const [session, student, evaluation] = buildTeacherIndex({
+      ...found,
+      sessions: [
+        {
+          id: 9,
+          offer_course_id: 3,
+          name: null,
+          topic: "Ductos",
+          course_name: "Curso B",
+          session_date: "2030-01-07",
+          start_time: null,
+          end_time: null,
+        },
+      ],
+      evaluations: [
+        {
+          id: 4,
+          offer_course_id: 2,
+          name: "Práctica",
+          weight: "50.00",
+          course_name: "Curso C",
+        },
+      ],
+    });
+
+    expect(student?.meta).toBe("DNI ****5678 · Curso A · Grupo 1");
+    expect(evaluation?.meta).toBe("Curso C · peso 50%");
+    expect([session?.to, student?.to, evaluation?.to]).toMatchObject([
+      { query: { course: "3", session: "9" } },
+      { query: { course: "1" } },
+      { query: { course: "2" } },
+    ]);
   });
 });

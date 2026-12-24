@@ -297,3 +297,42 @@ export interface FinalsDTO {
     weight_total: number;
   };
 }
+
+/** Respuesta de `teacher/search`: coincidencias en los cursos del docente. */
+export interface TeacherSearchSessionDTO {
+  id: number;
+  offer_course_id: number;
+  name: string | null;
+  topic: string | null;
+  course_name: string;
+  session_date: string;
+  start_time: string | null;
+  end_time: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
+}
+
+export interface TeacherSearchDTO {
+  courses: {
+    id: number;
+    course_name: string;
+    offer_name: string;
+    students_count: number;
+  }[];
+  sessions: TeacherSearchSessionDTO[];
+  students: {
+    enrollment_course_id: number;
+    offer_course_id: number;
+    full_name: string;
+    document_masked: string | null;
+    course_name: string;
+    offer_name: string;
+  }[];
+  evaluations: {
+    id: number;
+    offer_course_id: number;
+    name: string;
+    weight: string | number;
+    course_name: string;
+  }[];
+}
