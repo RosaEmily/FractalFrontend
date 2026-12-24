@@ -30,7 +30,7 @@ const load = async () => {
   loading.value = true;
   try {
     const path = props.templateId
-      ? `certification/templates/${props.templateId}/preview`
+      ? `certification/templates/${encodeURIComponent(String(props.templateId))}/preview`
       : "certification/templates/preview";
     const query = props.design ? `?design=${encodeURIComponent(props.design)}` : "";
     const { blob } = await apiFractal.getFile(path + query, {

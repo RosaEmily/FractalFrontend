@@ -44,10 +44,11 @@ const formSchema = z.object({
 const toastStore = useToastStore();
 const canFeature = computed(() => useUserStore().can("TESTIMONIALS_FEATURE"));
 const featured = ref<boolean>(false);
+const bodyHash = ref<string>("");
 
 const toggleFeatured = async (value: boolean) => {
-  const { status } = await safeRequest(
-    () => testimonialService.featured([identifier.value], value),
+  const { status, error } = await safeRequest(
+    () => testimonialService.featured([{ id: Number(identifier.value), bodyHash: bodyHash.value }], value),
     { showAlert: false },
   );
 
@@ -59,6 +60,9 @@ const toggleFeatured = async (value: boolean) => {
         ? "Testimonio destacado en la landing."
         : "Testimonio quitado de la landing.",
     });
+  } else if (error?.httpCode === 409) {
+    toastStore.showToastError({ detail: error.message });
+    await load();
   } else {
     toastStore.showToastError({ detail: "No se pudo actualizar el destacado." });
   }
@@ -73,6 +77,7 @@ const { loadingData, loadFailed, load } = useEditLoad(
     };
 
     featured.value = resp.isFeatured;
+    bodyHash.value = resp.bodyHash;
     studentLabel.value = resp.studentName
       ? `${resp.studentName} · ${resp.studentDocument ?? ""}`
       : "—";

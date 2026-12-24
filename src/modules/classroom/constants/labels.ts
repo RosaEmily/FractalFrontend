@@ -14,7 +14,6 @@ export const CLASSROOM_SUPPORT = {
   eyebrow: "Soporte",
   question: "¿Dudas con la plataforma o tu matrícula?",
   action: "Escribir a soporte",
-  href: "https://wa.me/51999999999",
 };
 
 /** Rol del aula, tal como se muestra en el menú de usuario. */

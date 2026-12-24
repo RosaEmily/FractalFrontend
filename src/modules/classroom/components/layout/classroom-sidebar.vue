@@ -10,6 +10,7 @@ import {
 import NavClassroom from "../nav-classroom.vue";
 import { CLASSROOM_SUPPORT } from "../../constants/labels";
 import type { ClassroomMenuItem } from "../../constants/menu";
+import { useSiteContact } from "@/modules/landing/composables/useSiteContact";
 import { useSidebarCollapsed } from "../../composables/useSidebarCollapsed";
 
 defineProps<{
@@ -18,6 +19,7 @@ defineProps<{
 }>();
 
 const { collapsed, toggle } = useSidebarCollapsed();
+const { advisorHref } = useSiteContact();
 </script>
 
 <template>
@@ -53,7 +55,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
       <!-- Soporte -->
       <a
         v-if="collapsed"
-        :href="CLASSROOM_SUPPORT.href"
+        :href="advisorHref()"
         target="_blank"
         rel="noopener noreferrer"
         class="adm-fade-in mx-auto inline-flex size-10 items-center justify-center rounded-adm-sm bg-success-soft text-success-DEFAULT transition-colors hover:bg-success-DEFAULT hover:text-white"
@@ -82,7 +84,7 @@ const { collapsed, toggle } = useSidebarCollapsed();
           </div>
         </div>
         <a
-          :href="CLASSROOM_SUPPORT.href"
+          :href="advisorHref()"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center justify-center rounded-pill border border-line bg-surface-paper px-3 py-2 text-adm-sm font-semibold text-secondary-900 transition-colors hover:border-success-DEFAULT hover:text-success-DEFAULT"

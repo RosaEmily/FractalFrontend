@@ -39,7 +39,7 @@ const downloadIssued = async () => {
   for (let i = 0; i < lastIssued.value.length; i += ZIP_MAX) {
     const part = lastIssued.value.slice(i, i + ZIP_MAX);
     await download(
-      `certification/certificates/actions/download-zip?ids=${part.join(",")}`,
+      `certification/certificates/actions/download-zip?ids=${part.map((id) => encodeURIComponent(String(id))).join(",")}`,
       "certificados.zip",
     );
   }

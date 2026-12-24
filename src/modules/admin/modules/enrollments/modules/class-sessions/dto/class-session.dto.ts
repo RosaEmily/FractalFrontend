@@ -50,13 +50,14 @@ export interface ClassSessionBulkBodyDTO {
 /**
  * Una fila omitida por el servidor, con el motivo para mostrarlo en pantalla.
  *
- * Con el upsert el único motivo es `duplicated_in_payload`: dos tarjetas con el
- * mismo horario y fecha. Una clase que ya existe ya no se omite, se actualiza.
+ * `duplicated_in_payload`: dos tarjetas con el mismo horario y fecha.
+ * `already_exists`: la clase ya existe y el usuario no puede editarla (con
+ * permiso se actualiza en vez de omitirse).
  */
 export interface ClassSessionBulkSkippedDTO {
   schedule_id: number;
   session_date: string;
-  reason: string;
+  reason: "duplicated_in_payload" | "already_exists";
 }
 
 export interface ClassSessionBulkResultDTO {

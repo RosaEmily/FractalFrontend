@@ -12,6 +12,7 @@ export interface Testimonial {
   enrollmentItemId: number | null;
   rating: number;
   body: string;
+  bodyHash: string;
   isFeatured: boolean;
   studentName: string | null;
   studentDocument: string | null;

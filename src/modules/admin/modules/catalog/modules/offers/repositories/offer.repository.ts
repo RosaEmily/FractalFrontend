@@ -31,14 +31,14 @@ class OfferRepository extends BaseRepository<OfferRepositoryTypes> {
 
   async suggestedSessions(offerId: number): Promise<SuggestedSessions[]> {
     const response = await apiFractal.get<SuggestedSessionsDTO[]>(
-      `${this.route}/actions/sessions/${offerId}/suggested`,
+      `${this.route}/actions/sessions/${encodeURIComponent(String(offerId))}/suggested`,
     );
     return OfferPlanAdapter.suggested(response.data ?? []);
   }
 
   async sessionsOverview(offerId: number): Promise<SessionsOverviewGroup[]> {
     const response = await apiFractal.get<SessionsOverviewDTO[]>(
-      `${this.route}/actions/sessions/${offerId}/overview`,
+      `${this.route}/actions/sessions/${encodeURIComponent(String(offerId))}/overview`,
     );
     return OfferPlanAdapter.overview(response.data ?? []);
   }

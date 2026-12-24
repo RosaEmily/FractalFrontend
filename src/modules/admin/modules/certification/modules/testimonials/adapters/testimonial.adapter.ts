@@ -15,6 +15,7 @@ export const TestimonialAdapter = {
     // MySQL serializa el decimal como string.
     rating: Number(dto.rating),
     body: dto.body,
+    bodyHash: dto.body_hash,
     isFeatured: Boolean(dto.is_featured),
     studentName: dto.student_name ?? null,
     studentDocument: dto.student_document ?? null,

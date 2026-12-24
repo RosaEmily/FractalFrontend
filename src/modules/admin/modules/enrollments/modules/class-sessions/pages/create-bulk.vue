@@ -21,6 +21,7 @@ import {
   validateBulkRows,
   type BulkRow,
   type ExistingBySchedule,
+  describeSkipped,
 } from "../utils/class-session-bulk";
 import { isDuplicateDate } from "@/shared/utils/catalog-ux";
 import { FilterMatchMode } from "@primevue/core";
@@ -202,7 +203,7 @@ const onSubmit = async () => {
   if (data.skipped.length) {
     toastStore.showToastError({
       summary: "Algunas clases no se guardaron",
-      detail: `${done || "Ninguna guardada"}. ${data.skipped.length} repetida(s) en el formulario (mismo horario y fecha).`,
+      detail: `${done || "Ninguna guardada"}. ${describeSkipped(data.skipped)}`,
     });
   } else {
     toastStore.showToastSuccess({

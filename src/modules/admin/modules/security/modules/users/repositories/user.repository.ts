@@ -11,7 +11,7 @@ class UserRepository extends BaseRepository<UserRepositoryTypes> {
 
   /** Quita el doble factor de OTRO usuario. La reconfirmación la pide el interceptor. */
   resetFactors(id: number | string): Promise<ApiResponse<null>> {
-    return apiFractal.post<null>(`${this.route}/${id}/reset-factors`, {});
+    return apiFractal.post<null>(`${this.route}/${encodeURIComponent(String(id))}/reset-factors`, {});
   }
 }
 

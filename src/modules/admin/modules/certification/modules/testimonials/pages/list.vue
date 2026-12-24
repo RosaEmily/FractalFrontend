@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
-import { computed, h } from "vue";
+import { computed, h, useTemplateRef } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -19,19 +19,19 @@ const toastStore = useToastStore();
 // Destacar es un permiso aparte de editar: sin él la estrella solo se mira.
 const canFeature = computed(() => useUserStore().can("TESTIMONIALS_FEATURE"));
 
+const listRef = useTemplateRef<{ refresh: () => void }>("listRef");
+
 /**
  * Curación editorial inline: clic en la estrella alterna `is_featured` sin
- * abrir el formulario. `SectionList` no expone un callback de refresco al
- * `render` de una columna custom (`render?: (row: T) => Component`, sin
- * segundo parámetro), así que en vez de recargar el grid se muta la fila
- * misma: es el objeto reactivo que ya pinta la tabla, y el toggle visual
- * (relleno/contorno) se resuelve solo con ese cambio.
+ * abrir el formulario. Al guardar se muta la fila misma, sin recargar: es el
+ * objeto reactivo que ya pinta la tabla. Solo se recarga ante un 409 (el
+ * texto cambió desde que se cargó el listado).
  */
 async function toggleFeatured(row: Testimonial) {
   if (!canFeature.value) return;
   const nextValue = !row.isFeatured;
-  const { status } = await safeRequest(
-    () => testimonialService.featured([row.id], nextValue),
+  const { status, error } = await safeRequest(
+    () => testimonialService.featured([row], nextValue),
     { showAlert: false },
   );
 
@@ -43,6 +43,9 @@ async function toggleFeatured(row: Testimonial) {
         ? "Testimonio destacado en la landing."
         : "Testimonio quitado de la landing.",
     });
+  } else if (error?.httpCode === 409) {
+    toastStore.showToastError({ detail: error.message });
+    listRef.value?.refresh();
   } else {
     toastStore.showToastError({ detail: "No se pudo actualizar el destacado." });
   }
@@ -226,6 +229,7 @@ const columns: GridUiColumnProps<Testimonial>[] = [
 </script>
 <template>
   <SectionList
+    ref="listRef"
     exportable
     :columns="columns"
     :services="{

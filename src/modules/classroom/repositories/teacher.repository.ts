@@ -79,7 +79,7 @@ class TeacherRepository {
 
   async roster(classSessionId: number): Promise<ApiResponse<RosterDTO | null>> {
     return apiFractal.get<RosterDTO>(
-      `${this.route}/sessions/${classSessionId}/roster`,
+      `${this.route}/sessions/${encodeURIComponent(String(classSessionId))}/roster`,
     );
   }
 
@@ -92,7 +92,7 @@ class TeacherRepository {
     attendances: AttendanceInput[],
   ): Promise<ApiResponse<unknown>> {
     return apiFractal.post(
-      `${this.route}/sessions/${classSessionId}/attendance`,
+      `${this.route}/sessions/${encodeURIComponent(String(classSessionId))}/attendance`,
       { attendances },
     );
   }
@@ -100,7 +100,7 @@ class TeacherRepository {
   /** Cierra la clase (status 0 → 1): recién ahí cuenta para el avance. */
   async closeSession(classSessionId: number): Promise<ApiResponse<unknown>> {
     return apiFractal.post(
-      `${this.route}/sessions/${classSessionId}/close`,
+      `${this.route}/sessions/${encodeURIComponent(String(classSessionId))}/close`,
       {},
     );
   }
@@ -109,7 +109,7 @@ class TeacherRepository {
     offerCourseId: number,
   ): Promise<ApiResponse<EvaluationsDTO | null>> {
     return apiFractal.get<EvaluationsDTO>(
-      `${this.route}/courses/${offerCourseId}/evaluations`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/evaluations`,
     );
   }
 
@@ -139,7 +139,7 @@ class TeacherRepository {
     evaluations: EvaluationInput[],
   ): Promise<ApiResponse<EvaluationsDTO | null>> {
     return apiFractal.post<EvaluationsDTO>(
-      `${this.route}/courses/${offerCourseId}/evaluations`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/evaluations`,
       { evaluations },
     );
   }
@@ -148,7 +148,7 @@ class TeacherRepository {
     offerCourseId: number,
   ): Promise<ApiResponse<GradebookDTO | null>> {
     return apiFractal.get<GradebookDTO>(
-      `${this.route}/courses/${offerCourseId}/gradebook`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/gradebook`,
     );
   }
 
@@ -162,7 +162,7 @@ class TeacherRepository {
     grades: GradeInput[],
   ): Promise<ApiResponse<GradebookDTO | null>> {
     return apiFractal.post<GradebookDTO>(
-      `${this.route}/courses/${offerCourseId}/gradebook`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/gradebook`,
       { grades },
     );
   }
@@ -173,7 +173,7 @@ class TeacherRepository {
     passingScore: number | null,
   ): Promise<ApiResponse<PassingScoreDTO | null>> {
     return apiFractal.patch<PassingScoreDTO>(
-      `${this.route}/courses/${offerCourseId}/passing-score`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/passing-score`,
       { passing_score: passingScore },
     );
   }
@@ -186,7 +186,7 @@ class TeacherRepository {
     meetLink: string | null,
   ): Promise<ApiResponse<CourseMeetLinkDTO | null>> {
     return apiFractal.patch<CourseMeetLinkDTO>(
-      `${this.route}/courses/${offerCourseId}/meet-link`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/meet-link`,
       { meet_link: meetLink },
     );
   }
@@ -197,7 +197,7 @@ class TeacherRepository {
     meetLink: string | null,
   ): Promise<ApiResponse<SessionMeetLinkDTO | null>> {
     return apiFractal.patch<SessionMeetLinkDTO>(
-      `${this.route}/sessions/${classSessionId}/meet-link`,
+      `${this.route}/sessions/${encodeURIComponent(String(classSessionId))}/meet-link`,
       { meet_link: meetLink },
     );
   }
@@ -206,7 +206,7 @@ class TeacherRepository {
 
   async materials(classSessionId: number): Promise<ApiResponse<MaterialDTO[]>> {
     const response = await apiFractal.get<MaterialDTO[]>(
-      `${this.route}/sessions/${classSessionId}/materials`,
+      `${this.route}/sessions/${encodeURIComponent(String(classSessionId))}/materials`,
     );
     return { ...response, data: response.data ?? [] };
   }
@@ -226,19 +226,19 @@ class TeacherRepository {
     if (options?.visibleFrom) form.append("visible_from", options.visibleFrom);
 
     return apiFractal.post(
-      `${this.route}/sessions/${classSessionId}/materials`,
+      `${this.route}/sessions/${encodeURIComponent(String(classSessionId))}/materials`,
       form,
       { headers: { "Content-Type": "multipart/form-data" } },
     );
   }
 
   async deleteMaterial(materialId: number): Promise<ApiResponse<unknown>> {
-    return apiFractal.delete(`${this.route}/materials/${materialId}`);
+    return apiFractal.delete(`${this.route}/materials/${encodeURIComponent(String(materialId))}`);
   }
 
   async finals(offerCourseId: number): Promise<ApiResponse<FinalsDTO | null>> {
     return apiFractal.get<FinalsDTO>(
-      `${this.route}/courses/${offerCourseId}/finals`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/finals`,
     );
   }
 
@@ -248,7 +248,7 @@ class TeacherRepository {
    */
   async closeActa(offerCourseId: number): Promise<ApiResponse<unknown>> {
     return apiFractal.post(
-      `${this.route}/courses/${offerCourseId}/finals/close`,
+      `${this.route}/courses/${encodeURIComponent(String(offerCourseId))}/finals/close`,
       {},
     );
   }
