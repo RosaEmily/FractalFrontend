@@ -1,3 +1,4 @@
+import type { ClassSessionBulkSkippedDTO } from "../dto/class-session.dto";
 import { viewerSchedule } from "@/shared/utils/viewer-time";
 import {
   nextSessionDate,
@@ -90,3 +91,16 @@ export const validateBulkRows = (rows: BulkRow[]): string[] =>
     const issue = result.error.issues[0]?.message ?? "Datos inválidos";
     return [`${r.courseName} (${r.scheduleLabel}): ${issue}`];
   });
+
+/** Explica las filas que el servidor omitió, separadas por motivo. */
+export function describeSkipped(skipped: ClassSessionBulkSkippedDTO[]): string {
+  const existing = skipped.filter((s) => s.reason === "already_exists").length;
+  const repeated = skipped.length - existing;
+  return [
+    repeated ? `${repeated} repetida(s) en el formulario (mismo horario y fecha).` : "",
+    existing === 1 ? "1 ya existe, no tienes permiso para actualizarla." : "",
+    existing > 1 ? `${existing} ya existen, no tienes permiso para actualizarlas.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}

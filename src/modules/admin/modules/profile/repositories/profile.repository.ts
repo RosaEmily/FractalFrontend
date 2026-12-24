@@ -104,7 +104,7 @@ class ProfileRepository {
   }
 
   async revokeSession(id: number): Promise<ApiResponse<null>> {
-    return await apiFractal.delete(`${this.route}/sessions/${id}`);
+    return await apiFractal.delete(`${this.route}/sessions/${encodeURIComponent(String(id))}`);
   }
 }
 

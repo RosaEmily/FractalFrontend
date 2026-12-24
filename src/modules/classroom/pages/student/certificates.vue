@@ -35,7 +35,7 @@ const { downloading, download } = useFileDownload();
 
 const downloadPdf = (certificate: StudentCertificate) =>
   download(
-    `classroom/me/certificates/${certificate.id}/pdf`,
+    `classroom/me/certificates/${encodeURIComponent(String(certificate.id))}/pdf`,
     `certificado-${certificate.code}.pdf`,
   );
 

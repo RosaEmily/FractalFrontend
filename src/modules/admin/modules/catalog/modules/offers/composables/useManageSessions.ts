@@ -1,3 +1,5 @@
+import type { ClassSessionBulkSkippedDTO } from "@/modules/admin/modules/enrollments/modules/class-sessions/dto/class-session.dto";
+import { describeSkipped } from "@/modules/admin/modules/enrollments/modules/class-sessions/utils/class-session-bulk";
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
@@ -183,7 +185,7 @@ export function useManageSessions() {
       meet_link: r.meetLink || null,
     }));
 
-    const data = { created: 0, updated: 0, skipped: [] as unknown[] };
+    const data = { created: 0, updated: 0, skipped: [] as ClassSessionBulkSkippedDTO[] };
     for (let from = 0; from < sessions.length; from += SAVE_BLOCK) {
       const { data: block, error } = await safeRequest(() =>
         classSessionService.bulkStore({ sessions: sessions.slice(from, from + SAVE_BLOCK) }),
@@ -220,7 +222,7 @@ export function useManageSessions() {
     if (data.skipped.length) {
       toastStore.showToastError({
         summary: "Algunas sesiones no se guardaron",
-        detail: `${done || "Ninguna guardada"}. ${data.skipped.length} repetida(s): mismo horario y fecha.`,
+        detail: `${done || "Ninguna guardada"}. ${describeSkipped(data.skipped)}`,
       });
     } else {
       toastStore.showToastSuccess({

@@ -9,6 +9,8 @@ export interface TestimonialDTO {
   /** Admite medias estrellas (3.5); MySQL lo serializa como string. */
   rating: string;
   body: string;
+  /** Huella del texto: se devuelve al destacar para detectar que cambió. */
+  body_hash: string;
   is_featured: boolean;
   /** Resueltos por el Resource: el listado necesita saber de quién y de qué es. */
   student_name: string | null;

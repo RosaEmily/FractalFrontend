@@ -82,7 +82,7 @@ class BannerRepository extends BaseRepository<BannerRepositoryTypes> {
     payload.append("_method", "PUT");
 
     const response = await apiFractal.post<BannerDTO>(
-      `${this.route}/${id}`,
+      `${this.route}/${encodeURIComponent(String(id))}`,
       payload,
       this.multipartConfig,
     );

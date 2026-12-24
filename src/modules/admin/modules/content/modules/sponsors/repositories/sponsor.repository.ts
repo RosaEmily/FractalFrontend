@@ -51,7 +51,7 @@ class SponsorRepository extends BaseRepository<SponsorRepositoryTypes> {
     payload.append("_method", "PUT");
 
     const response = await apiFractal.post<SponsorDTO>(
-      `${this.route}/${id}`,
+      `${this.route}/${encodeURIComponent(String(id))}`,
       payload,
       this.multipartConfig,
     );

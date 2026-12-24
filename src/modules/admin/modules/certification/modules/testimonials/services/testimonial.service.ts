@@ -1,6 +1,6 @@
 import { BaseService } from "@/modules/admin/services/base.service";
 import TestimonialRepository from "../repositories/testimonial.repository";
-import type { TestimonialRepositoryTypes } from "../models/testimonial.model";
+import type { Testimonial, TestimonialRepositoryTypes } from "../models/testimonial.model";
 
 class TestimonialService extends BaseService<
   typeof TestimonialRepository,
@@ -11,8 +11,8 @@ class TestimonialService extends BaseService<
   }
 
   /** Ver el repositorio: alterna la curación editorial. */
-  featured(ids: (number | string)[], isFeatured: boolean): Promise<void> {
-    return TestimonialRepository.featured(ids, isFeatured);
+  featured(testimonials: Pick<Testimonial, "id" | "bodyHash">[], isFeatured: boolean): Promise<void> {
+    return TestimonialRepository.featured(testimonials, isFeatured);
   }
 }
 

@@ -144,7 +144,8 @@ export const studentImportSchema = z
       }),
     address: z
       .string({ message: "La dirección es obligatoria" })
-      .min(3, { message: "Muy corta" }),
+      .min(3, { message: "Muy corta" })
+      .max(255, { message: "Máximo 255 caracteres" }),
   })
   .superRefine((row, ctx) => {
     if (!DOCUMENT_TYPE_OPTIONS.some((o) => o.value === row.document_type)) {

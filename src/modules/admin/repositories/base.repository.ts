@@ -109,7 +109,7 @@ export abstract class BaseRepository<T extends RepositoryTypes> {
   }
 
   async edit(id: number | string): Promise<ApiResponse<EditModel<T> | null>> {
-    const response = await apiFractal.get<EditDTO<T>>(`${this.route}/${id}`);
+    const response = await apiFractal.get<EditDTO<T>>(`${this.route}/${encodeURIComponent(String(id))}`);
 
     const adapter = this.getAdapter("edit") as EditAdapter<T>;
 
@@ -165,11 +165,11 @@ export abstract class BaseRepository<T extends RepositoryTypes> {
 
     const response = spoofed
       ? await apiFractal.post<UpdateDTO<T>>(
-          `${this.route}/${id}`,
+          `${this.route}/${encodeURIComponent(String(id))}`,
           payload,
           config,
         )
-      : await apiFractal.put<UpdateDTO<T>>(`${this.route}/${id}`, payload);
+      : await apiFractal.put<UpdateDTO<T>>(`${this.route}/${encodeURIComponent(String(id))}`, payload);
 
     const adapter = this.getAdapter("update") as UpdateAdapter<T>;
 

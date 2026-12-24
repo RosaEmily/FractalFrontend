@@ -78,7 +78,7 @@ class StudentRepository {
     offerId: number | string,
   ): Promise<ApiResponse<LearningPath | null>> {
     const response = await apiFractal.get<LearningPathDTO>(
-      `${this.route}/learning-paths/${offerId}`,
+      `${this.route}/learning-paths/${encodeURIComponent(String(offerId))}`,
     );
     return {
       ...response,
@@ -90,7 +90,7 @@ class StudentRepository {
     id: number | string,
   ): Promise<ApiResponse<EnrollmentDetail | null>> {
     const response = await apiFractal.get<EnrollmentDTO>(
-      `${this.route}/enrollments/${id}`,
+      `${this.route}/enrollments/${encodeURIComponent(String(id))}`,
     );
     return {
       ...response,
@@ -103,7 +103,7 @@ class StudentRepository {
     id: number | string,
   ): Promise<ApiResponse<StudentSessionDetail | null>> {
     const response = await apiFractal.get<StudentSessionDetailDTO>(
-      `${this.route}/sessions/${id}`,
+      `${this.route}/sessions/${encodeURIComponent(String(id))}`,
     );
     return {
       ...response,
@@ -115,7 +115,7 @@ class StudentRepository {
     id: number | string,
   ): Promise<ApiResponse<StudentCourse | null>> {
     const response = await apiFractal.get<StudentCourseDTO>(
-      `${this.route}/courses/${id}`,
+      `${this.route}/courses/${encodeURIComponent(String(id))}`,
     );
     return {
       ...response,

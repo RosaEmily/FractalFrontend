@@ -14,7 +14,7 @@ class OfferRepository {
   }
 
   async get(id: number): Promise<ApiResponse<Offer>> {
-    const response = await apiClient.get<OfferDTO>(`${this.route}/${id}`);
+    const response = await apiClient.get<OfferDTO>(`${this.route}/${encodeURIComponent(String(id))}`);
     return { ...response, data: response.data ? OfferAdapter.one(response.data) : null };
   }
 }

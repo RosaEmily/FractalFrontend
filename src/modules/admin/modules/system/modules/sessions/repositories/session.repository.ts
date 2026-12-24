@@ -15,7 +15,7 @@ class SystemSessionRepository extends BaseRepository<SystemSessionRepositoryType
 
   /** La API no expone bulk-delete: se revoca de a una. */
   async revoke(id: number | string): Promise<ApiResponse<null>> {
-    return await apiFractal.delete(`${this.route}/${id}`);
+    return await apiFractal.delete(`${this.route}/${encodeURIComponent(String(id))}`);
   }
 }
 

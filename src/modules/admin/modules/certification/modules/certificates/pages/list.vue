@@ -132,7 +132,7 @@ const extraActions: Action[] = [
     icon: mdiDownload,
     label: "Descargar PDF",
     handler: (ids) =>
-      download(`certification/certificates/${ids[0]}/pdf`, "certificado.pdf"),
+      download(`certification/certificates/${encodeURIComponent(String(ids[0]))}/pdf`, "certificado.pdf"),
   },
 ];
 
@@ -155,7 +155,7 @@ const bulkActions: BulkAction[] = [
         return;
       }
       return download(
-        `certification/certificates/actions/download-zip?ids=${ids.join(",")}`,
+        `certification/certificates/actions/download-zip?ids=${ids.map((id) => encodeURIComponent(String(id))).join(",")}`,
         "certificados.zip",
       );
     },

@@ -29,7 +29,7 @@ class TeacherRepository {
     publicId: string,
   ): Promise<ApiResponse<TeacherDetail>> {
     const response = await apiClient.get<TeacherDetailDTO>(
-      `${this.route}/${publicId}`,
+      `${this.route}/${encodeURIComponent(String(publicId))}`,
     );
     return {
       ...response,
