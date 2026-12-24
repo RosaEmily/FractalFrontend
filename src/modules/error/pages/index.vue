@@ -38,9 +38,8 @@ const accent = computed(() =>
  * falló es otra cosa.
  */
 const failedPath = computed(() =>
-  [404, 410].includes(props.status ?? 404)
-    ? (route.query.path as string) || route.fullPath
-    : null,
+  // Siempre la URL real de la pantalla.
+  [404, 410].includes(props.status ?? 404) ? route.fullPath : null,
 );
 
 /*

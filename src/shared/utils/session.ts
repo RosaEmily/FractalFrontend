@@ -73,6 +73,12 @@ const roleCookie = `${COOKIE_NAME_USER}_role_aula`;
 /** Base del router, la misma que `base` de Vite (sin barra final). */
 const routerBase = (): string => import.meta.env.BASE_URL.replace(/\/$/, "");
 
+/** Quita el base sin distinguir mayúsculas, como vue-router, y conserva el resto tal cual. */
+const stripBase = (path: string): string => {
+  const base = routerBase();
+  return path.toLowerCase().startsWith(base.toLowerCase()) ? path.slice(base.length) : path;
+};
+
 /**
  * A qué zona pertenece una ruta.
  *
@@ -83,6 +89,7 @@ const routerBase = (): string => import.meta.env.BASE_URL.replace(/\/$/, "");
  * ⚠️ Acepta tanto la ruta del router (`/aula/cursos`) como la del navegador
  * (`/FractalFrontend/aula/cursos`): `window.location.pathname` incluye el base
  * y `route.path` no. Sin quitar el prefijo, todo el aula se leería como panel.
+ * No distingue mayúsculas, igual que vue-router: `/AULA` es la misma pantalla.
  *
  * `/aula/login` cuenta como aula: el login pide `auth/me` ANTES de navegar a la
  * zona, así que resolverlo como panel haría que el aula cargara el perfil de la
@@ -96,8 +103,7 @@ const routerBase = (): string => import.meta.env.BASE_URL.replace(/\/$/, "");
 const CLASSROOM_PREFIXES = ["/aula", "/checkout"];
 
 export const zoneFromPath = (path: string): AppZone => {
-  const base = routerBase();
-  const normalized = path.startsWith(base) ? path.slice(base.length) : path;
+  const normalized = stripBase(path).toLowerCase();
 
   return CLASSROOM_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`))
     ? "classroom"
@@ -173,10 +179,10 @@ const clearSessionPermissions = (zone: AppZone) => {
 /**
  * Datos personales que la cookie NO debe guardar: una cookie la lee cualquier
  * script de la página (un XSS, una extensión). El layout solo pinta nombre,
- * foto, correo y roles; el teléfono, domicilio y nacimiento viven en `profile`
- * y las pantallas que los muestran los piden a `auth/profile`.
+ * foto, correo y roles; el documento, teléfono, domicilio y nacimiento los piden
+ * a `auth/profile` las pantallas que los muestran.
  */
-const SENSITIVE_PROFILE_KEYS = ["profile", "phone", "address", "birth_date"] as const;
+const SENSITIVE_PROFILE_KEYS = ["profile", "document_number", "phone", "address", "birth_date"] as const;
 
 export const stripSensitiveProfile = (profile: Record<string, unknown>): Record<string, unknown> => {
   const safe = { ...profile };
@@ -389,9 +395,7 @@ export const handleSessionExpired = (failedZone?: AppZone) => {
    * lo anteponía otra vez (`/FractalFrontend/FractalFrontend/aula` → 404).
    */
   const { pathname, search } = window.location;
-  const base = routerBase();
-  const routerPath = pathname.startsWith(base) ? pathname.slice(base.length) || "/" : pathname;
-  redirectToLogin?.(routerPath + search);
+  redirectToLogin?.((stripBase(pathname) || "/") + search);
 
   // Se libera en el siguiente tick: para entonces la navegación ya ocurrió y
   // las peticiones en vuelo que fallen después no vuelven a redirigir.

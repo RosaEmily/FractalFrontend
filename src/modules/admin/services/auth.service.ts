@@ -8,8 +8,8 @@ class AuthService {
     return resp.data;
   }
 
-  async logout(): Promise<null> {
-    const resp = await authRepository.logout();
+  async logout(config?: ApiRequestConfig): Promise<null> {
+    const resp = await authRepository.logout(config);
     return resp.data;
   }
 }
