@@ -3,6 +3,7 @@ import { mdiAccountGroupOutline } from "@mdi/js";
 import { EmptyStateUi } from "@/shared/components";
 import BlockError from "./block-error.vue";
 import dayjs from "dayjs";
+import { formatMoment } from "@/shared/utils/viewer-time";
 import type { Quota } from "../models/dashboard.model";
 
 defineProps<{
@@ -37,8 +38,10 @@ const quotaMessage = (quota: Quota): string => {
   return "Cupo mínimo cubierto";
 };
 
-const closesAt = (date: string | null) =>
-  date ? ` · cierra ${dayjs(date).format("DD/MM/YYYY")}` : "";
+const closesAt = ({ closesAt: date, closesAtUtc }: Quota) =>
+  date
+    ? ` · cierra ${formatMoment(closesAtUtc, date, (day) => dayjs(day).format("DD/MM/YYYY"))}`
+    : "";
 </script>
 
 <template>
@@ -125,7 +128,7 @@ const closesAt = (date: string | null) =>
         </div>
 
         <div class="text-adm-sm mt-1.5" :class="STATE_TEXT[quota.state]">
-          {{ quotaMessage(quota) }}{{ closesAt(quota.closesAt) }}
+          {{ quotaMessage(quota) }}{{ closesAt(quota) }}
         </div>
       </div>
     </div>

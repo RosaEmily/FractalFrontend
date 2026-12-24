@@ -68,6 +68,8 @@ export interface SessionsOverviewDTO {
     session_date: string;
     start_time: string | null;
     end_time: string | null;
+    starts_at?: string | null;
+    ends_at?: string | null;
     topic: string | null;
     status: number;
     done: boolean;

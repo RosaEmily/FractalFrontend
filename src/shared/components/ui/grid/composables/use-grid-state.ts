@@ -2,7 +2,11 @@ import { ref, reactive, type Ref } from "vue";
 import { useRoute } from "vue-router";
 import type { DataTableFilterMeta } from "primevue/datatable";
 import type { GridUiTableProps } from "../type";
-import { buildFiltersFromColumns, persistableFilters } from "../utils/format";
+import {
+  buildFiltersFromColumns,
+  hasMatchModes,
+  persistableFilters,
+} from "../utils/format";
 import { hasChanged } from "@/shared/utils/valid";
 import { safeJsonStringify } from "@/shared/utils/safe-json";
 
@@ -85,7 +89,10 @@ export function useGridState(props: GridProps) {
           sortField: order.value.sortField,
           sortOrder: order.value.sortOrder,
           // Sin texto libre: DNI/nombre/correo buscados no deben quedar en el navegador
-          filters: persistableFilters(filters.value),
+          filters: persistableFilters(
+            filters.value,
+            props.columns.filter(hasMatchModes).map((col) => String(col.field)),
+          ),
         }),
       );
     } catch {

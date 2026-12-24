@@ -8,7 +8,7 @@ import type { CropRect } from "@/shared/utils/image-source";
 import AulaProfilePhotoSaving from "./aula-profile-photo-saving.vue";
 import { AulaAvatar, AulaCard, AulaSpinner } from "../ui";
 import { useAulaProfilePhoto } from "../../composables/useAulaProfilePhoto";
-import { formatDate } from "../../utils/format";
+import { formatDate, localDay } from "../../utils/format";
 
 /** Tarjeta de foto de perfil, con su propio modo edición. */
 const props = defineProps<{ profile: Profile | null }>();
@@ -68,7 +68,7 @@ const memberSince = computed(() => {
           : "Alumno"
         : (p.roles?.[0]?.description ?? "Miembro");
 
-  return `${noun} desde ${formatDate(p.created_at, true)}`;
+  return `${noun} desde ${formatDate(localDay(p.created_at), true)}`;
 });
 </script>
 

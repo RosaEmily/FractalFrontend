@@ -1,4 +1,5 @@
 import apiClient from "@/shared/helpers/axios/api-fractal";
+import { ZONE_HEADER } from "@/shared/utils/session";
 import type { ApiResponse } from "@/shared/interface/api-response";
 import {
   CartLineAdapter,
@@ -19,6 +20,9 @@ import type {
   PurchaseResult,
 } from "../models/checkout.model";
 
+/** La compra es del alumno aunque el carrito se abra desde la web pública. */
+const AS_STUDENT = { headers: { [ZONE_HEADER]: "classroom" } };
+
 class CheckoutRepository {
   private readonly route = "checkout";
 
@@ -32,16 +36,17 @@ class CheckoutRepository {
 
   /**
    * Revisa el carrito sin cobrar: cupo, recompra, moneda, importes y líneas.
-   * Con sesión de aula se valida contra la matrícula del alumno; sin sesión se
-   * usa la vista previa pública (mismo cálculo, sin recompra).
+   * Con sesión de alumno se valida contra su matrícula; si no, se usa la vista
+   * previa pública (mismo cálculo, sin recompra).
    */
   async validate(
     offerIds: number[],
-    authenticated: boolean,
+    asStudent: boolean,
   ): Promise<ApiResponse<CartValidation>> {
     const response = await apiClient.post<CartValidationDTO>(
-      `${this.route}/${authenticated ? "validate" : "preview"}`,
+      `${this.route}/${asStudent ? "validate" : "preview"}`,
       { offer_id: offerIds },
+      asStudent ? AS_STUDENT : undefined,
     );
     return {
       ...response,
@@ -53,7 +58,7 @@ class CheckoutRepository {
   async recommendations(offerIds: number[]): Promise<ApiResponse<CartLine[]>> {
     const response = await apiClient.get<CartLineDTO[]>(
       `${this.route}/recommendations`,
-      { params: { offer_ids: offerIds } },
+      { ...AS_STUDENT, params: { offer_ids: offerIds } },
     );
     return {
       ...response,
@@ -78,7 +83,7 @@ class CheckoutRepository {
        * en duda; `pay.vue` decide qué mostrar. El timeout es mayor porque la
        * pasarela puede tardar más que los 10 s globales.
        */
-      { background: true, timeout: 60000 },
+      { ...AS_STUDENT, background: true, timeout: 60000 },
     );
   }
 }

@@ -22,6 +22,11 @@ import type {
   TeacherCoursesDTO,
   TeacherSessionsDTO,
 } from "../dto/teacher.dto";
+import {
+  localizeNotifications,
+  localizeTeacherSession,
+  localizeTeacherSessions,
+} from "../utils/viewer-classroom";
 
 /**
  * Servicio del docente.
@@ -38,7 +43,7 @@ class TeacherService {
       "classroom/teacher/notifications",
       { params: onlyUnread ? { unread: 1 } : undefined },
     );
-    return response.data;
+    return localizeNotifications(response.data);
   }
 
   /** Sin lista, el backend marca todos los pendientes. */
@@ -64,7 +69,7 @@ class TeacherService {
 
   async sessions(offerCourseId?: number): Promise<TeacherSessionsDTO | null> {
     const response = await teacherRepository.sessions(offerCourseId);
-    return response.data;
+    return localizeTeacherSessions(response.data);
   }
 
   async roster(classSessionId: number): Promise<RosterDTO | null> {
@@ -154,7 +159,12 @@ class TeacherService {
       offerCourseId,
       meetLink,
     );
-    return response.data;
+    return (
+      response.data && {
+        ...response.data,
+        sessions: response.data.sessions.map(localizeTeacherSession),
+      }
+    );
   }
 
   async setSessionMeetLink(
@@ -165,7 +175,13 @@ class TeacherService {
       classSessionId,
       meetLink,
     );
-    return response.data;
+    const data = response.data;
+    return (
+      data && {
+        ...data,
+        session: data.session && localizeTeacherSession(data.session),
+      }
+    );
   }
 
   async materials(classSessionId: number): Promise<MaterialDTO[]> {

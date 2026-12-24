@@ -2,7 +2,7 @@
 import { ButtonCore } from "@/shared/components";
 import type { Profile } from "@/modules/admin/modules/profile/models/profile.model";
 import { AulaCard } from "../ui";
-import { formatDate } from "../../utils/format";
+import { formatDate, localDay } from "../../utils/format";
 
 /** Tarjeta de contraseña. */
 defineProps<{ profile: Profile | null }>();
@@ -23,7 +23,7 @@ const emit = defineEmits<{ "change-password": [] }>();
       v-if="profile?.password_changed_at"
       class="mt-2.5 text-adm-sm text-secondary-400"
     >
-      Último cambio: {{ formatDate(profile.password_changed_at, true) }}
+      Último cambio: {{ formatDate(localDay(profile.password_changed_at), true) }}
     </p>
     <div class="mt-4">
       <!--

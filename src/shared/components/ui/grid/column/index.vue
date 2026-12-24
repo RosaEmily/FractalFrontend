@@ -2,11 +2,13 @@
 import ImageCore from "@/shared/components/core/image/index.vue";
 import TagCore from "@/shared/components/core/tag/index.vue";
 import Filter from "./filters.vue";
+import SelectCore from "@/shared/components/core/select/index.vue";
+import { usePrimeVue } from "primevue/config";
 import ArrayComponent from "./type/array.vue";
 
 import ColumnActions from "./type/actions.vue";
 
-import { formatValue, formatUrlValue } from "../utils/format";
+import { formatValue, formatUrlValue, hasMatchModes } from "../utils/format";
 import type { GridUiColumnProps } from "../type";
 import { STATUS } from "../constants";
 import Column from "primevue/column";
@@ -32,6 +34,25 @@ const imageClass = computed(() => {
   return `${fit} rounded ${size}`;
 });
 
+/*
+ * El selector de modo propio de PrimeVue no sirve aquí: con filtros planos
+ * revienta al elegir (espera `constraints`) y su lista se monta en <body>, así
+ * que el clic cierra el menú. Se pinta dentro del menú, con las mismas opciones.
+ */
+const primevue = usePrimeVue();
+const matchModes = computed(() =>
+  hasMatchModes(props.col)
+    ? (primevue.config.filterMatchModeOptions?.text ?? []).map(
+        (value: string) => ({
+          value,
+          label: (primevue.config.locale as unknown as Record<string, string>)[
+            value
+          ],
+        }),
+      )
+    : [],
+);
+
 // `filterKey` es solo del grid: no se reenvía a PrimeVue.
 const col = computed(() => ({
   ...props.col,
@@ -44,6 +65,7 @@ const col = computed(() => ({
   filterMatchMode:
     props.col.filterMatchMode ??
     (props.col.filter as { matchMode?: string } | undefined)?.matchMode,
+  showFilterMatchModes: false,
   showAddButton: false,
   showFilterOperator: false,
 }));
@@ -146,6 +168,16 @@ const col = computed(() => ({
       </div>
     </template>
     <template v-if="col.showFilterMenu" #filter="{ filterModel }">
+      <SelectCore
+        v-if="matchModes.length"
+        v-model="filterModel.matchMode"
+        class="mb-2"
+        append-to="self"
+        :options="matchModes"
+        option-label="label"
+        option-value="value"
+        aria-label="Modo de coincidencia"
+      />
       <Filter v-model="filterModel.value" :config="col.filterConfig" />
     </template>
   </Column>

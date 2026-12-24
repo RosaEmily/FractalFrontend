@@ -6,6 +6,7 @@ import type {
 } from "../models/offer.model";
 import type { OfferDTO } from "../dto/offer.dto";
 import dayjs from "dayjs";
+import { formatMoment } from "@/shared/utils/viewer-time";
 import { OFFER_TYPE_LABEL } from "../constants/offer.constant";
 
 /**
@@ -16,11 +17,19 @@ import { OFFER_TYPE_LABEL } from "../constants/offer.constant";
  * ediciones de distintos años en el mismo listado — un "02/03 – 20/03" no dice
  * de cuál se trata.
  */
-const formatRange = (start?: string | null, end?: string | null): string => {
+const formatRange = (dto: OfferDTO): string => {
+  const {
+    enrollment_start_date: start,
+    enrollment_end_date: end,
+    enrollment_starts_at: startsAt,
+    enrollment_ends_at: endsAt,
+  } = dto;
   if (!start && !end) return "—";
-  const fmt = (value?: string | null) =>
-    value ? dayjs(value).format("DD/MM/YYYY") : "—";
-  return `${fmt(start)} – ${fmt(end)}`;
+  const fmt = (instant?: string | null, value?: string | null) =>
+    value
+      ? formatMoment(instant, value, (day) => dayjs(day).format("DD/MM/YYYY"))
+      : "—";
+  return `${fmt(startsAt, start)} – ${fmt(endsAt, end)}`;
 };
 
 export const OfferAdapter = {
@@ -47,6 +56,8 @@ export const OfferAdapter = {
             dayOfWeek: schedule.day_of_week,
             startTime: schedule.start_time,
             endTime: schedule.end_time,
+            startsAt: schedule.starts_at,
+            endsAt: schedule.ends_at,
           }),
         ),
       }),
@@ -66,10 +77,9 @@ export const OfferAdapter = {
       maxStudents: dto.max_students,
       enrolledStudentsCount: dto.enrolled_students_count,
       seats: `${dto.enrolled_students_count}/${dto.max_students}`,
-      enrollmentRange: formatRange(
-        dto.enrollment_start_date,
-        dto.enrollment_end_date,
-      ),
+      enrollmentStartsAt: dto.enrollment_starts_at,
+      enrollmentEndsAt: dto.enrollment_ends_at,
+      enrollmentRange: formatRange(dto),
       price: dto.price,
       priceRaw: dto.price_raw !== null ? Number(dto.price_raw) : null,
       currencyId: dto.currency_id,

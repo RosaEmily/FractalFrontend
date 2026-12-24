@@ -7,7 +7,7 @@ import type { StudentEvaluation } from "../models/student-evaluation.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import courseEvaluationService from "@/modules/admin/modules/evaluations/modules/course-evaluations/services/course-evaluation.service";
 import { FilterMatchMode } from "@primevue/core";
-import { dateRangeFilter, minValueFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { instantRangeFilter, minValueFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 /*
  * Antes el listado era una columna de números sin sujeto: no decía de qué
@@ -94,7 +94,7 @@ const columns: GridUiColumnProps<StudentEvaluation>[] = [
   {
     field: "evaluatedAt",
     header: "Evaluado el",
-    ...dateRangeFilter("evaluated_at"),
+    ...instantRangeFilter("evaluated_at"),
     sortable: true,
     sortField: "evaluated_at",
     type: "custom",

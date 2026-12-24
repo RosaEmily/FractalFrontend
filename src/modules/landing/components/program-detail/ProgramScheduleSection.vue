@@ -1,8 +1,19 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { shortTime } from "@/shared/utils/format";
+import { isLimaClock, viewerZoneName } from "@/shared/utils/viewer-time";
 import type { Offer } from "../../models/offer.model";
 
-defineProps<{ offer: Offer }>();
+const props = defineProps<{ offer: Offer }>();
+
+/** En qué hora están escritas las de abajo. */
+const zoneLabel = computed(() => {
+  const at = props.offer.courses[0]?.schedules?.[0]?.starts_at;
+
+  return !at || isLimaClock(at)
+    ? "LIMA UTC-5"
+    : `TU HORA LOCAL (${viewerZoneName(at)})`;
+});
 </script>
 
 <template>
@@ -28,7 +39,7 @@ defineProps<{ offer: Offer }>();
       <p
         class="font-mono text-[0.5625rem] tracking-widest uppercase text-secondary-400"
       >
-        HORARIO SEMANAL · LIMA UTC-5
+        HORARIO SEMANAL · {{ zoneLabel }}
       </p>
       <div class="mt-4 flex flex-col gap-2.5">
         <div

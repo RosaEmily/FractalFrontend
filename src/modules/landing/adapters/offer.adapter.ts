@@ -1,4 +1,5 @@
 import { safeWebUrl } from "@/shared/utils/safe-url";
+import { localizeSchedules } from "./schedule.adapter";
 import type { OfferDTO, OfferListDTO } from "../dto/offer.dto";
 import type { Offer, OfferList, OfferStatus } from "../models/offer.model";
 
@@ -21,6 +22,7 @@ export const OfferAdapter = {
       href: `/programs/${dto.id}`,
       courses: dto.courses.map((c) => ({
         ...c,
+        schedules: localizeSchedules(c.schedules ?? []),
         image_alt: `Imagen representativa de ${c.name}`,
         teacher_detail: c.teacher_detail ? {
           ...c.teacher_detail,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AulaCard, AulaEmpty, AulaNotice, AulaPill } from "../ui";
-import { formatDate, formatScore } from "../../utils/format";
+import { formatDate, formatScore, localDay } from "../../utils/format";
 import type { StudentCourse } from "../../models/classroom.model";
 
 defineProps<{ course: StudentCourse }>();
@@ -28,7 +28,7 @@ defineProps<{ course: StudentCourse }>();
     </div>
     <p class="text-adm-sm text-secondary-500 mt-3">
       Acta cerrada el
-      {{ formatDate(course.finalGrade.calculatedAt, true) }}. Este curso aprueba
+      {{ formatDate(localDay(course.finalGrade.calculatedAt), true) }}. Este curso aprueba
       con {{ formatScore(course.passingScore) }}.
     </p>
   </AulaCard>

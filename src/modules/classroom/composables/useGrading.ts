@@ -2,6 +2,7 @@ import { onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { ErrorCode } from "@/shared/constants/error-code";
 import { safeRequest } from "@/shared/utils/request";
+import { useUnsavedGuard } from "@/shared/composables/useUnsavedGuard";
 import teacherService from "../services/teacher.service";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
 import type { GradebookDTO } from "../dto/teacher.dto";
@@ -18,7 +19,10 @@ export function useGrading() {
   const { courses, groups, coursesFailed, loadCourses } =
     useTeacherCourseGroups();
   const data = ref<GradebookDTO | null>(null);
-  const selectedCourse = ref<number | null>(null);
+  const courseId = ref<number | null>(null);
+  /** Con notas sin guardar, cambiar de curso pide confirmación. */
+  const { guarded } = useUnsavedGuard(() => dirtyCount.value > 0);
+  const selectedCourse = guarded(courseId);
   const loading = ref(true);
   const loadingTable = ref(false);
   /** El libro de notas del curso no llegó: se ofrece reintentar. */

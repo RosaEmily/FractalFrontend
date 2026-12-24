@@ -22,8 +22,10 @@ const model = defineModel({
     v-bind="config.inputProps"
     v-if="config.component === 'input'"
   />
+  <!-- "self" por la misma razón que el selector múltiple (ver abajo). -->
   <SelectCore
     v-model="model"
+    append-to="self"
     v-bind="config.selectProps"
     v-if="config.component === 'select'"
   />

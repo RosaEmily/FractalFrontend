@@ -33,8 +33,10 @@ export interface StudentEvaluationBodyDTO {
  */
 export type StudentEvaluationBulkBodyDTO = (Omit<
   StudentEvaluationBodyDTO,
-  "evaluated_at"
+  "evaluated_at" | "feedback"
 > & {
+  /** Se omite si no hay comentario: mandar `null` borraría el guardado. */
+  feedback?: string;
   /** Se omite si no hay valor: mandar `null` pisaría una fecha ya guardada. */
   evaluated_at?: string;
 })[];

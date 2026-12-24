@@ -13,6 +13,7 @@ export interface EnrollmentDTO {
   student_id: string;
   student_name: string | null;
   enrollment_date: string;
+  enrollment_date_utc?: string | null;
   payment_status: PaymentStatus;
   payment_status_name: string;
   amount_format: string | null;

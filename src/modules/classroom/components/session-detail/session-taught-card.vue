@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StudentSessionDetail } from "../../models/classroom.model";
-import { formatDate, formatTime } from "../../utils/format";
+import { clockTime, formatDate, localDay } from "../../utils/format";
 import { AulaCard, AulaPill } from "../ui";
 
 /** Clase dictada: lo relevante pasa a ser la asistencia. */
@@ -41,8 +41,8 @@ defineProps<{ session: StudentSessionDetail["session"] }>();
       v-if="session.attendedAt"
       class="font-mono text-adm-xs text-secondary-400 mt-3 pt-3 border-t border-line-soft"
     >
-      REGISTRADA EL {{ formatDate(session.attendedAt, true) }} A LAS
-      {{ formatTime(String(session.attendedAt).split(" ")[1]) }}
+      REGISTRADA EL {{ formatDate(localDay(session.attendedAt), true) }} A LAS
+      {{ clockTime(session.attendedAt) }}
     </p>
   </AulaCard>
 </template>

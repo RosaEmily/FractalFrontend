@@ -4,6 +4,9 @@ export interface OfferScheduleDTO {
   day: string;
   start_time: string;
   end_time: string;
+  /** Instantes UTC de la próxima clase de ese horario. */
+  starts_at?: string | null;
+  ends_at?: string | null;
 }
 
 export interface OfferCourseDTO {

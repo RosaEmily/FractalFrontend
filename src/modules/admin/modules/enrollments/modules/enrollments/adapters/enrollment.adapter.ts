@@ -16,7 +16,11 @@ export const EnrollmentAdapter = {
       studentId: dto.student_id,
       studentName: dto.student_name ?? "—",
       enrollmentDate: dto.enrollment_date
-        ? dayjs(dto.enrollment_date).format("DD/MM/YYYY")
+        ? dayjs(
+            dto.enrollment_date_utc
+              ? new Date(dto.enrollment_date_utc)
+              : dto.enrollment_date,
+          ).format("DD/MM/YYYY")
         : "—",
       paymentStatus: dto.payment_status,
       paymentStatusName: dto.payment_status_name,

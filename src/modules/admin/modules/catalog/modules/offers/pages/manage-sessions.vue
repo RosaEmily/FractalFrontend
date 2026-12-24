@@ -9,6 +9,7 @@ import BulkFormShell from "@/modules/admin/components/ui/bulk-form-shell.vue";
 import BulkCourseCard from "@/modules/admin/components/ui/bulk-course-card.vue";
 import SessionsScheduleBlock from "../components/SessionsScheduleBlock.vue";
 import { useManageSessions } from "../composables/useManageSessions";
+import { useUnsavedGuard } from "@/shared/composables/useUnsavedGuard";
 
 /**
  * Gestión de las sesiones de UN programa: crea las que faltan y actualiza las
@@ -41,6 +42,7 @@ const {
   reload,
   saving,
   incomplete,
+  dirty,
   groups,
   missingTotal,
   submitLabel,
@@ -52,6 +54,8 @@ const {
   takenDatesFor,
   onSubmit,
 } = useManageSessions();
+
+useUnsavedGuard(() => dirty.value);
 </script>
 
 <template>

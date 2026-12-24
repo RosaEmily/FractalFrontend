@@ -1,9 +1,10 @@
 import authRepository from "../repositories/auth.repository";
+import type { ApiRequestConfig } from "@/shared/helpers/axios/base";
 import type { MeResponse } from "../models/auth.model";
 
 class AuthService {
-  async me(): Promise<MeResponse | null> {
-    const resp = await authRepository.me();
+  async me(config?: ApiRequestConfig): Promise<MeResponse | null> {
+    const resp = await authRepository.me(config);
     return resp.data;
   }
 

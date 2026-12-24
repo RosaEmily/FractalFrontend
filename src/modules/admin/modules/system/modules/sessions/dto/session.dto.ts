@@ -14,4 +14,5 @@ export interface SystemSessionDTO {
   created_at: string;
   updated_at: string;
   expires_at: string | null;
+  expires_at_utc?: string | null;
 }

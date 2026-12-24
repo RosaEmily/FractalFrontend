@@ -215,7 +215,9 @@ defineExpose({ load });
               </div>
               <div
                 class="flex items-center gap-1.5"
-                v-tooltip.top="session.last_activity"
+                v-tooltip.top="
+                  dayjs(session.last_activity).format('DD/MM/YYYY HH:mm')
+                "
               >
                 <dt class="sr-only">Última actividad</dt>
                 <HeroCore

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatMoment } from "@/shared/utils/viewer-time";
 import { computed, ref } from "vue";
 import { mdiChevronDown, mdiAccountTieOutline, mdiRoutes } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
@@ -142,7 +143,12 @@ const free = computed(() =>
     <p
       class="font-mono text-adm-xs text-secondary-400 mt-3 pt-3 border-t border-line-soft"
     >
-      MATRÍCULA CIERRA EL {{ formatDate(quota.closes_at, true).toUpperCase() }}
+      MATRÍCULA CIERRA EL
+      {{
+        formatMoment(quota.closes_at_utc, quota.closes_at, (day) =>
+          formatDate(day, true),
+        ).toUpperCase()
+      }}
     </p>
   </AulaCard>
 </template>

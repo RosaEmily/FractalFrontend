@@ -259,7 +259,7 @@ const onSubmit = async () => {
         v-for="row in rows"
         :key="row.scheduleId"
         :title="row.courseName"
-        :meta="`${row.scheduleLabel} · ${row.sessionDate}`"
+        :meta="`${row.scheduleLabel} · ${row.sessionDate} · hora de Lima`"
       >
         <template #action>
           <button

@@ -8,7 +8,7 @@ import {
 import { HeroCore } from "@/shared/components";
 import type { Profile } from "@/modules/admin/modules/profile/models/profile.model";
 import { AulaAvatar, AulaPill } from "./ui";
-import { formatDate } from "../utils/format";
+import { formatDate, localDay } from "../utils/format";
 
 /** Cabecera de Mi cuenta: quién eres, con qué documento y desde cuándo. */
 const props = defineProps<{ profile: Profile | null; roleLabel: string }>();
@@ -35,7 +35,7 @@ const facts = computed(() => {
     {
       key: "since",
       icon: mdiCalendarCheckOutline,
-      text: p.created_at ? `Desde ${formatDate(p.created_at, true)}` : "",
+      text: p.created_at ? `Desde ${formatDate(localDay(p.created_at), true)}` : "",
     },
   ].filter((f) => !!f.text);
 });

@@ -92,6 +92,12 @@ const isOperatorFilter = (
 ): filter is DataTableOperatorFilterMetaData =>
   typeof filter === "object" && filter !== null && "constraints" in filter;
 
+/** Solo las columnas de texto ofrecen elegir el modo de coincidencia. */
+export const hasMatchModes = <T>(col: GridUiColumnProps<T>): boolean =>
+  !!col.showFilterMenu &&
+  col.showFilterMatchModes !== false &&
+  (col.filterConfig?.component ?? "input") === "input";
+
 /** Mapa `field` → `filterKey` de las columnas que filtran con otra clave. */
 export const buildFilterKeyMap = <T>(
   columns: GridUiColumnProps<T>[],
@@ -164,13 +170,18 @@ const isFreeText = (filter: DataTableFilterMetaData): boolean =>
  * Filtros aptos para guardarse en el navegador: se quitan los de texto libre
  * (DNI, nombre, correo que el usuario escribió) y se conservan los de lista,
  * fecha o selección. El resto del estado del grid no cambia.
+ *
+ * `textFields`: columnas de texto con selector de modo; ahí "Igual a" y
+ * "Distinto de" también llevan lo escrito, así que se omiten enteras.
  */
 export const persistableFilters = (
   filters: DataTableFilterMeta | undefined,
+  textFields: string[] = [],
 ): DataTableFilterMeta => {
   const result: DataTableFilterMeta = {};
 
   for (const field in filters ?? {}) {
+    if (textFields.includes(field)) continue;
     const filter = filters?.[field];
     if (isSimpleFilter(filter)) {
       if (!isFreeText(filter)) result[field] = filter;

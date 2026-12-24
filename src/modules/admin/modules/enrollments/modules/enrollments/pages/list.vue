@@ -9,7 +9,7 @@ import type { Enrollment } from "../models/enrollment.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
-import { dateRangeFilter } from "@/modules/admin/utils/column-filters";
+import { instantRangeFilter } from "@/modules/admin/utils/column-filters";
 
 /** Mismos estados que `Payment::STATUS` de la API. */
 const PAYMENT_STATUS_OPTIONS = [
@@ -119,7 +119,7 @@ const columns: GridUiColumnProps<Enrollment>[] = [
   {
     field: "enrollmentDate",
     header: "Fecha",
-    ...dateRangeFilter("enrollment_date"),
+    ...instantRangeFilter("enrollment_date"),
     sortable: true,
     sortField: "enrollment_date",
     type: "custom",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { AulaCard, AulaEmpty, AulaPill, AulaProgress } from "../ui";
-import { formatDate, formatPercent, formatTime } from "../../utils/format";
+import { formatDate, formatPercent, clockTime } from "../../utils/format";
 import type { StudentCourse } from "../../models/classroom.model";
 
 const props = defineProps<{ course: StudentCourse }>();
@@ -66,7 +66,7 @@ const markedSessions = computed(() =>
         <p class="font-mono text-adm-xs text-secondary-400 mt-0.5">
           {{ formatDate(session.date, true) }}
           <template v-if="session.attendedAt">
-            · entró {{ formatTime(session.attendedAt.split(" ")[1]) }}
+            · entró {{ clockTime(session.attendedAt) }}
           </template>
         </p>
       </div>

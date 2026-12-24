@@ -104,6 +104,12 @@ const shortTime = (time: string | null) => time?.slice(0, 5) ?? "--:--";
         <div class="font-mono text-adm-label text-secondary-400">
           {{ shortTime(item.endTime) }}
         </div>
+        <div
+          v-if="item.otherDay"
+          class="font-mono text-adm-label text-secondary-400"
+        >
+          {{ item.otherDay }}
+        </div>
       </div>
 
       <div

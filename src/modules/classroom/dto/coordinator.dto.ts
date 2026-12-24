@@ -19,6 +19,8 @@ export interface ScheduleSlotDTO {
   day: string;
   start: string;
   end: string;
+  starts_at?: string | null;
+  ends_at?: string | null;
 }
 
 /** Curso de un grupo con su docente y horario (`dashboard/quotas`). */
@@ -42,6 +44,7 @@ export interface ProgramDTO {
   name: string;
   prefix: string | null;
   closes_at: string | null;
+  closes_at_utc?: string | null;
   enrolled: number;
   courses: QuotaCourseDTO[];
   teachers: string[];
@@ -56,6 +59,7 @@ export interface QuotaDTO {
   min: number;
   max: number;
   closes_at: string | null;
+  closes_at_utc?: string | null;
   /** `over_max | below_min | ok`, derivado en el backend. */
   state: string;
   /** % de ocupación sobre el máximo (tope 100), ya calculado. */
@@ -97,6 +101,8 @@ export interface ClassTodayDTO {
   session_date: string;
   start_time: string | null;
   end_time: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
   topic: string | null;
   name: string | null;
   meet_link: string | null;

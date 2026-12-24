@@ -120,6 +120,7 @@ export interface OccupancyRowDTO {
   min: number;
   max: number;
   closes_at: string | null;
+  closes_at_utc?: string | null;
   state: "ok" | "below_min" | "over_max";
   percent: number;
   /** Ocupación real sobre el máximo (puede pasar de 100). */

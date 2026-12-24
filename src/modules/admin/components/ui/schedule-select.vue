@@ -139,7 +139,7 @@ watch(
 
     <SelectCore
       :model-value="props.modelValue"
-      label="Horario"
+      label="Horario (hora de Lima)"
       required
       :options="schedules"
       option-label="label"

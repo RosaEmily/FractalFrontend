@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LIMA_HINT } from "@/shared/utils/viewer-time";
 import { ButtonCore } from "@/shared/components";
 import ToggleCheck from "@/modules/admin/components/ui/toggle-check.vue";
 import { useSessionMaterials } from "../composables/useSessionMaterials";
@@ -128,7 +129,7 @@ const {
     >
       <ToggleCheck
         label="Publicar recién el día de la clase"
-        :hint="formatDate(sessionDate, true)"
+        :hint="`${formatDate(sessionDate, true)} (${LIMA_HINT})`"
         :on="scheduled"
         @toggle="scheduled = $event"
       />

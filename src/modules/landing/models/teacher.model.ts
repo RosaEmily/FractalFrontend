@@ -34,6 +34,8 @@ export interface TeacherQuery {
 }
 
 export interface TeacherDetailSchedule {
+  starts_at?: string | null;
+  ends_at?: string | null;
   day: string;
   start_time: string;
   end_time: string;

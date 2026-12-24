@@ -41,11 +41,19 @@ const apiAxios = axios.create({
  * cliente para toda la app y el usuario navega entre zonas sin recargar, así
  * que fijarla una vez la dejaría clavada en la del arranque.
  *
- * Sale de la URL del navegador, que es la misma señal que usa el guard del
- * router — así la pantalla y sus peticiones nunca discrepan.
+ * Sale de la URL del navegador, salvo que la petición ya declare la suya: el
+ * guard pregunta antes de que la URL cambie, y el checkout se usa desde la web.
  */
+const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+
 apiAxios.interceptors.request.use((config) => {
-  config.headers.set(ZONE_HEADER, zoneFromPath(window.location.pathname));
+  if (!config.headers.has(ZONE_HEADER)) {
+    config.headers.set(ZONE_HEADER, zoneFromPath(window.location.pathname));
+  }
+  // Un archivo tarda más que una consulta: con el límite general se cortaba a medio subir.
+  if (config.data instanceof FormData && config.timeout) {
+    config.timeout = Math.max(config.timeout, UPLOAD_TIMEOUT_MS);
+  }
   // Zona del navegador: la API la usa en sesiones, cortes de reportes y emisión de certificados.
   config.headers.set("Timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
   return config;

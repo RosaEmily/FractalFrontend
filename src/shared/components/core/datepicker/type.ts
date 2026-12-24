@@ -1,6 +1,8 @@
 import type { DatePickerProps } from "primevue/datepicker";
 
 export interface DatePickerCoreProps {
+  /** Rango de días completos del navegador enviado en UTC (columnas de fecha y hora). */
+  utcDayRange?: boolean;
   label?: string;
   /** id del control; si no viene se genera uno. */
   id?: string;

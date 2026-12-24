@@ -11,6 +11,7 @@ import type {
   TeacherLoadDTO,
 } from "../dto/coordinator.dto";
 import type { NotificationDTO, NotificationsDTO } from "../dto/classroom.dto";
+import { localizeNotifications } from "../utils/viewer-classroom";
 
 /**
  * Coordinación académica.
@@ -62,7 +63,7 @@ class CoordinatorService {
       "dashboard/notifications",
       { params: onlyUnread ? { unread: 1 } : undefined },
     );
-    return response.data;
+    return localizeNotifications(response.data);
   }
 
   async readNotifications(items?: NotificationDTO[]): Promise<boolean> {

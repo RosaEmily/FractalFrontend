@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatMoment } from "@/shared/utils/viewer-time";
 import { AulaCard, AulaPill } from "../ui";
 import type { ProgramDTO, QuotaCourseDTO } from "../../dto/coordinator.dto";
 import { formatDate } from "../../utils/format";
@@ -39,7 +40,11 @@ const weightsTone = (course: QuotaCourseDTO) =>
           {{ program.enrolled === 1 ? "matriculado" : "matriculados" }}
           <template v-if="program.closes_at">
             · matrícula cierra el
-            {{ formatDate(program.closes_at, true) }}</template
+            {{
+              formatMoment(program.closes_at_utc, program.closes_at, (day) =>
+                formatDate(day, true),
+              )
+            }}</template
           >
         </p>
       </div>

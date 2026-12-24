@@ -12,7 +12,7 @@ import sessionService from "../services/session.service";
 import type { SystemSession } from "../models/session.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import {
-  dateRangeFilter,
+  instantRangeFilter,
   optionsFilter,
   textFilter,
 } from "@/modules/admin/utils/column-filters";
@@ -122,7 +122,7 @@ const columns: GridUiColumnProps<SystemSession>[] = [
   {
     field: "expiresAt",
     header: "Expira",
-    ...dateRangeFilter("expires_at"),
+    ...instantRangeFilter("expires_at"),
     sortable: true,
     sortField: "expires_at",
     type: "custom",

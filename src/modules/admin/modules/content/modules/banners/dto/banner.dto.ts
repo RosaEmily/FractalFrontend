@@ -8,6 +8,8 @@ export interface BannerMetaDTO {
   offer_name: string | null;
   offer_enrollment_start_date: string | null;
   offer_enrollment_end_date: string | null;
+  offer_enrollment_starts_at?: string | null;
+  offer_enrollment_ends_at?: string | null;
 }
 
 export interface BannerDTO {

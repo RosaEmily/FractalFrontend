@@ -12,6 +12,9 @@ export interface ScheduleDTO {
   day_of_week: string;
   start_time: string | null;
   end_time: string | null;
+  /** Instantes UTC de la próxima clase del horario. */
+  starts_at?: string | null;
+  ends_at?: string | null;
   enrollment_course_id: number;
   course_name: string;
 }
@@ -23,6 +26,8 @@ export interface SessionDTO {
   session_date: string;
   start_time: string | null;
   end_time: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
   day_of_week: string | null;
   name: string | null;
   topic: string | null;
@@ -33,6 +38,8 @@ export interface SessionDTO {
   attended: number | null;
   attended_name: string | null;
   attended_at: string | null;
+  /** Con desfase horario; ausente en una API anterior. */
+  attended_at_iso?: string | null;
   course_name: string | null;
   offer_name: string | null;
   offer_prefix: string | null;
@@ -49,6 +56,7 @@ export interface EvaluationDTO {
   score: number | null;
   feedback: string | null;
   evaluated_at: string | null;
+  evaluated_at_utc?: string | null;
   /** Puntos sobre 20 que aporta: `score × weight / 100`. Lo calcula la API. */
   contribution: number | null;
   /** Contra la nota mínima del curso (cohorte → curso). Null sin nota. */
@@ -59,6 +67,7 @@ export interface FinalGradeDTO {
   final_score: number | null;
   approved: boolean;
   calculated_at: string | null;
+  calculated_at_utc?: string | null;
 }
 
 export interface CertificateRefDTO {
@@ -69,6 +78,11 @@ export interface CertificateRefDTO {
 }
 
 export interface NotificationDTO {
+  /** Cuerpo con `{when}`, para escribirlo en la hora de quien mira. */
+  body_template?: string;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  closes_at_utc?: string | null;
   type: string;
   /** Tabla e id que dispararon el aviso: con eso se marca como leído. */
   entity_type: string;
@@ -100,6 +114,7 @@ export interface MaterialDTO {
   size: number | null;
   /** Null = visible ya. Con fecha, solo a partir de ella. */
   visible_from: string | null;
+  visible_from_at?: string | null;
   created_at: string;
   session_date?: string;
   session_name?: string | null;

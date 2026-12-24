@@ -6,7 +6,7 @@ import studentService from "../services/student.service";
 import type { Session, StudentAgenda } from "../models/classroom.model";
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
 import { agendaTone } from "../constants/agenda";
-import { layoutDay, MIN_DURATION } from "../utils/agenda-layout";
+import { endMinutes, layoutDay, MIN_DURATION } from "../utils/agenda-layout";
 import type { PositionedSession } from "../utils/agenda-layout";
 import {
   addDays,
@@ -14,8 +14,8 @@ import {
   formatMonth,
   minutesOf,
   mondayOf,
+  todayLocal,
 } from "../utils/format";
-import { todayLima } from "@/shared/utils/lima-date";
 
 /** Rejilla horaria: por defecto de 8:00 a 22:00; se amplía si hay clases fuera. */
 const DEFAULT_FROM = 8;
@@ -33,7 +33,7 @@ export function useStudentAgenda() {
   const failed = ref(false);
   const view = ref<"week" | "month" | "list">("week");
 
-  const today = todayLima();
+  const today = todayLocal();
   const weekStart = ref(mondayOf(today));
   /** Mes visible en la vista Mes, como `YYYY-MM`. */
   const monthRef = ref(today.slice(0, 7));
@@ -101,7 +101,7 @@ export function useStudentAgenda() {
       .map((session) =>
         Math.ceil(
           Math.max(
-            minutesOf(session.endTime ?? session.startTime),
+            endMinutes(session),
             minutesOf(session.startTime) + MIN_DURATION,
           ) / 60,
         ),
@@ -133,7 +133,7 @@ export function useStudentAgenda() {
   /** Posición y ancho del bloque en la rejilla (rem y porcentajes). */
   const blockStyle = ({ session, column, columns }: PositionedSession) => {
     const start = minutesOf(session.startTime);
-    const end = minutesOf(session.endTime ?? session.startTime);
+    const end = endMinutes(session);
     const duration = Math.max(end - start, MIN_DURATION);
 
     return {

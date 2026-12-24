@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { WEEKDAY_LABEL, WEEKDAY_ORDER } from "../constants/labels";
 import {
   formatMoney as formatMoneyBase,
@@ -43,6 +44,22 @@ const MONTHS_LONG = [
  */
 export const toDay = (value: string | null | undefined): string =>
   value ? (String(value).split(/[ T]/)[0] ?? "") : "";
+
+/** Instante con zona (`…Z` o `±hh:mm`): se muestra en la del navegador. */
+const HAS_OFFSET = /T.*(?:Z|[+-]\d{2}:?\d{2})$/;
+
+/** Día a mostrar; una fecha sola o un valor sin zona quedan como llegan. */
+export const localDay = (value: string | null | undefined): string =>
+  value && HAS_OFFSET.test(value) ? dayjs(value).format("YYYY-MM-DD") : toDay(value);
+
+/** Hora `HH:mm` a mostrar de una fecha con hora. */
+export const clockTime = (value: string | null | undefined): string =>
+  value && HAS_OFFSET.test(value)
+    ? dayjs(value).format("HH:mm")
+    : formatTime(String(value ?? "").split(/[ T]/)[1]);
+
+/** Hoy (`YYYY-MM-DD`) según el navegador. */
+export const todayLocal = (): string => dayjs().format("YYYY-MM-DD");
 
 /*
  * `formatDate`/`formatMonth` NO delegan en `shared/utils/format.ts`: allá
@@ -198,8 +215,8 @@ const dayStamp = (day: string): number => {
 };
 
 /**
- * `Hoy`, `Ayer`, `Hace 5 días`; pasado el mes, la fecha. `today` es el día de
- * Lima (`YYYY-MM-DD`): se recibe para no depender del reloj del navegador.
+ * `Hoy`, `Ayer`, `Hace 5 días`; pasado el mes, la fecha. `today` (`YYYY-MM-DD`)
+ * lo entrega quien llama.
  */
 export const relativeDay = (
   value: string | null | undefined,

@@ -1,4 +1,4 @@
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import { safeRequest } from "@/shared/utils/request";
@@ -13,6 +13,10 @@ import {
 } from "../utils/sessions-schedule";
 import { useSessionRows } from "./useSessionRows";
 import { useSessionGroups } from "./useSessionGroups";
+
+/** Topes de la API: por página al listar y por envío al guardar. */
+const PAGE_SIZE = 200;
+const SAVE_BLOCK = 500;
 
 /**
  * Estado y lógica de `manage-sessions.vue` (ver el comentario de esa página
@@ -29,8 +33,8 @@ export function useManageSessions() {
   const loadFailed = ref(false);
   const saving = ref(false);
   /**
-   * La carga de sesiones pudo ser parcial (falló o hay más de las que caben en
-   * una página). Con datos incompletos no se regeneran fechas ni se guarda:
+   * La carga de sesiones pudo ser parcial (falló o las páginas no suman el
+   * total). Con datos incompletos no se regeneran fechas ni se guarda:
    * se duplicaría o pisaría lo que no llegó.
    */
   const incomplete = ref(false);
@@ -57,6 +61,25 @@ export function useManageSessions() {
     suggested,
   );
 
+  /** Filas tal como quedaron al cargar (con el cronograma ya rellenado). */
+  const loadedRows = ref("[]");
+  const dirty = computed(() => JSON.stringify(rows.value) !== loadedRows.value);
+
+  const listAll = async () => {
+    const byId = new Map<number, ClassSession>();
+    let total = 0;
+    let received = 0;
+    for (let page = 1; ; page++) {
+      const result = await classSessionService.list({ offer_id: offerId, page, limit: PAGE_SIZE });
+      const items = (result?.items ?? []) as ClassSession[];
+      items.forEach((item) => byId.set(item.id, item));
+      received += items.length;
+      total = result?.meta?.total ?? received;
+      if (!items.length || received >= total) break;
+    }
+    return { items: [...byId.values()], total };
+  };
+
   /** Rellena el programa entero. */
   const fillAll = () => {
     const added = schedules.value.reduce((t, s) => t + fillSchedule(s), 0);
@@ -81,10 +104,7 @@ export function useManageSessions() {
 
     const [{ data: detail }, { data: list }, { data: plan }] = await Promise.all([
       safeRequest(() => offerService.edit(offerId), { showAlert: false }),
-      safeRequest(
-        () => classSessionService.list({ offer_id: offerId, limit: 200 }),
-        { showAlert: false },
-      ),
+      safeRequest(listAll, { showAlert: false }),
       safeRequest(() => offerService.suggestedSessions(offerId), {
         showAlert: false,
       }),
@@ -97,8 +117,7 @@ export function useManageSessions() {
     loadFailed.value = !detail || !list;
     schedules.value = collectSchedules(offer.value?.courseItems ?? []);
 
-    const loaded = (list?.items ?? []).length;
-    incomplete.value = !list || (list.meta?.total ?? loaded) > loaded;
+    incomplete.value = !list || list.items.length < list.total;
     if (incomplete.value) {
       toastStore.showToastError({
         summary: "Sesiones incompletas",
@@ -108,7 +127,7 @@ export function useManageSessions() {
     }
 
     resetKeys();
-    rows.value = ((list?.items ?? []) as ClassSession[])
+    rows.value = (list?.items ?? [])
       .filter((s) => s.scheduleId !== null)
       // ⚠️ Ordenar por la CRUDA: `sessionDate` viene `DD/MM/YYYY`, y comparar
       // eso como texto ordena por día del mes.
@@ -143,6 +162,7 @@ export function useManageSessions() {
       for (const schedule of schedules.value) fillSchedule(schedule);
     }
 
+    loadedRows.value = JSON.stringify(rows.value);
     loading.value = false;
   };
 
@@ -153,22 +173,37 @@ export function useManageSessions() {
     if (!rows.value.length || saving.value || incomplete.value) return;
 
     saving.value = true;
-    const { data, error } = await safeRequest(() =>
-      classSessionService.bulkStore({
-        sessions: rows.value.map((r) => ({
-          schedule_id: r.scheduleId,
-          session_date: r.sessionDate,
-          start_time: r.startTime,
-          end_time: r.endTime,
-          name: r.name,
-          topic: r.topic || null,
-          meet_link: r.meetLink || null,
-        })),
-      }),
-    );
-    saving.value = false;
+    const sessions = rows.value.map((r) => ({
+      schedule_id: r.scheduleId,
+      session_date: r.sessionDate,
+      start_time: r.startTime,
+      end_time: r.endTime,
+      name: r.name,
+      topic: r.topic || null,
+      meet_link: r.meetLink || null,
+    }));
 
-    if (error || !data) return;
+    const data = { created: 0, updated: 0, skipped: [] as unknown[] };
+    for (let from = 0; from < sessions.length; from += SAVE_BLOCK) {
+      const { data: block, error } = await safeRequest(() =>
+        classSessionService.bulkStore({ sessions: sessions.slice(from, from + SAVE_BLOCK) }),
+      );
+      if (error || !block) {
+        saving.value = false;
+        // Las filas quedan en pantalla: volver a guardar actualiza, no duplica.
+        if (from) {
+          toastStore.showToastError({
+            summary: "Guardado incompleto",
+            detail: `Se guardaron las primeras ${from} sesiones. Vuelve a guardar para enviar el resto.`,
+          });
+        }
+        return;
+      }
+      data.created += block.created;
+      data.updated += block.updated;
+      data.skipped.push(...block.skipped);
+    }
+    saving.value = false;
 
     const done = [
       data.created ? `${data.created} creada(s)` : "",
@@ -208,6 +243,7 @@ export function useManageSessions() {
     reload,
     saving,
     incomplete,
+    dirty,
     groups,
     missingTotal,
     submitLabel,

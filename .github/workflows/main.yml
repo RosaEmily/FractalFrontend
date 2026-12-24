@@ -6,11 +6,13 @@ on:
       - master
       - dev
       - 'feature/*'
+      - 'feat/*'
   # Lint, tipos y tests también en los PRs (el build y el deploy solo corren en dev/master).
   pull_request:
     branches:
       - master
       - dev
+      - dev-v2
 
 # Mínimo por defecto: solo los jobs de deploy necesitan escribir en las ramas gh-pages.
 permissions:

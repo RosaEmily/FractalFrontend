@@ -79,6 +79,8 @@ export interface ClassTodayDTO {
   meet_link: string | null;
   start_time: string | null;
   end_time: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
   state: ClassSessionStateDTO;
 }
 
@@ -92,6 +94,7 @@ export interface QuotaDTO {
   min: number;
   max: number;
   closes_at: string | null;
+  closes_at_utc?: string | null;
   state: QuotaStateDTO;
   /** % de ocupación sobre el máximo (tope 100), ya calculado. */
   percent: number;

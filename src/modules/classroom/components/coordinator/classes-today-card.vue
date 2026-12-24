@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AulaCard, AulaEmpty, AulaPill } from "../ui";
-import { formatTimeRange } from "../../utils/format";
+import { formatDate, formatTimeRange, todayLocal } from "../../utils/format";
+import { viewerSlot } from "@/shared/utils/viewer-time";
 import type { ClassTodayDTO } from "../../dto/coordinator.dto";
 
 defineProps<{ classes: ClassTodayDTO[] }>();
@@ -11,6 +12,20 @@ const STATE: Record<string, { label: string; tone: string }> = {
 };
 const stateOf = (s: string) =>
   STATE[s] ?? { label: "Por dictar", tone: "neutral" };
+
+/** Horas del navegador; si la clase cae en otro día que el suyo, se dice cuál. */
+const when = (item: ClassTodayDTO) => {
+  const slot = viewerSlot(item.starts_at, item.ends_at, {
+    date: item.session_date,
+    startTime: item.start_time,
+    endTime: item.end_time,
+  });
+  const range = formatTimeRange(slot.startTime, slot.endTime);
+
+  return item.starts_at && slot.date !== todayLocal()
+    ? `${formatDate(slot.date)} ${range}`
+    : range;
+};
 
 const teacherName = (item: ClassTodayDTO) =>
   [item.teacher_first_name, item.teacher_last_name].filter(Boolean).join(" ") ||
@@ -27,7 +42,7 @@ const teacherName = (item: ClassTodayDTO) =>
       <div
         class="w-20 shrink-0 rounded-lg bg-surface-page border border-line-soft px-2 py-1.5 text-center font-mono text-adm-xs text-secondary-600"
       >
-        {{ formatTimeRange(item.start_time, item.end_time) }}
+        {{ when(item) }}
       </div>
       <div class="min-w-0 flex-1">
         <p class="text-secondary-900 truncate">
