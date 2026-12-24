@@ -132,7 +132,6 @@ export interface StudentCourseDTO {
   start_date: string | null;
   end_date: string | null;
   meet_link: string | null;
-  teacher_id: string | null;
   teacher_name: string | null;
   teacher_specialty: string | null;
   course_id: number;
