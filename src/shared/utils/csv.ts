@@ -98,7 +98,7 @@ export function parseDelimited(
  */
 const safeCell = (value: string): string => {
   const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",;\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
 export function toCsv(rows: string[][]): string {
