@@ -20,11 +20,6 @@ interface ClassroomUser {
   email?: string;
   photo_url?: string | null;
   roles?: unknown;
-  /**
-   * Identidad académica: `enrollments.student_id` y `offer_courses.teacher_id`
-   * guardan este documento, no `users.id`. La API lo expone en `auth/me`.
-   */
-  document_number?: string | null;
 }
 
 /**

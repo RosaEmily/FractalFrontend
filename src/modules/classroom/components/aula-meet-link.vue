@@ -15,7 +15,7 @@
  * Guardado del aula: sin botón suelto, ✓ que se vuelve spinner mientras
  * responde. Lo guardado se aplica desde la RESPUESTA, sin recargar.
  */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { HeroCore, InputTextCore } from "@/shared/components";
 import { mdiCheck, mdiClose, mdiLinkVariant, mdiVideoOutline } from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
@@ -67,16 +67,29 @@ const draft = ref("");
 const saving = ref(false);
 const draftError = ref<string | null>(null);
 
+/** Cambia al abrir o cerrar la edición: una respuesta tardía no toca la que vino después. */
+let editVersion = 0;
+
 const startEdit = () => {
+  editVersion++;
   draft.value = link.value ?? "";
   draftError.value = null;
   editing.value = true;
 };
 
 const cancel = () => {
+  editVersion++;
   editing.value = false;
   draftError.value = null;
 };
+
+// El borrador de una clase no debe guardarse en otra. El del curso vale para todas.
+watch(
+  () => props.session?.id,
+  () => {
+    if (scope.value === "session") cancel();
+  },
+);
 
 const setScope = (value: Scope) => {
   scope.value = value;
@@ -84,6 +97,8 @@ const setScope = (value: Scope) => {
 };
 
 const save = async () => {
+  if (saving.value) return;
+
   const value = draft.value.trim() || null;
 
   if (value && !/^https?:\/\/\S+$/i.test(value)) {
@@ -92,6 +107,7 @@ const save = async () => {
   }
 
   saving.value = true;
+  const version = editVersion;
   const { data } = await safeRequest(
     (): Promise<CourseMeetLinkDTO | SessionMeetLinkDTO | null> =>
       scope.value === "course"
@@ -103,9 +119,9 @@ const save = async () => {
   if (!data) return;
 
   emit("saved", data);
-  editing.value = false;
+  if (version === editVersion) editing.value = false;
 
-  if (scope.value === "course" && "updated_sessions" in data) {
+  if ("updated_sessions" in data) {
     toastStore.showToastSuccess({
       detail: data.updated_sessions
         ? `Enlace aplicado al curso y a ${data.updated_sessions} ${data.updated_sessions === 1 ? "clase pendiente" : "clases pendientes"}.`

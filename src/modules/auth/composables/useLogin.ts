@@ -7,6 +7,7 @@ import {
   roleNames,
   setActiveRole,
   setSessionUser,
+  ZONE_HEADER,
 } from "@/shared/utils/session";
 import { ErrorCode } from "@/shared/constants/error-code";
 import { computed, onMounted, ref, watch } from "vue";
@@ -64,6 +65,11 @@ export const useLogin = () => {
   });
 
   const isClassroom = computed(() => variant.value.stats !== undefined);
+
+  /** `me()` y `logout()` declaran la zona de esta puerta, no la que se deduzca de la URL. */
+  const zoneConfig = () => ({
+    headers: { [ZONE_HEADER]: variant.value.zone },
+  });
 
   /** Rol que entró por la puerta equivocada; corta el acceso y ofrece la otra. */
   const wrongDoor = ref(false);
@@ -176,7 +182,9 @@ export const useLogin = () => {
    * limpian igual.
    */
   const discardSession = async () => {
-    await safeRequest(() => meService.logout(), { showAlert: false });
+    await safeRequest(() => meService.logout(zoneConfig()), {
+      showAlert: false,
+    });
     clearSession(variant.value.zone);
   };
 
@@ -191,7 +199,7 @@ export const useLogin = () => {
      * roles de esta cookie, así que si se dejara para el layout de destino
      * la primera navegación correría sin roles y caería en 403.
      */
-    const { data: user } = await safeRequest(() => meService.me(), {
+    const { data: user } = await safeRequest(() => meService.me(zoneConfig()), {
       showAlert: false,
     });
 

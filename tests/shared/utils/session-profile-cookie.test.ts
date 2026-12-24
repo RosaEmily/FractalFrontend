@@ -21,7 +21,7 @@ const PROFILE = {
 describe("cookie de perfil", () => {
   afterEach(() => clearSession("classroom"));
 
-  it("quita teléfono, domicilio y nacimiento y conserva lo que pinta el layout", () => {
+  it("quita documento, teléfono, domicilio y nacimiento y conserva lo que pinta el layout", () => {
     const safe = stripSensitiveProfile(PROFILE);
 
     expect(safe).toEqual({
@@ -29,7 +29,6 @@ describe("cookie de perfil", () => {
       first_name: "Ana",
       email: "ana@example.com",
       roles: ["STUDENT"],
-      document_number: "12345678",
     });
   });
 
@@ -38,6 +37,7 @@ describe("cookie de perfil", () => {
 
     const raw = String(getSessionUserRaw("classroom"));
 
+    expect(raw).not.toContain("12345678");
     expect(raw).not.toContain("987654321");
     expect(raw).not.toContain("Av. Prueba");
     expect(raw).not.toContain("2000-01-01");
@@ -48,5 +48,6 @@ describe("cookie de perfil", () => {
     setSessionUser("classroom", JSON.stringify(PROFILE), new Date(Date.now() + 3_600_000));
 
     expect(String(getSessionUserRaw("classroom"))).not.toContain("987654321");
+    expect(String(getSessionUserRaw("classroom"))).not.toContain("12345678");
   });
 });

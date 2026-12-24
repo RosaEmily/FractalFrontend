@@ -26,4 +26,16 @@ describe("sesión caducada", () => {
 
     expect(redirect).toHaveBeenCalledWith("/aula/cursos?tab=1");
   });
+
+  it("quita el base aunque cambien las mayúsculas, sin alterar el resto de la ruta", async () => {
+    await new Promise((resolve) => setTimeout(resolve));
+    const redirect = vi.fn();
+    setSessionExpiredHandler(redirect);
+    setSessionUser("classroom", JSON.stringify({ id: 1 }), new Date(Date.now() + 3_600_000));
+    window.history.replaceState({}, "", "/fractalfrontend/Aula/cursos?tab=A");
+
+    handleSessionExpired();
+
+    expect(redirect).toHaveBeenCalledWith("/Aula/cursos?tab=A");
+  });
 });
