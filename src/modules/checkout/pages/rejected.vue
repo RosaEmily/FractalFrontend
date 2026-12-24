@@ -31,8 +31,10 @@ const REASON_BY_CODE: Record<string, string> = {
   schedule_conflict: "El horario de uno de los programas se cruza con tus clases.",
 };
 
-const reason = code ? REASON_BY_CODE[code] : undefined;
-const isKnownCode = !code || code === "declined" || code in REASON_BY_CODE;
+// Solo claves propias: un `?code=constructor` no debe leer lo heredado del objeto.
+const listed = !!code && Object.keys(REASON_BY_CODE).includes(code);
+const reason = listed ? REASON_BY_CODE[code!] : undefined;
+const isKnownCode = !code || code === "declined" || listed;
 
 // Los motivos de tarjeta solo aplican cuando la pasarela rechazó el cobro.
 const showPaymentReasons = !code || code === "declined";

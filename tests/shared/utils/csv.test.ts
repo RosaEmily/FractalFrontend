@@ -37,6 +37,13 @@ describe("toCsv", () => {
     },
   );
 
+  it.each([" ", "\u00a0", "\ufeff"])(
+    "neutraliza una fórmula al inicio aunque la preceda %j",
+    (prefix) => {
+      expect(toCsv([[`${prefix}=1+1`]])).toBe(`'${prefix}=1+1`);
+    },
+  );
+
   it("neutraliza una celda que empieza con salto de línea", () => {
     expect(toCsv([["\n=1"]])).toBe("\"'\n'=1\"");
   });
