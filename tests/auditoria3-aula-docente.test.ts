@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- dobles de prueba */
 // F-09 (notas sin guardar), F-11 (reversión de asistencia) y F-12 (buscador N+1).
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import { ref, reactive } from "vue";
 import { createPinia } from "pinia";
 import ToastService from "primevue/toastservice";
 import { flush, host } from "./auditoria3-helpers";
@@ -10,7 +10,7 @@ const guards = vi.hoisted(() => ({ leave: null as null | ((to: unknown) => unkno
 const confirm = vi.hoisted(() => ({ show: vi.fn() }));
 vi.mock("@/shared/stores/useConfirmStore", () => ({ useConfirmStore: () => ({ showConfirm: confirm.show }) }));
 vi.mock("vue-router", () => ({
-  useRoute: () => ({ query: {}, params: {} }),
+  useRoute: () => route,
   useRouter: () => ({ push: vi.fn() }),
   onBeforeRouteLeave: (guard: (to: unknown) => unknown) => (guards.leave = guard),
   onBeforeRouteUpdate: vi.fn(),
@@ -18,11 +18,13 @@ vi.mock("vue-router", () => ({
 
 const api = vi.hoisted(() => ({
   coursesOverview: vi.fn(), courses: vi.fn(), sessions: vi.fn(), gradebook: vi.fn(),
-  roster: vi.fn(), saveAttendance: vi.fn(), evaluations: vi.fn(), evaluationTypes: vi.fn(),
+  roster: vi.fn(), saveAttendance: vi.fn(), evaluations: vi.fn(), evaluationTypes: vi.fn(), search: vi.fn(),
 }));
 vi.mock("@/modules/classroom/services/teacher.service", () => ({ default: api }));
 vi.mock("@/modules/classroom/services/student.service", () => ({ default: {} }));
 vi.mock("@/modules/classroom/services/coordinator.service", () => ({ default: {} }));
+
+const route = reactive({ name: "aula", query: {} as Record<string, string>, params: {} });
 
 // Los servicios ya devuelven el `data` de la respuesta.
 const ok = <T>(data: T) => Promise.resolve(data);
@@ -180,18 +182,114 @@ describe("F-11: fallo al guardar asistencia tras cambiar de clase", () => {
   });
 });
 
-// Solución pendiente de decisión de negocio: quitar la petición recortaría el buscador.
-describe.skip("F-12: índice del buscador del docente", () => {
-  it("no pide el libro de notas de cada curso", async () => {
-    api.courses.mockReturnValue(ok([1, 2, 3, 4].map((id) => ({ id, course_name: `Curso ${id}` }))));
-    api.sessions.mockReturnValue(ok({ items: [] }));
-    api.gradebook.mockReturnValue(ok({ students: [], evaluations: [] }));
-    const { useSearchBox } = await import("@/modules/classroom/composables/useSearchBox");
-    const { result, unmount } = host(() => useSearchBox(ref("")), withPinia);
+describe("resultado del buscador: curso y clase de la URL", () => {
+  it("abre los pedidos, también con la pantalla ya abierta", async () => {
+    api.coursesOverview.mockReturnValue(ok({ items: [{ id: 1 }, { id: 2 }], groups: [] }));
+    api.sessions.mockImplementation((course: number) =>
+      ok({ items: [{ id: course * 10, status: 0 }, { id: course * 10 + 1, status: 0 }] }),
+    );
+    api.roster.mockReturnValue(ok({ students: [] }));
+    route.query = { course: "2", session: "21" };
 
-    await result.ensureLoaded();
+    const { useTeacherSessions } = await import("@/modules/classroom/composables/useTeacherSessions");
+    const { result, unmount } = host(() => useTeacherSessions(), withPinia);
+    await flush();
+    expect([result.selectedCourse.value, result.selectedSession.value]).toEqual([2, 21]);
+
+    route.query = { course: "1", session: "11" };
+    await flush();
+    expect([result.selectedCourse.value, result.selectedSession.value]).toEqual([1, 11]);
+
+    route.query = { course: "1", session: "10" };
+    await flush();
+    expect(result.selectedSession.value).toBe(10);
+
+    route.query = {};
+    unmount();
+  });
+});
+
+describe("F-12: buscador del docente contra `teacher/search`", () => {
+  const found = (topic: string) => ({
+    courses: [],
+    sessions: [{ id: 5, offer_course_id: 2, name: null, topic, course_name: "Curso 1", session_date: "2030-01-07", start_time: null, end_time: null }],
+    students: [],
+    evaluations: [],
+  });
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 350));
+
+  const open = async () => {
+    api.courses.mockReturnValue(ok([1, 2, 3, 4].map((id) => ({ id, course_name: `Curso ${id}` }))));
+    const { useSearchBox } = await import("@/modules/classroom/composables/useSearchBox");
+    const query = ref("");
+    const view = host(() => useSearchBox(query), withPinia);
+    await view.result.ensureLoaded();
+    return { ...view, query };
+  };
+
+  it("abrirlo no pide el libro de notas de cada curso y sugiere sus cursos", async () => {
+    const { result, unmount } = await open();
 
     expect(api.gradebook).not.toHaveBeenCalled();
+    expect(api.sessions).not.toHaveBeenCalled();
+    expect(api.search).not.toHaveBeenCalled();
+    expect(result.suggestions.value).toEqual(["Curso 1", "Curso 2", "Curso 3", "Curso 4"]);
+    unmount();
+  });
+
+  it("busca una sola vez tras dejar de escribir y no con una letra", async () => {
+    api.search.mockReturnValue(ok(found("Ductos")));
+    const { result, query, unmount } = await open();
+
+    query.value = "d";
+    await wait();
+    expect(api.search).not.toHaveBeenCalled();
+
+    query.value = "du";
+    await flush(1);
+    query.value = "duc";
+    await flush(1);
+    expect(result.indexLoading.value).toBe(true);
+    await wait();
+
+    expect(api.search.mock.calls).toEqual([["duc"]]);
+    expect(result.indexLoading.value).toBe(false);
+    expect(result.results.value[0]?.[1][0]?.to).toEqual({ name: "classroom-teacher-sessions", query: { course: "2", session: "5" } });
+    unmount();
+  });
+
+  it("una respuesta atrasada no pisa la de lo último escrito", async () => {
+    let late!: (data: unknown) => void;
+    api.search
+      .mockImplementationOnce(() => new Promise((resolve) => (late = resolve)))
+      .mockReturnValueOnce(ok(found("Zapatas nuevas")));
+    const { result, query, unmount } = await open();
+
+    query.value = "za";
+    await wait();
+    query.value = "zapatas";
+    await wait();
+    late(found("Zapatas viejas"));
+    await flush();
+
+    expect(result.results.value[0]?.[1].map((item) => item.label)).toEqual(["Zapatas nuevas"]);
+    unmount();
+  });
+
+  it("si falla lo avisa y reintentar vuelve a buscar", async () => {
+    api.search.mockImplementationOnce(() => Promise.reject(new Error("red"))).mockReturnValue(ok(found("Ductos")));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { result, query, unmount } = await open();
+
+    query.value = "duc";
+    await wait();
+    expect(result.indexFailed.value).toBe(true);
+
+    await result.retryIndex();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(result.indexFailed.value).toBe(false);
+    expect(result.results.value).toHaveLength(1);
     unmount();
   });
 });

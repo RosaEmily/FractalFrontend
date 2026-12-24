@@ -5,6 +5,7 @@ import { safeRequest } from "@/shared/utils/request";
 import { useUnsavedGuard } from "@/shared/composables/useUnsavedGuard";
 import teacherService from "../services/teacher.service";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
+import { useRouteQueryChange } from "./useRouteQueryChange";
 import type { GradebookDTO } from "../dto/teacher.dto";
 import { cellKey } from "../utils/gradingCells";
 import { useGradingView } from "./useGradingView";
@@ -145,6 +146,11 @@ export function useGrading() {
   };
 
   onMounted(init);
+
+  useRouteQueryChange((query) => {
+    const course = courses.value.find((c) => c.id === Number(query.course))?.id;
+    if (course) selectedCourse.value = course;
+  });
 
   /** Reintenta el curso elegido; si no hay ninguno, arranca de cero. */
   const reload = () =>

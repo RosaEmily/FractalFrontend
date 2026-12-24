@@ -11,6 +11,7 @@ import type {
   GradebookDTO,
   RosterDTO,
   TeacherCoursesDTO,
+  TeacherSearchDTO,
   TeacherSessionsDTO,
 } from "../dto/teacher.dto";
 
@@ -62,6 +63,17 @@ class TeacherRepository {
   ): Promise<ApiResponse<TeacherSessionsDTO | null>> {
     return apiFractal.get<TeacherSessionsDTO>(`${this.route}/sessions`, {
       params: offerCourseId ? { offer_course_id: offerCourseId } : undefined,
+    });
+  }
+
+  /**
+   * Buscador del docente, solo sobre sus cursos. `background`: un fallo o un
+   * 429 mientras se escribe no debe sacar al usuario de su pantalla.
+   */
+  async search(query: string): Promise<ApiResponse<TeacherSearchDTO | null>> {
+    return apiFractal.get<TeacherSearchDTO>(`${this.route}/search`, {
+      params: { q: query },
+      background: true,
     });
   }
 

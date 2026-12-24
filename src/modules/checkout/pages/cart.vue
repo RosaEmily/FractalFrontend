@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { SkeletonCore } from "@/shared/components";
+import { MessageCore, SkeletonCore } from "@/shared/components";
 import { onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
-import { hasSession } from "@/shared/utils/session";
+import { hasRole, hasSession } from "@/shared/utils/session";
 import LandingButton from "@/modules/landing/components/ui/LandingButton.vue";
 import LandingEyebrow from "@/modules/landing/components/ui/LandingEyebrow.vue";
 import CartGuarantee from "../components/CartGuarantee.vue";
@@ -18,6 +18,12 @@ const PAYMENT_BRANDS = ["visa", "mastercard", "amex", "diners"];
 
 const cart = useCartStore();
 const router = useRouter();
+
+/*
+ * Docente o coordinador con sesión de aula: ven el carrito como vista previa.
+ * La compra matricula una ficha de alumno, que ellos no tienen.
+ */
+const previewOnly = hasSession("classroom") && !hasRole("classroom", "STUDENT");
 
 /*
  * Se revalida al entrar, no solo al pagar: el carrito sobrevive en
@@ -56,11 +62,19 @@ const openAdvisor = () =>
 <template>
   <CheckoutLayout
     step="cart"
-    :primary="cart.isEmpty ? '' : 'Proceder al pago'"
+    :primary="cart.isEmpty || previewOnly ? '' : 'Proceder al pago'"
     :primary-disabled="cart.validating || cart.validateFailed || cart.problems.length > 0"
     :loading="cart.validating"
     @primary="goNext"
   >
+    <div v-if="previewOnly" class="mb-6" role="status">
+      <MessageCore
+        severity="warn"
+        size="medium"
+        text="Vista previa: no puedes comprar con esta cuenta porque no es de alumno. Para inscribirte necesitas una cuenta de alumno."
+      />
+    </div>
+
     <!-- ── Carrito vacío ─────────────────────────────────────────────── -->
     <div v-if="cart.isEmpty" class="flex flex-1 flex-col items-center justify-center py-6 text-center sm:py-8">
       <div class="relative mb-3 grid size-50 place-items-center">
@@ -148,7 +162,7 @@ const openAdvisor = () =>
         </div>
 
         <!-- Recomendaciones: solo se dibuja si hay algo que recomendar. -->
-        <CartUpsell />
+        <CartUpsell v-if="!previewOnly" />
       </section>
 
       <!-- En una columna el resumen va ARRIBA: el total y el CTA a la vista sin bajar. -->

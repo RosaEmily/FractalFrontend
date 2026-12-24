@@ -5,7 +5,11 @@ import {
   viewerTime,
 } from "@/shared/utils/viewer-time";
 import type { NotificationDTO, NotificationsDTO } from "../dto/classroom.dto";
-import type { TeacherSessionDTO, TeacherSessionsDTO } from "../dto/teacher.dto";
+import type {
+  TeacherSearchSessionDTO,
+  TeacherSessionDTO,
+  TeacherSessionsDTO,
+} from "../dto/teacher.dto";
 import { WEEKDAY_LABEL } from "../constants/labels";
 import { addDays, todayLocal, weekdayKey } from "./format";
 
@@ -48,6 +52,25 @@ export const localizeTeacherSession = (
         : isToday
           ? "today"
           : "pending",
+  };
+};
+
+export const localizeSearchSession = (
+  session: TeacherSearchSessionDTO,
+): TeacherSearchSessionDTO => {
+  if (!session.starts_at || isLimaClock(session.starts_at)) return session;
+
+  const slot = viewerSlot(session.starts_at, session.ends_at, {
+    date: session.session_date,
+    startTime: session.start_time,
+    endTime: session.end_time,
+  });
+
+  return {
+    ...session,
+    session_date: slot.date,
+    start_time: slot.startTime,
+    end_time: slot.endTime,
   };
 };
 
