@@ -90,6 +90,8 @@ class ProfileRepository {
     return await apiFractal.post<ChangePasswordResponseDTO>(
       `${this.route}/change-password`,
       body,
+      // `background`: un 429 (demasiados intentos) se muestra en el formulario, sin perder lo escrito.
+      { background: true },
     );
   }
 

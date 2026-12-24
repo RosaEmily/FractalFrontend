@@ -126,6 +126,13 @@ export function usePasswordChangeForm(onChanged: (revoked: number) => void) {
         return;
       }
 
+      // El 429 trae `details.retry_after`: no es un error de campo.
+      if (error?.httpCode === 429) {
+        useToastStore().showToastError({ detail: error.message });
+
+        return;
+      }
+
       // El backend responde campo a campo: cada error va junto a su input.
       if (error?.details && !Array.isArray(error.details)) {
         const details = error.details as Record<string, string[]>;
