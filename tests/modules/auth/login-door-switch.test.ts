@@ -116,6 +116,18 @@ describe("cambio de puerta", () => {
     expect(login.pendingRoles.value).toEqual([]);
   });
 
+  it("cierra la sesión del aula si se abandona la elección de rol", async () => {
+    const login = mount();
+    await openDoor("classroom");
+    login.pendingRoles.value = ["STUDENT", "TEACHER"];
+
+    await openDoor("admin");
+
+    expect(mocks.logout).toHaveBeenCalledWith({
+      headers: { [ZONE_HEADER]: "classroom" },
+    });
+  });
+
   it.each(["desafío", "elección de rol"])(
     "pide otro captcha al descartar: %s",
     async (step) => {
