@@ -180,6 +180,8 @@ export const useLogin = () => {
       wrongDoor.value = false;
       // Esos pasos ya gastaron el captcha: el formulario que vuelve necesita otro.
       if (challenge.value || pendingRoles.value.length) void captcha.load();
+      // Elegir rol ya tiene la sesión del aula abierta: abandonarlo la cierra.
+      if (pendingRoles.value.length) void discardSession("classroom");
       challenge.value = null;
       pendingRoles.value = [];
     },

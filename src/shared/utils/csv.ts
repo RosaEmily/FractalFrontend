@@ -98,10 +98,10 @@ export function parseDelimited(
  * Evita la inyección de fórmulas al abrir el CSV en Excel: una celda que
  * empieza con = + - @ se ejecutaría como fórmula. Se antepone una comilla,
  * también tras un separador interno: si Excel parte la celda por él, lo que
- * sigue quedaría al inicio de otra.
+ * sigue quedaría al inicio de otra, aunque lo precedan comillas o espacios.
  */
 const safeCell = (value: string): string => {
-  const inner = value.replace(/([;,\t\r\n])(?=[=+\-@])/g, "$1'");
+  const inner = value.replace(/([;,\t\r\n])(?=["\s]*[=+\-@])/g, "$1'");
   const text = /^[=+\-@\t\r\n]/.test(inner) ? `'${inner}` : inner;
   return /[",;\t\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };

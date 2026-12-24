@@ -25,6 +25,18 @@ describe("toCsv", () => {
     },
   );
 
+  it.each([",", ";", "\t"])(
+    "neutraliza una fórmula precedida de comillas o espacios tras %j",
+    (separator) => {
+      for (const prefix of ['"', " ", ' "']) {
+        const [row] = parseDelimited(
+          toCsv([[`a${separator}${prefix}=1+1`, "b"]]),
+        );
+        expect(row?.[0]).toBe(`a${separator}'${prefix}=1+1`);
+      }
+    },
+  );
+
   it("neutraliza una celda que empieza con salto de línea", () => {
     expect(toCsv([["\n=1"]])).toBe("\"'\n'=1\"");
   });
