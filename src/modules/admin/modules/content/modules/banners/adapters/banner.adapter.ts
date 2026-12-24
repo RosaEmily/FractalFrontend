@@ -12,6 +12,8 @@ export const metaAdapter = (meta: BannerMetaDTO | null): BannerMeta | null => {
     offerName: meta.offer_name,
     offerEnrollmentStartDate: meta.offer_enrollment_start_date,
     offerEnrollmentEndDate: meta.offer_enrollment_end_date,
+    offerEnrollmentStartsAt: meta.offer_enrollment_starts_at,
+    offerEnrollmentEndsAt: meta.offer_enrollment_ends_at,
   };
 };
 

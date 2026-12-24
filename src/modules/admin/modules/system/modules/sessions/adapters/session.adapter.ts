@@ -37,7 +37,9 @@ export const SystemSessionAdapter = {
     location: dto.geo_location ?? "—",
     ipAddress: dto.ip_address ?? "—",
     expiresAt: dto.expires_at
-      ? dayjs(dto.expires_at).format("DD/MM/YYYY HH:mm")
+      ? dayjs(new Date(dto.expires_at_utc ?? dto.expires_at)).format(
+          "DD/MM/YYYY HH:mm",
+        )
       : "—",
     lastActivity: dto.updated_at
       ? dayjs(dto.updated_at).format("DD/MM/YYYY HH:mm")

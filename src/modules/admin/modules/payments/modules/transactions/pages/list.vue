@@ -84,9 +84,7 @@ const columns: GridUiColumnProps<Transaction>[] = [
       datepickerProps: {
         maxDate: new Date(),
         selectionMode: "range",
-        dayjsFormatValue: "YYYY-MM-DD HH:mm:ss",
-        dateUtc: true,
-        hourFormat: "12",
+        utcDayRange: true,
       },
     },
     type: "custom",

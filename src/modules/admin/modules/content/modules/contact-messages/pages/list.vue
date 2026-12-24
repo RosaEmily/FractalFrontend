@@ -6,7 +6,7 @@ import AttendedCell from "../components/attended-cell.vue";
 import contactMessageService from "../services/contact-message.service";
 import type { ContactMessage } from "../models/contact-message.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
-import { dateRangeFilter, optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { instantRangeFilter, optionsFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 // Mensaje abierto en el diálogo (texto completo)
 const selected = ref<ContactMessage | null>(null);
@@ -20,7 +20,7 @@ const columns: GridUiColumnProps<ContactMessage>[] = [
   {
     field: "createdAt",
     header: "Recibido",
-    ...dateRangeFilter("created_at"),
+    ...instantRangeFilter("created_at"),
     sortable: true,
     sortField: "created_at",
     type: "date",

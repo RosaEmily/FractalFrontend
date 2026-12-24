@@ -259,6 +259,12 @@ export const clearSession = (zone: AppZone) => {
 export const hasSession = (zone: AppZone): boolean =>
   Boolean(Cookies.get(userCookie(zone)));
 
+/** Si el perfil guardado de esa zona incluye el rol. */
+export const hasRole = (zone: AppZone, role: string): boolean => {
+  const user = safeJsonParse<{ roles?: unknown }>(getSessionUserRaw(zone));
+  return !!user && typeof user === "object" && roleNames(user.roles).includes(role);
+};
+
 /**
  * Duración por defecto del perfil cuando se reconstruye sin saber la caducidad
  * real. `auth/me` no devuelve `expires_at` — solo el login lo hace.
@@ -347,15 +353,16 @@ export const setSessionExpiredHandler = (
 /** Evita que N peticiones en paralelo disparen N redirecciones. */
 let expiring = false;
 
-export const handleSessionExpired = () => {
+export const handleSessionExpired = (failedZone?: AppZone) => {
   if (expiring) return;
 
   /*
-   * El 401 se atribuye a la zona que el usuario está mirando: es la sesión que
-   * se acaba de usar. Limpiar ambas cerraría de paso la otra, que puede estar
-   * perfectamente viva — el backend las mantiene independientes.
+   * El 401 se atribuye a la zona de la petición que falló. Limpiar ambas cerraría
+   * de paso la otra, que puede estar perfectamente viva — el backend las
+   * mantiene independientes.
    */
-  const zone = zoneFromPath(window.location.pathname);
+  const current = zoneFromPath(window.location.pathname);
+  const zone = failedZone ?? current;
 
   /*
    * Sin rastro de sesión el 401 viene de una pantalla pública o de un login
@@ -363,12 +370,18 @@ export const handleSessionExpired = () => {
    * cookie de perfil caduca a la vez que el token, así que su ausencia también
    * significa "sesión vencida" y hay que mandar al login.
    */
-  if (!hasSession(zone) && !isOnProtectedRoute?.()) return;
+  if (!hasSession(zone) && !(zone === current && isOnProtectedRoute?.())) return;
 
   expiring = true;
   clearSession(zone);
   // El pedido en curso era de esa persona: no lo hereda quien use el equipo después.
   if (zone === "classroom") wipeCartStorage();
+
+  // Falló la otra zona (p. ej. el carrito desde la web): no se saca a nadie de su pantalla.
+  if (zone !== current) {
+    expiring = false;
+    return;
+  }
 
   /*
    * ⚠️ El `redirect` es una ruta del ROUTER: `window.location.pathname` trae el

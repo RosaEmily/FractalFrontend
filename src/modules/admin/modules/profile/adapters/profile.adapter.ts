@@ -111,7 +111,7 @@ export const sessionAdapter = {
     icon: deviceIcon(dto),
     location: dto.geo_location,
     last_activity: dto.updated_at,
-    expires_at: dto.expires_at,
+    expires_at: dto.expires_at_utc ?? dto.expires_at,
     is_current: dto.is_current,
   }),
 

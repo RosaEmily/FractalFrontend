@@ -23,6 +23,9 @@ export interface Session {
   date: string;
   startTime: string | null;
   endTime: string | null;
+  /** Instantes UTC, para saber si la clase está en curso. */
+  startsAt?: string | null;
+  endsAt?: string | null;
   name: string | null;
   topic: string | null;
   meetLink: string | null;

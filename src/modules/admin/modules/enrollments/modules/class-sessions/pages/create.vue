@@ -143,7 +143,7 @@ const onScheduleChange = async (
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <DatePicketCore
           v-model="fields.start_time.value"
-          label="Hora de inicio"
+          label="Hora de inicio (hora de Lima)"
           hint-label="Opcional · toma la del horario si se deja vacía."
           time-only
           hour-format="24"
@@ -154,7 +154,7 @@ const onScheduleChange = async (
         />
         <DatePicketCore
           v-model="fields.end_time.value"
-          label="Hora de fin"
+          label="Hora de fin (hora de Lima)"
           time-only
           hour-format="24"
           dayjs-format-input="HH:mm:ss"

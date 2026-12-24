@@ -48,6 +48,22 @@ export const serializeDate = (
   return Array.isArray(d) ? d.map(serializeItem) : serializeItem(d);
 };
 
+const UTC_DATETIME = "YYYY-MM-DD HH:mm:ss";
+
+/**
+ * Rango de días completos del navegador, expresado en UTC: del inicio del primero
+ * al final del último. Va sin `Z` para compararse directo con la columna.
+ */
+export const serializeDayRange = (dates: (Date | string | null | undefined)[]): (string | null)[] =>
+  dates.map((date, index) => {
+    if (!date) return null;
+    const day = index === 0 ? dayjs(date).startOf("day") : dayjs(date).endOf("day");
+    return day.utc().format(UTC_DATETIME);
+  });
+
+export const parseDayRange = (values: (string | null)[]): (Date | null)[] =>
+  values.map((value) => (value ? dayjs.utc(value).toDate() : null));
+
 export const parseDate = (
   v: string | (string | null)[] | null,
   format: string = "YYYY-MM-DD",

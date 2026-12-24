@@ -31,7 +31,6 @@ Node compatible con Vite 7: 20.19+ o 22.12+; el workflow fija 20.19.0. Instalar 
 | `npm run test` | Vitest; existen pruebas de importación, CSV/XLSX y equivalencia del preset |
 | `npm run lint` | ESLint con `--fix`; modifica archivos (la config ya carga; quedan errores de reglas preexistentes) |
 | `npm run preview` | Sirve el build para revisión local |
-| `npm run mock` | Servidor de datos ficticios de desarrollo |
 
 Última verificación de esta sesión: Vite compila; el build completo sigue bloqueado por 58 errores TypeScript preexistentes. Esto no equivale a una compilación de producción aprobada.
 

@@ -10,6 +10,7 @@ import { useRoute } from "vue-router";
 import { safeRequest } from "@/shared/utils/request";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
+import { useUnsavedGuard } from "@/shared/composables/useUnsavedGuard";
 import teacherService from "../services/teacher.service";
 import { useTeacherCourseGroups } from "./useTeacherCourseGroups";
 import type { EvaluationsDTO } from "../dto/teacher.dto";
@@ -26,7 +27,9 @@ export function useEvaluationsBoard() {
   const { courses, groups, coursesFailed, loadCourses } =
     useTeacherCourseGroups();
   const data = ref<EvaluationsDTO | null>(null);
-  const selectedCourse = ref<number | null>(null);
+  const courseId = ref<number | null>(null);
+  const { guarded } = useUnsavedGuard(() => dirty());
+  const selectedCourse = guarded(courseId);
   const loading = ref(true);
   const loadingTable = ref(false);
   /** La carga falló: no hay cuadro que editar ni guardar (guardar vacío borraría el real). */
@@ -35,6 +38,7 @@ export function useEvaluationsBoard() {
 
   const {
     savingScore,
+    scoreDirty,
     customScore,
     useCustomScore,
     inheritedScore,
@@ -59,6 +63,15 @@ export function useEvaluationsBoard() {
     removeRow,
     rowsError,
   } = useEvaluationRows(data);
+
+  /** Lo que se guarda del cuadro; sin filas la escala no viaja. */
+  const boardKey = () =>
+    JSON.stringify([
+      rows.value.map((r) => [r.id, r.name, r.evaluation_type_id, r.weight]),
+      rows.value.length ? maxScore.value : null,
+    ]);
+  const savedBoard = ref(boardKey());
+  const dirty = () => boardKey() !== savedBoard.value || scoreDirty.value;
 
   /** El curso seleccionado, para el contador de alumnos del diseño. */
   const currentCourse = computed(() =>
@@ -108,6 +121,7 @@ export function useEvaluationsBoard() {
      */
     data.value = saved;
     rows.value = toRows();
+    savedBoard.value = boardKey();
     editing.value = false;
 
     /*
@@ -155,6 +169,7 @@ export function useEvaluationsBoard() {
       result?.inherited_passing_score,
     );
 
+    savedBoard.value = boardKey();
     loadingTable.value = false;
   };
 
@@ -184,6 +199,7 @@ export function useEvaluationsBoard() {
     // `load` reemplaza las filas: las anteriores son de OTRO cuadro y guardarlas
     // acá las mandaría al curso equivocado.
     rows.value = [];
+    savedBoard.value = boardKey();
     if (id) await load(id);
   });
 

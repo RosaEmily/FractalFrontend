@@ -1,6 +1,12 @@
 import { BusinessError } from "@/shared/errors/business.error";
 import { RequestError } from "@/shared/errors/request.error";
-import { handleHttpError, handleSessionExpired } from "@/shared/utils/session";
+import {
+  handleHttpError,
+  handleSessionExpired,
+  zoneFromPath,
+  ZONE_HEADER,
+  type AppZone,
+} from "@/shared/utils/session";
 import { ErrorCode } from "@/shared/constants/error-code";
 import type { ApiResponse } from "@/shared/interface/api-response";
 import { reportServiceFailure, reportServiceSuccess } from "@/shared/composables/useServiceStatus";
@@ -16,6 +22,8 @@ import axios, {
 
 export interface ApiRequestConfig extends AxiosRequestConfig {
   background?: boolean;
+  /** Quien llama resuelve el 401 (el guard): no se cierra la sesión por su cuenta. */
+  keepSessionOn401?: boolean;
 }
 
 /** Reemplaza el cuerpo Blob de un error HTTP por el JSON que contiene, si lo es. */
@@ -132,9 +140,10 @@ export class ApiRequest {
            */
           if (
             httpCode === 401 &&
-            data.code !== ErrorCode.INSUFFICIENT_PERMISSIONS
+            data.code !== ErrorCode.INSUFFICIENT_PERMISSIONS &&
+            !(error.config as ApiRequestConfig | undefined)?.keepSessionOn401
           ) {
-            handleSessionExpired();
+            handleSessionExpired(error.config?.headers?.[ZONE_HEADER] as AppZone | undefined);
           }
 
           /*
@@ -180,8 +189,11 @@ export class ApiRequest {
     config?: AxiosRequestConfig
   ): string {
     const params = config?.params as Record<string, unknown> | undefined;
+    // La misma ruta en otra zona es otra petición: no deben cancelarse entre sí.
+    const zone = config?.headers?.[ZONE_HEADER] ?? zoneFromPath(window.location.pathname);
+    const base = `${method}:${zone}:${url}`;
 
-    if (!params) return `${method}:${url}`;
+    if (!params) return base;
 
     const query = Object.keys(params)
       .filter((name) => params[name] !== undefined && params[name] !== null)
@@ -189,7 +201,7 @@ export class ApiRequest {
       .map((name) => `${name}=${stableValue(params[name])}`)
       .join("&");
 
-    return query ? `${method}:${url}?${query}` : `${method}:${url}`;
+    return query ? `${base}?${query}` : base;
   }
 
   private writes = new Map<string, Promise<unknown>>();

@@ -51,6 +51,8 @@ export interface AttentionSummary {
 export type ClassSessionState = "done" | "in_progress" | "upcoming";
 
 export interface ClassToday {
+  /** `DD/MM` cuando para quien mira la clase cae en otro día. */
+  otherDay?: string;
   id: number;
   name: string | null;
   topic: string | null;
@@ -67,6 +69,7 @@ export interface ClassToday {
 export type QuotaState = "ok" | "below_min" | "over_max";
 
 export interface Quota {
+  closesAtUtc?: string | null;
   id: number;
   name: string;
   prefix: string | null;

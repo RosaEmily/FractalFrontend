@@ -5,6 +5,7 @@ import type { MaterialDTO } from "../../dto/classroom.dto";
 import { safeWebUrl } from "@/shared/utils/safe-url";
 import { AulaPill } from "../ui";
 import { formatBytes, formatDate } from "../../utils/format";
+import { formatMoment } from "@/shared/utils/viewer-time";
 
 defineProps<{ material: MaterialDTO }>();
 defineEmits<{ remove: [id: number] }>();
@@ -35,7 +36,13 @@ defineEmits<{ remove: [id: number] }>();
         {{ material.type_label }} · {{ formatBytes(material.size) }}
         <template v-if="!material.is_visible">
           · VISIBLE DESDE
-          {{ formatDate(material.visible_from)?.toUpperCase() }}
+          {{
+            formatMoment(
+              material.visible_from_at,
+              material.visible_from,
+              formatDate,
+            ).toUpperCase()
+          }}
         </template>
       </p>
     </div>

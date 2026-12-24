@@ -63,19 +63,24 @@ export function useTeacherSessions() {
    */
   const persist = async (ids: number[], value: number) => {
     const previous = ids.map((id) => [id, marks.value[id]] as const);
+    const sessionId = currentSession.value!.id;
 
     ids.forEach((id) => (marks.value[id] = value));
 
     saving.value = true;
     const { data, error } = await safeRequest(() =>
       teacherService.saveAttendance(
-        currentSession.value!.id,
+        sessionId,
         ids.map((id) => ({ enrollment_course_id: id, attended: value })),
       ),
     );
     saving.value = false;
 
+    // Las marcas en pantalla ya son de otra clase: ni se revierten ni se recargan.
+    const moved = sessionId !== selectedSession.value;
+
     if (error || !data) {
+      if (moved) return;
       previous.forEach(([id, was]) => {
         if (was === undefined) delete marks.value[id];
         else marks.value[id] = was;
@@ -93,7 +98,7 @@ export function useTeacherSessions() {
 
     // El roster trae `attended_at`, que es la columna "Entrada": sin recargar,
     // la hora de ingreso se quedaría vacía tras marcar.
-    if (currentSession.value) await loadRoster(currentSession.value.id);
+    if (!moved) await loadRoster(sessionId);
   };
 
   /** Marca a UN alumno. */

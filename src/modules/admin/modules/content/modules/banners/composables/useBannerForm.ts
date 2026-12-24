@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import dayjs from "dayjs";
+import { formatMoment } from "@/shared/utils/viewer-time";
 
 import offerService from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import type { Offer } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
@@ -107,13 +108,20 @@ export function useBannerForm(options: UseBannerFormOptions) {
    * en el home), acá se muestra el RANGO real de matrícula de la oferta, dato
    * que el preview no expone.
    */
+  const validityDay = (instant?: string | null, value?: string | null) =>
+    value
+      ? formatMoment(instant, value, (day) => dayjs(day).format("DD MMM YYYY"))
+      : "—";
+
   const selectedOfferValidity = computed(() => ({
-    from: selectedOffer.value?.enrollmentStartDate
-      ? dayjs(selectedOffer.value.enrollmentStartDate).format("DD MMM YYYY")
-      : "—",
-    to: selectedOffer.value?.enrollmentEndDate
-      ? dayjs(selectedOffer.value.enrollmentEndDate).format("DD MMM YYYY")
-      : "—",
+    from: validityDay(
+      selectedOffer.value?.enrollmentStartsAt,
+      selectedOffer.value?.enrollmentStartDate,
+    ),
+    to: validityDay(
+      selectedOffer.value?.enrollmentEndsAt,
+      selectedOffer.value?.enrollmentEndDate,
+    ),
   }));
 
   /** Limpia la sugerencia de imagen (nunca un archivo que el admin ya haya elegido). */

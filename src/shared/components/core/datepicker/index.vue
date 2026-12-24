@@ -5,7 +5,7 @@ import LabelCore from "../label/index.vue";
 import MessageCore from "../message/index.vue";
 import { computed, ref, useId } from "vue";
 import { omitProps, WRAPPER_PROPS } from "../omit-props";
-import { dayjsToPrime, parseDate, serializeDate } from "./utils";
+import { dayjsToPrime, parseDate, parseDayRange, serializeDate, serializeDayRange } from "./utils";
 
 const propsInit = withDefaults(defineProps<DatePickerCoreProps>(), {
   size: "small",
@@ -38,16 +38,19 @@ const props = computed(() => {
      * una columna `dateTime` obliga a guardar la hora aunque al usuario no se
      * le pida elegirla (un rango de matrícula se define por días).
      */
-    showTime: propsInit.showTime ?? /H|m|s/.test(dayjsFormatValue),
+    showTime: !propsInit.utcDayRange && (propsInit.showTime ?? /H|m|s/.test(dayjsFormatValue)),
     showSeconds: propsInit.showSeconds ?? /s/.test(dayjsFormatValue),
   };
 });
 
-const controlProps = computed(() => omitProps(props.value, [...WRAPPER_PROPS, "id"]));
+const controlProps = computed(() => omitProps(props.value, [...WRAPPER_PROPS, "id", "utcDayRange"]));
 
 const internalModel = computed<Date | (Date | null)[] | null>({
   get() {
     const { dayjsFormatValue, dateUtc, selectionMode } = props.value;
+    if (propsInit.utcDayRange) {
+      return Array.isArray(model.value) ? parseDayRange(model.value) : [];
+    }
     const parsed = parseDate(model.value, dayjsFormatValue, dateUtc);
     if (
       (!parsed && selectionMode === "range") ||
@@ -59,6 +62,10 @@ const internalModel = computed<Date | (Date | null)[] | null>({
   },
   set(value) {
     const { dayjsFormatValue, dateUtc } = props.value;
+    if (propsInit.utcDayRange) {
+      model.value = Array.isArray(value) ? serializeDayRange(value) : null;
+      return;
+    }
     model.value = serializeDate(value, dayjsFormatValue, dateUtc);
   },
 });

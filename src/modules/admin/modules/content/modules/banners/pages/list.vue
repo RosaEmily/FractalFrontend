@@ -8,6 +8,7 @@ import bannerService from "../services/banner.service";
 import type { Banner } from "../models/banner.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import dayjs from "dayjs";
+import { formatMoment } from "@/shared/utils/viewer-time";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { FilterMatchMode } from "@primevue/core";
 import { minValueFilter, textFilter } from "@/modules/admin/utils/column-filters";
@@ -99,7 +100,7 @@ const columns: GridUiColumnProps<Banner>[] = [
       row.meta?.offerName
         ? h(StackedCell, {
             primary: row.meta.offerName,
-            secondary: `${formatShortDate(row.meta.offerEnrollmentStartDate)} – ${formatShortDate(row.meta.offerEnrollmentEndDate)}`,
+            secondary: `${formatMoment(row.meta.offerEnrollmentStartsAt, row.meta.offerEnrollmentStartDate, formatShortDate)} – ${formatMoment(row.meta.offerEnrollmentEndsAt, row.meta.offerEnrollmentEndDate, formatShortDate)}`,
             mono: false,
             plain: true,
           })

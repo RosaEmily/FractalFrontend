@@ -86,6 +86,7 @@ const setDay = (day: unknown) => {
           $emit('change');
         "
       />
+      <span class="text-adm-sm text-secondary-400">hora de Lima</span>
       <div class="ml-auto flex items-center gap-1.5">
         <button
           type="button"

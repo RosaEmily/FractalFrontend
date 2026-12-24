@@ -10,6 +10,7 @@ import {
   joinMeta,
   minutesOf,
 } from "../../utils/format";
+import { endMinutes } from "../../utils/agenda-layout";
 
 const props = defineProps<{
   session: Session;
@@ -30,10 +31,7 @@ const range = computed(
 );
 /** Con menos de una hora el bloque solo cabe en dos líneas. */
 const compact = computed(
-  () =>
-    minutesOf(props.session.endTime ?? props.session.startTime) -
-      minutesOf(props.session.startTime) <
-    60,
+  () => endMinutes(props.session) - minutesOf(props.session.startTime) < 60,
 );
 const detail = computed(() => props.session.topic ?? props.session.name);
 /** Curso, programa (distingue el mismo curso en dos programas), horario y tema. */

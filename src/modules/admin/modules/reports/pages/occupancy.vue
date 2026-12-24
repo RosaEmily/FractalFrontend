@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import dayjs from "dayjs";
+import { formatMoment } from "@/shared/utils/viewer-time";
 import reportService from "../services/report.service";
 import { useReport } from "../composables/useReport";
 import type { OccupancyReport, OccupancyRow } from "../models/report.model";
@@ -42,8 +43,12 @@ const totalCards = computed(() => {
   ];
 });
 
-const date = (value: string | null) =>
-  value ? dayjs(value).format("DD/MM/YYYY") : "—";
+const date = ({ closes_at, closes_at_utc }: OccupancyRow) =>
+  closes_at
+    ? formatMoment(closes_at_utc, closes_at, (day) =>
+        dayjs(day).format("DD/MM/YYYY"),
+      )
+    : "—";
 
 /** La barra usa el color del estado, no un umbral fijo. */
 const barTone = (state: OccupancyRow["state"]) =>
@@ -120,7 +125,7 @@ const barTone = (state: OccupancyRow["state"]) =>
             {{ row.max }}
           </td>
           <td class="px-3 py-3 font-mono text-adm-sm text-secondary-500">
-            {{ date(row.closes_at) }}
+            {{ date(row) }}
           </td>
           <td class="px-3 py-3">
             <div class="flex items-center gap-2.25">

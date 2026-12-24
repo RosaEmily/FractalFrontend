@@ -7,7 +7,7 @@ import finalGradeService from "../services/final-grade.service";
 import type { FinalGrade } from "../models/final-grade.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import { dateRangeFilter, minValueFilter } from "@/modules/admin/utils/column-filters";
+import { instantRangeFilter, minValueFilter } from "@/modules/admin/utils/column-filters";
 import { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 
 /*
@@ -117,7 +117,7 @@ const columns: GridUiColumnProps<FinalGrade>[] = [
     header: "Calculado el",
     sortable: true,
     sortField: "calculated_at",
-    ...dateRangeFilter("calculated_at"),
+    ...instantRangeFilter("calculated_at"),
     type: "custom",
     // El acta cerrada no se puede reabrir: conviene verlo en el listado.
     render: (row: FinalGrade) =>

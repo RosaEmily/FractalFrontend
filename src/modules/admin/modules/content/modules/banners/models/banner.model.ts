@@ -9,6 +9,8 @@ export interface BannerMeta {
   offerName: string | null;
   offerEnrollmentStartDate: string | null;
   offerEnrollmentEndDate: string | null;
+  offerEnrollmentStartsAt?: string | null;
+  offerEnrollmentEndsAt?: string | null;
 }
 
 export interface Banner {

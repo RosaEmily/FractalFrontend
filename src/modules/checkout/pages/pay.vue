@@ -126,6 +126,9 @@ const pay = async () => {
   if (error?.code === ErrorCode.REQUEST_CANCELLED) return;
   paying.value = false;
 
+  // Sesión vencida: el interceptor ya lleva al login; no hubo rechazo.
+  if (error?.httpCode === 401) return;
+
   // La imagen ya se gastó (acierte o no): siempre se pide otra si seguimos aquí.
   if (!data) void captcha.load();
 
@@ -136,6 +139,12 @@ const pay = async () => {
       error?.code === ErrorCode.CAPTCHA_REQUIRED
     ) {
       captchaError.value = error.message;
+      return;
+    }
+
+    // Demasiados intentos: no se llegó a cobrar, se reintenta aquí.
+    if (error?.httpCode === 429) {
+      toast.showToastError({ detail: "Demasiados intentos. Espera un momento y vuelve a intentarlo." });
       return;
     }
 

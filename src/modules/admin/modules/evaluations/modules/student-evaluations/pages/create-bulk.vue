@@ -149,12 +149,16 @@ const onSubmit = async () => {
   if (!total.value) return;
 
   const body = cards.value.flatMap((card) =>
-    filledRows(card).map((row) => ({
-      enrollment_course_id: card.enrollmentCourseId,
-      course_evaluation_id: row.courseEvaluationId,
-      score: row.score,
-      feedback: row.feedback.trim() || null,
-    })),
+    filledRows(card).map((row) => {
+      const feedback = row.feedback.trim();
+      return {
+        enrollment_course_id: card.enrollmentCourseId,
+        course_evaluation_id: row.courseEvaluationId,
+        score: row.score,
+        // Sin comentario no se manda la clave: el formulario no precarga el guardado.
+        ...(feedback ? { feedback } : {}),
+      };
+    }),
   );
 
   saving.value = true;

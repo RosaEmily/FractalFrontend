@@ -6,7 +6,7 @@ import type {
   CartTotals,
 } from "../models/checkout.model";
 import { checkoutService } from "../services/checkout.service";
-import { hasSession } from "@/shared/utils/session";
+import { hasRole } from "@/shared/utils/session";
 import {
   CART_RESET_EVENT,
   CART_STORAGE_KEY,
@@ -171,7 +171,8 @@ export const useCartStore = defineStore("cart", () => {
     try {
       const result = await checkoutService.validate(
         ids.value,
-        hasSession("classroom"),
+        // Sin rol de alumno `validate` responde 403: se usa la vista previa.
+        hasRole("classroom", "STUDENT"),
       );
       // Una respuesta vieja no pisa la del carrito más reciente.
       if (requestId !== validateRequestId) return result?.valid ?? false;

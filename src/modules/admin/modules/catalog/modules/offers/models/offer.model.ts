@@ -2,6 +2,9 @@ import type { RepositoryBase } from "@/modules/admin/interface/base-repository";
 import type { OfferBodyDTO, OfferDTO, OfferType } from "../dto/offer.dto";
 
 export interface OfferSchedule {
+  /** Instantes UTC de la próxima clase; solo para mostrar, el editor usa Lima. */
+  startsAt?: string | null;
+  endsAt?: string | null;
   id?: number;
   dayOfWeek: string;
   startTime: string;
@@ -48,6 +51,8 @@ export type OfferPhase =
   | "finished";
 
 export interface Offer {
+  enrollmentStartsAt?: string | null;
+  enrollmentEndsAt?: string | null;
   id: number;
   name: string;
   prefix: string | null;

@@ -9,6 +9,7 @@ import { mdiArrowLeft } from "@mdi/js";
 import { safeRequest } from "@/shared/utils/request";
 import { DAY_OF_WEEK_OPTIONS } from "../constants/offer.constant";
 import dayjs from "dayjs";
+import { viewerWeekly } from "@/shared/utils/viewer-time";
 import offerService from "../services/offer.service";
 import type { Offer, OfferCourseItem } from "../models/offer.model";
 import type { SessionsOverviewGroup } from "../models/offer-plan.model";
@@ -51,11 +52,16 @@ const dateLabel = (value: string) => dayjs(value, "YYYY-MM-DD").format("DD/MM/YY
 const scheduleText = (course: OfferCourseItem): string =>
   course.schedules
     .map((s) => {
+      const view = viewerWeekly(s.startsAt, s.endsAt, {
+        day: s.dayOfWeek,
+        startTime: s.startTime,
+        endTime: s.endTime,
+      });
       const day =
-        DAY_OF_WEEK_OPTIONS.find((d) => d.value === s.dayOfWeek)?.label ??
-        s.dayOfWeek;
+        DAY_OF_WEEK_OPTIONS.find((d) => d.value === view.day)?.label ??
+        view.day;
 
-      return `${day} · ${(s.startTime ?? "").slice(0, 5)}–${(s.endTime ?? "").slice(0, 5)}`;
+      return `${day} · ${(view.startTime ?? "").slice(0, 5)}–${(view.endTime ?? "").slice(0, 5)}`;
     })
     .join(" · ");
 

@@ -31,6 +31,6 @@ Vite: base `/FractalFrontend/`, alias `@` a `src`, puerto 5173 estricto, `worker
 - `npm run build`, `build:dev`, `build:prod`: primero `vue-tsc -b`, luego Vite.
 - `npm run test`: Vitest; CSV/XLSX, importación y preset.
 - `npm run lint`: ESLint con `--fix`, modifica archivos.
-- `npm run preview`: revisión del build. `npm run mock`: datos ficticios.
+- `npm run preview`: revisión del build.
 
 El workflow fija Node 20.19.0 y corre lint → test en `master`, `dev`, `feature/*`; build/publicación solo en `master/dev`, a `gh-pages`/`gh-pages-dev`. Pendientes comprobados: usa `npm ci` sin lockfile versionado y configura `VITE_API_FRACTAL` aunque el cliente utiliza `VITE_API_FRACTAL_V2`. No considerar CI validado hasta resolverlo.

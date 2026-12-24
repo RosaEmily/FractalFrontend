@@ -11,7 +11,7 @@ import type { Log, LogDetail } from "../models/log.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { LOG_ENTITY_OPTIONS, LOG_ENTITY_NONE } from "../constants/log.constant";
-import { dateRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
+import { instantRangeFilter, textFilter } from "@/modules/admin/utils/column-filters";
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -183,7 +183,7 @@ const columns: GridUiColumnProps<Log>[] = [
   {
     field: "createdAt",
     header: "Fecha",
-    ...dateRangeFilter("created_at"),
+    ...instantRangeFilter("created_at"),
     sortable: true,
     // El modelo usa camelCase, pero el `order` viaja literal a la API, que
     // ordena por columna real: sin esto pediría `order=createdAt:desc` y MySQL

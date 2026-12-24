@@ -38,6 +38,25 @@ const menuRef = ref<HTMLElement | null>(null);
 const panelRef = ref<HTMLElement | null>(null);
 useClickOutsideMulti([menuRef, panelRef], () => (openMenu.value = false));
 
+const triggerRef = ref<HTMLButtonElement | null>(null);
+/** Escape cierra y devuelve el foco al botón que abrió el menú. */
+const closeWithEscape = () => {
+  if (!openMenu.value) return;
+  openMenu.value = false;
+  triggerRef.value?.focus();
+};
+
+/**
+ * Al salir con el tabulador el menú se cierra: abierto quedaba fuera del alcance
+ * de Escape. Sin destino (clic en zona no enfocable) decide el clic afuera.
+ */
+const closeOnFocusOut = (event: FocusEvent) => {
+  const next = event.relatedTarget as Node | null;
+  if (next && !(event.currentTarget as HTMLElement).contains(next)) {
+    openMenu.value = false;
+  }
+};
+
 const roleLabel = computed(() =>
   activeRole.value ? (CLASSROOM_ROLE_LABEL[activeRole.value] ?? "") : "",
 );
@@ -90,31 +109,41 @@ const logout = async () => {
 </script>
 
 <template>
-  <div class="relative">
+  <div
+    class="relative"
+    @keydown.esc="closeWithEscape"
+    @focusout="closeOnFocusOut"
+  >
     <!--
       Nombre y rol al lado del avatar, como el diseño (shell.jsx:474):
       el aula es multi-rol y el mismo usuario entra como docente o como
       coordinación, así que sin el rol a la vista no se sabe con cuál se
       está operando. Se ocultan en móvil, donde queda solo el avatar.
     -->
-    <div
-      ref="menuRef"
-      class="flex cursor-pointer items-center gap-2.5"
-      @click="openMenu = !openMenu"
-    >
-      <AulaAvatar :name="fullName" :photo="user?.photo_url" :size="38" />
-      <div class="hidden leading-tight md:block">
-        <div class="text-adm-base font-semibold text-secondary-900">
-          {{ firstName || fullName }}
-        </div>
-        <div class="font-mono text-adm-xs text-secondary-400">
-          {{ roleLabel }}
-        </div>
-      </div>
-      <HeroCore
-        :path="mdiChevronDown"
-        class="hidden size-4 shrink-0 text-secondary-400 md:block"
-      />
+    <div ref="menuRef">
+      <button
+        ref="triggerRef"
+        type="button"
+        class="flex cursor-pointer items-center gap-2.5 rounded-adm-sm text-left focus-visible:outline-2 focus-visible:outline-primary-500"
+        aria-haspopup="true"
+        :aria-expanded="openMenu"
+        :aria-label="`Menú de usuario: ${firstName || fullName} ${roleLabel}`"
+        @click="openMenu = !openMenu"
+      >
+        <AulaAvatar :name="fullName" :photo="user?.photo_url" :size="38" />
+        <span class="hidden leading-tight md:block">
+          <span class="block text-adm-base font-semibold text-secondary-900">
+            {{ firstName || fullName }}
+          </span>
+          <span class="block font-mono text-adm-xs text-secondary-400">
+            {{ roleLabel }}
+          </span>
+        </span>
+        <HeroCore
+          :path="mdiChevronDown"
+          class="hidden size-4 shrink-0 text-secondary-400 md:block"
+        />
+      </button>
     </div>
 
     <transition name="fade-scale">
@@ -141,8 +170,9 @@ const logout = async () => {
 
         <!-- "Mi cuenta" en los tres roles: el perfil ya no es del alumno. -->
         <div class="py-1.5">
-          <div
-            class="adm-nav-item flex items-center gap-2.5 px-3.5 py-2.5 rounded-adm-sm cursor-pointer text-adm-base text-secondary-900"
+          <button
+            type="button"
+            class="adm-nav-item flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-primary-500 rounded-adm-sm cursor-pointer text-adm-base text-secondary-900"
             @click="goAccount"
           >
             <HeroCore
@@ -150,7 +180,7 @@ const logout = async () => {
               class="size-4 text-secondary-500"
             />
             <span class="flex-1">Mi cuenta</span>
-          </div>
+          </button>
         </div>
 
         <!--
@@ -164,10 +194,11 @@ const logout = async () => {
             Cambiar de vista
           </p>
 
-          <div
+          <button
+            type="button"
             v-for="role in classroomRoles"
             :key="role"
-            class="adm-nav-item flex items-center gap-2.5 px-3.5 py-2.5 rounded-adm-sm cursor-pointer text-adm-base"
+            class="adm-nav-item flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-primary-500 rounded-adm-sm cursor-pointer text-adm-base"
             :class="
               role === activeRole
                 ? 'bg-accent-soft text-primary-600 font-semibold'
@@ -188,18 +219,19 @@ const logout = async () => {
               :path="mdiCheck"
               class="size-4 text-primary-500"
             />
-          </div>
+          </button>
         </div>
 
         <div class="h-px bg-line-soft mx-1.5" />
 
-        <div
-          class="adm-nav-item flex items-center gap-2.5 px-3.5 py-2.5 mt-1.5 rounded-adm-sm cursor-pointer text-adm-base text-danger-DEFAULT font-semibold"
+        <button
+          type="button"
+          class="adm-nav-item flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-primary-500 mt-1.5 rounded-adm-sm cursor-pointer text-adm-base text-danger-DEFAULT font-semibold"
           @click="askLogout"
         >
           <HeroCore :path="mdiLogoutVariant" class="size-4" />
           <span>Cerrar sesión</span>
-        </div>
+        </button>
       </div>
     </transition>
 

@@ -1,6 +1,8 @@
 export type OfferType = "course" | "learning_path";
 
 export interface OfferScheduleDTO {
+  starts_at?: string | null;
+  ends_at?: string | null;
   id: number;
   day_of_week: string;
   start_time: string;
@@ -28,6 +30,8 @@ export interface OfferDTO {
   learning_path_id: number | null;
   enrollment_start_date: string;
   enrollment_end_date: string;
+  enrollment_starts_at?: string | null;
+  enrollment_ends_at?: string | null;
   min_students: number;
   max_students: number;
   enrolled_students_count: number;

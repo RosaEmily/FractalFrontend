@@ -63,7 +63,7 @@ const columns: GridUiColumnProps<ClassSession>[] = [
   },
   {
     field: "sessionDate",
-    header: "Fecha",
+    header: "Fecha (hora de Lima)",
     ...dateRangeFilter("session_date"),
     sortable: true,
     sortField: "session_date",

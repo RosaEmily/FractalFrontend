@@ -12,6 +12,26 @@ import type {
   Quota,
   Stats,
 } from "../models/dashboard.model";
+import dayjs from "dayjs";
+import { viewerSlot } from "@/shared/utils/viewer-time";
+
+/** Horas de la clase en la zona de quien mira. */
+const classTime = (dto: ClassTodayDTO) => {
+  const slot = viewerSlot(dto.starts_at, dto.ends_at, {
+    date: "",
+    startTime: dto.start_time,
+    endTime: dto.end_time,
+  });
+
+  return {
+    startTime: slot.startTime,
+    endTime: slot.endTime,
+    ...(slot.date &&
+      slot.date !== dayjs().format("YYYY-MM-DD") && {
+        otherDay: dayjs(slot.date).format("DD/MM"),
+      }),
+  };
+};
 
 export const statsAdapter = {
   one: (dto: StatsDTO): Stats => {
@@ -72,8 +92,7 @@ export const classTodayAdapter = {
     prefix: dto.prefix,
     teacher: dto.teacher,
     meetLink: dto.meet_link,
-    startTime: dto.start_time,
-    endTime: dto.end_time,
+    ...classTime(dto),
     state: dto.state,
   }),
 
@@ -90,6 +109,7 @@ export const quotaAdapter = {
     min: dto.min,
     max: dto.max,
     closesAt: dto.closes_at,
+    closesAtUtc: dto.closes_at_utc,
     state: dto.state,
     // Los porcentajes ya vienen calculados por la API.
     percent: dto.percent,

@@ -40,6 +40,18 @@ export const dateRangeFilter = (filterKey: string): ColumnFilter => ({
   },
 });
 
+/**
+ * Rango de días sobre una columna de fecha Y HORA (guardada en UTC): se envían el
+ * inicio y el fin de los días del navegador. Las columnas `date` usan `dateRangeFilter`.
+ */
+export const instantRangeFilter = (filterKey: string): ColumnFilter => ({
+  ...dateRangeFilter(filterKey),
+  filterConfig: {
+    component: "datepicker",
+    datepickerProps: { selectionMode: "range", utcDayRange: true },
+  },
+});
+
 /** Selección entre opciones fijas (`{ label, value }`). */
 export const optionsFilter = (
   filterKey: string,

@@ -1,4 +1,5 @@
 import { safeWebUrl } from "@/shared/utils/safe-url";
+import { localizeSchedules } from "./schedule.adapter";
 import type { TeacherDetailDTO, TeacherDTO } from "../dto/teacher.dto";
 import type { Teacher, TeacherDetail, TeacherList } from "../models/teacher.model";
 
@@ -15,5 +16,12 @@ export const TeacherAdapter = {
     teachers: dto.map((t) => TeacherAdapter.one(t)),
   }),
 
-  detail: (dto: TeacherDetailDTO): TeacherDetail => ({ ...dto, social_networks: socialLinks(dto.social_networks) }),
+  detail: (dto: TeacherDetailDTO): TeacherDetail => ({
+    ...dto,
+    courses: dto.courses?.map((course) => ({
+      ...course,
+      schedules: localizeSchedules(course.schedules ?? []),
+    })),
+    social_networks: socialLinks(dto.social_networks),
+  }),
 };

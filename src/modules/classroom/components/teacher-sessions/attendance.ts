@@ -1,5 +1,6 @@
 import { mdiCheck, mdiClockAlertOutline, mdiClose } from "@mdi/js";
 import type { RosterStudentDTO } from "../../dto/teacher.dto";
+import { clockTime } from "../../utils/format";
 
 export type { PillTone } from "../../utils/teacher-labels";
 
@@ -11,9 +12,10 @@ export type { PillTone } from "../../utils/teacher-labels";
  * (`late_minutes`) los calcula la API, acá solo se redactan.
  */
 export const entryTime = (student: RosterStudentDTO): string => {
-  if (!student.attended_at || student.attended === 0) return "—";
+  const at = student.attended_at_iso ?? student.attended_at;
+  if (!at || student.attended === 0) return "—";
 
-  const time = student.attended_at.slice(11, 16);
+  const time = clockTime(at);
 
   return student.late_minutes ? `${time} +${student.late_minutes}′` : time;
 };

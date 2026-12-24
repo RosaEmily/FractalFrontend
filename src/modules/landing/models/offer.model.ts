@@ -24,7 +24,13 @@ export interface OfferCourse {
   } | null;
   start_date: string;
   end_date: string;
-  schedules: { day: string; start_time: string; end_time: string }[];
+  schedules: {
+    day: string;
+    start_time: string;
+    end_time: string;
+    starts_at?: string | null;
+    ends_at?: string | null;
+  }[];
 }
 
 export type OfferStatus = "open" | "upcoming" | "ongoing" | "ended";

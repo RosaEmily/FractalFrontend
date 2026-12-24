@@ -12,11 +12,16 @@ export interface PositionedSession {
 /** Duración mínima para que un bloque sea legible y se pueda tocar. */
 export const MIN_DURATION = 30;
 
+/** Minuto de fin en su día; al cruzar la medianoche se corta en las 24:00. */
+export const endMinutes = (session: Session): number => {
+  const start = minutesOf(session.startTime);
+  const end = minutesOf(session.endTime ?? session.startTime);
+
+  return end < start ? 24 * 60 : end;
+};
+
 const endOf = (session: Session) =>
-  Math.max(
-    minutesOf(session.endTime ?? session.startTime),
-    minutesOf(session.startTime) + MIN_DURATION,
-  );
+  Math.max(endMinutes(session), minutesOf(session.startTime) + MIN_DURATION);
 
 /**
  * Reparte las clases de un día en columnas cuando se pisan (como Google

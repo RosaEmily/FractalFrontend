@@ -171,7 +171,9 @@ const {
             v-if="currentSession"
             :key="currentSession.id"
             :class-session-id="currentSession.id"
-            :session-date="currentSession.session_date"
+            :session-date="
+              currentSession.lima_date ?? currentSession.session_date
+            "
             class="mt-3.5"
           />
         </div>

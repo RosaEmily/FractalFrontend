@@ -1,4 +1,4 @@
-import { ref, type Ref } from "vue";
+import { computed, ref, type Ref } from "vue";
 import { safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import teacherService from "../../services/teacher.service";
@@ -24,6 +24,11 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
   /** Nota que hereda el grupo del curso; la manda el backend. */
   const inheritedScore = ref<number | null>(null);
 
+  const scoreKey = () => `${useCustomScore.value}:${useCustomScore.value ? customScore.value : ""}`;
+  /** La nota vigente en el servidor, para saber si hay un cambio sin guardar. */
+  const savedScoreKey = ref(scoreKey());
+  const scoreDirty = computed(() => scoreKey() !== savedScoreKey.value);
+
   /**
    * Fija la nota mostrada y si la define el grupo.
    *
@@ -39,6 +44,7 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
     useCustomScore.value = Boolean(isCustom);
     if (inherited !== undefined)
       inheritedScore.value = toNumberOrNull(inherited);
+    savedScoreKey.value = scoreKey();
   };
 
   /** Vuelve a la nota heredada del curso, sin guardar todavía. */
@@ -104,6 +110,7 @@ export function usePassingScore(selectedCourse: Ref<number | null>) {
 
   return {
     savingScore,
+    scoreDirty,
     customScore,
     useCustomScore,
     inheritedScore,

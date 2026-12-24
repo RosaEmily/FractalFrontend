@@ -4,10 +4,9 @@ import { mdiCheck } from "@mdi/js";
 import type { NotificationDTO } from "../../dto/classroom.dto";
 import { AulaSpinner } from "../ui";
 import { notificationIcon } from "../../utils/notification-route";
-import { todayLima } from "@/shared/utils/lima-date";
-import { formatDate, relativeDay } from "../../utils/format";
+import { formatDate, localDay, relativeDay, todayLocal } from "../../utils/format";
 
-const today = todayLima();
+const today = todayLocal();
 
 defineProps<{
   notification: NotificationDTO;
@@ -82,9 +81,9 @@ const TONES: Record<string, string> = {
           <time
             class="order-last mt-0.5 shrink-0 text-adm-xs whitespace-nowrap text-secondary-400 sm:order-none sm:mt-0"
             :datetime="notification.at ?? undefined"
-            v-tooltip.top="formatDate(notification.at, true)"
+            v-tooltip.top="formatDate(localDay(notification.at), true)"
           >
-            {{ relativeDay(notification.at, today) }}
+            {{ relativeDay(localDay(notification.at), today) }}
           </time>
         </div>
         <p

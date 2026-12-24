@@ -91,6 +91,10 @@ export interface TeacherSessionDTO {
   session_date: string;
   start_time: string | null;
   end_time: string | null;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  /** Día de Lima, cuando `session_date` se convirtió a la zona de quien mira. */
+  lima_date?: string;
   name: string | null;
   topic: string | null;
   meet_link: string | null;
@@ -121,6 +125,7 @@ export interface TeacherSessionsSummaryDTO {
   week_count: number;
   /** Días de la semana (abreviados) con clases en los próximos 7 días. */
   week_days: string[];
+  week_starts_at?: string[];
 }
 
 export interface TeacherSessionsDTO {
@@ -141,6 +146,8 @@ export interface RosterStudentDTO {
   attended: number | null;
   attended_name: string | null;
   attended_at: string | null;
+  /** Con desfase horario; ausente en una API anterior. */
+  attended_at_iso?: string | null;
   /** Minutos de retraso si se marcó tardanza; null en otro caso. */
   late_minutes: number | null;
 }

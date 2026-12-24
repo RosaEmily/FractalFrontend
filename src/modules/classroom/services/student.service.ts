@@ -10,6 +10,7 @@ import type {
   StudentCoursesOverview,
   StudentSessionDetail,
 } from "../models/classroom.model";
+import { localizeNotifications } from "../utils/viewer-classroom";
 import type { StudentTestimonialBodyDTO } from "../dto/testimonial.dto";
 import type { StudentTestimonial } from "../models/testimonial.model";
 
@@ -70,7 +71,7 @@ class StudentService {
 
   async notifications(onlyUnread = false): Promise<NotificationsDTO | null> {
     const response = await studentRepository.notifications(onlyUnread);
-    return response.data;
+    return localizeNotifications(response.data);
   }
 
   async readNotifications(items?: NotificationDTO[]): Promise<boolean> {

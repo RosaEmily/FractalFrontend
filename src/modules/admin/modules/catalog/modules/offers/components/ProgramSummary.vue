@@ -60,7 +60,7 @@ const rows = computed(() =>
               (sch) =>
                 `${DAY_SHORT[sch.dayOfWeek] ?? "—"} ${sch.startTime.slice(0, 5)}–${sch.endTime.slice(0, 5)}`,
             )
-            .join(" · ")
+            .join(" · ") + " (hora de Lima)"
         : "sin horario",
       conflict: course?.conflict ?? false,
     };

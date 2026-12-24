@@ -1,3 +1,4 @@
+import { viewerSlot } from "@/shared/utils/viewer-time";
 import type {
   OfferPlanBodyDTO,
   OfferPlanDTO,
@@ -91,14 +92,23 @@ export const OfferPlanAdapter = {
       offerCourseId: g.offer_course_id,
       total: g.total,
       done: g.done,
-      sessions: g.sessions.map((s) => ({
-        id: s.id,
-        name: s.name ?? "",
-        sessionDate: s.session_date,
-        startTime: s.start_time ?? "",
-        endTime: s.end_time ?? "",
-        topic: s.topic ?? "",
-        done: s.done,
-      })),
+      sessions: g.sessions.map((s) => {
+        // Listado de solo lectura: va en la zona de quien mira.
+        const slot = viewerSlot(s.starts_at, s.ends_at, {
+          date: s.session_date,
+          startTime: s.start_time,
+          endTime: s.end_time,
+        });
+
+        return {
+          id: s.id,
+          name: s.name ?? "",
+          sessionDate: slot.date,
+          startTime: slot.startTime ?? "",
+          endTime: slot.endTime ?? "",
+          topic: s.topic ?? "",
+          done: s.done,
+        };
+      }),
     })),
 };

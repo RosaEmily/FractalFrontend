@@ -11,8 +11,8 @@ import type { Session } from "../../models/classroom.model";
 import { AulaCard } from "../ui";
 import { HOUR_ROW_REM } from "../../composables/useStudentAgenda";
 import type { PositionedSession } from "../../utils/agenda-layout";
-import { minutesOf } from "../../utils/format";
-import { minutesLima } from "@/shared/utils/lima-date";
+import { minutesOf, todayLocal } from "../../utils/format";
+import { endMinutes } from "../../utils/agenda-layout";
 import AgendaEvent from "./agenda-event.vue";
 
 const props = defineProps<{
@@ -28,8 +28,14 @@ defineEmits<{ open: [session: Session] }>();
 
 const scroller = ref<HTMLElement | null>(null);
 
-/** Hora actual (Lima): mueve la línea roja y marca la clase en vivo. */
-const now = ref(minutesLima());
+/* La rejilla está en la zona del navegador: la línea roja y "hoy" también. */
+const minutesNow = () => {
+  const date = new Date();
+  return date.getHours() * 60 + date.getMinutes();
+};
+const clock = ref(Date.now());
+const now = ref(minutesNow());
+const classDay = ref(todayLocal());
 let timer: ReturnType<typeof setInterval> | undefined;
 
 const hourRowStyle = { height: `${HOUR_ROW_REM}rem` };
@@ -45,18 +51,29 @@ const nowTop = computed(() => {
     : null;
 });
 
-const isLive = ({ session }: PositionedSession, date: string) =>
-  date === props.today &&
-  !!session.startTime &&
-  now.value >= minutesOf(session.startTime) &&
-  now.value < minutesOf(session.endTime ?? session.startTime);
+/** Con instantes se compara el momento; sin ellos, el reloj del navegador. */
+const isLive = ({ session }: PositionedSession, date: string) => {
+  if (session.startsAt) {
+    return (
+      clock.value >= Date.parse(session.startsAt) &&
+      clock.value < Date.parse(session.endsAt ?? session.startsAt)
+    );
+  }
+
+  return (
+    date === classDay.value &&
+    !!session.startTime &&
+    now.value >= minutesOf(session.startTime) &&
+    now.value < endMinutes(session)
+  );
+};
 
 /**
  * Al abrir (o cambiar de semana) la rejilla se acomoda sola: en la semana de
  * hoy, una hora antes de ahora; en otra, antes de la primera clase.
  */
 const focusTarget = () => {
-  if (props.weekDays.some((day) => day.date === props.today)) {
+  if (props.weekDays.some((day) => day.date === classDay.value)) {
     return now.value - 60;
   }
 
@@ -81,7 +98,11 @@ const scrollToFocus = async () => {
 
 onMounted(() => {
   void scrollToFocus();
-  timer = setInterval(() => (now.value = minutesLima()), 60_000);
+  timer = setInterval(() => {
+    clock.value = Date.now();
+    now.value = minutesNow();
+    classDay.value = todayLocal();
+  }, 60_000);
 });
 onBeforeUnmount(() => clearInterval(timer));
 watch(() => props.weekDays[0]?.date, scrollToFocus);
@@ -167,7 +188,7 @@ watch(() => props.weekDays[0]?.date, scrollToFocus);
 
             <!-- Línea de la hora actual, solo en la columna de hoy -->
             <div
-              v-if="day.date === today && nowTop"
+              v-if="day.date === classDay && nowTop"
               class="pointer-events-none absolute inset-x-0 z-10 flex items-center"
               :style="{ top: nowTop }"
             >

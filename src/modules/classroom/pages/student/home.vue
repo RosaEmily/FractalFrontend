@@ -26,9 +26,9 @@ import {
   formatPercent,
   formatScore,
   formatTimeRange,
+  todayLocal,
   weekdayLabel,
 } from "../../utils/format";
-import { todayLima } from "@/shared/utils/lima-date";
 
 const router = useRouter();
 const { user } = useClassroomRole();
@@ -59,7 +59,7 @@ onMounted(load);
 <template>
   <div>
     <AulaPageHeader
-      :eyebrow="`${weekdayLabel(todayLima())} · Lima`"
+      :eyebrow="weekdayLabel(todayLocal())"
       :title="`Hola, ${user?.first_name ?? ''}`"
       :sub="
         summary?.inProgress

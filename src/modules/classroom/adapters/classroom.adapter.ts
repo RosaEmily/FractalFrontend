@@ -35,6 +35,11 @@ import {
   WEEKDAY_LABEL,
 } from "../constants/labels";
 import { formatBytes } from "../utils/format";
+import {
+  compareWeekly,
+  viewerSlot,
+  viewerWeekly,
+} from "@/shared/utils/viewer-time";
 
 /** MySQL serializa los decimales como string; el resto del front espera number. */
 const toNumber = (value: string | number | null | undefined): number | null => {
@@ -47,34 +52,62 @@ const toNumber = (value: string | number | null | undefined): number | null => {
 const toShortTime = (value: string | null): string | null =>
   value ? value.slice(0, 5) : null;
 
-const scheduleAdapter = (dto: ScheduleDTO): Schedule => ({
-  id: dto.id,
-  dayOfWeek: dto.day_of_week,
-  dayLabel: WEEKDAY_LABEL[dto.day_of_week] ?? dto.day_of_week,
-  startTime: toShortTime(dto.start_time),
-  endTime: toShortTime(dto.end_time),
-});
+const scheduleAdapter = (dto: ScheduleDTO): Schedule => {
+  const slot = viewerWeekly(dto.starts_at, dto.ends_at, {
+    day: dto.day_of_week,
+    startTime: toShortTime(dto.start_time),
+    endTime: toShortTime(dto.end_time),
+  });
 
-export const sessionAdapter = (dto: SessionDTO): Session => ({
-  id: dto.id,
-  scheduleId: dto.schedule_id,
-  enrollmentCourseId: dto.enrollment_course_id,
-  date: dto.session_date,
-  startTime: toShortTime(dto.start_time),
-  endTime: toShortTime(dto.end_time),
-  name: dto.name,
-  topic: dto.topic,
-  meetLink: dto.meet_link,
-  isDone: dto.is_done,
-  attended: dto.attended,
-  attendedLabel:
-    dto.attended === null ? null : (ATTENDANCE_LABEL[dto.attended] ?? null),
-  attendedTone:
-    dto.attended === null ? null : (ATTENDANCE_TONE[dto.attended] ?? null),
-  attendedAt: dto.attended_at,
-  courseName: dto.course_name,
-  offerName: dto.offer_name,
-});
+  return {
+    id: dto.id,
+    dayOfWeek: slot.day,
+    dayLabel: WEEKDAY_LABEL[slot.day] ?? slot.day,
+    startTime: slot.startTime,
+    endTime: slot.endTime,
+  };
+};
+
+const scheduleListAdapter = (dtos: ScheduleDTO[]): Schedule[] =>
+  dtos
+    .map(scheduleAdapter)
+    .sort((a, b) =>
+      compareWeekly(
+        { ...a, day: a.dayOfWeek },
+        { ...b, day: b.dayOfWeek },
+      ),
+    );
+
+export const sessionAdapter = (dto: SessionDTO): Session => {
+  const slot = viewerSlot(dto.starts_at, dto.ends_at, {
+    date: dto.session_date,
+    startTime: toShortTime(dto.start_time),
+    endTime: toShortTime(dto.end_time),
+  });
+
+  return {
+    id: dto.id,
+    scheduleId: dto.schedule_id,
+    enrollmentCourseId: dto.enrollment_course_id,
+    date: slot.date,
+    startTime: slot.startTime,
+    endTime: slot.endTime,
+    startsAt: dto.starts_at,
+    endsAt: dto.ends_at,
+    name: dto.name,
+    topic: dto.topic,
+    meetLink: dto.meet_link,
+    isDone: dto.is_done,
+    attended: dto.attended,
+    attendedLabel:
+      dto.attended === null ? null : (ATTENDANCE_LABEL[dto.attended] ?? null),
+    attendedTone:
+      dto.attended === null ? null : (ATTENDANCE_TONE[dto.attended] ?? null),
+    attendedAt: dto.attended_at_iso ?? dto.attended_at,
+    courseName: dto.course_name,
+    offerName: dto.offer_name,
+  };
+};
 
 /** `passed` y la nota mínima los resuelve la API: acá solo se normalizan tipos. */
 const evaluationAdapter = (
@@ -87,7 +120,7 @@ const evaluationAdapter = (
   typeName: dto.evaluation_type_name,
   score: toNumber(dto.score),
   feedback: dto.feedback,
-  evaluatedAt: dto.evaluated_at,
+  evaluatedAt: dto.evaluated_at_utc ?? dto.evaluated_at,
   contribution: toNumber(dto.contribution),
   passed: dto.passed,
   courseName: "course_name" in dto ? dto.course_name : null,
@@ -102,7 +135,7 @@ export const materialAdapter = (dto: MaterialDTO): Material => ({
   typeLabel: dto.type_label,
   size: dto.size,
   sizeLabel: formatBytes(dto.size),
-  visibleFrom: dto.visible_from,
+  visibleFrom: dto.visible_from_at ?? dto.visible_from,
   isVisible: dto.is_visible,
   uploaderName: dto.uploader_name,
   sessionName: dto.session_name ?? null,
@@ -117,7 +150,7 @@ const scheduleText = (schedules: Schedule[]): string =>
 
 export const studentCourseAdapter = {
   one: (dto: StudentCourseDTO): StudentCourse => {
-    const schedules = (dto.schedules ?? []).map(scheduleAdapter);
+    const schedules = scheduleListAdapter(dto.schedules ?? []);
 
     return {
       id: dto.id,
@@ -170,7 +203,9 @@ export const studentCourseAdapter = {
         ? {
             score: toNumber(dto.final_grade.final_score),
             approved: dto.final_grade.approved,
-            calculatedAt: dto.final_grade.calculated_at,
+            calculatedAt:
+              dto.final_grade.calculated_at_utc ??
+              dto.final_grade.calculated_at,
           }
         : null,
 
@@ -269,18 +304,41 @@ export const enrollmentAdapter = (dto: EnrollmentDTO): EnrollmentDetail => ({
   },
 });
 
+/** La API agrupa por día de Lima: se reagrupa con el día de quien mira. */
+const groupBy = (
+  sessions: Session[],
+  key: (session: Session) => string,
+): [string, Session[]][] => {
+  const groups = new Map<string, Session[]>();
+  [...sessions]
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        (a.startTime ?? "").localeCompare(b.startTime ?? ""),
+    )
+    .forEach((session) =>
+      groups.set(key(session), [...(groups.get(key(session)) ?? []), session]),
+    );
+
+  return [...groups.entries()];
+};
+
 export const agendaAdapter = (dto: AgendaDTO): StudentAgenda => ({
   items: dto.items.map(sessionAdapter),
   byDay: Object.fromEntries(
-    Object.entries(dto.by_day ?? {}).map(([day, list]) => [
-      day,
-      list.map(sessionAdapter),
-    ]),
+    groupBy(
+      Object.values(dto.by_day ?? {})
+        .flat()
+        .map(sessionAdapter),
+      (session) => session.date,
+    ),
   ),
-  upcomingByMonth: (dto.upcoming_by_month ?? []).map((group) => ({
-    month: group.month,
-    sessions: group.sessions.map(sessionAdapter),
-  })),
+  upcomingByMonth: groupBy(
+    (dto.upcoming_by_month ?? [])
+      .flatMap((group) => group.sessions)
+      .map(sessionAdapter),
+    (session) => session.date.slice(0, 7),
+  ).map(([month, sessions]) => ({ month, sessions })),
 });
 
 export const sessionDetailAdapter = (

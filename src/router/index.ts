@@ -12,6 +12,7 @@ import {
   restoreSessionUser,
   roleNames,
   setActiveRole,
+  ZONE_HEADER,
   zoneFromPath,
   type AppZone,
 } from "@/shared/utils/session";
@@ -78,6 +79,18 @@ const getUserRoles = (zone: AppZone): string[] => {
  */
 const recoveryTried = new Set<AppZone>();
 
+/** Zonas cuyo perfil salió de una recuperación: si no sirve, no se vuelve a pedir. */
+const recovered = new Set<AppZone>();
+
+/*
+ * La URL todavía es la de origen: la zona se declara con la de DESTINO, y un 401
+ * lo resuelve el guard, no el cierre automático.
+ */
+const askProfile = async (zone: AppZone) => {
+  const { default: meService } = await import("@/modules/admin/services/auth.service");
+  return meService.me({ headers: { [ZONE_HEADER]: zone }, keepSessionOn401: true });
+};
+
 /**
  * Rescata la sesión cuando falta la cookie de PERFIL pero puede quedar token.
  *
@@ -99,11 +112,11 @@ const tryRecoverSession = async (zone: AppZone): Promise<boolean> => {
   recoveryTried.add(zone);
 
   try {
-    const { default: meService } = await import("@/modules/admin/services/auth.service");
-    const user = await meService.me();
+    const user = await askProfile(zone);
     if (!user) return false;
 
     restoreSessionUser(zone, user);
+    recovered.add(zone);
 
     // El perfil del aula vive en un ref compartido: sin releerlo, la sesión
     // recuperada dejaría la topbar en blanco hasta la siguiente recarga.
@@ -130,17 +143,21 @@ const tryRecoverSession = async (zone: AppZone): Promise<boolean> => {
  */
 const permissionsTried = new Set<AppZone>();
 
-const ensurePermissions = async (zone: AppZone): Promise<string[]> => {
+/** `null`: la API ya no reconoce la sesión. */
+const ensurePermissions = async (zone: AppZone): Promise<string[] | null> => {
   const saved = getSessionPermissions(zone);
   if (saved !== null) return saved;
   if (permissionsTried.has(zone)) return [];
   permissionsTried.add(zone);
 
   try {
-    const { default: meService } = await import("@/modules/admin/services/auth.service");
-    const user = await meService.me();
+    const user = await askProfile(zone);
     if (user) restoreSessionUser(zone, user);
-  } catch {
+  } catch (error) {
+    if ((error as { httpCode?: number } | null)?.httpCode === 401) {
+      permissionsTried.delete(zone);
+      return null;
+    }
     // Sin respuesta no hay permisos que mostrar: la pantalla se cierra.
   }
 
@@ -280,7 +297,7 @@ router.beforeEach(async (to, _, next) => {
        * El perfil no sirve para esta zona: al descartarlo hay que permitir un
        * nuevo intento de rescate, o el siguiente login quedaría sin red.
        */
-      recoveryTried.delete(zone);
+      if (!recovered.has(zone)) recoveryTried.delete(zone);
       clearSession(zone);
 
       return next({
@@ -304,6 +321,10 @@ router.beforeEach(async (to, _, next) => {
    */
   if (zone === "admin" && to.meta.panel && isAuthenticated) {
     const permissions = await ensurePermissions(zone);
+    if (permissions === null) {
+      clearSession(zone);
+      return next({ name: "login", query: { redirect: to.fullPath } });
+    }
     const required = to.meta.permission as string | undefined;
     const allowed =
       hasAnyPermission(permissions) &&
