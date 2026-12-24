@@ -10,6 +10,7 @@ import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
 import FormSkeleton from "@/modules/admin/components/ui/form-skeleton.vue";
 import BulkLoadError from "@/modules/admin/components/ui/bulk-load-error.vue";
 import { safeRequest } from "@/shared/utils/request";
+import { ErrorCode } from "@/shared/constants/error-code";
 import { limaToViewer } from "@/shared/utils/viewer-time";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import { useToastStore } from "@/shared/stores/useToastStore";
@@ -22,6 +23,7 @@ import {
   type BulkRow,
   type ExistingBySchedule,
   describeSkipped,
+  describeErrors,
 } from "../utils/class-session-bulk";
 import { isDuplicateDate } from "@/shared/utils/catalog-ux";
 import { FilterMatchMode } from "@primevue/core";
@@ -53,6 +55,8 @@ const rows = ref<BulkRow[]>([]);
 const loadingCourses = ref(false);
 const saving = ref(false);
 const loadError = ref(false);
+/** Cursos con algún horario sin fecha libre dentro de su rango. */
+const outOfRange = ref<string[]>([]);
 const latest = useLatestRequest();
 
 /*
@@ -73,6 +77,7 @@ const onOfferChange = async () => {
   const isCurrent = latest.begin();
   loadError.value = false;
   loadingCourses.value = false;
+  outOfRange.value = [];
   if (!offerId.value) {
     rows.value = [];
     rowsOffer = null;
@@ -130,11 +135,14 @@ const onOfferChange = async () => {
 
   const excludedHere = excluded.value[currentOffer] ?? new Set<number>();
   const already = new Set(rows.value.map((r) => r.scheduleId));
+  const omitted = new Set<string>();
   const nuevas = buildBulkRows(
     data.courseItems,
     existing,
     (id) => already.has(id) || excludedHere.has(id),
+    (courseName) => omitted.add(courseName),
   );
+  outOfRange.value = [...omitted];
 
   rows.value = [...rows.value, ...nuevas];
 };
@@ -172,9 +180,10 @@ const onSubmit = async () => {
   }
 
   saving.value = true;
+  const sent = [...rows.value];
   const { data, error } = await safeRequest(() =>
     classSessionService.bulkStore({
-      sessions: rows.value.map((r) => ({
+      sessions: sent.map((r) => ({
         schedule_id: r.scheduleId,
         session_date: r.sessionDate,
         start_time: r.startTime,
@@ -184,9 +193,17 @@ const onSubmit = async () => {
         meet_link: r.meetLink || null,
       })),
     }),
+    { showAlert: false },
   );
   saving.value = false;
 
+  if (error && error.code !== ErrorCode.REQUEST_CANCELLED) {
+    // El cartel general solo dice "Formulario incorrecto": aquí va el motivo.
+    toastStore.showToastError({
+      summary: "No se guardaron las clases",
+      detail: describeErrors(error.details, sent) || error.message,
+    });
+  }
   if (error || !data) return;
 
   /*
@@ -254,7 +271,7 @@ const onSubmit = async () => {
     />
 
     <div
-      v-else-if="offerId && !rows.length"
+      v-else-if="offerId && !rows.length && !outOfRange.length"
       class="rounded-adm-sm border-[1.5px] border-dashed border-control-border px-3.5 py-5 text-center text-sm text-secondary-400"
     >
       Ya agregaste todos los horarios de este programa. Vuelve a elegirlo
@@ -296,5 +313,12 @@ const onSubmit = async () => {
         </p>
       </BulkCourseCard>
     </div>
+
+    <p
+      v-if="!loadingCourses && !loadError && outOfRange.length"
+      class="text-xs text-amber-deep"
+    >
+      Sin fechas libres dentro del rango del curso: {{ outOfRange.join(", ") }}.
+    </p>
   </BulkFormShell>
 </template>

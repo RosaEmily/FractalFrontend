@@ -66,7 +66,8 @@ export const classSessionSchema = z
   );
 
 /**
- * Próxima fecha (incluido hoy) que cae en ese día de la semana, en `YYYY-MM-DD`.
+ * Próxima fecha (incluida `from`, por defecto hoy) que cae en ese día de la
+ * semana, en `YYYY-MM-DD`.
  *
  * La usa el alta masiva para proponer la primera clase de cada horario.
  *
@@ -74,16 +75,17 @@ export const classSessionSchema = z
  * BD). El índice sale de `DAY_OF_WEEK_OPTIONS`, que es el mismo orden que
  * espera la API; `dayjs().day()` usa 0 = domingo, de ahí el `% 7`.
  */
-export const nextDateForDay = (dayOfWeek: string): string => {
+export const nextDateForDay = (dayOfWeek: string, from?: string): string => {
   const index = DAY_OF_WEEK_OPTIONS.findIndex((d) => d.value === dayOfWeek);
 
-  // Día desconocido: se propone hoy antes que una fecha inventada.
-  if (index < 0) return dayjs().format("YYYY-MM-DD");
+  const base = dayjs(from);
+
+  // Día desconocido: se propone la base antes que una fecha inventada.
+  if (index < 0) return base.format("YYYY-MM-DD");
 
   // DAY_OF_WEEK_OPTIONS arranca en lunes (0) y dayjs en domingo (0).
   const target = (index + 1) % 7;
-  const today = dayjs();
-  const diff = (target - today.day() + 7) % 7;
+  const diff = (target - base.day() + 7) % 7;
 
-  return today.add(diff, "day").format("YYYY-MM-DD");
+  return base.add(diff, "day").format("YYYY-MM-DD");
 };
