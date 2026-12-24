@@ -51,13 +51,19 @@ const print = () => {
   document.body.appendChild(frame);
   const doc = frame.contentDocument;
   if (!doc) return frame.remove();
-  const items = props.codes.map((c, i) => `<li>${i + 1}. ${c}</li>`).join("");
   doc.write(
     `<!doctype html><meta charset="utf-8"><title>Códigos de recuperación</title>` +
       `<style>body{font:16px system-ui;margin:2rem}li{font:600 18px monospace;margin:.5rem 0;list-style:none}</style>` +
-      `<h1>Códigos de recuperación</h1><p>Cada código sirve una sola vez. Guárdalos en un lugar seguro.</p><ul style="padding:0">${items}</ul>`,
+      `<h1>Códigos de recuperación</h1><p>Cada código sirve una sola vez. Guárdalos en un lugar seguro.</p><ul style="padding:0"></ul>`,
   );
   doc.close();
+  // Con `textContent`: los códigos nunca se interpretan como HTML.
+  const list = doc.querySelector("ul");
+  props.codes.forEach((c, i) => {
+    const item = doc.createElement("li");
+    item.textContent = `${i + 1}. ${c}`;
+    list?.appendChild(item);
+  });
   const cleanup = () => frame.remove();
   frame.contentWindow?.addEventListener("afterprint", cleanup);
   // Respaldo: si `afterprint` no llega, el marco no queda huérfano en el DOM.

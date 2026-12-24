@@ -102,7 +102,7 @@ export function parseDelimited(
  */
 const safeCell = (value: string): string => {
   const inner = value.replace(/([;,\t\r\n])(?=["\s]*[=+\-@])/g, "$1'");
-  const text = /^[=+\-@\t\r\n]/.test(inner) ? `'${inner}` : inner;
+  const text = /^(\s*[=+\-@]|[\t\r\n])/.test(inner) ? `'${inner}` : inner;
   return /[",;\t\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
