@@ -45,6 +45,7 @@ describe("buscador del docente", () => {
           name: null,
           topic: "Ductos",
           course_name: "Curso B",
+          offer_name: "Grupo 2",
           session_date: "2030-01-07",
           start_time: null,
           end_time: null,
@@ -57,12 +58,13 @@ describe("buscador del docente", () => {
           name: "Práctica",
           weight: "50.00",
           course_name: "Curso C",
+          offer_name: "Grupo 3",
         },
       ],
     });
 
     expect(student?.meta).toBe("DNI ****5678 · Curso A · Grupo 1");
-    expect(evaluation?.meta).toBe("Curso C · peso 50%");
+    expect(evaluation?.meta).toBe("Curso C · Grupo 3 · peso 50%");
     expect([session?.to, student?.to, evaluation?.to]).toMatchObject([
       { query: { course: "3", session: "9" } },
       { query: { course: "1" } },

@@ -1,4 +1,4 @@
-import { shortTime } from "@/shared/utils/format";
+import { viewerSchedule } from "@/shared/utils/viewer-time";
 import {
   nextSessionDate,
   nextSessionName,
@@ -48,12 +48,13 @@ export const buildBulkRows = (
       if (!scheduleId || skip(scheduleId)) continue;
 
       const prev = existing.get(scheduleId);
+      const view = viewerSchedule(schedule);
       rows.push({
         scheduleId,
         courseName: item.name,
         // El día va TRADUCIDO: `schedules.day_of_week` guarda la clave en
         // inglés (`monday`) y en pantalla salía así.
-        scheduleLabel: `${dayLabel(schedule.dayOfWeek)} ${shortTime(schedule.startTime)}–${shortTime(schedule.endTime)}`,
+        scheduleLabel: `${dayLabel(view.day)} ${view.startTime}–${view.endTime}`,
         sessionDate: nextSessionDate(
           prev?.dates ?? [],
           nextDateForDay(schedule.dayOfWeek),

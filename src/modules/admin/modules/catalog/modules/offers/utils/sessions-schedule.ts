@@ -1,3 +1,4 @@
+import { viewerSchedule } from "@/shared/utils/viewer-time";
 import dayjs from "dayjs";
 
 import type { OfferCourseItem } from "../models/offer.model";
@@ -55,8 +56,11 @@ export const dayLabel = (value: string): string =>
   DAY_OF_WEEK_OPTIONS.find((d) => d.value === value)?.label ?? value;
 
 /** "Lunes 19:00–21:00" para la cabecera del horario. */
-export const scheduleLabelOf = (schedule: ScheduleInfo): string =>
-  `${dayLabel(schedule.dayOfWeek)} ${(schedule.startTime ?? "").slice(0, 5)}–${(schedule.endTime ?? "").slice(0, 5)}`;
+export const scheduleLabelOf = (schedule: ScheduleInfo): string => {
+  const view = viewerSchedule(schedule);
+
+  return `${dayLabel(view.day)} ${view.startTime}–${view.endTime}`;
+};
 
 /**
  * Índice de `DAY_OF_WEEK_OPTIONS` (0 = lunes) al de `Date.getDay()`

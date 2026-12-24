@@ -2,11 +2,13 @@
 import { computed, ref, watch } from "vue";
 import { SelectCore } from "@/shared/components";
 import { safeRequest } from "@/shared/utils/request";
+import { viewerSchedule } from "@/shared/utils/viewer-time";
 import offerService, { loadActiveOffers } from "@/modules/admin/modules/catalog/modules/offers/services/offer.service";
 import { DAY_OF_WEEK_OPTIONS } from "@/modules/admin/modules/catalog/modules/offers/constants/offer.constant";
 import type {
   Offer,
   OfferCourseItem,
+  OfferSchedule,
 } from "@/modules/admin/modules/catalog/modules/offers/models/offer.model";
 
 /**
@@ -32,6 +34,7 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{
   (e: "update:modelValue", value: number | null): void;
+  (e: "schedule", value: OfferSchedule | null): void;
 }>();
 
 const DAY_LABEL: Record<string, string> = Object.fromEntries(
@@ -56,11 +59,23 @@ const schedules = computed(() => {
     (item) => item.id === selectedCourse.value,
   );
 
-  return (course?.schedules ?? []).map((schedule) => ({
-    id: schedule.id,
-    label: `${DAY_LABEL[schedule.dayOfWeek] ?? schedule.dayOfWeek} ${schedule.startTime?.slice(0, 5)} – ${schedule.endTime?.slice(0, 5)}`,
-  }));
+  return (course?.schedules ?? []).map((schedule) => {
+    const view = viewerSchedule(schedule);
+
+    return {
+      id: schedule.id,
+      label: `${DAY_LABEL[view.day] ?? view.day} ${view.startTime} – ${view.endTime}`,
+    };
+  });
 });
+
+watch(
+  () =>
+    courseItems.value
+      .flatMap((item) => item.schedules ?? [])
+      .find((schedule) => schedule.id === props.modelValue) ?? null,
+  (schedule) => emit("schedule", schedule),
+);
 
 /** Trae los cursos y horarios del programa elegido (van juntos en el detalle). */
 const loadCourseItems = async (offerId: number) => {
@@ -139,7 +154,7 @@ watch(
 
     <SelectCore
       :model-value="props.modelValue"
-      label="Horario (hora de Lima)"
+      label="Horario"
       required
       :options="schedules"
       option-label="label"

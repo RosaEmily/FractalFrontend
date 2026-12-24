@@ -5,7 +5,8 @@ import Message from "primevue/message";
 import { useRoute } from "vue-router";
 
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
-import { InputTextCore, DatePicketCore } from "@/shared/components";
+import { InputTextCore } from "@/shared/components";
+import SessionSlotFields from "@/modules/admin/components/ui/session-slot-fields.vue";
 import ScheduleSelect from "@/modules/admin/components/ui/schedule-select.vue";
 import classSessionService from "../services/class-session.service";
 import { classSessionSchema } from "../utils/class-session-form";
@@ -29,6 +30,8 @@ const offerId = ref<number | null>(null);
 const offerCourseId = ref<number | null>(null);
 
 const formSchema = classSessionSchema;
+
+const scheduleStart = ref<string | null>(null);
 
 /** Feriado en que cae la clase guardada, para avisar al administrador. */
 const holiday = ref<string | null>(null);
@@ -79,6 +82,7 @@ const { loadingData, loadFailed, load } = useEditLoad(
         :offer-course-id="offerCourseId"
         :invalid="!!errors.schedule_id"
         :message-error="errors.schedule_id"
+        @schedule="scheduleStart = $event?.startTime ?? null"
       />
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -90,42 +94,12 @@ const { loadingData, loadFailed, load } = useEditLoad(
           :invalid="!!errors.name"
           :message-error="errors.name"
         />
-        <DatePicketCore
-          v-model="fields.session_date.value"
-          label="Fecha"
-          required
-          dayjs-format-value="YYYY-MM-DD"
-          :invalid="!!errors.session_date"
-          :message-error="errors.session_date"
-        />
-      </div>
-
-      <!--
-        Horas opcionales: si se dejan vacías, la clase hereda el rango del
-        horario semanal. El cronograma del aula omite del calendario las clases
-        sin hora, así que cargarlas acá es lo que las hace aparecer.
-      -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <DatePicketCore
-          v-model="fields.start_time.value"
-          label="Hora de inicio (hora de Lima)"
-          hint-label="Opcional · toma la del horario si se deja vacía."
-          time-only
-          hour-format="24"
-          dayjs-format-input="HH:mm:ss"
-          dayjs-format-value="HH:mm:ss"
-          :invalid="!!errors.start_time"
-          :message-error="errors.start_time"
-        />
-        <DatePicketCore
-          v-model="fields.end_time.value"
-          label="Hora de fin (hora de Lima)"
-          time-only
-          hour-format="24"
-          dayjs-format-input="HH:mm:ss"
-          dayjs-format-value="HH:mm:ss"
-          :invalid="!!errors.end_time"
-          :message-error="errors.end_time"
+        <SessionSlotFields
+          v-model:date="fields.session_date.value"
+          v-model:start="fields.start_time.value"
+          v-model:end="fields.end_time.value"
+          :fallback-start="scheduleStart"
+          :errors="errors"
         />
       </div>
 

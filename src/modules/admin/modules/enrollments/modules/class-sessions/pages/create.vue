@@ -5,7 +5,8 @@ import { FilterMatchMode } from "@primevue/core";
 import CrudForm from "@/modules/admin/components/Section/crud-form.vue";
 import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
 import CreateBulk from "./create-bulk.vue";
-import { InputTextCore, DatePicketCore } from "@/shared/components";
+import { InputTextCore } from "@/shared/components";
+import SessionSlotFields from "@/modules/admin/components/ui/session-slot-fields.vue";
 import ScheduleSelect from "@/modules/admin/components/ui/schedule-select.vue";
 import { useLatestRequest } from "@/shared/composables/useLatestRequest";
 import classSessionService from "../services/class-session.service";
@@ -28,6 +29,8 @@ const initialValues = ref<ClassSessionBodyDTO>({
 });
 
 const formSchema = classSessionSchema;
+
+const scheduleStart = ref<string | null>(null);
 
 /*
  * Individual / Masivo comparten la ruta `create`: son dos formularios distintos,
@@ -102,6 +105,7 @@ const onScheduleChange = async (
         v-model="fields.schedule_id.value"
         :invalid="!!errors.schedule_id"
         :message-error="errors.schedule_id"
+        @schedule="scheduleStart = $event?.startTime ?? null"
         @update:model-value="
           onScheduleChange($event, fields.name, fields.session_date)
         "
@@ -116,52 +120,20 @@ const onScheduleChange = async (
           :invalid="!!errors.name"
           :message-error="errors.name"
         />
-        <div>
-          <DatePicketCore
-            v-model="fields.session_date.value"
-            label="Fecha"
-            required
-            dayjs-format-value="YYYY-MM-DD"
-            :invalid="!!errors.session_date"
-            :message-error="errors.session_date"
-          />
-          <p
-            v-if="isDuplicateDate(fields.session_date.value, existingDates)"
-            class="mt-1 text-xs text-amber-deep"
-          >
-            Este horario ya tiene una clase ese día. Puedes continuar si es
-            intencional.
-          </p>
-        </div>
-      </div>
-
-      <!--
-        Horas opcionales: si se dejan vacías, la clase hereda el rango del
-        horario semanal. El cronograma del aula omite del calendario las clases
-        sin hora, así que cargarlas acá es lo que las hace aparecer.
-      -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <DatePicketCore
-          v-model="fields.start_time.value"
-          label="Hora de inicio (hora de Lima)"
-          hint-label="Opcional · toma la del horario si se deja vacía."
-          time-only
-          hour-format="24"
-          dayjs-format-input="HH:mm:ss"
-          dayjs-format-value="HH:mm:ss"
-          :invalid="!!errors.start_time"
-          :message-error="errors.start_time"
+        <SessionSlotFields
+          v-model:date="fields.session_date.value"
+          v-model:start="fields.start_time.value"
+          v-model:end="fields.end_time.value"
+          :fallback-start="scheduleStart"
+          :errors="errors"
         />
-        <DatePicketCore
-          v-model="fields.end_time.value"
-          label="Hora de fin (hora de Lima)"
-          time-only
-          hour-format="24"
-          dayjs-format-input="HH:mm:ss"
-          dayjs-format-value="HH:mm:ss"
-          :invalid="!!errors.end_time"
-          :message-error="errors.end_time"
-        />
+        <p
+          v-if="isDuplicateDate(fields.session_date.value, existingDates)"
+          class="text-xs text-amber-deep sm:col-span-2"
+        >
+          Este horario ya tiene una clase ese día. Puedes continuar si es
+          intencional.
+        </p>
       </div>
 
       <InputTextCore
