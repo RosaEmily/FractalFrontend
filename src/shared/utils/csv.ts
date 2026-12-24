@@ -5,16 +5,18 @@
  * y coma según la región. El separador se detecta en la primera línea.
  */
 
-const detectDelimiter = (firstLine: string): string => {
+/** Cuenta los separadores fuera de comillas de la primera fila, aunque ocupe varias líneas. */
+const detectDelimiter = (text: string): string => {
   let quoted = false;
   let outside = "";
-  for (let i = 0; i < firstLine.length; i++) {
-    const char = firstLine[i];
-    if (char === '"' && quoted && firstLine[i + 1] === '"') {
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"' && quoted && text[i + 1] === '"') {
       i++;
       continue;
     }
     if (char === '"') quoted = !quoted;
+    else if (!quoted && char === "\n") break;
     else if (!quoted) outside += char;
   }
   let best = ",";
@@ -39,7 +41,7 @@ export function parseDelimited(
   } = {},
 ): string[][] {
   const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-  const delimiter = detectDelimiter(clean.split("\n", 1)[0] ?? "");
+  const delimiter = detectDelimiter(clean);
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -94,16 +96,20 @@ export function parseDelimited(
 
 /**
  * Evita la inyección de fórmulas al abrir el CSV en Excel: una celda que
- * empieza con = + - @ se ejecutaría como fórmula. Se antepone una comilla.
+ * empieza con = + - @ se ejecutaría como fórmula. Se antepone una comilla,
+ * también tras un separador interno: si Excel parte la celda por él, lo que
+ * sigue quedaría al inicio de otra.
  */
 const safeCell = (value: string): string => {
-  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  const inner = value.replace(/([;,\t\r\n])(?=[=+\-@])/g, "$1'");
+  const text = /^[=+\-@\t\r\n]/.test(inner) ? `'${inner}` : inner;
+  return /[",;\t\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
+/** Separa con `;`, como la exportación de la API: es el que Excel es-PE parte bien. */
 export function toCsv(rows: string[][]): string {
   return rows
-    .map((r) => r.map((c) => safeCell(String(c ?? ""))).join(","))
+    .map((r) => r.map((c) => safeCell(String(c ?? ""))).join(";"))
     .join("\n");
 }
 

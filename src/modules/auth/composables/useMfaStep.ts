@@ -4,6 +4,7 @@ import { ErrorCode } from "@/shared/constants/error-code";
 import { useCountdown } from "./useCountdown";
 import mfaService from "../services/mfa.service";
 import type { MfaChallenge } from "../models/mfa.model";
+import type { AuthResponse } from "../models/auth.model";
 import { FACTOR_RECOVERY } from "../models/mfa.model";
 
 const RESEND_FAILED =
@@ -22,7 +23,7 @@ const RETRY_HINT = "Tu código se conservó: pulsa «Verificar y entrar» para r
 export const useMfaStep = (
   challenge: Ref<MfaChallenge>,
   handlers: {
-    onSession: (expiresAt: string) => Promise<void>;
+    onSession: (session: AuthResponse) => Promise<void>;
     onExpired: (message: string) => void;
   },
 ) => {
@@ -90,7 +91,7 @@ export const useMfaStep = (
 
     if (data?.kind === "session") {
       loading.value = true;
-      await handlers.onSession(data.session.expires_at);
+      await handlers.onSession(data.session);
       loading.value = false;
     }
   };

@@ -17,6 +17,7 @@ import { useGridFetch } from "./composables/use-grid-fetch";
 import { useFrozenColumns } from "./composables/use-frozen-columns";
 import { useMediaQuery } from "@/shared/composables/useMediaQuery";
 import { NARROW_SCREEN } from "./constants";
+import { GRID_STATE_KEY } from "@/shared/constants/grid";
 
 // -------------------- PROPS --------------------
 // Los tipos genéricos de PrimeVue (`dataKey`, `columns`) colapsan a `any`; con
@@ -36,7 +37,7 @@ const props = withDefaults(defineProps<GridUiTableProps<any>>(), {
   removableSort: true,
   filterDisplay: "menu",
   stateStorage: "session",
-  stateKey: "dt-fractal",
+  stateKey: GRID_STATE_KEY,
 });
 
 // -------------------- ESTADO --------------------

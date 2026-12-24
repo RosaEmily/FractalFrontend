@@ -5,7 +5,36 @@ describe("toCsv", () => {
   it("entrecomilla una celda con retorno de carro para que no parta la fila", () => {
     const csv = toCsv([["uno\rdos", "tres"]]);
 
-    expect(csv).toBe('"uno\rdos",tres');
+    expect(csv).toBe('"uno\rdos";tres');
     expect(parseDelimited(csv)).toEqual([["uno\ndos", "tres"]]);
+  });
+
+  it("separa con punto y coma, como la exportación de la API", () => {
+    expect(toCsv([["a", "b,c", "d"]])).toBe('a;"b,c";d');
+  });
+
+  it.each([";", ",", "\t", "\r", "\n"])(
+    "neutraliza una fórmula tras el separador interno %j",
+    (separator) => {
+      for (const start of ["=", "+", "-", "@"]) {
+        const [row] = parseDelimited(
+          toCsv([[`a${separator}${start}HYPERLINK(1)`, "b"]]),
+        );
+        expect(row?.[0]).toContain(`'${start}HYPERLINK(1)`);
+      }
+    },
+  );
+
+  it("neutraliza una celda que empieza con salto de línea", () => {
+    expect(toCsv([["\n=1"]])).toBe("\"'\n'=1\"");
+  });
+
+  it("se vuelve a leer igual con una cabecera de varias líneas", () => {
+    const grid = [
+      ["uno\ndos", "tres"],
+      ["a", "b"],
+    ];
+
+    expect(parseDelimited(toCsv(grid))).toEqual(grid);
   });
 });

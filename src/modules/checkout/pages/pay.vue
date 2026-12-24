@@ -7,6 +7,7 @@ import { CaptchaFieldUi, InputTextCore, SkeletonCore } from "@/shared/components
 import { useCaptcha } from "@/shared/composables/useCaptcha";
 import { isUncertainFailure, safeRequest } from "@/shared/utils/request";
 import { useToastStore } from "@/shared/stores/useToastStore";
+import { getSessionUserId } from "@/shared/utils/session";
 import CheckoutLayout from "../layouts/main.vue";
 import StepLayout from "../components/StepLayout.vue";
 import PayMark from "../components/PayMark.vue";
@@ -38,6 +39,8 @@ const canPay = computed(
 );
 
 const methodId = Number(route.query.method);
+/** A nombre de quién se abrió la pantalla (el mismo perfil que muestra la cabecera). */
+const mountedUserId = getSessionUserId("classroom");
 
 // Solo el total del servidor; mientras llega no se inventa una cifra.
 const totalLabel = computed(() => (cart.totals ? formatMoney(cart.totals.total, cart.currency) : "…"));
@@ -113,6 +116,13 @@ const pay = async () => {
     paying.value = false;
     toast.showToastError({ detail: "Revisa tu carrito: hay programas que ya no se pueden comprar." });
     router.push({ name: "checkout-cart" });
+    return;
+  }
+
+  // La compra viaja con la sesión vigente, que otra pestaña puede haber
+  // cambiado: se recarga para mostrar a quién se matricularía antes de enviar.
+  if (getSessionUserId("classroom") !== mountedUserId) {
+    window.location.reload();
     return;
   }
 
