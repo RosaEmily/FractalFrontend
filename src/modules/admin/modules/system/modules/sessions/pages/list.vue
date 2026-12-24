@@ -94,7 +94,7 @@ const columns: GridUiColumnProps<SystemSession>[] = [
   {
     field: "device",
     header: "Dispositivo",
-    ...textFilter("Dispositivo", "device_info"),
+    ...textFilter("Dispositivo", "device"),
     sortable: true,
     sortField: "device_type",
   },

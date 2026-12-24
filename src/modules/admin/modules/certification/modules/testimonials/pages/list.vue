@@ -62,13 +62,13 @@ const columns: GridUiColumnProps<Testimonial>[] = [
     // Solo ordena los de curso: el diploma de línea de carrera cuelga de otro ítem.
     sortable: true,
     sortField: "enrollmentCourse.enrollment.student.user.first_name",
-    filterKey: "enrollmentCourse.enrollment.student_id",
+    filterKey: "enrollmentCourse.enrollment.student.user.first_name",
     showFilterMenu: true,
     showFilterMatchModes: false,
     filter: { value: null, matchMode: FilterMatchMode.CONTAINS },
     filterConfig: {
       component: "input",
-      inputProps: { placeholder: "Documento del alumno" },
+      inputProps: { placeholder: "Nombre del alumno" },
     },
     type: "custom",
     render: (row: Testimonial) =>

@@ -3,6 +3,7 @@ import type { GridUiColumnProps } from "../column/type";
 import { formatNumber } from "@/shared/utils/format";
 import { FilterMatchMode } from "@primevue/core";
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
 import "@/shared/utils/dayjs-date-only";
 import "dayjs/locale/es";
 import type {
@@ -10,6 +11,7 @@ import type {
   DataTableFilterMetaData,
   DataTableOperatorFilterMetaData,
 } from "primevue/datatable";
+dayjs.extend(utc);
 dayjs.locale("es");
 
 /** `field` puede ser una clave de T o una columna virtual (updated_at, status, actions). */
@@ -122,6 +124,23 @@ const normalizeListMode = (
     ? { ...filter, matchMode: FilterMatchMode.IN }
     : filter;
 
+/**
+ * Rango de fechas con un solo día elegido (`[desde, null]`): se filtra ese día.
+ * Una fecha sola repite el día; con hora (UTC) se cierra al final del día del navegador.
+ */
+const completeRange = (
+  filter: DataTableFilterMetaData,
+): DataTableFilterMetaData => {
+  const { value, matchMode } = filter;
+  if (matchMode !== FilterMatchMode.BETWEEN || !Array.isArray(value)) return filter;
+  const [from, to] = value;
+  if (typeof from !== "string" || to) return filter;
+  const end = from.includes(" ")
+    ? dayjs.utc(from).local().endOf("day").utc().format("YYYY-MM-DD HH:mm:ss")
+    : from;
+  return { ...filter, value: [from, end] };
+};
+
 export const primeToApiFilters = (
   filters: DataTableFilterMeta,
   keyMap: Record<string, string> = {},
@@ -135,7 +154,7 @@ export const primeToApiFilters = (
     // 🟢 filtro simple
     if (isSimpleFilter(filter)) {
       if (!isEmptyFilterValue(filter.value)) {
-        result[apiField] = normalizeListMode(filter);
+        result[apiField] = completeRange(normalizeListMode(filter));
       }
       continue;
     }
@@ -147,7 +166,7 @@ export const primeToApiFilters = (
         .find((c) => !isEmptyFilterValue(c.value));
 
       if (lastValid) {
-        result[apiField] = normalizeListMode(lastValid);
+        result[apiField] = completeRange(normalizeListMode(lastValid));
       }
     }
   }

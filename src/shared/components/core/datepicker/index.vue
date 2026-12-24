@@ -31,6 +31,8 @@ const props = computed(() => {
     size: "small",
     autoZIndex: true,
     showOnFocus: true,
+    // Abierto tras completar el rango, el calendario tapa los botones del filtro.
+    hideOnRangeSelection: propsInit.selectionMode === "range",
     showOtherMonths: true,
     dateFormat: dayjsToPrime(dayjsFormatInput),
     /*
