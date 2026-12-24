@@ -12,3 +12,6 @@ export const STATUS: Record<number, TagCoreProps> = {
     rounded: true,
   },
 };
+
+/** Por debajo de `md` la columna de acciones no se fija: tapaba los datos. */
+export const NARROW_SCREEN = "(max-width: 47.9375rem)";

@@ -14,9 +14,12 @@ import { STATUS } from "../constants";
 import Column from "primevue/column";
 import { computed } from "vue";
 import { useFrozenColumns } from "../composables/use-frozen-columns";
+import { useMediaQuery } from "@/shared/composables/useMediaQuery";
+import { NARROW_SCREEN } from "../constants";
 
 const props = withDefaults(defineProps<{ col: GridUiColumnProps<T> }>(), {});
 const { frozen } = useFrozenColumns();
+const isNarrow = useMediaQuery(NARROW_SCREEN);
 
 /**
  * Las clases van literales, no interpoladas: Tailwind escanea el código
@@ -76,7 +79,7 @@ const col = computed(() => ({
     v-bind="col"
     :key="col.field"
     :field="String(col.field)"
-    :frozen="(col.field === 'actions' && frozen.right) || col.frozen"
+    :frozen="(col.field === 'actions' && frozen.right && !isNarrow) || col.frozen"
     :align-frozen="col.field === 'actions' ? 'right' : col.alignFrozen"
     :header-class="`uppercase ${
       col.field === 'actions' ? '!text-center' : '!text-left'

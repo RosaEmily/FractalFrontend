@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { mdiDockLeft, mdiDockRight } from "@mdi/js";
 import { HeroCore } from "@/shared/components";
+import { NARROW_SCREEN } from "@/shared/components/ui/grid/constants";
+import { useMediaQuery } from "@/shared/composables/useMediaQuery";
 import { useToastStore } from "@/shared/stores/useToastStore";
 import {
   type FrozenSide,
@@ -14,6 +16,8 @@ import {
  */
 const { frozen, toggle } = useFrozenColumns();
 const toastStore = useToastStore();
+// En pantallas angostas las acciones nunca se fijan: su botón no haría nada.
+const isNarrow = useMediaQuery(NARROW_SCREEN);
 
 const SIDES: { side: FrozenSide; icon: string; name: string }[] = [
   { side: "left", icon: mdiDockLeft, name: "la selección" },
@@ -41,7 +45,7 @@ const onToggle = (side: FrozenSide, name: string) => {
     aria-label="Fijar columnas al hacer scroll"
   >
     <button
-      v-for="item in SIDES"
+      v-for="item in isNarrow ? SIDES.slice(0, 1) : SIDES"
       :key="item.side"
       type="button"
       class="adm-pin-btn"

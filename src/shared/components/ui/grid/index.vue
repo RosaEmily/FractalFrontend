@@ -15,6 +15,8 @@ import { useScrollHint } from "./composables/use-scroll-hint";
 import { useGridState } from "./composables/use-grid-state";
 import { useGridFetch } from "./composables/use-grid-fetch";
 import { useFrozenColumns } from "./composables/use-frozen-columns";
+import { useMediaQuery } from "@/shared/composables/useMediaQuery";
+import { NARROW_SCREEN } from "./constants";
 
 // -------------------- PROPS --------------------
 // Los tipos genéricos de PrimeVue (`dataKey`, `columns`) colapsan a `any`; con
@@ -51,6 +53,7 @@ const {
   shouldRefresh,
 } = useGridState(props);
 const { frozen } = useFrozenColumns();
+const isNarrow = useMediaQuery(NARROW_SCREEN);
 
 /*
  * Anchos para el esqueleto: se derivan de las columnas reales para que las
@@ -201,7 +204,7 @@ defineExpose<GridUiTableExpose>({
     <GridUiColumn
       v-for="(col, index) in columns"
       :col="col"
-      :key="`${String(col.field)}-${index}-${frozen.left}-${frozen.right}`"
+      :key="`${String(col.field)}-${index}-${frozen.left}-${frozen.right}-${isNarrow}`"
     />
 
     <!--
