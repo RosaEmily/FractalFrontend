@@ -4,6 +4,7 @@ import { cookieOptions } from "@/shared/config/cookie.config";
 import { safeJsonParse } from "@/shared/utils/safe-json";
 import { permissionNames } from "@/shared/utils/permissions";
 import { wipeCartStorage } from "@/shared/utils/cart-storage";
+import { GRID_STATE_KEY } from "@/shared/constants/grid";
 
 /**
  * Sesión del lado del cliente, SEPARADA POR ZONA.
@@ -136,7 +137,6 @@ export const roleNames = (roles: unknown): string[] => {
 export const getSessionUserRaw = (zone: AppZone): string | undefined =>
   Cookies.get(userCookie(zone));
 
-/** Guarda el perfil y la caducidad de UNA zona, sin tocar la otra. */
 /**
  * Permisos guardados de una zona, o `null` si no hay (nunca se guardaron, se
  * borró el almacenamiento o el valor no es una lista). `null` ≠ `[]`: lo
@@ -202,6 +202,7 @@ const splitPermissions = (zone: AppZone, user: string): string => {
   return JSON.stringify(stripSensitiveProfile(profile));
 };
 
+/** Guarda el perfil y la caducidad de UNA zona, sin tocar la otra. */
 export const setSessionUser = (
   zone: AppZone,
   user: string,
@@ -219,6 +220,12 @@ export const setSessionUser = (
     ...cookieOptions,
   });
   Cookies.set(userCookie(zone), user, { expires, ...cookieOptions });
+};
+
+/** Id del usuario del perfil guardado para esa zona, si lo hay. */
+export const getSessionUserId = (zone: AppZone): number | undefined => {
+  const user = safeJsonParse<{ id?: number }>(getSessionUserRaw(zone));
+  return user && typeof user === "object" ? user.id : undefined;
 };
 
 /** Caducidad guardada para esa zona. */
@@ -244,6 +251,17 @@ export const setActiveRole = (role: string): void => {
 export const clearActiveRole = (): void =>
   Cookies.remove(roleCookie, cookieOptions);
 
+/** Filtros, orden y página que los listados del panel dejan en la pestaña. */
+const clearGridState = () => {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith(`${GRID_STATE_KEY}:`)) sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Nada que borrar si el almacenamiento no está disponible.
+  }
+};
+
 /**
  * Borra las cookies visibles de UNA zona. La de sesión la borra el backend en
  * el logout — y también solo la suya, así que cerrar el aula deja el panel
@@ -259,6 +277,9 @@ export const clearSession = (zone: AppZone) => {
   // El rol elegido muere con la sesión del aula: al volver a entrar se elige de
   // nuevo, y dejarlo puesto haría que el siguiente usuario heredara la vista.
   if (zone === "classroom") clearActiveRole();
+
+  // El siguiente usuario del panel no hereda lo que el anterior filtró.
+  if (zone === "admin") clearGridState();
 };
 
 /** Si el cliente cree tener sesión EN ESA ZONA. La palabra final la tiene la API. */

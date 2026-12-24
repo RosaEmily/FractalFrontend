@@ -156,9 +156,20 @@ describe("people import", () => {
       readImportFile({ name: "grande.xlsx", size: 3 * 1024 * 1024 } as File),
     ).rejects.toThrow(/2 MB/);
     expect(toCsv([["=CMD()", "nombre, apellido"]])).toBe(
-      `'=CMD(),"nombre, apellido"`,
+      `'=CMD();"nombre, apellido"`,
     );
   });
+  it.each([STUDENT_IMPORT_COLUMNS, TEACHER_IMPORT_COLUMNS])(
+    "reads back the downloaded template",
+    (...columns) => {
+      const grid = [
+        columns.map((c) => c.label),
+        columns.map((c) => c.example ?? ""),
+      ];
+      const read = parseDelimited("\uFEFF" + toCsv(grid));
+      expect(read).toEqual(grid);
+    },
+  );
   it("accepts 1,000 records and rejects an extra record", () => {
     const grid = Array.from({ length: 1000 }, (_, i) =>
       student(`persona${i}@example.test`, String(i + 10000000)),

@@ -17,6 +17,7 @@ import { formatDuration } from "@/shared/utils/format";
 import { useSecurityConfigStore } from "@/shared/stores/useSecurityConfigStore";
 import { useMfaStep } from "../composables/useMfaStep";
 import type { MfaChallenge } from "../models/mfa.model";
+import type { AuthResponse } from "../models/auth.model";
 
 /**
  * Paso 2 del inicio de sesión: código de 6 dígitos del correo, o un código de
@@ -25,7 +26,7 @@ import type { MfaChallenge } from "../models/mfa.model";
 const challenge = defineModel<MfaChallenge>("challenge", { required: true });
 
 const props = defineProps<{
-  onSession: (expiresAt: string) => Promise<void>;
+  onSession: (session: AuthResponse) => Promise<void>;
 }>();
 
 const emit = defineEmits<{ back: [message?: string] }>();

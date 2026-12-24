@@ -79,7 +79,9 @@ describe("paso 2 del login", () => {
       code: "123456",
       type: undefined,
     });
-    expect(handlers.onSession).toHaveBeenCalledWith("2030-01-01");
+    expect(handlers.onSession).toHaveBeenCalledWith(
+      expect.objectContaining({ expires_at: "2030-01-01" }),
+    );
     scope.stop();
   });
 

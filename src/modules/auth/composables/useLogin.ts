@@ -24,8 +24,13 @@ import {
 } from "@/modules/classroom/composables/useClassroomRole";
 import { loginSchema } from "../constants/loginSchema";
 import type { MfaChallenge } from "../models/mfa.model";
+import type { AuthResponse } from "../models/auth.model";
 import { useCaptcha } from "@/shared/composables/useCaptcha";
-import { LOGIN_VARIANTS, type LoginVariantKey } from "../constants/login";
+import {
+  LOGIN_VARIANTS,
+  type LoginVariant,
+  type LoginVariantKey,
+} from "../constants/login";
 
 export const useLogin = () => {
   const toastStore = useToastStore();
@@ -66,9 +71,9 @@ export const useLogin = () => {
 
   const isClassroom = computed(() => variant.value.stats !== undefined);
 
-  /** `me()` y `logout()` declaran la zona de esta puerta, no la que se deduzca de la URL. */
-  const zoneConfig = () => ({
-    headers: { [ZONE_HEADER]: variant.value.zone },
+  /** `me()` y `logout()` declaran la zona de la sesión, no la que se deduzca de la URL. */
+  const zoneConfig = (zone: LoginVariantKey) => ({
+    headers: { [ZONE_HEADER]: zone },
   });
 
   /** Rol que entró por la puerta equivocada; corta el acceso y ofrece la otra. */
@@ -90,6 +95,7 @@ export const useLogin = () => {
    * usuario eligió, cuando hubo que preguntárselo.
    */
   const enterClassroom = (
+    door: LoginVariant,
     userRoles: string[],
     redirect?: string,
     chosen?: string,
@@ -114,15 +120,21 @@ export const useLogin = () => {
 
     router.replace({
       name:
-        variant.value.zone === "classroom"
+        door.zone === "classroom"
           ? classroomHomeFor(userRoles, chosen)
-          : variant.value.redirectTo,
+          : door.redirectTo,
     });
   };
 
   /** El usuario eligió vista en "¿Cómo quieres entrar?". */
   const chooseRole = (role: string) => {
-    enterClassroom(pendingRoles.value, undefined, role);
+    // La elección de rol solo existe para una sesión del aula.
+    enterClassroom(
+      LOGIN_VARIANTS.classroom,
+      pendingRoles.value,
+      undefined,
+      role,
+    );
     pendingRoles.value = [];
   };
 
@@ -166,6 +178,10 @@ export const useLogin = () => {
       });
       messageError.value = null;
       wrongDoor.value = false;
+      // Esos pasos ya gastaron el captcha: el formulario que vuelve necesita otro.
+      if (challenge.value || pendingRoles.value.length) void captcha.load();
+      challenge.value = null;
+      pendingRoles.value = [];
     },
   );
 
@@ -181,27 +197,36 @@ export const useLogin = () => {
    * El logout lo cierra de verdad. Si esa llamada falla, al menos las visibles se
    * limpian igual.
    */
-  const discardSession = async () => {
-    await safeRequest(() => meService.logout(zoneConfig()), {
+  const discardSession = async (zone: LoginVariantKey) => {
+    await safeRequest(() => meService.logout(zoneConfig(zone)), {
       showAlert: false,
     });
-    clearSession(variant.value.zone);
+    clearSession(zone);
   };
 
   /**
    * Con la sesión ya abierta por el backend (cookie HttpOnly): carga el perfil,
-   * comprueba que corresponde a esta puerta y entra. Lo comparten el login sin
-   * verificación extra y el paso 2.
+   * comprueba que corresponde a la zona de esa sesión y entra. Lo comparten el
+   * login sin verificación extra y el paso 2.
+   *
+   * La zona sale de la respuesta y no de la ruta: la pantalla puede haber
+   * cambiado de puerta mientras tanto.
    */
-  const finishLogin = async (expires_at: string) => {
+  const finishLogin = async (session: AuthResponse) => {
+    const door =
+      LOGIN_VARIANTS[session.zone as LoginVariantKey] ?? variant.value;
+
     /*
      * El perfil se carga acá, antes de navegar: el guard del router lee los
      * roles de esta cookie, así que si se dejara para el layout de destino
      * la primera navegación correría sin roles y caería en 403.
      */
-    const { data: user } = await safeRequest(() => meService.me(zoneConfig()), {
-      showAlert: false,
-    });
+    const { data: user } = await safeRequest(
+      () => meService.me(zoneConfig(door.zone)),
+      {
+        showAlert: false,
+      },
+    );
 
     /*
      * Sin perfil no se puede decidir el destino ni comprobar el rol, así que
@@ -209,14 +234,14 @@ export const useLogin = () => {
      * zona donde cada petición respondería 401.
      */
     if (!user) {
-      await discardSession();
+      await discardSession(door.zone);
       messageError.value =
         "No pudimos cargar tu perfil. Vuelve a intentarlo en unos segundos.";
       return;
     }
 
     /*
-     * El perfil que llega tiene que corresponder a ESTA puerta. La API ya
+     * El perfil que llega tiene que corresponder a la zona de la sesión. La API ya
      * rechaza la zona equivocada al autenticar, así que esto solo se cumple
      * si `auth/me` resolvió una sesión distinta de la recién creada.
      *
@@ -235,11 +260,11 @@ export const useLogin = () => {
      * nombres, pero sus permisos lo acreditan.
      */
     const belongsHere =
-      userRoles.some((role) => variant.value.roles.includes(role)) ||
-      (variant.value.zone === "admin" && (user.permissions ?? []).length > 0);
+      userRoles.some((role) => door.roles.includes(role)) ||
+      (door.zone === "admin" && (user.permissions ?? []).length > 0);
 
     if (!belongsHere) {
-      await discardSession();
+      await discardSession(door.zone);
       messageError.value =
         "No pudimos confirmar tu acceso a esta zona. Vuelve a intentarlo.";
       return;
@@ -248,11 +273,11 @@ export const useLogin = () => {
     /*
      * El TOKEN no se guarda: viaja en una cookie HttpOnly que puso el
      * backend y que este código no puede leer. Acá solo van el perfil y la
-     * caducidad, bajo el nombre de ESTA zona — así el panel y el aula pueden
+     * caducidad, bajo el nombre de SU zona — así el panel y el aula pueden
      * estar abiertos a la vez sin pisarse el perfil, igual que ya ocurre con
      * las dos cookies de sesión del backend.
      */
-    setSessionUser(variant.value.zone, safeJsonStringify(user), expires_at);
+    setSessionUser(door.zone, safeJsonStringify(user), session.expires_at);
 
     toastStore.showToastSuccess({
       detail: "Se ha iniciado sesión correctamente.",
@@ -267,18 +292,20 @@ export const useLogin = () => {
      * Un `redirect` pendiente gana: si venía de una pantalla concreta, ahí es
      * donde quiere volver, y el guard ya ajusta la vista al rol de esa ruta.
      */
-    const raw = route.query.redirect;
+    // El `redirect` de la URL pertenece a la puerta que se está mostrando.
+    const raw =
+      door.zone === variant.value.zone ? route.query.redirect : undefined;
     // Solo rutas internas: un valor repetido (array) o con "//" o "\" se ignora.
     const redirect =
       typeof raw === "string" && /^\/(?![/\\])/.test(raw) ? raw : undefined;
     const mine = classroomRolesOf(userRoles);
 
-    if (variant.value.zone === "classroom" && mine.length > 1 && !redirect) {
+    if (door.zone === "classroom" && mine.length > 1 && !redirect) {
       pendingRoles.value = mine;
       return;
     }
 
-    enterClassroom(userRoles, redirect);
+    enterClassroom(door, userRoles, redirect);
   };
 
   const onSubmit = handleSubmit(async (values) => {
@@ -292,6 +319,7 @@ export const useLogin = () => {
         return;
       }
       loading.value = true;
+      const submittedZone = variant.value.zone;
       /*
        * La zona decide qué cookie emite el backend y qué roles admite. El rechazo
        * por puerta equivocada lo resuelve la API con un 403: acá ya no se
@@ -301,7 +329,7 @@ export const useLogin = () => {
         () =>
           authService.login({
             ...values,
-            zone: variant.value.zone,
+            zone: submittedZone,
             ...captcha.payload(),
           }),
         { showAlert: false },
@@ -348,12 +376,17 @@ export const useLogin = () => {
 
       if (data?.kind === "mfa") {
         // Contraseña correcta, falta el segundo paso: todavía no hay sesión.
-        challenge.value = data.challenge;
+        // Un desafío de la puerta anterior ya no aplica a la que se muestra.
+        if (submittedZone === variant.value.zone) {
+          challenge.value = data.challenge;
+        } else {
+          void captcha.load();
+        }
         return;
       }
 
       if (data?.kind === "session") {
-        await finishLogin(data.session.expires_at);
+        await finishLogin(data.session);
         // El captcha ya se gastó: si el acceso no se completó hace falta otra imagen.
         if (messageError.value) void captcha.load();
       }
@@ -367,10 +400,10 @@ export const useLogin = () => {
   });
 
   /** Paso 2 resuelto: el backend ya abrió la sesión, falta cargar el perfil y entrar. */
-  const onMfaSession = async (expiresAt: string) => {
+  const onMfaSession = async (session: AuthResponse) => {
     messageError.value = null;
     try {
-      await finishLogin(expiresAt);
+      await finishLogin(session);
     } catch {
       messageError.value =
         "No pudimos iniciar sesión. Vuelve a intentarlo en unos segundos.";

@@ -56,7 +56,11 @@ describe.each(["admin", "classroom"])("login de %s", (zone) => {
     mocks.me.mockReset().mockResolvedValue(null);
     mocks.logout.mockReset().mockResolvedValue(null);
 
-    await mount().onMfaSession(new Date(Date.now() + 3_600_000).toISOString());
+    await mount().onMfaSession({
+      expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+      zone,
+      roles: [],
+    });
 
     const config = { headers: { [ZONE_HEADER]: zone } };
     expect(mocks.me).toHaveBeenCalledWith(config);

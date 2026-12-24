@@ -107,7 +107,8 @@ onMounted(async () => {
       const { data } = await safeRequest(() => authService.me(), {
         showAlert: false,
       });
-      if (!data) return;
+      // La sesión pudo cerrarse mientras llegaba la respuesta: no se reescribe.
+      if (!data || !hasSession("admin")) return;
 
       user = data;
       setSessionUser(
