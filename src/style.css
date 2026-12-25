@@ -18,4 +18,8 @@
 @import "./styles/checkout.css";
 @import "./styles/tooltip.css";
 
+/* Pantallas de poca altura (portátiles, ventanas reducidas) */
+@custom-variant short (@media (max-height: 48rem));
+@custom-variant tiny (@media (max-height: 34rem));
+
 @tailwind utilities;
