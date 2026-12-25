@@ -1,36 +1,34 @@
 <script setup lang="ts">
-/**
- * Fila de filtro del landing (checkbox cuadrado + conteo a la derecha).
- *
- * Calca `V3FilterRow` del diseño: checkbox de 17px con check blanco cuando
- * está marcado, label a la izquierda, conteo en mono/gris a la derecha. No es
- * `ToggleCheck` (ese es el checkbox del ADMIN, otro sistema de tokens).
- */
-defineProps<{
-  label: string;
-  count: number;
-  checked: boolean;
-}>();
+/** Opción de filtro: casilla, nombre y cuántos programas tiene. */
+import { mdiCheck } from "@mdi/js";
+import { HeroCore } from "@/shared/components";
+
+defineProps<{ label: string; count: number; checked: boolean }>();
 
 defineEmits<{ toggle: [] }>();
 </script>
 
 <template>
-  <label
-    class="flex items-center justify-between font-body text-[0.844rem] text-secondary-900 cursor-pointer py-0.5"
-    @click.prevent="$emit('toggle')"
+  <button
+    type="button"
+    role="checkbox"
+    class="group flex w-full items-center gap-3 rounded-sm px-2 py-2 font-body text-small text-left cursor-pointer transition-colors hover:bg-surface-page focus-visible:outline-2 focus-visible:outline-primary-500"
+    :class="checked ? 'text-secondary-900 font-semibold' : 'text-secondary-700'"
+    :aria-checked="checked"
+    @click="$emit('toggle')"
   >
-    <span class="flex items-center gap-2.5">
-      <span
-        class="w-4.25 h-4.25 rounded-[0.188rem] border-[1.5px] shrink-0 inline-flex items-center justify-center transition-colors"
-        :class="checked ? 'border-primary-500 bg-primary-500' : 'border-line bg-surface-paper'"
-      >
-        <svg v-if="checked" width="9" height="9" viewBox="0 0 9 9">
-          <path d="M1 4.5L3.5 7L8 1.5" stroke="#FFF" stroke-width="1.7" fill="none" />
-        </svg>
-      </span>
-      {{ label }}
+    <span
+      class="size-4.5 shrink-0 rounded-[0.25rem] border-[1.5px] inline-flex items-center justify-center transition-colors"
+      :class="
+        checked
+          ? 'border-primary-500 bg-primary-500 text-white'
+          : 'border-secondary-400 bg-surface-paper group-hover:border-secondary-900'
+      "
+      aria-hidden="true"
+    >
+      <HeroCore v-if="checked" :path="mdiCheck" class="size-3.5" />
     </span>
+    <span class="flex-1 min-w-0">{{ label }}</span>
     <span class="font-mono text-caption text-secondary-400">{{ count }}</span>
-  </label>
+  </button>
 </template>

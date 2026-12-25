@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { mdiRestore } from "@mdi/js";
+import { HeroCore } from "@/shared/components";
+
 export interface ActiveFilterChip {
   key: 'types' | 'tags' | 'teachers' | 'currencies'
   value: string | number
@@ -31,8 +34,11 @@ const emit = defineEmits<{
     </span>
     <button
       type="button"
-      class="font-body text-small font-bold text-primary-500 hover:text-primary-600 transition-colors ml-1"
+      class="ml-1 h-8.5 px-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent-tint bg-accent-soft font-body text-caption font-semibold text-primary-600 transition-colors hover:border-primary-500 hover:bg-primary-500 hover:text-white"
       @click="emit('clear')"
-    >Limpiar todo</button>
+    >
+      <HeroCore :path="mdiRestore" class="size-3.5" />
+      Limpiar todo
+    </button>
   </div>
 </template>

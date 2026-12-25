@@ -1,43 +1,33 @@
 import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useOfferStore } from '@/modules/landing/stores/useOfferStore'
 import { useToastStore } from '@/shared/stores/useToastStore'
 import type { OfferFilters, OfferFilterState } from '@/modules/landing/models/offer.model'
-import { EMPTY_PRICE_RANGE, priceRangeFor, resolvePriceCurrency } from '@/modules/landing/utils/price-currency'
-import type { OfferQueryParams } from '@/modules/landing/models/offer-query.model'
+import { EMPTY_PRICE_RANGE, priceRangeFor } from '@/modules/landing/utils/price-currency'
+import { buildProgramQuery, parseProgramQuery } from '@/modules/landing/utils/program-query'
+import { buildFilterChips, buildOfferParams, sortOptions } from '@/modules/landing/utils/program-params'
 
-export const PAGE_SIZE = 9
-
-export const sortOptions = [
-  { label: 'Más recientes',           value: 'recent'       },
-  { label: 'Precio: menor a mayor',   value: 'price_asc'    },
-  { label: 'Precio: mayor a menor',   value: 'price_desc'   },
-  { label: 'Duración: menor a mayor', value: 'duration_asc' },
-  { label: 'Duración: mayor a menor', value: 'duration_desc'},
-]
-
-const sortToOrder: Record<string, string> = {
-  recent:        'enrollment_end_date:desc',
-  price_asc:     'price:asc',
-  price_desc:    'price:desc',
-  duration_asc:  'duration_months:asc',
-  duration_desc: 'duration_months:desc',
-}
-
-interface ActiveFilterChip {
-  key: 'types' | 'tags' | 'teachers' | 'currencies'
-  value: string | number
-  label: string
-}
+export { PAGE_SIZE, sortOptions } from '@/modules/landing/utils/program-params'
 
 export function usePrograms() {
   const offerStore  = useOfferStore()
   const toastStore  = useToastStore()
+  const route  = useRoute()
+  const router = useRouter()
 
-  const currentPage = ref(1)
+  const sorts = sortOptions.map(o => o.value)
+  const defaultSort = 'recent'
+  const readUrl = () => parseProgramQuery(route.query, sorts)
+  let fromUrl = readUrl()
+  /** Última URL ya reflejada en pantalla: distingue lo propio de lo que llega de fuera. */
+  let lastQuery = JSON.stringify(buildProgramQuery(fromUrl, defaultSort))
+  let loadedSort = fromUrl.sort
+
+  const currentPage = ref(fromUrl.page)
   const drawerOpen  = ref(false)
   const viewMode    = ref<'grid' | 'list'>('grid')
 
-  const sortBy = ref('recent')
+  const sortBy = ref(fromUrl.sort)
 
   /*
    * Límites reales de precio/duración: arrancan en un placeholder de 1 solo
@@ -72,15 +62,18 @@ export function usePrograms() {
   }
 
   /*
-   * `filters` es el BORRADOR que edita el panel (v-model de `ProgramFilters`).
-   * `appliedFilters` es lo que realmente se manda al backend — solo cambia
-   * cuando el usuario hace clic en "Aplicar filtros" (evento `apply`), nunca
-   * en cada clic de un checkbox. Son dos objetos distintos a propósito: si
-   * `filters` disparara la búsqueda por sí solo, no habría forma de "editar sin
-   * aplicar todavía".
+   * `filters` es lo que edita el panel (v-model de `ProgramFilters`);
+   * `appliedFilters`, la copia que se manda al backend cuando el panel emite
+   * `apply`. Van separados para que un deslizador en movimiento no busque en
+   * cada paso.
    */
-  const filters = ref<OfferFilterState>(emptyFilters())
-  const appliedFilters = ref<OfferFilterState>(emptyFilters())
+  function filtersFromUrl(): OfferFilterState {
+    const { types, tags, teachers, currencies } = fromUrl
+    return { ...emptyFilters(), types: [...types], tags: [...tags], teachers: [...teachers], currencies: [...currencies] }
+  }
+
+  const filters = ref<OfferFilterState>(filtersFromUrl())
+  const appliedFilters = ref<OfferFilterState>(filtersFromUrl())
 
   /*
    * Sidebar (desktop) y drawer (móvil) montan cada uno su `ProgramFilters`, y
@@ -95,11 +88,63 @@ export function usePrograms() {
 
     if (rangesSeeded) return
     rangesSeeded = true
-    filters.value.priceRange = [...priceBounds.value]
-    filters.value.durationRange = [...durationRange]
-    appliedFilters.value.priceRange = [...priceBounds.value]
-    appliedFilters.value.durationRange = [...durationRange]
+    // Los rangos de la URL recién se pueden aplicar ahora que hay límites.
+    if (seedRanges()) loadPrograms()
   }
+
+  /** Deja los rangos en sus límites, angostados por la URL; dice si la URL traía alguno. */
+  function seedRanges(): boolean {
+    const clamp = (value: number | undefined, fallback: number, [low, high]: [number, number]) =>
+      value === undefined ? fallback : Math.min(Math.max(value, low), high)
+    const price = priceBoundsFor(appliedFilters.value.currencies)
+    const duration = durationBounds.value
+    const { priceMin, priceMax, durationMin, durationMax } = fromUrl
+
+    for (const target of [filters.value, appliedFilters.value]) {
+      target.priceRange = [clamp(priceMin, price[0], price), clamp(priceMax, price[1], price)]
+      target.durationRange = [clamp(durationMin, duration[0], duration), clamp(durationMax, duration[1], duration)]
+    }
+    return [priceMin, priceMax, durationMin, durationMax].some(value => value !== undefined)
+  }
+
+  /** Lo aplicado, reflejado en la URL (sin sumar entradas al historial). */
+  function syncUrl() {
+    const f = appliedFilters.value
+    const [priceLow, priceHigh] = appliedPriceBounds.value
+    const [durationLow, durationHigh] = durationBounds.value
+    // Antes de conocer los límites se conservan los rangos que trajo la URL.
+    const ranges = rangesSeeded
+      ? {
+          priceMin:    f.priceRange[0] > priceLow ? f.priceRange[0] : undefined,
+          priceMax:    f.priceRange[1] < priceHigh ? f.priceRange[1] : undefined,
+          durationMin: f.durationRange[0] > durationLow ? f.durationRange[0] : undefined,
+          durationMax: f.durationRange[1] < durationHigh ? f.durationRange[1] : undefined,
+        }
+      : fromUrl
+    const query = buildProgramQuery({
+      ...ranges,
+      types: f.types, tags: f.tags, teachers: f.teachers, currencies: f.currencies,
+      sort: sortBy.value, page: currentPage.value,
+    }, defaultSort)
+    lastQuery = JSON.stringify(query)
+    router.replace({ query })
+  }
+
+  /* La URL cambió desde fuera (enlace "Programas", atrás/adelante): manda ella. */
+  watch(() => route.query, () => {
+    if (route.name !== 'programs') return
+    const next = readUrl()
+    const written = buildProgramQuery(next, defaultSort)
+    if (JSON.stringify(written) === lastQuery) return
+    lastQuery = JSON.stringify(written)
+    fromUrl = next
+    currentPage.value = next.page
+    sortBy.value = loadedSort = next.sort
+    filters.value = filtersFromUrl()
+    appliedFilters.value = filtersFromUrl()
+    if (rangesSeeded) seedRanges()
+    loadPrograms({ keepUrl: true })
+  })
 
   /*
    * Opciones con label legible (sidebar y drawer emiten la misma respuesta del
@@ -110,33 +155,7 @@ export function usePrograms() {
     filterOptions.value = options
   }
 
-  /** Chips removibles de filtros activos, mostrados arriba del grid. */
-  const activeFilterChips = computed<ActiveFilterChip[]>(() => {
-    const opts = filterOptions.value
-    if (!opts) return []
-
-    const chips: ActiveFilterChip[] = []
-    const f = appliedFilters.value
-
-    for (const value of f.types) {
-      const opt = opts.types.find(o => o.value === value)
-      chips.push({ key: 'types', value, label: opt?.label ?? value })
-    }
-    for (const value of f.tags) {
-      const opt = opts.tags.find(o => o.id === value)
-      chips.push({ key: 'tags', value, label: opt?.name ?? String(value) })
-    }
-    for (const value of f.teachers) {
-      const opt = opts.teachers.find(o => o.publicId === value)
-      chips.push({ key: 'teachers', value, label: opt?.name ?? value })
-    }
-    for (const value of f.currencies) {
-      const opt = opts.currencies.find(o => o.id === value)
-      chips.push({ key: 'currencies', value, label: opt ? `${opt.name} (${opt.code})` : String(value) })
-    }
-
-    return chips
-  })
+  const activeFilterChips = computed(() => buildFilterChips(filterOptions.value, appliedFilters.value))
 
   function applyFilters() {
     appliedFilters.value = {
@@ -171,6 +190,8 @@ export function usePrograms() {
 
   /** "Limpiar todo" de la barra de chips: resetea y aplica de una. */
   function clearAllFilters() {
+    // Sin límites cargados todavía, los rangos de la URL tampoco deben volver.
+    fromUrl = { ...fromUrl, priceMin: undefined, priceMax: undefined, durationMin: undefined, durationMax: undefined }
     filters.value = emptyFilters()
     appliedFilters.value = emptyFilters()
     currentPage.value = 1
@@ -206,36 +227,16 @@ export function usePrograms() {
     return pages
   })
 
-  function loadPrograms() {
-    const f = appliedFilters.value
-    const params: OfferQueryParams = {
-      page:  String(currentPage.value),
-      limit: String(PAGE_SIZE),
-      order: sortToOrder[sortBy.value] ?? 'enrollment_end_date:desc',
-    }
-
-    if (f.types.length)      params.types      = f.types
-    if (f.tags.length)       params.tags       = f.tags
-    if (f.teachers.length)   params.teachers   = f.teachers
-    if (f.currencies.length) params.currencies = f.currencies
-
-    // Solo se manda price_min/max si el usuario angostó el rango real: mandar
-    // siempre los límites completos es inofensivo pero innecesario, y evita
-    // filtrar de más si los límites todavía no cargaron (placeholder [0,0]).
-    // El precio se filtra dentro de la moneda del slider (`price_currency`).
-    const [priceLow, priceHigh] = appliedPriceBounds.value
-    const priceNarrowed = f.priceRange[0] > priceLow || f.priceRange[1] < priceHigh
-    if (f.priceRange[0] > priceLow) params.price_min = f.priceRange[0]
-    if (f.priceRange[1] < priceHigh) params.price_max = f.priceRange[1]
-    const opts = filterOptions.value
-    const priceCurrency = opts && priceNarrowed
-      ? resolvePriceCurrency(opts.currencies, f.currencies, opts.defaultCurrencyId)
-      : null
-    if (priceCurrency) params.price_currency = priceCurrency.id
-    if (f.durationRange[0] > durationBounds.value[0]) params.duration_min = f.durationRange[0]
-    if (f.durationRange[1] < durationBounds.value[1]) params.duration_max = f.durationRange[1]
-
-    offerStore.fetch(params)
+  function loadPrograms({ keepUrl = false } = {}) {
+    if (!keepUrl) syncUrl()
+    offerStore.fetch(buildOfferParams({
+      filters: appliedFilters.value,
+      options: filterOptions.value,
+      priceBounds: appliedPriceBounds.value,
+      durationBounds: durationBounds.value,
+      page: currentPage.value,
+      sort: sortBy.value,
+    }))
   }
 
   function onPageChange(page: number) {
@@ -245,9 +246,14 @@ export function usePrograms() {
   }
 
   watch(() => offerStore.error, (err) => { if (err) toastStore.showToastError({ detail: err }) })
-  watch(sortBy, () => { currentPage.value = 1; loadPrograms() })
+  watch(sortBy, (sort) => {
+    if (sort === loadedSort) return
+    loadedSort = sort
+    currentPage.value = 1
+    loadPrograms()
+  })
 
-  onMounted(loadPrograms)
+  onMounted(() => loadPrograms())
 
   return {
     offerStore, currentPage, drawerOpen, viewMode, sortBy,

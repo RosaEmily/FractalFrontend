@@ -1,141 +1,88 @@
 <script setup lang="ts">
-import { initialsFromParts } from '@/shared/utils/initials'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { mdiArrowRight, mdiFileAccountOutline, mdiLinkedin, mdiWeb } from '@mdi/js'
+import { HeroCore } from '@/shared/components'
+import { initialsFromParts } from '@/shared/utils/initials'
+import ProgramTags from '../programs/ProgramTags.vue'
 import type { Teacher } from '@/modules/landing/models/teacher.model'
 
-defineProps<{ teacher: Teacher; palette: { readonly bg: string; readonly fg: string } }>()
+const props = defineProps<{ teacher: Teacher; palette: { readonly bg: string; readonly fg: string } }>()
 
-const initials = (t: Teacher) => initialsFromParts(t.first_name, t.last_name)
+const name = computed(() => `${props.teacher.first_name} ${props.teacher.last_name}`)
 
-function specialtyList(t: Teacher): string[] {
-  if (Array.isArray(t.specialty)) return t.specialty as unknown as string[]
-  return (t.specialty as string ?? '').split(',').map((s: string) => s.trim()).filter(Boolean)
-}
+const specialties = computed<string[]>(() => {
+  const value: unknown = props.teacher.specialty
+  if (Array.isArray(value)) return value as string[]
+  return String(value ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+})
+
+const links = computed(() => [
+  { href: props.teacher.social_networks?.linkedin, icon: mdiLinkedin, label: 'LinkedIn' },
+  { href: props.teacher.social_networks?.other, icon: mdiWeb, label: 'Sitio web' },
+  { href: props.teacher.cv, icon: mdiFileAccountOutline, label: 'CV' },
+].filter((link) => link.href))
 </script>
 
 <template>
   <article
-    class="bg-surface-paper border border-line rounded-lg overflow-hidden shadow-sm hover:-translate-y-1 transition-transform duration-300 flex flex-col"
+    class="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface-paper transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
   >
-    <!-- Photo / Placeholder -->
-    <div
-      class="relative aspect-4/5 flex items-center justify-center overflow-hidden"
-      :style="{ background: palette.bg }"
-    >
-      <!-- Dot pattern -->
-      <div
-        class="absolute inset-0"
-        :style="{
-          backgroundImage: `radial-gradient(${palette.fg}26 1px, transparent 1px)`,
-          backgroundSize: '0.875rem 0.875rem',
-          maskImage: 'radial-gradient(circle, black 30%, transparent 70%)',
-          WebkitMaskImage: 'radial-gradient(circle, black 30%, transparent 70%)',
-        }"
-      />
-
-      <!-- Real photo -->
+    <div class="relative aspect-4/3 overflow-hidden" :style="{ background: palette.bg }">
+      <span
+        class="absolute inset-0 m-auto flex size-28 select-none items-center justify-center rounded-full bg-surface-paper font-display text-[2.5rem] font-extrabold tracking-tight shadow-sm"
+        :style="{ color: palette.fg }"
+        aria-hidden="true"
+      >{{ initialsFromParts(teacher.first_name, teacher.last_name) }}</span>
       <img
         v-if="teacher.photo_url"
         :src="teacher.photo_url"
+        :alt="name"
         loading="lazy"
         decoding="async"
-        :alt="`${teacher.first_name} ${teacher.last_name}`"
+        class="absolute inset-0 size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
         @error="(e) => ((e.target as HTMLImageElement).style.display = 'none')"
-        class="absolute inset-0 w-full h-full object-cover object-top z-10"
       />
-
-      <!-- Initials -->
       <span
-        class="relative font-display font-extrabold leading-none tracking-[-0.05em] text-[6rem] sm:text-[8.75rem] select-none z-0"
-        :style="{ color: palette.fg }"
-      >{{ initials(teacher) }}</span>
-
-      <!-- Top chips -->
-      <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between items-center z-20">
-        <span v-if="specialtyList(teacher)[0]" class="font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 truncate max-w-20 sm:max-w-24">
-          {{ specialtyList(teacher)[0] }}
-        </span>
-        <span v-if="teacher.experience_years != null" class="ml-auto font-mono text-micro font-semibold px-2.5 py-1 rounded-full bg-surface-paper border border-line text-secondary-900 flex items-center gap-1 shrink-0">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" class="text-primary-500" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
-          {{ teacher.experience_years }}+ años
-        </span>
-      </div>
-
-      <!-- Bottom name overlay -->
-      <div
-        class="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-8 z-20"
-        :style="{ background: `linear-gradient(to top, ${palette.bg} 30%, transparent)` }"
-      >
-        <p
-          class="font-mono text-[0.594rem] tracking-widest uppercase opacity-70"
-          :style="{ color: palette.fg }"
-        >{{ teacher.academic_degree_name }}</p>
-        <p class="font-display font-bold text-[1.375rem] leading-[1.05] tracking-tight text-secondary-900 mt-1">
-          {{ teacher.first_name }} {{ teacher.last_name }}
-        </p>
-      </div>
+        v-if="teacher.experience_years != null"
+        class="absolute top-3 right-3 rounded-full border border-line bg-surface-paper px-2.5 py-1 font-mono text-micro font-semibold text-secondary-900"
+      >{{ teacher.experience_years }}+ años</span>
     </div>
 
-    <!-- Card body -->
-    <div class="p-5 flex flex-col flex-1">
-      <p v-if="teacher.description" class="font-body text-small text-secondary-500 mb-3">
-        {{ teacher.description.split('.')[0] }}
+    <div class="flex flex-1 flex-col gap-2 p-5">
+      <p v-if="teacher.academic_degree_name" class="truncate font-mono text-micro uppercase tracking-widest text-primary-600">
+        {{ teacher.academic_degree_name }}
       </p>
+      <h3 class="line-clamp-2 wrap-anywhere font-display text-[1.125rem] font-bold leading-snug tracking-tight text-secondary-900" :title="name">
+        {{ name }}
+      </h3>
+      <p v-if="teacher.description" class="line-clamp-2 wrap-anywhere font-body text-small text-secondary-500">
+        {{ teacher.description }}
+      </p>
+      <ProgramTags :tags="specialties" :limit="3" class="mt-1" />
 
-      <!-- Specialty chips -->
-      <div class="flex flex-wrap gap-1.5">
-        <span
-          v-for="s in specialtyList(teacher).slice(0, 3)"
-          :key="s"
-          class="font-mono text-[0.594rem] text-secondary-500 font-medium px-2 py-0.5 border border-line rounded tracking-wide"
-        >{{ s }}</span>
-      </div>
-
-      <!-- Social row -->
-      <div class="flex items-center gap-1.5 mt-4 pt-4 border-t border-line">
+      <div class="mt-auto flex items-center gap-1.5 border-t border-line-soft pt-3.5">
+        <!-- Por encima del enlace estirado de la tarjeta -->
         <a
-          v-if="teacher.social_networks?.linkedin"
-          :href="teacher.social_networks.linkedin"
+          v-for="link in links"
+          :key="link.label"
+          :href="link.href ?? undefined"
+          :aria-label="`${link.label} de ${name}`"
+          :title="link.label"
           target="_blank"
           rel="noopener noreferrer"
-          class="w-7.5 h-7.5 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
+          class="relative z-10 flex size-8 items-center justify-center rounded-full border border-line bg-surface-page text-secondary-500 transition-colors hover:border-primary-500 hover:bg-primary-500 hover:text-white"
         >
-          <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M16.338 16.338H13.67V12.16c0-.995-.017-2.277-1.387-2.277-1.39 0-1.601 1.086-1.601 2.207v4.248H8.014v-8.59h2.559v1.174h.037c.356-.675 1.227-1.387 2.526-1.387 2.703 0 3.203 1.778 3.203 4.092v4.711zM5.005 6.575a1.548 1.548 0 11-.003-3.096 1.548 1.548 0 01.003 3.096zm-1.337 9.763H6.34v-8.59H3.667v8.59zM17.668 1H2.328C1.595 1 1 1.581 1 2.298v15.403C1 18.418 1.595 19 2.328 19h15.34c.734 0 1.332-.582 1.332-1.299V2.298C19 1.581 18.402 1 17.668 1z" clip-rule="evenodd" fill-rule="evenodd"/>
-          </svg>
+          <HeroCore :path="link.icon" class="size-4" />
         </a>
-        <a
-          v-if="teacher.social_networks?.other"
-          :href="teacher.social_networks.other"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-7.5 h-7.5 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-          </svg>
-        </a>
-        <a
-          v-if="teacher.cv"
-          :href="teacher.cv"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-7.5 h-7.5 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7L12 13L22 7"/>
-          </svg>
-        </a>
+        <!-- El enlace cubre toda la tarjeta -->
         <RouterLink
           :to="{ name: 'instructor-detail', params: { publicId: teacher.public_id } }"
-          class="ml-auto font-body text-[0.781rem] font-semibold text-primary-500 flex items-center gap-1 hover:opacity-70 transition-opacity"
+          :aria-label="`Ver perfil de ${name}`"
+          class="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-accent-tint bg-accent-soft px-3.5 font-body text-caption font-semibold text-primary-600 transition-colors after:absolute after:inset-0 group-hover:border-primary-500 group-hover:bg-primary-500 group-hover:text-white"
         >
           Ver perfil
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 8H13M9 4L13 8L9 12"/>
-          </svg>
+          <HeroCore :path="mdiArrowRight" class="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </RouterLink>
       </div>
     </div>

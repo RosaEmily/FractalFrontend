@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import ServiceState from '@/shared/components/ui/service-state/index.vue'
 import { useServiceReload } from '@/shared/composables/useServiceStatus'
-import { SkeletonCore } from "@/shared/components";
+import { HeroCore, SkeletonCore } from "@/shared/components";
+import { mdiTuneVariant } from "@mdi/js";
 import LandingLayout from '../layouts/LandingLayout.vue'
 import ProgramCard from '../components/programs/ProgramCard.vue'
 import ProgramListRow from '../components/programs/ProgramListRow.vue'
@@ -13,8 +14,8 @@ import ProgramsSidebarHeader from '../components/programs/ProgramsSidebarHeader.
 import ProgramActiveFilterChips from '../components/programs/ProgramActiveFilterChips.vue'
 import ProgramsResultsHeader from '../components/programs/ProgramsResultsHeader.vue'
 import ProgramsPagination from '../components/programs/ProgramsPagination.vue'
-import { SelectCore } from '@/shared/components'
-import { usePrograms, PAGE_SIZE, sortOptions } from '../composables/usePrograms'
+import ProgramSortMenu from '../components/programs/ProgramSortMenu.vue'
+import { usePrograms, PAGE_SIZE } from '../composables/usePrograms'
 
 const {
   offerStore, currentPage, drawerOpen, viewMode, sortBy,
@@ -37,7 +38,7 @@ useServiceReload(() => (offerStore.error ? retryCatalog() : undefined))
 
 <template>
   <LandingLayout>
-    <ProgramsPageHeader v-model:sort-by="sortBy" />
+    <ProgramsPageHeader />
 
     <!-- Main content -->
     <ServiceState
@@ -55,29 +56,21 @@ useServiceReload(() => (offerStore.error ? retryCatalog() : undefined))
           @click="drawerOpen = true"
           class="inline-flex min-h-11 items-center gap-2 px-4 border border-line rounded-full font-body text-[0.875rem] font-medium text-secondary-700 bg-surface-paper hover:bg-surface-cream transition-colors"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6H21M6 12H18M9 18H15"/>
-          </svg>
+          <HeroCore :path="mdiTuneVariant" class="size-4" />
           Filtros
           <span v-if="activeFilterCount > 0"
             class="bg-primary-500 text-white text-micro rounded-full w-5 h-5 flex items-center justify-center leading-none font-bold">
             {{ activeFilterCount }}
           </span>
         </button>
-        <SelectCore
-          v-model="sortBy"
-          class="landing-select w-40 xs:w-48"
-          :options="sortOptions"
-          option-label="label"
-          option-value="value"
-        />
+        <ProgramSortMenu v-model="sortBy" class="w-44 xs:w-52" />
       </div>
 
       <div class="flex gap-8">
         <!-- Sidebar (desktop) -->
         <aside class="hidden lg:block shrink-0" style="width: 17.5rem">
-          <div class="sticky top-10 max-h-[calc(100vh-5rem)] overflow-y-auto bg-surface-paper border border-line rounded-lg p-6">
-            <ProgramsSidebarHeader :active-filter-count="activeFilterCount" />
+          <div class="sticky top-10 flex max-h-[calc(100dvh-12rem)] flex-col overflow-hidden bg-surface-paper border border-line rounded-lg">
+            <ProgramsSidebarHeader :active-filter-count="activeFilterCount" @clear="clearAllFilters" />
 
             <ProgramFilters :key="filtersKey" v-model="filters" @ranges-loaded="onRangesLoaded" @options-loaded="onOptionsLoaded" @apply="applyFilters" />
           </div>
@@ -92,7 +85,7 @@ useServiceReload(() => (offerStore.error ? retryCatalog() : undefined))
             @clear="clearAllFilters"
           />
 
-          <ProgramsResultsHeader v-model:view-mode="viewMode" :shown="programs.length" :total-count="totalCount" />
+          <ProgramsResultsHeader v-model:view-mode="viewMode" v-model:sort-by="sortBy" :shown="programs.length" :total-count="totalCount" />
 
           <!-- Skeleton -->
           <div
@@ -140,7 +133,11 @@ useServiceReload(() => (offerStore.error ? retryCatalog() : undefined))
         v-model="filters"
         @ranges-loaded="onRangesLoaded"
         @options-loaded="onOptionsLoaded"
-        @apply="applyFilters(); drawerOpen = false"
+        drawer
+        :results-count="totalCount"
+        :results-loading="offerStore.loading"
+        @apply="applyFilters"
+        @close="drawerOpen = false"
       />
     </ProgramFilterDrawer>
   </LandingLayout>

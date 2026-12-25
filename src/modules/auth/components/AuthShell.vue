@@ -11,7 +11,8 @@ defineProps<{ variant: LoginVariant }>();
 </script>
 
 <template>
-  <div class="min-h-dvh flex flex-col bg-admin-bg">
+  <!-- En escritorio la pantalla mide lo que la ventana: solo el formulario hace scroll -->
+  <div class="min-h-dvh lg:h-dvh flex flex-col bg-admin-bg">
     <!-- Franja de seguridad: el diseño la usa para dar contexto de acceso -->
     <div
       class="bg-secondary-900 text-white px-7 py-2 flex items-center justify-between font-mono text-adm-xs tracking-[0.08em]"
@@ -23,12 +24,14 @@ defineProps<{ variant: LoginVariant }>();
       <span class="text-white/70">UTC-5 / LIMA</span>
     </div>
 
-    <div class="flex-1 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] min-h-0">
+    <div
+      class="flex-1 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[minmax(0,1fr)] min-h-0"
+    >
       <LoginBrandPanel :variant="variant" />
       <main
-        class="bg-surface-paper px-6 py-12 sm:px-16 flex flex-col justify-center"
+        class="bg-surface-paper px-6 py-12 sm:px-16 flex flex-col lg:overflow-y-auto"
       >
-        <div class="w-full max-w-105 mx-auto">
+        <div class="w-full max-w-105 mx-auto my-auto">
           <slot />
         </div>
       </main>

@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { InputTextCore } from '@/shared/components'
+import { mdiClose, mdiMagnify } from '@mdi/js'
+import { HeroCore, InputTextCore } from '@/shared/components'
 
 defineProps<{ filters: string[]; activeFilter: string }>()
 const search = defineModel<string>('search', { required: true })
 const emit = defineEmits<{ setFilter: [f: string]; searchInput: [] }>()
+
+function clearSearch() {
+  search.value = ''
+  emit('searchInput')
+}
 </script>
 
 <template>
@@ -23,17 +29,27 @@ const emit = defineEmits<{ setFilter: [f: string]; searchInput: [] }>()
     >{{ f }}</button>
 
     <!-- Search -->
-    <div class="ml-auto flex items-center gap-2 px-3.5 py-0 bg-surface-paper border border-line rounded-full h-9.5 min-w-52">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="text-secondary-400 shrink-0" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="7"/><path d="M21 21L16.5 16.5"/>
-      </svg>
+    <div class="group flex h-11 w-full items-center gap-2.5 rounded-full border border-line bg-surface-paper pr-2 pl-1.5 shadow-sm transition-all focus-within:border-primary-500 focus-within:shadow-md sm:ml-auto sm:w-80">
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary-600 transition-colors group-focus-within:bg-primary-500 group-focus-within:text-white">
+        <HeroCore :path="mdiMagnify" class="size-4" />
+      </span>
       <InputTextCore
         v-model="search"
-        class="field-bare w-full"
+        class="field-bare min-w-0 flex-1"
+        :pt="{ root: { 'aria-label': 'Buscar docente por nombre' } }"
         type="text"
-        placeholder="Buscar docente..."
+        placeholder="Buscar por nombre…"
         @input="emit('searchInput')"
       />
+      <button
+        v-if="search"
+        type="button"
+        aria-label="Borrar búsqueda"
+        class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-secondary-400 transition-colors hover:bg-surface-cream hover:text-secondary-900"
+        @click="clearSearch"
+      >
+        <HeroCore :path="mdiClose" class="size-4" />
+      </button>
     </div>
   </div>
 </template>

@@ -20,14 +20,14 @@
     class="!w-80 !max-w-[85vw] lg:hidden"
   >
     <template #container="{ closeCallback }">
-      <div class="flex h-full flex-col bg-white">
-        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-          <span class="text-sm font-semibold uppercase tracking-wider text-gray-700">Filtros</span>
-          <button type="button" aria-label="Cerrar filtros" @click="closeCallback" class="text-gray-500 hover:text-gray-700 cursor-pointer">
+      <div class="flex h-full flex-col bg-surface-paper">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-line">
+          <span class="font-display text-[0.9375rem] font-bold text-secondary-900">Filtros</span>
+          <button type="button" aria-label="Cerrar filtros" @click="closeCallback" class="text-secondary-500 hover:text-secondary-900 cursor-pointer">
             <XMarkIcon class="size-5" />
           </button>
         </div>
-        <div class="flex-1 overflow-y-auto px-5 py-2">
+        <div class="flex min-h-0 flex-1 flex-col">
           <slot />
         </div>
       </div>
