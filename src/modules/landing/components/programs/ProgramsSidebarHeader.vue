@@ -1,21 +1,28 @@
 <script setup lang="ts">
+import { mdiRestore, mdiTuneVariant } from "@mdi/js";
+import { HeroCore } from "@/shared/components";
+
 defineProps<{ activeFilterCount: number }>()
+defineEmits<{ clear: [] }>()
 </script>
 
 <template>
 <!-- Sidebar header -->
-<div class="flex items-center justify-between pb-4 mb-5 border-b border-line">
+<div class="flex shrink-0 items-center justify-between px-6 py-4 border-b border-line">
   <span class="font-display text-[0.9375rem] font-bold text-secondary-900 flex items-center gap-2.5">
     <span class="w-7.5 h-7.5 rounded-md bg-accent-tint text-primary-600 flex items-center justify-center shrink-0">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M3 5H21L15 12V19L9 21V12L3 5Z"/>
-      </svg>
+      <HeroCore :path="mdiTuneVariant" class="size-4" />
     </span>
     Filtros
   </span>
-  <span v-if="activeFilterCount > 0"
-    class="font-mono text-micro px-2 py-0.5 bg-accent-soft text-primary-500 rounded-full tracking-wide font-semibold uppercase">
-    {{ activeFilterCount }} activos
-  </span>
+  <button
+    v-if="activeFilterCount > 0"
+    type="button"
+    class="h-8 px-3.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-accent-tint bg-accent-soft font-body text-caption font-semibold text-primary-600 transition-colors hover:border-primary-500 hover:bg-primary-500 hover:text-white"
+    @click="$emit('clear')"
+  >
+    <HeroCore :path="mdiRestore" class="size-3.5" />
+    Limpiar
+  </button>
 </div>
 </template>

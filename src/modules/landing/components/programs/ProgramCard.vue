@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import LandingBadge from '../ui/LandingBadge.vue'
 import LandingImage from '../ui/LandingImage.vue'
 import ProgramInCartTag from './ProgramInCartTag.vue'
+import ProgramTags from './ProgramTags.vue'
 import type { Offer } from '@/modules/landing/models/offer.model'
 import { offerTypeLabel } from '@/modules/landing/constants/labels'
 
@@ -48,22 +49,21 @@ const STATUS_VARIANT: Record<string, 'open' | 'upcoming' | 'soft' | 'ink'> = {
     <div class="flex flex-col flex-1 p-5 gap-2">
       <div class="flex items-center gap-2 flex-wrap">
         <LandingBadge variant="tint" size="sm">{{ offerTypeLabel(program.type) }}</LandingBadge>
-        <span v-if="tags.length > 0" class="font-mono text-micro text-secondary-400 uppercase tracking-wide">
-          {{ tags.slice(0, 2).join(' · ') }}
-        </span>
+        <ProgramTags :tags="tags" :limit="2" />
       </div>
 
-      <h3 class="font-display font-bold text-[1rem] leading-snug tracking-tight text-secondary-900 line-clamp-2 mt-1">
+      <h3 class="font-display font-bold text-[1rem] leading-snug tracking-tight text-secondary-900 line-clamp-2 wrap-anywhere mt-1" :title="`${program.prefix} ${program.name}`">
         {{ program.prefix }} {{ program.name }}
       </h3>
 
-      <p class="font-body text-small text-secondary-400">{{ program.courses[0]?.teacher }}</p>
+      <p class="font-body text-small text-secondary-400 truncate">{{ program.courses[0]?.teacher }}</p>
 
-      <div class="mt-auto pt-3 flex items-center justify-between border-t border-line-soft">
+      <!-- Si no entran en una línea, el precio baja entero; nunca se parte -->
+      <div class="mt-auto pt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line-soft">
         <span class="font-mono text-caption text-secondary-400">
           {{ program.duration_label ?? '—' }} · {{ program.courses.length }} {{ program.courses.length === 1 ? 'curso' : 'cursos' }}
         </span>
-        <span class="font-display font-bold text-[1rem] text-primary-500">{{ program.price }}</span>
+        <span class="ml-auto whitespace-nowrap font-display font-bold text-[1rem] tabular-nums text-primary-500">{{ program.price }}</span>
       </div>
     </div>
   </RouterLink>
