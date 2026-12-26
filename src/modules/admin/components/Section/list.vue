@@ -148,6 +148,7 @@ defineExpose({
   // `force`: recargar tras una acción es siempre un cambio real, y el guard
   // interno del grid solo mira orden y filtros — sin esto no se pedía nada.
   refresh: () => gripUiRefs.value?.refreshData(false, true),
+  clearSelection: () => gripUiRefs.value?.clearSelection(),
 });
 
 const {

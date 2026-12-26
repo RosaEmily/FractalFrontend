@@ -9,6 +9,10 @@ class TeacherService extends BaseService<
   constructor() {
     super(TeacherRepository);
   }
+
+  favorite(ids: (number | string)[], isFavorite: boolean): Promise<void> {
+    return TeacherRepository.favorite(ids, isFavorite);
+  }
 }
 
 export default new TeacherService();

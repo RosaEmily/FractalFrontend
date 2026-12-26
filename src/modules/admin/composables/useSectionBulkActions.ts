@@ -225,7 +225,7 @@ export function useSectionBulkActions<T>({
     runBulkAction: (index: number) => {
       const ids = getSelectedIds();
       if (!validateSelection(ids)) return;
-      return props.bulkActions?.[index]?.handler(ids);
+      return props.bulkActions?.[index]?.handler(ids, rowsSelect.value);
     },
   };
 }
