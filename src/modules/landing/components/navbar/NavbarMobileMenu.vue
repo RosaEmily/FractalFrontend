@@ -83,7 +83,7 @@ const quickContacts = computed(() => {
           </template>
           <template v-else>
             <RouterLink to="/programs" @click="open = false">
-              <LandingButton size="lg" class="w-full justify-between!">Postular ahora</LandingButton>
+              <LandingButton size="lg" class="w-full justify-between!">Inscríbete</LandingButton>
             </RouterLink>
             <RouterLink :to="{ name: 'classroom-login' }" @click="open = false">
               <LandingButton variant="ghost" size="md" :arrow="false" class="w-full justify-center">

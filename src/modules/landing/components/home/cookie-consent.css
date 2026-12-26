@@ -1,0 +1,130 @@
+/* Aviso, panel, confirmación y control de cookies del pie. Aceptar y rechazar comparten estilo a propósito. */
+.hv7 {
+  .ck-main, .ck-alt { min-height: 2.9rem; padding: .6rem 1.25rem; border: 2px solid #1f1a14; border-radius: .6rem; font: 600 .9rem/1.2 var(--b); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+  .ck-main { background: #1f1a14; color: #faf6ee; }
+  .ck-main:hover { background: #c84011; border-color: #c84011; }
+  .ck-alt { background: transparent; color: #1f1a14; }
+  .ck-alt:hover { background: #1f1a14; color: #faf6ee; }
+  :is(.ck-banner, .ck-panel, .ck-toast, .legal) :is(button, summary, h2, a):focus-visible,
+  .ck-link:focus-visible { outline: 3px solid #e94e1b; outline-offset: 3px; }
+
+  .ck-banner, .ck-toast { position: fixed; left: 1.25rem; bottom: 1.25rem; z-index: 60; box-sizing: border-box; width: min(25rem, calc(100% - 2.5rem)); border: 1px solid #1f1a1433; border-radius: .9rem; background: #faf6ee; color: #1f1a14; font-family: var(--b); box-shadow: 0 1rem 2.5rem #1f1a1433; }
+  .ck-banner { padding: 1.15rem; text-align: center; }
+  .ck-head { display: flex; gap: 1rem; align-items: center; text-align: left; }
+  .ck-banner h2 { margin: 0 0 .25rem; font: 800 1.3rem/1.15 var(--d); }
+  .ck-banner p { margin: 0; font-size: .875rem; line-height: 1.45; }
+  .ck-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
+  .ck-actions > * { min-width: 0; padding-inline: .5rem; }
+  .ck-pick { display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 2.75rem; margin: .55rem 0 0; border: 0; border-radius: .6rem; background: #f4ebd9; color: #1f1a14; font: 600 .875rem var(--b); cursor: pointer; transition: background .2s, color .2s; }
+  .ck-pick:hover { background: #1f1a14; color: #faf6ee; }
+  .ck-pick svg { width: 1.1rem; height: 1.1rem; stroke-width: 1.8; }
+  .ck-pol { color: inherit; font-weight: 600; text-underline-offset: .2em; white-space: nowrap; }
+
+  /* Confirmación: oscura para separarse de la página; la línea marca cuánto falta para que se cierre. */
+  .ck-toast { display: none; align-items: center; overflow: hidden; gap: .85rem; padding: .9rem .7rem 1rem 1rem; border: 0; background: #1f1a14; color: #faf6ee; box-shadow: 0 1rem 2.5rem #1f1a1459; }
+  .ck-toast.show { display: flex; }
+  .ck-toast p { flex: 1; min-width: 0; margin: 0; font-size: .85rem; line-height: 1.35; }
+  .ck-toast p b { display: block; font: 700 .98rem var(--d); color: #fff; }
+  .ck-toast p span { display: block; margin-top: .1rem; color: #cfc5b4; }
+  .ck-ok { flex: none; box-sizing: border-box; width: 2.4rem; height: 2.4rem; padding: .45rem; border-radius: 50%; background: #c84011; stroke: #fff; stroke-width: 2.6; }
+  .ck-ok path { stroke-dasharray: 20; animation: ck-check .45s .2s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .ck-change, .ck-shut { flex: none; min-height: 2.5rem; border-radius: .6rem; background: none; color: #fff; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .ck-change { padding: 0 .85rem; border: 1px solid #faf6ee59; font: 600 .82rem var(--b); }
+  .ck-change:hover { background: #faf6ee; border-color: #faf6ee; color: #1f1a14; }
+  .ck-shut { width: 2.5rem; margin-left: -.45rem; border: 0; font: 400 1.35rem/1 var(--b); color: #cfc5b4; }
+  .ck-shut:hover { background: #faf6ee1f; color: #fff; }
+  .ck-time { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: #ff8a52; transform-origin: left; }
+  .ck-toast:not(:hover) .ck-time { animation: ck-time 6s linear forwards; }
+
+  /* Panel: el Dialog se monta aquí mismo (`append-to="self"`) para heredar la portada. */
+  .ck-mask { background: #1f1a14b3; backdrop-filter: blur(3px); }
+  .ck-panel { box-sizing: border-box; width: min(34rem, calc(100% - 1.5rem)); max-height: min(42rem, calc(100dvh - 1.5rem)); margin: auto; padding: 0; border: 2px solid #1f1a14; border-radius: 1.75rem; background: #faf6ee; color: #1f1a14; font-family: var(--b); box-shadow: none; overflow: hidden; }
+  .ck-form { display: flex; flex-direction: column; min-width: 0; height: min(41.75rem, calc(100dvh - 1.75rem)); min-height: 0; }
+  .ck-panel header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem .25rem; }
+  .ck-panel h2 { margin: 0; font: 800 1.7rem/1.15 var(--d); }
+  .ck-panel h2:focus:not(:focus-visible) { outline: none; }
+  .ck-x { flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: #f4ebd9; color: #1f1a14; font-size: 1.5rem; line-height: normal; font-family: Arial, sans-serif; cursor: pointer; transition: rotate .2s, background .2s; }
+  .ck-x:hover { background: #1f1a14; color: #faf6ee; rotate: 90deg; }
+  .ck-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.5rem 1rem; font-size: .875rem; line-height: 1.45; }
+  .ck-body > p { margin: 0 0 .9rem; color: #675e50; }
+  .ck-body ul { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+  .ck-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1rem; padding: .85rem 1rem; border: 2px solid #1f1a1421; border-radius: 1rem; cursor: pointer; transition: border-color .2s, background .2s; }
+  .ck-card:hover { border-color: #1f1a1470; }
+  .ck-card.on { border-color: #c84011; background: #fdeee6; }
+  .ck-card.ck-fixed { cursor: default; }
+  .ck-card p { margin: .15rem 0 0; }
+  .ck-card :is(b, label) { font: 700 1.05rem var(--d); cursor: inherit; }
+  .ck-card details { grid-column: 1 / -1; }
+  .ck-body summary { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.4rem; margin-top: .6rem; padding: 0 .95rem; border: 1.5px solid #1f1a1433; border-radius: .6rem; background: #fff; color: #1f1a14; font: 600 .82rem var(--b); list-style: none; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+  .ck-body summary::-webkit-details-marker { display: none; }
+  .ck-body summary::after { content: ''; box-sizing: content-box; width: .4rem; height: .4rem; margin-top: -.2rem; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s; }
+  .ck-body summary:hover { border-color: #1f1a14; }
+  .ck-body details[open] > summary { background: #1f1a14; border-color: #1f1a14; color: #faf6ee; }
+  .ck-body details[open] > summary::after { rotate: 225deg; margin-top: .2rem; }
+  .ck-always { padding: .25rem .65rem; border-radius: 99px; background: #1f1a14; color: #faf6ee; font-weight: 600; font-size: .75rem; }
+
+  .ck-body .ck-store { grid-column: 1 / -1; display: grid; gap: .6rem; margin: 1rem 0 .25rem; cursor: default; }
+  .ck-store li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem .75rem; padding: .85rem .9rem; border-radius: .8rem; background: #fff; }
+  .ck-store svg { box-sizing: content-box; width: 1.1rem; height: 1.1rem; padding: .4rem; border-radius: .6rem; background: #1f1a14; stroke: #faf6ee; }
+  .ck-body .ck-store b { font: 600 .875rem/1.25 var(--b); }
+  .ck-keep { padding: .2rem .55rem; border-radius: 99px; background: #f4ebd9; font-size: .72rem; font-weight: 600; text-align: center; }
+  .ck-store p { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; max-width: none; }
+  .ck-store code { padding: .1rem .4rem; font-family: monospace; color: #675e50; border: 1px solid #1f1a1421; border-radius: .4rem; background: #faf6ee; font-size: .72rem; overflow-wrap: anywhere; }
+  .ck-store small { flex-basis: 100%; font-size: .78rem; color: #675e50; }
+
+  /* ToggleSwitch de PrimeVue con el aspecto del diseño (la especificidad gana a su tema). */
+  .ck-panel .ck-switch.p-toggleswitch.p-component {
+    width: 3.5rem; height: 2rem;
+    .p-toggleswitch-slider { box-sizing: border-box; border: 2px solid #1f1a14; border-radius: 99px; background: #faf6ee; box-shadow: none; transition: background .2s, border-color .2s; }
+    .p-toggleswitch-handle { top: .2rem; inset-inline-start: .2rem; width: 1.3rem; height: 1.3rem; margin: 0; border-radius: 50%; background: #1f1a14; transition: inset-inline-start .25s cubic-bezier(.3, 1.6, .5, 1); }
+    &.p-toggleswitch-checked .p-toggleswitch-slider { background: #c84011; border-color: #c84011; }
+    &.p-toggleswitch-checked .p-toggleswitch-handle { inset-inline-start: 1.7rem; background: #fff; }
+    .p-toggleswitch-input { cursor: pointer; }
+    .p-toggleswitch-input:focus-visible ~ .p-toggleswitch-slider { outline: 3px solid #e94e1b; outline-offset: 3px; }
+  }
+
+  .ck-panel footer { display: flex; flex-wrap: wrap; gap: .5rem; padding: .9rem 1.5rem 1.15rem; border-top: 1px solid #1f1a1426; }
+  .ck-panel footer > * { flex: 1 1 9rem; }
+
+  /* Control del pie: estado de la elección y acceso para cambiarla. */
+  .ck-link { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.9rem; padding: 0 1rem; border: 1.5px solid #faf6ee40; border-radius: .6rem; background: none; color: #faf6ee; font: 400 .85rem var(--b); cursor: pointer; transition: border-color .2s; }
+  .ck-link:has(em) { padding: 0 .5rem 0 .9rem; }
+  .ck-link:hover { border-color: #faf6ee; }
+  .ck-link em { font: 600 .8rem var(--b); font-style: normal; padding: .4rem .75rem; border-radius: .6rem; background: #faf6ee; color: #1f1a14; transition: background .2s, color .2s; }
+  .ck-link:hover em { background: #e94e1b; color: #fff; }
+
+  @media (max-width: 44rem) {
+    .ck-panel { width: 100%; max-width: 100%; max-height: 94dvh; margin: auto 0 0; border-width: 2px 0 0; border-radius: 1.5rem 1.5rem 0 0; }
+    .ck-form { height: 94dvh; }
+    .ck-panel header { padding-block: .8rem .5rem; }
+    .ck-panel h2 { font-size: 1.4rem; }
+    .ck-card { padding: .7rem .85rem; }
+    .ck-panel footer { padding-block: .7rem; }
+    .ck-panel footer > * { min-height: 2.75rem; }
+    .ck-panel :is(header, .ck-body, footer) { padding-inline: 1.1rem; }
+    .ck-panel footer > .ck-main { flex: 1 1 8rem; min-width: 0; }
+    .ck-panel footer > .ck-alt { flex-basis: 100%; }
+    .ck-banner, .ck-toast { left: .6rem; bottom: .9rem; width: calc(100% - 1.2rem); }
+    .ck-toast { top: .6rem; bottom: auto; }
+    .ck-banner { padding: .85rem; }
+    .ck-banner h2 { font-size: 1.1rem; }
+    .ck-banner p { font-size: .8rem; }
+    .ck-banner .ck-actions { margin-top: .65rem; }
+  }
+  /* Alto escaso: todo con scroll. */
+  @media (max-height: 34rem) {
+    .ck-form { display: block; height: auto; max-height: calc(100dvh - 1.75rem); overflow-y: auto; }
+    .ck-body { overflow: visible; }
+  }
+  @media (max-width: 30rem) { .ck-keep { grid-column: 2 / -1; grid-row: 2; justify-self: start; } }
+  @media (max-width: 23.5rem) { .ck-ok { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ck-panel.p-dialog-enter-active { animation: ck-in .28s cubic-bezier(.2, .8, .2, 1); }
+    .ck-banner, .ck-toast.show { animation: ck-in .35s cubic-bezier(.2, .8, .2, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ck-time { display: none; } }
+}
+@keyframes ck-in { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes ck-check { from { stroke-dashoffset: 20; } }
+@keyframes ck-time { to { scale: 0 1; } }

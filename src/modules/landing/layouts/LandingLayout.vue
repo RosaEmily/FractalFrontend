@@ -8,20 +8,30 @@
       <main>
         <slot />
       </main>
-      <Footer />
+      <!-- Pie, aviso de cookies y «volver arriba»: los comparten todas las páginas. -->
+      <div class="hv7">
+        <HomeFooter />
+        <CookieConsent />
+        <BackToTop />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { onMounted, ref, watch } from 'vue'
+  import { onMounted, provide, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
   import Navbar from '../components/NavbarHeader.vue'
-  import Footer from '../components/FooterSection.vue'
+  import '../components/home/base.css'
+  import HomeFooter from '../components/home/HomeFooter.vue'
+  import CookieConsent from '../components/home/CookieConsent.vue'
+  import BackToTop from '../components/home/BackToTop.vue'
   import { useGeneralStore } from '../stores/useGeneralStore'
+  import { landingScrollerKey } from '../composables/useLandingScroller'
 
   const route = useRoute()
   const scroller = ref<HTMLElement | null>(null)
+  provide(landingScrollerKey, scroller)
 
   /*
    * El `scrollBehavior` del router sube la VENTANA, que ya no se desplaza. Pasar

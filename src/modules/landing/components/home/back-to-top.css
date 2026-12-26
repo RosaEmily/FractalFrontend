@@ -1,0 +1,10 @@
+.hv7 {
+  .to-top { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 55; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; padding: 0; border: 2px solid #faf6ee; border-radius: 50%; background: #e94e1b; color: #fff; box-shadow: 0 5px 0 #9c300b, 0 .9rem 1.5rem #1f1a1440; cursor: pointer; visibility: hidden; opacity: 0; translate: 0 1rem; transition: opacity .25s, translate .25s, visibility .25s, background .2s; }
+  .to-top.show { visibility: visible; opacity: 1; translate: 0 0; }
+  .to-top:hover { background: #1f1a14; box-shadow: 0 5px 0 #000, 0 .9rem 1.5rem #1f1a1440; }
+  .to-top:focus-visible { outline: 3px solid #1f1a14; outline-offset: 3px; }
+  .to-top svg { width: 1.5rem; height: 1.5rem; stroke-width: 2.2; }
+  @media (max-width: 44rem) { .to-top { right: .75rem; bottom: .9rem; width: 3rem; height: 3rem; } }
+}
+/* El aviso de cookies ocupa la parte baja en móvil. */
+@media (max-width: 44rem) { .hv7:has(.ck-banner) .to-top { visibility: hidden; } }

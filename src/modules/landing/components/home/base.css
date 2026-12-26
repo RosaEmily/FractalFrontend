@@ -1,0 +1,69 @@
+/*
+ * Base de la portada. TODO va bajo `.hv7` para no tocar el resto del sitio; cada
+ * sección tiene su CSS propio en esta carpeta y sigue la misma regla.
+ */
+.hv7 {
+  --orange: var(--color-primary-500);
+  --brick: #c84011;
+  --ink: var(--color-secondary-900);
+  --ink2: var(--color-secondary-500);
+  --cream: var(--color-secondary-50);
+  --sand: var(--color-secondary-100);
+  --line: #e6dcc8;
+  --paper: #fff;
+  --sun: #ffd08a;
+  --d: var(--font-display);
+  --b: var(--font-body);
+  --pad: clamp(1.25rem, 5vw, 4.5rem);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  font: 400 1rem/1.55 var(--b);
+  color: var(--ink);
+  background: var(--cream);
+  overflow-x: clip;
+}
+.hv7 :where(h1, h2, h3) { font-family: var(--d); line-height: 1; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.hv7 :where(h1) { font-size: clamp(2.7rem, 6vw, 5.5rem); font-weight: 800; }
+.hv7 :where(h2) { font-size: clamp(2.1rem, 4.5vw, 3.6rem); font-weight: 800; }
+.hv7 :where(h3) { font-size: 1.3rem; font-weight: 700; line-height: 1.15; }
+.hv7 :where(svg) { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hv7 [hidden] { display: none !important; }
+.hv7 :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.hv7 .wrap { margin: auto; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+.hv7 section.block { padding-block: clamp(4rem, 9vw, 7rem); }
+.hv7 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.5rem; border-radius: 99px; font: 600 .95rem var(--b); border: 2px solid transparent; cursor: pointer; transition: transform .25s var(--ease), background .2s; }
+.hv7 .btn:active { scale: .96; }
+.hv7 .solid { background: var(--orange); color: #fff; }
+.hv7 .solid:hover { background: var(--brick); }
+.hv7 .white { background: #fff; color: var(--brick); }
+.hv7 .ghost { border-color: currentColor; }
+.hv7 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hv7 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.25rem; margin-bottom: 2.5rem; }
+.hv7 .tabs { display: flex; gap: .25rem; background: var(--sand); padding: .3rem; border-radius: 99px; flex-wrap: wrap; }
+.hv7 .tabs button { border: 0; background: none; padding: .55rem 1.1rem; border-radius: 99px; font: 600 .875rem var(--b); cursor: pointer; color: var(--ink2); }
+.hv7 .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.hv7.js .rv { opacity: 0; translate: 0 2rem; transition: opacity .7s var(--ease), translate .7s var(--ease); }
+.hv7.js .rv.in { opacity: 1; translate: 0 0; }
+.hv7 .pulse { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--orange); animation: hv-pulse 1.6s infinite; }
+@keyframes hv-pulse { 50% { opacity: .3; scale: .7; } }
+
+/* Barra de avance, pegada bajo el header. */
+.hv7 .progress { position: sticky; top: 0; z-index: 50; height: 0; }
+.hv7 .progress i { display: block; height: 3px; background: var(--orange); transform-origin: left; scale: var(--p, 0) 1; }
+
+/* Esqueleto de carga: `--sk` y `--sk-hi` se cambian en fondos oscuros. */
+.hv7 .hv-sk { --sk: #e9dfca; --sk-hi: #f7f1e3; display: block; border-radius: .6rem; background: linear-gradient(100deg, var(--sk) 40%, var(--sk-hi) 50%, var(--sk) 60%) 0 0 / 300% 100%; animation: hv-sk 1.6s linear infinite; }
+.hv7 .on-dark .hv-sk { --sk: #3a332a; --sk-hi: #4d443a; }
+.hv7 .on-color .hv-sk { --sk: #ffffff2e; --sk-hi: #ffffff55; }
+@keyframes hv-sk { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Imagen del panel (HomePicture): completa, nunca deformada ni recortada. */
+.hv7 .pic { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(100deg, #8a807033 40%, #8a807066 50%, #8a807033 60%) 0 0 / 300% 100% #2b231b; animation: hv-sk 1.6s linear infinite; }
+.hv7 .pic.ok { animation: none; background: #1f1a14; }
+.hv7 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
+.hv7 .pic.ok img { opacity: 1; }
+.hv7 .pic img.pic-back { object-fit: cover; filter: blur(18px) brightness(.7) saturate(1.2); scale: 1.2; }
+.hv7 .pic img.pic-front { object-fit: contain; scale: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hv7 *, .hv7 *::before, .hv7 *::after { animation: none !important; transition: none !important; }
+}

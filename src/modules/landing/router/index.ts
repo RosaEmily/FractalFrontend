@@ -4,6 +4,12 @@ export const routesLanding: RouteRecordRaw[] = [
   {
     path: "",
     name: "home",
+    component: () => import("../pages/HomeLandingView.vue"),
+  },
+  {
+    // Portada anterior, intacta: para volver a ella basta intercambiar los componentes.
+    path: "/inicio-anterior",
+    name: "home-previous",
     component: () => import("../pages/HomeView.vue"),
   },
   {
