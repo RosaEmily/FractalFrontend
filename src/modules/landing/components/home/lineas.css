@@ -1,0 +1,97 @@
+/* Líneas de carrera (mockup v7: lineas.css, final.css, final-end.css y adapt.css). */
+.hv7 {
+.routes.block{background:var(--ink);color:#fff}
+.routes>.wrap{max-width:none;padding-inline:clamp(1.25rem,4vw,4rem)}
+.routes .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem 3rem;align-items:end;margin-bottom:3rem}
+.routes .lead{max-width:36rem;margin:0;justify-self:end;color:#d9d0c0}
+.lineas{border:1px solid #ffffff26;border-radius:1.5rem;overflow:hidden}.lineas+.lineas{margin-top:2rem}
+.lineas-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:1rem 2rem;align-items:center;padding:1.5rem 2rem;border-bottom:1px solid #ffffff26}
+.lineas-head h3{font-size:2rem;overflow-wrap:anywhere}.lineas-head p{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}.lineas-head p span{border:1px solid #ffffff40;border-radius:99px;padding:.1rem .7rem;font-size:.8rem;color:#d9d0c0}
+.lineas-price{font:800 2rem var(--d);overflow-wrap:anywhere}
+.lineas-cover{position:relative;width:100%;max-width:26rem;aspect-ratio:16/9;border-radius:1rem;overflow:hidden;flex:none;grid-column:1/-1}
+.lineas-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(16rem,26%,24rem)}.lineas-body:not(:has(.lineas-index)){grid-template-columns:minmax(0,1fr)}
+.lineas-stage{display:flex;flex-direction:column;gap:1rem;min-width:0;padding:1.25rem 1.5rem;background:radial-gradient(60% 55% at 50% 40%,#e94e1b24,transparent),linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/2.5rem 2.5rem,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/2.5rem 2.5rem}
+.lineas-bar{display:flex;align-items:center;gap:.5rem;position:relative;padding-bottom:.75rem}
+.lineas-count{margin:0 auto 0 0;font:700 1.15rem var(--d);color:#d9d0c0;font-variant-numeric:tabular-nums}.lineas-count b{font-size:2rem;color:var(--sun)}
+.lineas-bar button{width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid #ffffff59;background:var(--ink);color:#fff;font:500 1.15rem/1 var(--b);cursor:pointer}
+.lineas-bar button:hover:not(:disabled){background:var(--orange);border-color:var(--orange)}.lineas-bar button:disabled{opacity:.35;cursor:default}
+.lineas-time{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--orange);transform-origin:left;scale:0 1}
+.lineas-time{animation:hv-lineas-time 6s linear forwards paused}.lineas[data-live] .lineas-time{animation-play-state:running}
+.lineas:hover .lineas-time,.lineas:focus-within .lineas-time{animation-play-state:paused}.lineas[data-manual] .lineas-time{animation:none}
+.lineas-view{display:flex;gap:1.25rem;align-items:flex-end;min-width:0}
+.lineas-stack{flex:none;width:clamp(5.5rem,9vw,9rem);overflow:visible}
+.lineas-stack g{cursor:pointer}.lineas-stack g>g{transition:translate .5s var(--ease)}
+.lineas-stack path{stroke:#ffffff59;stroke-width:.8;fill:#2b231b;vector-effect:non-scaling-stroke;transition:fill .4s,stroke .4s}
+.lineas-stack [data-k]:not(.done) path{stroke-dasharray:3 3}
+.lineas-stack .done .face{fill:#e94e1b;stroke:#ffd9a0}.lineas-stack .done .side{fill:#8f2e0d}
+.lineas-stack .on .face{fill:var(--sun)}.lineas-stack .on .side{fill:#c84011}.lineas-stack .on>g{translate:16px 0}
+.lineas-stack g:hover path{stroke:#fff}
+/* La lámina va plana: la imagen subida entra completa y se lee. */
+.lineas-scene{flex:1;min-width:0;display:grid;place-items:center;height:clamp(18rem,100vh - 31rem,34rem);touch-action:pan-y}
+.lineas-sheet{grid-area:1/1;position:relative;width:100%;height:100%;margin:0;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:1rem;overflow:hidden;background:#2b231b;box-shadow:.6rem .6rem 0 #0006;opacity:0;visibility:hidden;translate:0 .75rem;transition:opacity .35s,translate .45s var(--ease),visibility .35s}
+.lineas-sheet.on{opacity:1;visibility:visible;translate:none}
+.lineas-sheet>svg{width:min(70%,26rem);height:auto;fill:none;stroke:#d9d0c0;stroke-width:2}.lineas-sheet.on>svg path{stroke-dasharray:1;animation:hv-lineas-draw 1.4s var(--ease)}
+.lineas-sheet:has(.pic)>svg{visibility:hidden}
+/* Todas las fichas ocupan el mismo hueco: cambiar de curso no mueve la página. */
+.lineas-info{display:grid}.lineas-more{grid-area:1/1;min-width:0;visibility:hidden;color:#d9d0c0;overflow-wrap:anywhere}.lineas-more.on{visibility:visible}
+.lineas-more h4{margin:0;font:800 clamp(1.35rem,1.8vw,2rem)/1.15 var(--d);color:#fff}
+.lineas-more h4,.lineas-more>p:not(.lineas-teacher){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.lineas-more>p{margin:.4rem 0 0}.lineas-more ul{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:.6rem 0 0;padding:0}.lineas-more li{padding:.1rem .65rem;border-radius:99px;background:#ffffff14;font-size:.78rem}
+.lineas-more .lineas-teacher{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;color:var(--sun);font-size:.9rem}.lineas-teacher img{width:2.25rem;height:2.25rem;border-radius:50%;object-fit:cover;flex:none}
+.lineas-index{display:flex;flex-direction:column;justify-content:center;gap:.75rem;min-width:0;padding:1.25rem;border-left:1px solid #ffffff26}
+.lineas-index>p:first-child{margin:0;font:700 .95rem var(--d);color:#d9d0c0}
+.lineas-list{display:grid;gap:.5rem;list-style:none;margin:0;padding:0}.lineas-list li{min-width:0}
+.lineas-list button{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.75rem;align-items:center;width:100%;min-height:3.25rem;padding:.4rem .75rem;border:1px solid #ffffff1f;border-radius:.9rem;background:none;color:#d9d0c0;text-align:left;font:inherit;cursor:pointer;transition:background .25s,border-color .25s}
+.lineas-list button:hover{border-color:#ffffff80;color:#fff}.lineas-list .on button{background:#e94e1b2e;border-color:var(--orange);color:#fff}
+.lineas-list em{width:2.25rem;height:2.25rem;border-radius:50%;display:grid;place-items:center;font:800 .95rem var(--d);font-style:normal;border:2px solid #ffffff40;font-variant-numeric:tabular-nums}
+.lineas-list .done em{background:var(--orange);border-color:var(--orange);color:#fff}
+.lineas-list b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font:700 1rem/1.2 var(--d)}
+/* Tablero: todos los números a la vista, como los botones de un ascensor. */
+.lineas-list[data-mode=grid]{grid-template-columns:repeat(auto-fill,minmax(2.75rem,1fr))}
+.lineas-list[data-mode=grid] button{display:grid;grid-template-columns:1fr;place-items:center;min-height:0;aspect-ratio:1;padding:0;border-radius:.7rem;border:2px solid #ffffff33}
+.lineas-list[data-mode=grid] em{width:auto;height:auto;border:0;background:none;font-size:1.1rem}
+.lineas-list[data-mode=grid] b{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.lineas-list[data-mode=grid] .done button{background:#e94e1b38;border-color:#e94e1b80;color:#fff}.lineas-list[data-mode=grid] .on button{background:var(--orange);border-color:var(--sun)}
+.lineas-peek{margin:0;min-height:4.5rem;display:flex;gap:.6rem;align-items:baseline;font:700 1.05rem/1.25 var(--d);overflow-wrap:anywhere}.lineas-peek[hidden]{display:none}.lineas-peek small{color:var(--sun);font-size:.85rem}
+.lineas-all{align-self:flex-start;min-height:2.75rem;padding:0 1.25rem;border:1px solid #ffffff40;border-radius:99px;background:none;color:var(--sun);font:700 .85rem var(--b);cursor:pointer}
+@media(min-width:75rem){
+  .routes.block{padding-block:4rem}.routes .intro{grid-template-columns:auto minmax(0,34rem);justify-content:space-between;margin-bottom:2.25rem}
+  .lineas:has(.lineas-body){display:grid;grid-template-columns:clamp(17rem,19vw,26rem) minmax(0,1fr)}
+  .lineas:has(.lineas-body) .lineas-head{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.5rem;padding:2rem;border:0;border-right:1px solid #ffffff26;background:linear-gradient(160deg,#e94e1b1f,transparent 60%)}
+  .lineas:has(.lineas-body) h3{font-size:clamp(2rem,2.4vw,3rem)}.lineas:has(.lineas-body) .lineas-price{font-size:clamp(2.1rem,2.4vw,3rem)}
+  .lineas:has(.lineas-body) .lineas-head>div:not(.lineas-cover){max-width:100%}.lineas:has(.lineas-body) .lineas-head .btn{align-self:stretch}
+  .lineas:has(.lineas-body) .lineas-cover{max-height:min(14rem,22vh)}
+}
+/* En angosto el índice va arriba: se elige y el curso cambia justo debajo. */
+@media(max-width:52rem){
+  .lineas-head{grid-template-columns:minmax(0,1fr);padding:1.25rem}.lineas-head h3{font-size:1.7rem}
+  .lineas-body,.lineas-body:not(:has(.lineas-index)){grid-template-columns:minmax(0,1fr)}
+  .lineas-index{order:-1;border:0;border-bottom:1px solid #ffffff26;padding:1rem}
+  .lineas-peek{display:none}
+  .lineas-stage{padding:1rem}.lineas-stack{display:none}
+  .lineas-scene{height:clamp(16rem,100vw - 5rem,30rem)}
+}
+@media(prefers-reduced-motion:reduce){.lineas .lineas-time{display:none}.lineas-sheet,.lineas-stack g>g{transition:none}.lineas-sheet.on>svg path{animation:none}}
+@media(max-width:52rem){.routes .intro{grid-template-columns:minmax(0,1fr)}.routes .intro .lead{justify-self:start}}
+/* Lo que falta construir flota más arriba: así el piso actual siempre se ve. */
+.lineas-stack g:not(.done)>g{translate:0 -20px;opacity:.55}
+/* v6: los nombres largos de ruta no se parten a media palabra. */
+@media(min-width:75rem){.routes .lineas .lineas-head h3{font-size:clamp(1.5rem,1.75vw,2.4rem);overflow-wrap:break-word;hyphens:manual}}
+
+.lineas-head:last-child{border-bottom:0}
+.lineas-cover:not(:has(.pic)){display:none}
+.lineas-cover.lineas-cover-sk{display:block}
+.lineas-sk-title{display:grid;gap:.6rem;min-width:0}
+.hv-sk.lineas-sk-pill{height:3rem;border-radius:99px}
+.lineas-stage>.hv-sk{flex:none}
+/* Selector de línea, con tres o más. */
+.lineas-pick{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+.lineas-pick>button{flex:none;width:3rem;height:3rem;border-radius:50%;border:1px solid #ffffff59;background:none;color:#fff;font:500 1.25rem/1 var(--b);cursor:pointer}
+.lineas-pick>button:hover{background:var(--orange);border-color:var(--orange)}
+.lineas-tabs{position:relative;flex:1;min-width:0;display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding:3px}
+.lineas-tabs button{flex:none;max-width:18rem;min-height:2.75rem;padding:0 1.1rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:99px;border:1px solid #ffffff40;background:none;color:#d9d0c0;font:600 .9rem var(--b);cursor:pointer}
+.lineas-tabs button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}
+.lineas-pick p{flex:none;margin:0;font:700 .95rem var(--d);font-variant-numeric:tabular-nums;white-space:nowrap}
+}
+@keyframes hv-lineas-time{to{scale:1 1}}
+@keyframes hv-lineas-draw{from{stroke-dashoffset:1}}

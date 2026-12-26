@@ -1,0 +1,44 @@
+/* Opiniones: se mueven solas y se pueden agarrar. */
+.hv7 .op-section {
+  .wrap { max-width: none; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+  &.block { padding-block: clamp(3rem, 6vw, 4.5rem); }
+  .op-head { display: grid; grid-template-columns: minmax(0, auto) minmax(16rem, 1fr); gap: 1rem 3rem; align-items: end; margin-bottom: 2rem; }
+  .op-head h2 { margin: 0; }
+  .op-head .lead { margin: 0; justify-self: end; max-width: 36rem; color: var(--ink2); }
+
+  blockquote { display: flex; flex-direction: column; gap: .75rem; margin: 0; min-width: 0; padding: 1.5rem; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 1.25rem; font: 500 1.15rem/1.4 var(--d); overflow-wrap: anywhere; }
+  .stars { color: var(--orange); letter-spacing: .15em; font-size: 1rem; }
+  blockquote footer { display: flex; gap: .75rem; align-items: center; margin-top: auto; font: 600 .9rem var(--b); color: var(--ink2); }
+  blockquote footer i { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--sand); color: var(--brick); display: grid; place-items: center; font: 800 1.1rem var(--d); flex: none; overflow: hidden; }
+  blockquote footer img { width: 100%; height: 100%; object-fit: cover; }
+  blockquote footer > span, blockquote footer b { display: block; min-width: 0; }
+  blockquote footer b { color: var(--ink); }
+
+  .op-stream { --n: 3; --gap: 1.25rem; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gap); height: clamp(28rem, 64vh, 46rem); overflow: hidden; cursor: grab; user-select: none; touch-action: pan-y; mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  .op-stream.op-drag { cursor: grabbing; }
+  .op-stream:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+  .op-lane { min-width: 0; }
+  .op-run, .op-dup { display: flex; flex-direction: column; gap: var(--gap); }
+  .op-stream[data-mode=row] { height: auto; grid-template-columns: minmax(0, 1fr); margin-inline: -1rem; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  [data-mode=row] :is(.op-run, .op-dup) { flex-direction: row; align-items: stretch; }
+  [data-mode=row] .op-run { width: max-content; }
+  [data-mode=row] blockquote { width: min(80vw, 22rem); }
+
+  /* Pocas (o movimiento reducido): quietas. */
+  .op-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+  .op-grid blockquote { flex: 1 1 20rem; max-width: 34rem; }
+  .op-grid[data-n="1"] blockquote { max-width: 56rem; font-size: clamp(1.25rem, 2vw, 1.9rem); text-align: center; align-items: center; padding: clamp(1.5rem, 4vw, 3rem); }
+  .op-grid[data-n="1"] footer { margin-top: .5rem; text-align: left; }
+
+  .op-sk-title { width: 32rem; max-width: 100%; height: clamp(2.1rem, 4.5vw, 3.6rem); }
+  .op-sk-lead { width: min(36rem, 100%); height: 3rem; justify-self: end; }
+  .op-sk-line { height: 1.1rem; }
+  .op-sk-line.short { width: 60%; }
+  .op-sk-face { width: 2.75rem; height: 2.75rem; border-radius: 50%; flex: none; }
+  .op-sk-name { width: 9rem; height: 2rem; }
+
+  @media (max-width: 52rem) {
+    .op-head { grid-template-columns: minmax(0, 1fr); }
+    .op-head .lead, .op-sk-lead { justify-self: start; }
+  }
+}

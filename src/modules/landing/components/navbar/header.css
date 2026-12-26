@@ -1,0 +1,58 @@
+/* Cabecera pública (diseño v7). La comparten todas las páginas del sitio. */
+.hdr-strip {
+  display: none; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem;
+  padding: .55rem clamp(1.25rem, 5vw, 4.5rem);
+  background: var(--color-secondary-900); color: #e9e0d0;
+  font: 400 .8rem/1.55 var(--font-body);
+}
+.hdr-strip a:hover { color: #fff; }
+
+.hdr { background: var(--color-secondary-50); border-bottom: 1px solid #e6dcc8; color: var(--color-secondary-900); }
+.hdr-row { display: flex; align-items: center; gap: 1.75rem; height: 4.25rem; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+.hdr-brand { display: flex; flex-shrink: 0; margin-right: auto; }
+.hdr-brand img { height: 2.75rem; width: auto; }
+
+.hdr-nav { display: none; gap: 1.5rem; margin-right: auto; font: 500 .95rem/1.55 var(--font-body); }
+.hdr-nav a { position: relative; padding-bottom: .2rem; }
+.hdr-nav a::after { content: ''; position: absolute; inset: auto 100% 0 0; height: 2px; background: var(--color-primary-500); transition: right .3s cubic-bezier(.2, .8, .2, 1); }
+.hdr-nav a:hover::after, .hdr-nav a.on::after { right: 0; }
+
+.hdr-acc { display: flex; align-items: center; gap: .4rem; }
+
+/* El carrito (NavbarCartLink) toma la forma de los demás controles. */
+.hdr-acc > button { width: 2.9rem; height: 2.9rem; background: transparent; border: 1.5px solid #1f1a1426; }
+.hdr-acc > button:hover { background: var(--color-secondary-900); border-color: var(--color-secondary-900); color: var(--color-secondary-50); }
+
+.hdr-login {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  width: 2.9rem; height: 2.9rem; border: 1.5px solid #1f1a1426; border-radius: 99px;
+  font: 600 .9rem var(--font-body); white-space: nowrap; transition: border-color .2s, background .2s;
+}
+.hdr-login:hover { border-color: var(--color-secondary-900); background: var(--color-secondary-100); }
+.hdr-login svg { width: 1.2rem; height: 1.2rem; }
+.hdr-avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-primary-500); color: #fff; font: 700 .8rem var(--font-display); }
+.hdr-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Botón principal: una losa que se levanta sobre su canto. */
+.hdr-join {
+  display: none; align-items: center; min-height: 2.9rem; padding: 0 1.6rem; border-radius: 99px;
+  background: var(--color-primary-500); color: #fff; font: 600 .95rem var(--font-body); white-space: nowrap;
+  box-shadow: 0 4px 0 #9c300b; translate: 0 -2px;
+  transition: translate .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s cubic-bezier(.2, .8, .2, 1), background .2s;
+}
+.hdr-join:hover { background: #c84011; translate: 0 -4px; box-shadow: 0 6px 0 #7d2607; }
+.hdr-join:active { translate: 0 2px; box-shadow: 0 0 0 #7d2607; }
+
+.hdr svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hdr a:focus-visible, .hdr button:focus-visible { outline: 3px solid var(--color-primary-500); outline-offset: 3px; }
+.hdr-menu { display: grid; place-items: center; flex-shrink: 0; width: 2.9rem; height: 2.9rem; margin-left: -1.35rem; border: 1px solid #e6dcc8; border-radius: .6rem; cursor: pointer; }
+.hdr-menu svg { width: 1.15rem; height: 1.15rem; }
+
+@media (min-width: 30rem) { .hdr-join { display: inline-flex; } .hdr-acc { gap: .6rem; } }
+@media (min-width: 48rem) { .hdr-strip { display: flex; } }
+@media (min-width: 52rem) { .hdr-nav { display: flex; } .hdr-menu { display: none; } }
+@media (min-width: 64rem) {
+  .hdr-login { width: auto; padding: 0 1.15rem 0 .95rem; }
+  .hdr-user { padding-left: .4rem; }
+  .hdr-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, h } from "vue";
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
+import { useResourcePermissions } from "@/modules/admin/composables/useResourcePermissions";
+import { useBulkFeature } from "@/modules/admin/composables/useBulkFeature";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import AvatarCell from "@/modules/admin/components/ui/avatar-cell.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
@@ -82,6 +84,11 @@ const columns: GridUiColumnProps<Teacher>[] = [
 
 // El alta crea un usuario: sin USERS_CREATE la API respondería 403.
 const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
+
+const { canUpdate } = useResourcePermissions();
+const { actions: featureActions } = useBulkFeature<Teacher>((ids, _rows, featured) =>
+  teacherService.favorite(ids, featured),
+);
 </script>
 <template>
   <!--
@@ -94,7 +101,9 @@ const canCreateUser = computed(() => useUserStore().can("USERS_CREATE"));
     el toggle de estado mandaba `[undefined]` al servidor.
   -->
   <SectionList
+    ref="listRef"
     exportable
+    :bulk-actions="canUpdate ? featureActions : undefined"
     :columns="columns"
     :services="{ exportPath: teacherService.exportPath,
       list: (params: unknown) => teacherService.list(params),

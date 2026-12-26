@@ -5,7 +5,8 @@ import type { DataPaginationMeta } from "@/shared/interface/api-response";
 export interface BulkAction {
   label: string;
   icon: string;
-  handler: (ids: (number | string)[]) => unknown;
+  /** `rows`: las filas marcadas, por si la acción necesita algo más que el id. */
+  handler: (ids: (number | string)[], rows: unknown[]) => unknown;
 }
 
 export interface SectionListProps<T> {

@@ -1,0 +1,91 @@
+/* Docentes (mockup v7: final-end.css, docentes.css, docentes-foto.css y adapt.css). */
+.hv7 {
+.mentors>.wrap{max-width:none;padding-inline:clamp(1.25rem,4vw,4rem)}
+.mentors .lead{color:var(--ink2)}
+.gallery{display:flex;gap:.75rem;height:31rem}.gallery article{position:relative;flex:1 1 0;min-width:0;border-radius:1.75rem;overflow:hidden;color:#fff;background:var(--bg);transition:flex-grow .7s var(--ease)}.gallery article.on{flex-grow:4.6}
+.gallery article:nth-child(4n+1){--bg:#c84011}.gallery article:nth-child(4n+2){--bg:#1f1a14}.gallery article:nth-child(4n+3){--bg:#7a2c0e}.gallery article:nth-child(4n){--bg:#a9370f}
+.media{position:absolute;inset:0 0 0 0;transition:left .7s var(--ease)}.gallery .on .media{left:54%}.media>img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.blank{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(#ffffff30 1.5px,transparent 2px) 0 0/1.2rem 1.2rem}.blank svg{position:absolute;width:150%;opacity:.35;stroke:#f4ebd9}.blank b{position:relative;font:800 3.5rem var(--d);width:7rem;height:7rem;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--brick);scale:.62;transition:scale .7s var(--ease)}.on .blank b{scale:1.25}.on .blank path{stroke-dasharray:1;animation:hv-mentors-draw 2.5s var(--ease) both}
+.gallery article:not(.on) .media::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#14100ccc,transparent 50%)}
+.gallery article:not(.on) .blank{align-content:start;padding-top:.5rem}
+.gallery .open{position:absolute;inset:0;z-index:1;background:none;border:0;cursor:pointer;width:100%}.gallery .on .open{pointer-events:none}.gallery .open:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.gallery .vname{position:absolute;z-index:1;left:50%;bottom:1.5rem;writing-mode:vertical-rl;rotate:180deg;translate:-50% 0;font:800 1.35rem var(--d);white-space:nowrap;pointer-events:none}.gallery .on .vname{display:none}
+.gallery .info{position:absolute;z-index:2;inset:0 46% 0 0;container-type:inline-size;padding:1.75rem 2rem 2rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem;opacity:0;visibility:hidden;overflow:hidden}.gallery .on .info{opacity:1;visibility:visible;transition:opacity .4s .25s}.gallery .info h3{font-size:clamp(1.9rem,14cqi,3.5rem);line-height:1.02;margin-bottom:.9rem;overflow-wrap:anywhere}
+.mentors-top{display:flex;justify-content:space-between;align-items:center;gap:1rem}.gallery .spec{border:1px solid #ffffff55;border-radius:99px;padding:.3rem 1rem;font-size:.85rem;font-weight:700}.mentors-count{margin-left:auto;flex:none;font-size:.85rem;opacity:.8}.mentors-count b{font:800 1.5rem var(--d)}.gallery .spec{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mentors-who p,.mentors-who h3,.gallery dd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.mentors-who p{font-size:1.05rem}.gallery dd{-webkit-line-clamp:2}.gallery .info h3.mentors-long{font-size:clamp(1.6rem,10cqi,2.5rem)}
+.gallery dl{display:flex;align-items:stretch;gap:1rem;border-block:1px solid #ffffff33;padding-block:.9rem;margin-block:0 1rem}.gallery dl>div{display:flex;flex-direction:column;justify-content:center;gap:.2rem;min-width:0}.gallery dl div+div{border-left:1px solid #ffffff33;padding-left:1rem}.gallery dt{font-size:.75rem;line-height:1.2;opacity:.8}.gallery dd{margin:0;font:700 clamp(.95rem,6cqi,1.15rem)/1.2 var(--d);overflow-wrap:anywhere}.gallery .mentors-years{flex:none;flex-direction:row-reverse;align-items:center;gap:.4rem}.mentors-years dt{max-width:4.75rem}.gallery .mentors-years dd{font-size:clamp(2.25rem,13cqi,3rem);font-weight:800;line-height:1}
+.gallery .info .actions{display:flex;gap:.5rem;margin:0}.gallery .actions .btn{flex:1;text-align:center;justify-content:center;white-space:nowrap;padding-inline:1rem}.gallery .round{flex:none;width:2.9rem;height:2.9rem;border-radius:50%;border:1px solid #ffffff66;display:grid;place-items:center;font-weight:700;font-size:.85rem;transition:.25s}.gallery .round:hover{background:#fff;color:var(--brick)}.round svg{width:1.2rem;height:1.2rem}
+.gallery .on .info>*{animation:hv-mentors-rise .6s var(--ease) .2s both}.gallery .on .info>:nth-child(2){animation-delay:.3s}.gallery .on .info>:nth-child(3){animation-delay:.4s}
+.gallery .line{position:absolute;z-index:3;inset:auto 0 0;height:5px;background:#ffffff26;display:none}.gallery .on .line{display:block}.gallery .time{display:block;height:100%;background:var(--cream);transform-origin:left;scale:0 1}
+/* A todo el ancho: la abierta mide lo justo para ficha y foto; las cerradas se reparten el resto. */
+.block.mentors{padding-block:clamp(2.5rem,6vh,4.5rem);scroll-margin-top:4.25rem}
+.mentors .mentors-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.9rem 2.5rem;align-items:end;margin-bottom:2rem}.mentors-head h2{margin:0}.mentors-head .lead{margin:0;max-width:34rem}.mentors-head .btn{grid-column:-2;grid-row:1/span 2}
+@media(min-width:80rem){.mentors .mentors-head{grid-template-columns:minmax(0,40rem) minmax(0,32rem) 1fr}.mentors-head h2{font-size:clamp(2.6rem,2.9vw,3.8rem);line-height:1.02}.mentors-head .btn{grid-column:3;grid-row:1;justify-self:end}}
+.mentors .gallery{height:clamp(29rem,calc(100vh - 24rem),38rem);touch-action:pan-y}
+.mentors .gallery article{container-type:inline-size;transition:flex-grow .7s var(--ease),flex-basis .7s var(--ease),margin .7s var(--ease),visibility 0s}
+.mentors .gallery article.on{flex:0 0 var(--open,60%)}.mentors .gallery article:only-child{flex:1 1 auto}
+.mentors .gallery article.mentors-off{flex:0 0 0;margin-right:-.75rem;visibility:hidden;transition:flex-grow .7s var(--ease),flex-basis .7s var(--ease),margin .7s var(--ease),visibility 0s .7s}
+.mentors .gallery article.mentors-off:last-child{margin:0 0 0 -.75rem}
+.mentors .gallery .info{inset:0 auto 0 0;width:var(--info,54%)}.mentors .gallery .on .media{left:var(--info,54%)}
+.gallery .vname small{display:none}
+@media(min-width:52.01rem){@container (min-width:14rem){.mentors .gallery article:not(.on) .vname{left:1.5rem;right:1.5rem;bottom:1.5rem;writing-mode:horizontal-tb;rotate:none;translate:none;white-space:normal;overflow-wrap:anywhere;font-size:1.6rem;line-height:1.1}.mentors .gallery article:not(.on) .vname small{display:block;margin-top:.4rem;font:500 .95rem/1.3 var(--b);opacity:.85}}}
+.mentors-bar{display:flex;align-items:center;gap:1rem;margin-top:1rem}.mentors-nav{display:flex;gap:.4rem;flex:none}
+.mentors-nav button{width:3rem;height:3rem;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .25s,color .25s,border-color .25s}.mentors-nav button:hover{background:var(--brick);border-color:var(--brick);color:#fff}.mentors-nav svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mentors-rail{position:relative;flex:1;min-width:0;list-style:none;display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:3px}.mentors-rail li{flex:1 0 15.5rem;min-width:0}
+.mentors-rail button{position:relative;overflow:hidden;width:100%;height:100%;display:flex;align-items:center;gap:.7rem;padding:.6rem .9rem .6rem .6rem;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);text-align:left;cursor:pointer;transition:background .25s,border-color .25s}.mentors-rail button:hover{background:#fff}.mentors-rail button[aria-current=true]{background:#fff;border-color:var(--orange)}
+.mentors-rail button>span:last-of-type{min-width:0}.mentors-rail b,.mentors-rail small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mentors-rail b{font:700 .95rem/1.3 var(--d)}.mentors-rail small{font-size:.78rem;color:var(--ink2)}
+.mentors-face{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#c84011;color:#fff;font:800 .95rem var(--d)}.mentors-face[data-k="1"]{background:#1f1a14}.mentors-face[data-k="2"]{background:#7a2c0e}.mentors-face[data-k="3"]{background:#a9370f}.mentors-face img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+@media(max-width:52rem){.mentors .mentors-head{grid-template-columns:minmax(0,1fr)}.mentors-head .btn{grid-column:1;grid-row:auto;justify-self:start}.mentors .gallery{height:auto}.mentors .gallery article,.mentors .gallery article.on,.mentors .gallery article:only-child{flex:none;transition:height .6s var(--ease)}.mentors .gallery article.mentors-off{display:none}.mentors .gallery article:not(.on) .media::after{background:linear-gradient(90deg,#14100ce6,#14100c73)}.mentors .gallery .on .media{left:0}.mentors .gallery .info{width:auto}.mentors-bar{flex-direction:column;align-items:stretch}.mentors-nav{justify-content:center}.mentors-rail li{flex:0 0 13rem}}
+@media(max-width:52rem){.gallery{flex-direction:column;height:auto}.gallery article{flex:none;height:4.5rem;transition:height .6s var(--ease)}.gallery article.on{height:auto;display:flex;flex-direction:column}.gallery .media,.gallery .on .media{left:0}.gallery .on .media{position:relative;inset:auto;height:16rem}.gallery .info{display:none}.gallery .line{top:0;bottom:auto}.gallery .on .info{position:static;display:flex;padding:1.5rem}.gallery .vname{writing-mode:horizontal-tb;rotate:none;translate:none;left:1.5rem;bottom:1.3rem}.gallery article:not(.on) .blank b{display:none}.gallery article:not(.on) .blank{padding:0}}
+.mentors .gallery .line{height:8px;background:#0006}.mentors .gallery .time{background:var(--sun);scale:var(--p,0) 1}
+.mentors-timer{position:absolute;z-index:3;top:1rem;right:1rem;display:flex;align-items:center;gap:.6rem;min-height:3rem;padding:.3rem 1.1rem .3rem .3rem;border:0;border-radius:99px;background:#14100ce6;color:#fff;font:700 .9rem var(--b);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;box-shadow:0 .4rem 1.2rem #0005}
+.gallery article:not(.on) .mentors-timer{display:none}.mentors-timer:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mentors-clock{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#14100c 76%,#0000 78%),conic-gradient(var(--sun) calc(var(--p,0)*1turn),#ffffff40 0)}
+.mentors-clock svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.mentors-clock svg+svg,.mentors-stopped svg{display:none}.mentors-stopped svg+svg{display:block;fill:currentColor}
+.mentors-state{min-width:6.5em;text-align:left}
+.mentors-bar[hidden]{display:none}
+.mentors .mentors-rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--per,1) - 1)*.5rem)/var(--per,1));scroll-snap-type:x mandatory;scroll-padding-inline:3px}.mentors .mentors-rail li{scroll-snap-align:start}
+.mentors .mentors-rail button[aria-current=true]{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange);background:linear-gradient(90deg,#e94e1b2e calc(var(--p,0)*100%),#fff 0)}
+.mentors-rail .mentors-ring{flex:none;padding:3px;border-radius:50%}.mentors-rail button[aria-current=true] .mentors-ring{background:conic-gradient(var(--orange) calc(var(--p,0)*1turn),var(--line) 0)}
+@media(max-width:52rem){.mentors-bar .mentors-rail{flex:none}}
+/* Foto del docente. Llena el hueco sin pasarse: como mínimo se ve el 74 % del ancho y el 66 % del alto (desde arriba);
+   si para llenar habría que recortar más, o ampliar más de 2,2 veces, queda entera sobre ella misma desenfocada. */
+.doc-pic{position:absolute;inset:0;display:block;overflow:hidden;container-type:size;opacity:0;transition:opacity .4s;font-style:normal}
+.doc-pic.ok{opacity:1}
+.doc-pic img{position:absolute;max-width:none}
+.doc-pic .doc-back{inset:0;width:100%;height:100%;object-fit:cover;filter:blur(20px) brightness(.55) saturate(1.2);scale:1.25}
+.doc-pic .doc-front{--w:min(max(100cqw,100cqh * var(--r,1)),100cqw / .74,100cqh * var(--r,1) / .66,var(--nw,100vw) * 2.2);--h:calc(var(--w) / var(--r,1));
+  width:var(--w);height:var(--h);left:calc((100cqw - var(--w)) * var(--x,.5));top:calc(min(0px,(100cqh - var(--h)) * .08) + max(0px,(100cqh - var(--h)) * .3))}
+/* Con la foto puesta, las iniciales se retiran (si no, asoman tras un PNG transparente). */
+.media:has(>.doc-pic.ok)>.blank{visibility:hidden}
+/* Columna plegada: el nombre va encima de la foto. */
+.gallery article:not(.on) .media:has(>.doc-pic.ok)::after{background:linear-gradient(0deg,#14100cf2,#14100cbf 24%,#14100c00 62%)}
+.gallery .vname{text-shadow:0 1px .5rem #000a}
+/* Plegada pero ancha (2 o 3 docentes): el degradado se queda abajo y no oscurece la cara. */
+@media(min-width:52.01rem){@container (min-width:14rem){.gallery article:not(.on) .media:has(>.doc-pic.ok)::after{background:linear-gradient(0deg,#14100cf2,#14100ca6 18%,#14100c00 42%)}}}
+/* Chip de la fila. */
+.mentors-rail .mentors-face{position:relative;isolation:isolate}
+/* En escritorio el reloj baja: arriba taparía la cara. */
+@media(min-width:52.01rem){.gallery article:has(.doc-pic.ok) .mentors-timer{top:auto;bottom:1.25rem}}
+@media(max-width:52rem){
+  /* Fila plegada: foto a la derecha, nombre a la izquierda. */
+  .gallery article:not(.on) .doc-front{--x:1}
+  .mentors .gallery article:not(.on) .media:has(>.doc-pic.ok)::after{background:linear-gradient(90deg,#14100cf2 40%,#14100c99 68%,#14100c00 88%)}
+  .gallery article:not(.on) .vname{right:5.5rem;overflow:hidden;text-overflow:ellipsis}
+  /* Sobre una foto el reloj va sin texto, para no tapar la cara. */
+  .gallery article:has(.doc-pic.ok) .mentors-timer{padding-right:.3rem}
+  .gallery article:has(.doc-pic.ok) .mentors-state{display:none}
+}
+@media(prefers-reduced-motion:reduce){.doc-pic{transition:none}}
+
+.mentors .gallery:has(>article:only-child){max-width:72rem;margin-inline:auto}
+.mentors .head .btn{white-space:nowrap}
+/* Un nombre muy largo en vertical se corta, no se sale de la ficha. */
+.gallery .vname{max-height:calc(100% - 3rem);overflow:hidden;text-overflow:ellipsis}
+/* Con LinkedIn, web y CV a la vez, los botones se encogen para caber en una fila. */
+@container (max-width:17rem){.gallery .actions:has(.round+.round+.round){gap:.35rem}.gallery .actions:has(.round+.round+.round) .round{width:2.5rem;height:2.5rem}.gallery .actions:has(.round+.round+.round) .btn{padding-inline:.5rem}}
+.mentors-sk-lines{display:grid;gap:.6rem}
+.hv-sk.mentors-sk-pill{height:3rem;border-radius:99px}
+.hv-sk.mentors-sk-chip{height:3.9rem;border-radius:99px}
+}
+@keyframes hv-mentors-draw{from{stroke-dashoffset:1}}
+@keyframes hv-mentors-rise{from{opacity:0;translate:0 2.5rem}}

@@ -1,0 +1,154 @@
+/* «¿Qué vas a construir primero?»: carrusel de fichas que aguanta 1, 4, 7 o 40 programas. */
+.hv7 .stack {
+  & .head { margin-bottom: 1.25rem; }
+  & .head > div:first-child { flex: 1 1 32rem; max-width: 36rem; }
+  & .lead { max-width: 36rem; margin-top: .75rem; color: var(--ink2); }
+}
+.hv7 .stack.wrap { max-width: none; padding-inline: clamp(1.25rem, 4vw, 4rem); padding-block: 2rem 3rem; overflow-x: clip; }
+
+.hv7 .prog-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+.hv7 .tabs.ftabs sup { position: static; vertical-align: super; line-height: normal; font-size: .65rem; opacity: .7; margin-left: .15rem; }
+.hv7 .prog-all { font-weight: 600; border-bottom: 2px solid var(--orange); padding-block: .25rem; }
+.hv7 .prog-all span { display: inline-block; transition: translate .25s var(--ease); }
+.hv7 .prog-all:hover span { translate: .35rem 0; }
+
+/* Controles, encima de la fila. */
+.hv7 .prog-car { --g: clamp(1.25rem, 4vw, 4rem); --n: 4; --peek: 1.5rem; --gap: clamp(.875rem, 1.2vw, 1.5rem); }
+.hv7 .prog-nav { display: flex; align-items: center; gap: .75rem; margin: 0 0 .75rem; }
+.hv7 .prog-count { margin: 0; min-width: 5.5rem; text-align: left; font: 700 .95rem var(--d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hv7 .prog-nav button { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid var(--ink); border-radius: 50%; background: none; color: var(--ink); font: 500 1.25rem/1 var(--b); cursor: pointer; transition: background .25s, color .25s, opacity .25s; }
+.hv7 .prog-nav button:hover { background: var(--ink); color: #fff; }
+.hv7 .prog-nav button[aria-disabled=true] { opacity: .3; cursor: default; background: none; color: var(--ink); }
+.hv7 .prog-nav .prog-more { width: auto; min-width: 7rem; padding-inline: 1.1rem; border-radius: 99px; background: var(--ink); color: #fff; font: 600 .9rem var(--b); white-space: nowrap; }
+.hv7 .prog-nav .prog-more:hover { background: var(--brick); border-color: var(--brick); }
+/* Barra que se jala, con zona de agarre amplia. */
+.hv7 .prog-bar { position: relative; flex: 1; height: .5rem; margin-right: .75rem; border-radius: 99px; background: var(--line); cursor: grab; touch-action: none; }
+.hv7 .prog-bar::before { content: ''; position: absolute; inset: -1.1rem 0; }
+.hv7 .prog-bar i { display: block; height: 100%; width: calc(var(--size, 1) * 100%); margin-left: calc(var(--pos, 0) * 100%); border-radius: 99px; background: var(--brick); }
+.hv7 .prog-bar:hover { height: .75rem; }
+.hv7 .prog-bar:active { cursor: grabbing; height: .75rem; }
+
+/* La fila. */
+.hv7 .prog-deck { position: relative; display: flex; flex-wrap: nowrap; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin: -.75rem calc(var(--g) * -1) -1.5rem; padding: .75rem var(--g) 2.75rem; scroll-padding-inline: var(--g); }
+.hv7 .prog-deck::-webkit-scrollbar { display: none; }
+.hv7 .prog-deck:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.hv7 .prog-nav:not([hidden]) + .prog-deck { cursor: grab; }
+.hv7 .prog-deck.prog-drag { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.hv7 .prog-slot { position: absolute; border: 2px dashed #1f1a1440; border-radius: 1.5rem; pointer-events: none; }
+
+/* Ficha. */
+.hv7 .prog-card { --px: 0; --py: 0; --lift: 0px; position: relative; min-width: 0; container-type: inline-size; flex: 1 0 calc((100% - (var(--n) - 1) * var(--gap) - var(--peek)) / var(--n)); scroll-snap-align: start; }
+.hv7 .prog-card:hover, .hv7 .prog-card:focus-within { z-index: 2; }
+.hv7 .prog-t0 { --c: var(--brick); }
+.hv7 .prog-t1 { --c: var(--ink); }
+.hv7 .prog-t2 { --c: var(--sand); }
+.hv7 .prog-in { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 1.5rem; background: var(--c); color: #fff; box-shadow: 0 .5rem 1.5rem #1f1a141f; transform: perspective(60rem) translateY(var(--lift)) rotateY(calc(var(--px) * 7deg)) rotateX(calc(var(--py) * -6deg)); transition: transform .25s var(--ease), box-shadow .35s; }
+.hv7 .prog-t2 .prog-in { color: var(--ink); border: 1px solid var(--line); }
+.hv7 .prog-card:hover .prog-in { --lift: -.5rem; box-shadow: 0 1.5rem 2.5rem #1f1a1440; }
+.hv7 .prog-art { position: relative; flex: none; height: clamp(8rem, 19vh, 17rem); overflow: hidden; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); background: radial-gradient(15rem circle at calc((var(--px) + .5) * 100%) calc((var(--py) + .5) * 100%), color-mix(in srgb, currentColor 16%, transparent), transparent), linear-gradient(color-mix(in srgb, currentColor 11%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem, linear-gradient(90deg, color-mix(in srgb, currentColor 11%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem; }
+.hv7 .prog-art > span { position: absolute; right: .75rem; bottom: -.1em; font: 800 clamp(3.5rem, 24cqi, 8rem) / 1 var(--d); opacity: .13; white-space: nowrap; translate: calc(var(--px) * -3rem) 0; transition: translate .4s var(--ease); }
+.hv7 .prog-art > svg { position: absolute; inset: 17% 12% 8%; width: 76%; height: 75%; translate: calc(var(--px) * 2.5rem) calc(var(--py) * 2rem); transition: translate .4s var(--ease), scale .5s var(--ease); }
+.hv7 .prog-card:hover .prog-art > svg { scale: 1.12; }
+.hv7 .prog-art svg path { stroke-dasharray: 1; }
+.hv7 .prog-seen .prog-art svg path { animation: hv-prog-draw 1.8s var(--ease) both; }
+.hv7 .prog-seen .prog-art svg path:nth-child(2n) { animation-delay: .2s; }
+.hv7 .prog-seen .prog-art svg path:nth-child(3n) { animation-delay: .4s; }
+.hv7 .prog-seen:hover .prog-art svg path { animation-name: hv-prog-redraw; }
+@keyframes hv-prog-draw { from { stroke-dashoffset: 1; opacity: 0; } }
+@keyframes hv-prog-redraw { from { stroke-dashoffset: 1; } }
+
+/* Imagen del panel: completa; la etiqueta de estado no tapa el texto de un flyer y las horizontales usan todo el alto. */
+.hv7 .prog-art:has(.pic) > span, .hv7 .prog-art:has(.pic) > svg { visibility: hidden; }
+.hv7 .prog-art .pic img { transition: opacity .4s, scale .5s var(--ease); }
+.hv7 .prog-art:has(.prog-state) .pic img.pic-front { top: 3rem; height: calc(100% - 3rem); }
+.hv7 .prog-art:has(.prog-state) .pic.wide img.pic-front { top: 0; height: 100%; }
+.hv7 .prog-state { position: absolute; z-index: 2; left: 1rem; top: 1rem; max-width: calc(100% - 2rem); padding: .3rem .8rem; border-radius: 99px; background: #fff; color: var(--ink); font: 600 .8rem var(--b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv7 .prog-state::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .45rem; border-radius: 50%; background: var(--orange); }
+
+.hv7 .prog-body { flex: 1; display: flex; flex-direction: column; gap: .65rem; min-width: 0; padding: 1rem clamp(1.1rem, 6cqi, 2rem) 1.1rem; }
+.hv7 .prog-card h3 { font-size: clamp(1.4rem, 7.5cqi, 2.25rem); overflow-wrap: anywhere; }
+.hv7 .prog-tags, .hv7 .prog-path { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; }
+.hv7 .prog-tags li, .hv7 .prog-path li, .hv7 .prog-specs dd { min-width: 0; overflow-wrap: anywhere; }
+.hv7 .prog-tags li { border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 99px; padding: .15rem .7rem; font-size: .8rem; }
+.hv7 .prog-path { counter-reset: prog; gap: .35rem 1rem; font-size: .9rem; }
+.hv7 .prog-path li { counter-increment: prog; display: flex; align-items: center; gap: .4rem; font-weight: 600; }
+.hv7 .prog-path li::before { content: counter(prog); display: grid; place-items: center; flex: none; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: #fff; color: var(--ink); font-size: .7rem; }
+.hv7 .prog-t2 .prog-path li::before { background: var(--ink); color: #fff; }
+/* En la ficha van los primeros cursos; el resto se cuenta. */
+.hv7 .prog-path li.prog-rest { opacity: .75; }
+.hv7 .prog-path li.prog-rest::before { content: '…'; }
+.hv7 .prog-specs { margin-top: auto; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.hv7 .prog-specs div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .1rem 1rem; padding-block: .35rem; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.hv7 .prog-specs dt { font-size: .8rem; opacity: .85; }
+.hv7 .prog-specs dd { font: 700 1.05rem/1.3 var(--d); margin-left: auto; text-align: right; }
+.hv7 .prog-seats { display: block; width: 5rem; height: .3rem; margin: .2rem 0 0 auto; border-radius: 9px; background: color-mix(in srgb, currentColor 25%, transparent); overflow: hidden; }
+.hv7 .prog-seats::after { content: ''; display: block; height: 100%; background: currentColor; scale: var(--v) 1; transform-origin: left; }
+.hv7 .prog-seen .prog-seats::after { animation: hv-prog-fill 1.1s var(--ease) .3s backwards; }
+@keyframes hv-prog-fill { from { scale: 0 1; } }
+.hv7 .prog-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: auto; }
+.hv7 .prog-buy b { font: 800 clamp(1.75rem, 9cqi, 2.5rem) var(--d); overflow-wrap: anywhere; }
+.hv7 .prog-buy .btn { padding-inline: 1.25rem; }
+.hv7 .prog-t2 .prog-buy .btn { background: var(--brick); color: #fff; }
+
+@container (min-width: 40rem) {
+  .hv7 .prog-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hv7 .prog-art { grid-column: 2; grid-row: 1; height: auto; min-height: 17rem; border: 0; border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+  .hv7 .prog-body { grid-column: 1; grid-row: 1; padding-block: 1.5rem; }
+  .hv7 .prog-buy b { font-size: 2.5rem; }
+  .hv7 .prog-art > span { font-size: 7rem; }
+}
+
+/* «Ver los N»: todas en rejilla, con «Ver menos» siempre a mano. */
+.hv7 .prog-open .prog-deck { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; cursor: auto; }
+.hv7 .prog-open .prog-slot { display: none; }
+.hv7 .prog-open .prog-nav { position: sticky; top: .5rem; z-index: 7; justify-content: flex-end; pointer-events: none; }
+.hv7 .prog-open .prog-nav > * { display: none; }
+.hv7 .prog-open .prog-nav .prog-more { display: block; pointer-events: auto; box-shadow: 0 .5rem 1.25rem #1f1a1440; }
+
+@media (max-width: 75rem) { .hv7 .prog-car { --n: 3; } }
+@media (max-width: 60rem) { .hv7 .prog-car { --n: 2; } }
+@media (max-width: 52rem) {
+  .hv7 .tabs.ftabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+  .hv7 .tabs.ftabs button { flex: none; padding-inline: .7rem; font-size: .8rem; }
+}
+/* Pantallas bajas: cabecera en una línea y ficha más corta, para ver el precio y el botón sin bajar. */
+@media (min-width: 60rem) and (max-height: 56rem) {
+  .hv7 .stack.wrap { padding-block: 1rem 2rem; }
+  .hv7 .stack .head { margin-bottom: .75rem; }
+  .hv7 .stack .head > div:first-child { flex-basis: 44rem; max-width: 48rem; }
+  .hv7 .stack .head h2 { font-size: 2.25rem; }
+  .hv7 .stack .lead { margin-top: .25rem; font-size: .95rem; }
+  .hv7 .prog-art { height: 7rem; }
+  .hv7 .prog-body { gap: .5rem; padding-block: .75rem .9rem; }
+  .hv7 .prog-specs div { padding-block: .25rem; }
+  @container (min-width: 40rem) { .hv7 .prog-art { height: auto; min-height: 14rem; } }
+}
+@media (max-width: 38rem) {
+  .hv7 .stack.wrap { padding-top: 1rem; }
+  .hv7 .stack .head { margin-bottom: .75rem; }
+  .hv7 .prog-car { --n: 1; --peek: 2.25rem; }
+  .hv7 .prog-art { height: 7rem; }
+  .hv7 .prog-nav button { width: 2.75rem; height: 2.75rem; }
+  .hv7 .prog-nav .prog-more { width: auto; }
+  .hv7 .prog-count { min-width: 4.5rem; }
+  /* La barra va en su propia línea; junto a los botones quedaba reducida a un punto. */
+  .hv7 .prog-nav:not([hidden]) { flex-wrap: wrap; row-gap: 1rem; }
+  .hv7 .prog-bar { order: -1; flex: 1 0 100%; margin: 0; }
+  .hv7 .prog-count { margin-right: auto; }
+  .hv7 .prog-open .prog-bar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv7 .prog-card, .hv7 .prog-in { transform: none; }
+}
+
+/* Esqueleto: el marcado real con los datos tapados. */
+.hv7 .stack.sk { --sk: #e9dfca; --sk-hi: #f7f1e3; }
+.hv7 .sk .prog-t0 { --sk: #ffffff2e; --sk-hi: #ffffff55; }
+.hv7 .sk .prog-t1 { --sk: #ffffff1a; --sk-hi: #ffffff33; }
+.hv7 .sk .prog-t2 { --sk: #1f1a1417; --sk-hi: #1f1a1429; }
+.hv7 .sk * { pointer-events: none; }
+.hv7 .sk :is(h3 span, .prog-path li, .prog-specs dt, .prog-specs dd, .prog-buy b, .prog-buy .btn) { color: transparent; border-color: transparent; box-shadow: none; border-radius: .6rem; background: linear-gradient(100deg, var(--sk) 40%, var(--sk-hi) 50%, var(--sk) 60%) 0 0 / 300% 100%; box-decoration-break: clone; animation: hv-sk 1.6s linear infinite; user-select: none; }
+.hv7 .sk .prog-buy .btn { border-radius: 99px; }
+.hv7 .sk .prog-path li::before { visibility: hidden; }
+.hv7 .sk .prog-art { background: linear-gradient(100deg, var(--sk) 40%, var(--sk-hi) 50%, var(--sk) 60%) 0 0 / 300% 100%; animation: hv-sk 1.6s linear infinite; }
+.hv7 .sk .ftabs, .hv7 .sk .prog-nav { visibility: hidden; }

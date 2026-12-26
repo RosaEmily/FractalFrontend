@@ -4,7 +4,7 @@ import { RouterLink, useRoute } from "vue-router";
 import NavbarTopStrip from "./navbar/NavbarTopStrip.vue";
 import NavbarMobileMenu from "./navbar/NavbarMobileMenu.vue";
 import NavbarCartLink from "./navbar/NavbarCartLink.vue";
-import LandingButton from "./ui/LandingButton.vue";
+import "./navbar/header.css";
 import { hasSession } from "@/shared/utils/session";
 import {
   syncClassroomUser,
@@ -61,114 +61,59 @@ function isActive(to: string) {
 <template>
   <NavbarTopStrip />
 
-  <!-- Main nav -->
-  <header
-    class="bg-surface-page/85 backdrop-blur-md border-b border-line px-6 lg:px-16 py-4 flex justify-between items-center"
-  >
-    <!-- Logo -->
-    <RouterLink to="/" class="flex items-center shrink-0">
-      <img
-        src="@/assets/fractal.png"
-        alt="Fractal Studio"
-        class="h-10 w-auto"
-      />
-    </RouterLink>
-
-    <!-- Desktop nav -->
-    <nav class="hidden lg:flex gap-8 font-body text-[0.9375rem] font-medium">
-      <RouterLink
-        v-for="item in navItems"
-        :key="item.key"
-        :to="item.to"
-        :class="[
-          'relative pb-1 transition-colors duration-150 after:absolute after:left-0 after:bottom-0 after:h-0.5 after:bg-current after:transition-all after:duration-300',
-          isActive(item.to)
-            ? 'text-primary-500 after:right-0'
-            : 'text-secondary-900 hover:text-primary-500 after:right-full hover:after:right-0',
-        ]"
-      >
-        {{ item.label }}
+  <header class="hdr">
+    <div class="hdr-row">
+      <RouterLink to="/" class="hdr-brand">
+        <img src="@/assets/fractal.png" alt="Fractal Studio" />
       </RouterLink>
-    </nav>
 
-    <!-- Desktop CTA -->
-    <div class="hidden lg:flex items-center gap-3">
-      <NavbarCartLink />
-      <template v-if="isLoggedIn">
-        <!--
-          Con sesión de aula: "Mi aula" + chip de avatar y nombre
-          (v4/header-footer.jsx:63-65), en vez de "Iniciar sesión" y
-          "Postular ahora" — ya está matriculado o dictando, no hay nada que
-          postular.
-        -->
-        <RouterLink :to="{ name: classroomHomeRoute }">
-          <LandingButton variant="soft" size="sm" :arrow="false" class="gap-2">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5Z" />
-              <path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5V15" />
+      <nav class="hdr-nav">
+        <RouterLink
+          v-for="item in navItems"
+          :key="item.key"
+          :to="item.to"
+          :class="{ on: isActive(item.to) }"
+          :aria-current="isActive(item.to) ? 'page' : undefined"
+        >
+          {{ item.label }}
+        </RouterLink>
+      </nav>
+
+      <div class="hdr-acc">
+        <NavbarCartLink />
+        <template v-if="isLoggedIn">
+          <!--
+            Con sesión de aula: "Mi aula" + chip de avatar y nombre, en vez de
+            "Iniciar sesión" e "Inscríbete" — ya está matriculado o dictando.
+          -->
+          <!--
+            El chip es un atajo al PERFIL, no un segundo link al home: "Mi aula"
+            ya cubre entrar al aula.
+          -->
+          <RouterLink :to="{ name: 'classroom-account' }" class="hdr-login hdr-user">
+            <span class="hdr-avatar">{{ initials }}</span>
+            <span class="hdr-label">{{ firstName }}</span>
+          </RouterLink>
+          <RouterLink :to="{ name: classroomHomeRoute }" class="hdr-join">Mi aula</RouterLink>
+        </template>
+        <template v-else>
+          <!--
+            Al AULA, no al panel: quien entra desde la web pública es alumno o
+            docente. `/login` es la puerta del backoffice.
+          -->
+          <RouterLink :to="{ name: 'classroom-login' }" class="hdr-login">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5" />
             </svg>
-            Mi aula
-          </LandingButton>
-        </RouterLink>
-        <!--
-          El chip de avatar es un atajo al PERFIL, no un segundo link al home:
-          el diseño (v4/header-footer.jsx:64) los manda a los dos al mismo
-          sitio porque es un mockup de una sola pantalla, pero en la app real
-          "hacer clic en tu nombre" es el gesto esperado para ver tu cuenta —
-          "Mi aula" ya cubre entrar al aula.
-        -->
-        <RouterLink
-          :to="{ name: 'classroom-account' }"
-          class="group flex items-center gap-2.5 rounded-full border border-line bg-surface-paper py-1 pl-1 pr-4 shadow-sm transition-all duration-150 hover:border-primary-500/40 hover:shadow-md"
-        >
-          <span
-            class="flex size-8 items-center justify-center rounded-full bg-primary-500 font-display text-small font-bold text-white ring-2 ring-accent-soft transition-transform duration-150 group-hover:scale-105"
-          >
-            {{ initials }}
-          </span>
-          <span class="font-body text-[0.84375rem] font-semibold text-secondary-900">
-            {{ firstName }}
-          </span>
-        </RouterLink>
-      </template>
-      <template v-else>
-        <!--
-          Al AULA, no al panel: quien entra desde la web pública es alumno o
-          docente. `/login` es la puerta del backoffice, y mandarlos ahí los
-          dejaba fuera con sus credenciales correctas.
-        -->
-        <RouterLink
-          :to="{ name: 'classroom-login' }"
-          class="font-body text-[0.875rem] font-medium text-secondary-900 hover:opacity-70 transition-opacity"
-        >
-          Iniciar sesión
-        </RouterLink>
-        <RouterLink to="/programs">
-          <LandingButton size="sm">Postular ahora</LandingButton>
-        </RouterLink>
-      </template>
-    </div>
+            <span class="hdr-label">Iniciar sesión</span>
+          </RouterLink>
+          <RouterLink to="/programs" class="hdr-join">Inscríbete</RouterLink>
+        </template>
+      </div>
 
-    <!-- Mobile: carrito + hamburguesa (agrupados para no romper el justify-between) -->
-    <div class="flex items-center gap-2 lg:hidden">
-    <NavbarCartLink />
-    <button
-      class="grid size-11 place-items-center rounded-full border border-line bg-surface-paper text-secondary-900"
-      @click="mobileOpen = true"
-      aria-label="Abrir menú"
-    >
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-      >
-        <path d="M3 6H21M3 12H21M3 18H14" />
-      </svg>
-    </button>
+      <button type="button" class="hdr-menu" aria-label="Abrir menú" @click="mobileOpen = true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12" /></svg>
+      </button>
     </div>
   </header>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useUserStore } from "@/modules/admin/stores/useUserStore";
-import { computed, h, useTemplateRef } from "vue";
+import { computed, h } from "vue";
+import { useBulkFeature } from "@/modules/admin/composables/useBulkFeature";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -19,7 +20,10 @@ const toastStore = useToastStore();
 // Destacar es un permiso aparte de editar: sin él la estrella solo se mira.
 const canFeature = computed(() => useUserStore().can("TESTIMONIALS_FEATURE"));
 
-const listRef = useTemplateRef<{ refresh: () => void }>("listRef");
+// En lote viaja la huella de cada texto, igual que con la estrella.
+const { listRef, actions: featureActions } = useBulkFeature<Testimonial>((_ids, rows, featured) =>
+  testimonialService.featured(rows, featured),
+);
 
 /**
  * Curación editorial inline: clic en la estrella alterna `is_featured` sin
@@ -231,6 +235,7 @@ const columns: GridUiColumnProps<Testimonial>[] = [
   <SectionList
     ref="listRef"
     exportable
+    :bulk-actions="canFeature ? featureActions : undefined"
     :columns="columns"
     :services="{
       exportPath: testimonialService.exportPath,

@@ -4,18 +4,16 @@ import { useSiteContact } from "../../composables/useSiteContact";
 const { phone, email, telHref, mailHref, topStripText } = useSiteContact();
 
 /** Texto por defecto mientras el panel no configure uno. */
-const DEFAULT_TEXT = "AUTODESK AUTHORIZED TRAINING CENTER · PERÚ";
+const DEFAULT_TEXT = "Autodesk Authorized Training Center en Perú";
 </script>
 
 <template>
-  <div
-    class="bg-surface-cream border-b border-line px-6 md:px-8 lg:px-16 py-2.5 hidden md:flex flex-wrap gap-x-6 gap-y-1 justify-between items-center font-mono text-caption tracking-[0.06em] text-secondary-900"
-  >
+  <div class="hdr-strip">
     <span class="flex items-center gap-2.5">
-      <span class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse-dot" />
+      <span class="size-1.5 shrink-0 rounded-full bg-primary-500 animate-pulse-dot" />
       {{ topStripText ?? DEFAULT_TEXT }}
     </span>
-    <span class="flex flex-wrap gap-x-6 gap-y-1 opacity-70">
+    <span class="flex flex-wrap gap-x-6 gap-y-1">
       <a
         v-if="phone && telHref"
         :href="telHref"
