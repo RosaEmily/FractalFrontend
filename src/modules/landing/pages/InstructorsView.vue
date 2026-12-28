@@ -29,7 +29,7 @@ const {
       />
 
       <!-- Skeleton -->
-      <div v-if="loading" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
+      <div v-if="loading" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
         <div v-for="i in 8" :key="i" class="rounded-lg overflow-hidden bg-surface-paper border border-line">
           <SkeletonCore class="aspect-4/3 h-auto! bg-line-soft!" border-radius="0" />
           <div class="p-5 flex flex-col gap-3">
@@ -40,7 +40,7 @@ const {
       </div>
 
       <!-- Grid -->
-      <div v-else-if="paginated.length > 0" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5">
+      <div v-else-if="paginated.length > 0" class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-5">
         <InstructorCard
           v-for="(teacher, i) in paginated"
           :key="teacher.public_id"

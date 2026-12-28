@@ -1,18 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LandingLayout from '../layouts/LandingLayout.vue'
-import FaqItem from '../components/blocks/FaqItem.vue'
 import ContactIntro from '../components/blocks/ContactIntro.vue'
 import type { ContactCard } from '../components/blocks/ContactIntro.vue'
 import ContactMap from '../components/contact/ContactMap.vue'
 import ContactForm from '../components/contact/ContactForm.vue'
+import ContactFaqs from '../components/contact/ContactFaqs.vue'
 import { useSiteContact } from '../composables/useSiteContact'
-
-const openFaq = ref<number | null>(0)
-function toggleFaq(i: number) {
-  openFaq.value = openFaq.value === i ? null : i
-}
 
 const { email, phone, address, mailHref, telHref, whatsappHref, faqs, footer } = useSiteContact()
 
@@ -101,24 +96,6 @@ const mapsHref = computed(() =>
     </section>
 
     <!-- FAQ section: las preguntas del panel (Sitio web → FAQ). Sin ninguna, no hay sección. -->
-    <section v-if="faqs.length" id="faqs" class="scroll-mt-20 bg-surface-paper border-t border-line px-6 md:px-16 py-24">
-      <div class="text-center mb-12">
-        <p class="font-mono text-caption tracking-widest uppercase text-secondary-400 mb-3">FAQ · PREGUNTAS FRECUENTES</p>
-        <h2 class="font-display font-bold text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.05] tracking-tight text-secondary-900 text-balance">
-          Resolvemos tus dudas antes de matricularte.
-        </h2>
-      </div>
-
-      <div class="max-w-4xl mx-auto flex flex-col gap-3">
-        <FaqItem
-          v-for="(faq, i) in faqs"
-          :key="faq.id"
-          :question="faq.question"
-          :answer="faq.answer"
-          :open="openFaq === i"
-          @toggle="toggleFaq(i)"
-        />
-      </div>
-    </section>
+    <ContactFaqs v-if="faqs.length" :faqs="faqs" :whatsapp-href="whatsappHref()" />
   </LandingLayout>
 </template>
