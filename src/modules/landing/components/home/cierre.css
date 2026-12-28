@@ -17,6 +17,10 @@
   .pie-city path { --s: clamp(0, var(--base) * var(--pie-go) + var(--pie-up) * 1.5 + var(--pie-near) * (10 - var(--base)) + var(--pie-boost, 0) - var(--f), 1); opacity: var(--s); translate: 0 calc((var(--s) - 1) * 22px); }
   .box:has(.go a:is(:hover, :focus-visible)) { --pie-boost: 2; }
 
+  &.compact .box { padding-top: clamp(2.25rem, 5vw, 3.5rem); }
+  &.compact .box h2 { font-size: clamp(2.2rem, 4.6vw, 4.5rem); max-width: 16ch; overflow-wrap: anywhere; }
+  &.compact .pie-city { --h: clamp(7rem, 16vh, 10rem); }
+
   @media (max-width: 52rem) {
     .pie-pitch { grid-template-columns: minmax(0, 1fr); }
     .pie-city { --h: 10rem; }

@@ -1,0 +1,190 @@
+/* Diseño D · CARNET INSTITUCIONAL CON CORDÓN: franja, sello hexagonal y holograma de B; cordón en V, clip y ranura de A. Generado desde la maqueta aprobada (ver-d.css); los textos viven en la plantilla. */
+.hv7 .lm .acc-card.acc-carnet{--head:var(--brick);--headink:#fff;--stripe:var(--sun);--band:5rem;--seal:5rem;--over:2.25rem;border:0;border-bottom:.5rem solid var(--head);border-radius:1rem;box-shadow:0 0 0 1px #1f1a1426,0 2px 6px #1f1a1414,0 36px 64px -28px #1f1a1466}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet{--head:var(--sun);--headink:#1f1a14;--stripe:#1f1a14;box-shadow:0 0 0 1px var(--sun),0 36px 72px -28px #000}
+/* Franja emisora: nombre, tipo de pase, filete y microtexto. */
+.hv7 .lm .acc-card.acc-carnet>.acc-band{display:block;box-sizing:border-box;height:var(--band);padding:1.125rem var(--px) 0;color:var(--headink);font:800 1.25rem/1.5rem var(--d);letter-spacing:-.015em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 14' preserveAspectRatio='none'%3E%3Crect x='.75' y='.75' width='62.5' height='12.5' rx='6.25' fill='%23faf6ee' stroke='%23fff' stroke-opacity='.55' stroke-width='1.5'/%3E%3Cpath d='M3 6.5Q5 2.5 10 2.5H54Q59 2.5 61 6.5' fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='2'/%3E%3C/svg%3E") center var(--sy)/var(--sw) var(--sh) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 8' width='78' height='8'%3E%3Ctext x='0' y='6.2' font-family='Arial,sans-serif' font-size='5.5' font-weight='700' letter-spacing='.9' fill='%231f1a14' fill-opacity='.6'%3EFRACTAL STUDIO ·%3C/text%3E%3C/svg%3E") 0 calc(100% - .0625rem)/4.875rem .5rem repeat-x,linear-gradient(var(--stripe),var(--stripe)) bottom/100% .625rem no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 32' width='96' height='32'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2' stroke-width='.6'%3E%3Cpath d='M0 16.0L4 18.8L8 21.5L12 23.8L16 25.5L20 26.6L24 27.0L28 26.6L32 25.5L36 23.8L40 21.5L44 18.8L48 16.0L52 13.2L56 10.5L60 8.2L64 6.5L68 5.4L72 5.0L76 5.4L80 6.5L84 8.2L88 10.5L92 13.2L96 16.0'/%3E%3Cpath d='M0 25.5L4 26.6L8 27.0L12 26.6L16 25.5L20 23.8L24 21.5L28 18.8L32 16.0L36 13.2L40 10.5L44 8.2L48 6.5L52 5.4L56 5.0L60 5.4L64 6.5L68 8.2L72 10.5L76 13.2L80 16.0L84 18.8L88 21.5L92 23.8L96 25.5'/%3E%3Cpath d='M0 25.5L4 23.8L8 21.5L12 18.8L16 16.0L20 13.2L24 10.5L28 8.2L32 6.5L36 5.4L40 5.0L44 5.4L48 6.5L52 8.2L56 10.5L60 13.2L64 16.0L68 18.8L72 21.5L76 23.8L80 25.5L84 26.6L88 27.0L92 26.6L96 25.5'/%3E%3Cpath d='M0 16.0L4 13.2L8 10.5L12 8.2L16 6.5L20 5.4L24 5.0L28 5.4L32 6.5L36 8.2L40 10.5L44 13.2L48 16.0L52 18.8L56 21.5L60 23.8L64 25.5L68 26.6L72 27.0L76 26.6L80 25.5L84 23.8L88 21.5L92 18.8L96 16.0'/%3E%3Cpath d='M0 6.5L4 5.4L8 5.0L12 5.4L16 6.5L20 8.2L24 10.5L28 13.2L32 16.0L36 18.8L40 21.5L44 23.8L48 25.5L52 26.6L56 27.0L60 26.6L64 25.5L68 23.8L72 21.5L76 18.8L80 16.0L84 13.2L88 10.5L92 8.2L96 6.5'/%3E%3Cpath d='M0 6.5L4 8.2L8 10.5L12 13.2L16 16.0L20 18.8L24 21.5L28 23.8L32 25.5L36 26.6L40 27.0L44 26.6L48 25.5L52 23.8L56 21.5L60 18.8L64 16.0L68 13.2L72 10.5L76 8.2L80 6.5L84 5.4L88 5.0L92 5.4L96 6.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/6rem 2rem,var(--head)}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet>.acc-band{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 14' preserveAspectRatio='none'%3E%3Crect x='.75' y='.75' width='62.5' height='12.5' rx='6.25' fill='%231f1a14' stroke='%23fff' stroke-opacity='.55' stroke-width='1.5'/%3E%3Cpath d='M3 6.5Q5 2.5 10 2.5H54Q59 2.5 61 6.5' fill='none' stroke='%23000' stroke-opacity='.6' stroke-width='2'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 8' width='78' height='8'%3E%3Ctext x='0' y='6.2' font-family='Arial,sans-serif' font-size='5.5' font-weight='700' letter-spacing='.9' fill='%23ffd08a' fill-opacity='.65'%3EFRACTAL STUDIO ·%3C/text%3E%3C/svg%3E"),linear-gradient(var(--stripe),var(--stripe)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 32' width='96' height='32'%3E%3Cg fill='none' stroke='%231f1a14' stroke-opacity='.16' stroke-width='.6'%3E%3Cpath d='M0 16.0L4 18.8L8 21.5L12 23.8L16 25.5L20 26.6L24 27.0L28 26.6L32 25.5L36 23.8L40 21.5L44 18.8L48 16.0L52 13.2L56 10.5L60 8.2L64 6.5L68 5.4L72 5.0L76 5.4L80 6.5L84 8.2L88 10.5L92 13.2L96 16.0'/%3E%3Cpath d='M0 25.5L4 26.6L8 27.0L12 26.6L16 25.5L20 23.8L24 21.5L28 18.8L32 16.0L36 13.2L40 10.5L44 8.2L48 6.5L52 5.4L56 5.0L60 5.4L64 6.5L68 8.2L72 10.5L76 13.2L80 16.0L84 18.8L88 21.5L92 23.8L96 25.5'/%3E%3Cpath d='M0 25.5L4 23.8L8 21.5L12 18.8L16 16.0L20 13.2L24 10.5L28 8.2L32 6.5L36 5.4L40 5.0L44 5.4L48 6.5L52 8.2L56 10.5L60 13.2L64 16.0L68 18.8L72 21.5L76 23.8L80 25.5L84 26.6L88 27.0L92 26.6L96 25.5'/%3E%3Cpath d='M0 16.0L4 13.2L8 10.5L12 8.2L16 6.5L20 5.4L24 5.0L28 5.4L32 6.5L36 8.2L40 10.5L44 13.2L48 16.0L52 18.8L56 21.5L60 23.8L64 25.5L68 26.6L72 27.0L76 26.6L80 25.5L84 23.8L88 21.5L92 18.8L96 16.0'/%3E%3Cpath d='M0 6.5L4 5.4L8 5.0L12 5.4L16 6.5L20 8.2L24 10.5L28 13.2L32 16.0L36 18.8L40 21.5L44 23.8L48 25.5L52 26.6L56 27.0L60 26.6L64 25.5L68 23.8L72 21.5L76 18.8L80 16.0L84 13.2L88 10.5L92 8.2L96 6.5'/%3E%3Cpath d='M0 6.5L4 8.2L8 10.5L12 13.2L16 16.0L20 18.8L24 21.5L28 23.8L32 25.5L36 26.6L40 27.0L44 26.6L48 25.5L52 23.8L56 21.5L60 18.8L64 16.0L68 13.2L72 10.5L76 8.2L80 6.5L84 5.4L88 5.0L92 5.4L96 6.5'/%3E%3C/g%3E%3C/svg%3E")}
+.hv7 .lm .acc-card.acc-carnet>.acc-pass{position:absolute;right:var(--px);top:1.125rem;box-sizing:border-box;height:1.5rem;padding:0 .75rem;border:1px solid currentColor;border-radius:99px;font:700 .75rem/1.375rem var(--b);letter-spacing:.02em;color:var(--headink)}
+/* Identidad: fondo de seguridad y sello montado sobre la franja. */
+.hv7 .lm .acc-card.acc-carnet .acc-hd{overflow:visible;align-items:flex-start;gap:1rem;margin-bottom:1.25rem;padding-block:.875rem 1rem;color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 32' width='96' height='32'%3E%3Cg fill='none' stroke='%23c84011' stroke-opacity='.13' stroke-width='.6'%3E%3Cpath d='M0 16.0L4 18.8L8 21.5L12 23.8L16 25.5L20 26.6L24 27.0L28 26.6L32 25.5L36 23.8L40 21.5L44 18.8L48 16.0L52 13.2L56 10.5L60 8.2L64 6.5L68 5.4L72 5.0L76 5.4L80 6.5L84 8.2L88 10.5L92 13.2L96 16.0'/%3E%3Cpath d='M0 25.5L4 26.6L8 27.0L12 26.6L16 25.5L20 23.8L24 21.5L28 18.8L32 16.0L36 13.2L40 10.5L44 8.2L48 6.5L52 5.4L56 5.0L60 5.4L64 6.5L68 8.2L72 10.5L76 13.2L80 16.0L84 18.8L88 21.5L92 23.8L96 25.5'/%3E%3Cpath d='M0 25.5L4 23.8L8 21.5L12 18.8L16 16.0L20 13.2L24 10.5L28 8.2L32 6.5L36 5.4L40 5.0L44 5.4L48 6.5L52 8.2L56 10.5L60 13.2L64 16.0L68 18.8L72 21.5L76 23.8L80 25.5L84 26.6L88 27.0L92 26.6L96 25.5'/%3E%3Cpath d='M0 16.0L4 13.2L8 10.5L12 8.2L16 6.5L20 5.4L24 5.0L28 5.4L32 6.5L36 8.2L40 10.5L44 13.2L48 16.0L52 18.8L56 21.5L60 23.8L64 25.5L68 26.6L72 27.0L76 26.6L80 25.5L84 23.8L88 21.5L92 18.8L96 16.0'/%3E%3Cpath d='M0 6.5L4 5.4L8 5.0L12 5.4L16 6.5L20 8.2L24 10.5L28 13.2L32 16.0L36 18.8L40 21.5L44 23.8L48 25.5L52 26.6L56 27.0L60 26.6L64 25.5L68 23.8L72 21.5L76 18.8L80 16.0L84 13.2L88 10.5L92 8.2L96 6.5'/%3E%3Cpath d='M0 6.5L4 8.2L8 10.5L12 13.2L16 16.0L20 18.8L24 21.5L28 23.8L32 25.5L36 26.6L40 27.0L44 26.6L48 25.5L52 23.8L56 21.5L60 18.8L64 16.0L68 13.2L72 10.5L76 8.2L80 6.5L84 5.4L88 5.0L92 5.4L96 6.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/6rem 2rem,var(--cream);border-bottom:3px double #c8401159}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet .acc-hd{border-bottom-color:#1f1a1459}
+.hv7 .lm .acc-card.acc-carnet .acc-hd>div{flex:1;align-self:center}
+.hv7 .lm .acc-card.acc-carnet .acc-hd>div>.acc-place{display:block;margin-bottom:.25rem;font:700 .75rem/1.3 var(--b);letter-spacing:.02em;color:var(--brick)}
+.hv7 .lm .acc-card.acc-carnet .acc-hd h2{font-size:1.5rem;font-weight:800;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+.hv7 .lm .acc-card.acc-carnet .acc-hd .acc-sub{display:block;color:var(--ink2);overflow-wrap:anywhere}
+.hv7 .lm .acc-card.acc-carnet .acc-hd-ico{position:relative;z-index:2;width:var(--seal);height:calc(var(--seal) * 1.12);margin-top:calc(-.875rem - var(--over));border:0;border-radius:0;color:var(--brick);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cpath d='M50 1L98 28.500V83.500L50 111L2 83.500V28.500Z' fill='%23fff' stroke='%23c84011' stroke-width='2'/%3E%3Cpath d='M50 8.500L91.500 32.300V79.700L50 103.500L8.500 79.700V32.300Z' fill='none' stroke='%23c8401180' stroke-width='1' stroke-dasharray='2 2.500'/%3E%3C/svg%3E") center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 6px 6px #1f1a1433)}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet .acc-hd-ico{color:var(--sun);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cpath d='M50 1L98 28.500V83.500L50 111L2 83.500V28.500Z' fill='%231f1a14' stroke='%23ffd08a' stroke-width='2'/%3E%3Cpath d='M50 8.500L91.500 32.300V79.700L50 103.500L8.500 79.700V32.300Z' fill='none' stroke='%23ffd08a80' stroke-width='1' stroke-dasharray='2 2.500'/%3E%3C/svg%3E")}
+.hv7 .lm .acc-card.acc-carnet .acc-hd-ico .acc-ico{width:36%;height:36%}
+.hv7 .lm .acc-card.acc-carnet .acc-hd.amber .acc-hd-ico{color:#8a5a00}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet .acc-hd.amber .acc-hd-ico{color:var(--sun)}
+/* En el ingreso el sello lleva el isotipo; en los demás pasos, el ícono del paso. */
+.hv7 .lm .acc-card.acc-carnet:has(.acc-forgot) .acc-hd-ico .acc-ico{display:none}
+.hv7 .lm .acc-card.acc-carnet:has(.acc-forgot) .acc-hd-ico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cpath d='M50 1L98 28.500V83.500L50 111L2 83.500V28.500Z' fill='%23fff' stroke='%23c84011' stroke-width='2'/%3E%3C/svg%3E")}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet:has(.acc-forgot) .acc-hd-ico{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cpath d='M50 1L98 28.500V83.500L50 111L2 83.500V28.500Z' fill='%231f1a14' stroke='%23ffd08a' stroke-width='2'/%3E%3C/svg%3E")}
+.hv7 .lm .acc-card.acc-carnet:has(.acc-forgot) .acc-hd-ico::before{content:"";position:absolute;inset:13%;background:var(--iso) center/contain no-repeat}
+/* Holograma discreto. */
+.hv7 .lm .acc-card.acc-carnet .acc-hd::after{content:"";flex:none;align-self:center;width:2.75rem;height:3.0625rem;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--iso) center/auto 74% no-repeat,repeating-linear-gradient(60deg,#ffffff8c 0 2px,#fff0 2px 6px),conic-gradient(from 30deg,#f3c9b4,#ffe2a8,#cfe6d8,#cbd9f0,#ead3ea,#f3c9b4);opacity:.7}
+.hv7 .lm .acc-card.acc-carnet .acc-art{display:none}
+/* La recuperación queda separada del campo. */
+.hv7 .lm .acc-card.acc-carnet [data-f="password"]>label{margin-bottom:.5rem}
+/* Ayuda: reverso del carnet. */
+.hv7 .lm .acc-card.acc-carnet .acc-sheet{border-top:var(--band) solid var(--head)}
+.hv7 .lm .acc-card.acc-carnet:has(.acc-sheet:not([hidden]))>.acc-band{position:absolute;inset:0 0 auto;z-index:4}
+.hv7 .lm .acc-card.acc-carnet:has(.acc-sheet:not([hidden]))>.acc-pass{z-index:5}
+@media(min-width:1024px) and (min-height:860px){
+ .hv7 .lm .acc-card.acc-carnet{--band:6rem;--seal:6.25rem;--over:3rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:1.5rem;font-size:1.5rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:1.5rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd{gap:1.25rem;padding-block:1.25rem 1.375rem;margin-bottom:1.75rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{margin-top:calc(-1.25rem - var(--over))}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd h2{font-size:1.875rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd::after{width:3.25rem;height:3.625rem}
+}
+/* Laptop: el carnet completo sin desplazarse. */
+@media(min-width:1024px) and (max-height:859px){
+ .hv7 .lm .acc-card.acc-carnet{--band:3.25rem;--seal:3.75rem;--over:1.5rem;border-bottom-width:.375rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:.625rem;font-size:1.0625rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:.625rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd{padding-block:.375rem .5rem;margin-bottom:.625rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{margin-top:calc(-.375rem - var(--over))}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd h2{font-size:1.25rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd>div>.acc-place{display:none}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd::after{width:2.25rem;height:2.5rem}
+ .hv7 .lm .acc-card.acc-carnet form{gap:.5rem}
+ .hv7 .lm .acc-card.acc-carnet .lm-foot{margin-top:.625rem;padding-block:.5rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-tile{min-height:3rem;padding-block:.25rem}
+}
+@media(max-width:1023px){
+ .hv7 .lm .acc-card.acc-carnet{--band:4rem;--seal:4.5rem;--over:2rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:.75rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:.75rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd{padding-block:.625rem .75rem;margin-bottom:1rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{margin-top:calc(-.625rem - var(--over))}
+}
+@media(max-width:479px){
+ .hv7 .lm .acc-card.acc-carnet{--band:3.5rem;--seal:3.25rem;--over:1.5rem;border-bottom-width:.375rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:.625rem;font-size:1rem;background-size:var(--sw) var(--sh),4.875rem .5rem,100% .625rem,6rem 2rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:.625rem;padding-inline:.625rem;font-size:.6875rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd{gap:.75rem;margin-bottom:.875rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd h2{font-size:1.25rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{width:var(--seal);height:calc(var(--seal) * 1.12)}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd::after{display:none}
+ .hv7 .lm .acc-card.acc-carnet [data-f="password"]>label{margin-bottom:.375rem}
+}
+@media(max-width:359px){
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{font-size:.875rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{letter-spacing:0;padding-inline:.5rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd>div>.acc-place{font-size:.6875rem}
+}
+
+/* Cordón, clip y ranura (de la versión A). El card deja de recortar, así que cada borde redondea lo suyo. */
+.hv7 .lm .acc-card.acc-carnet{--iso:url("data:image/png;base64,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");--r:1rem;--cord:3.25rem;--hwh:3.5rem;--hook:1.125rem;--sy:.625rem;--sw:4rem;--sh:.875rem;overflow:visible}
+.hv7 .lm .acc-card.acc-carnet>.acc-band{border-radius:var(--r) var(--r) 0 0}
+.hv7 .lm .acc-card.acc-carnet .lm-foot{border-radius:0 0 var(--r) var(--r)/0 0 .5rem .5rem}
+.hv7 .lm .acc-card.acc-carnet .acc-sheet{border-radius:var(--r)}
+/* Con la ayuda abierta la franja sale del flujo: se guarda su alto para que el card no salte. */
+.hv7 .lm .acc-card.acc-carnet:has(.acc-sheet:not([hidden])) #view{margin-top:var(--band)}
+.hv7 .lm .acc-card.acc-carnet #view::before,.hv7 .lm .acc-card.acc-carnet #view::after{content:"";position:absolute;left:50%;translate:-50% 0;z-index:5;pointer-events:none}
+.hv7 .lm .acc-card.acc-carnet #view::before{top:calc(var(--hook) - var(--hwh));width:calc(var(--hwh) * 40 / 56);height:var(--hwh);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 56'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='0' x2='1'%3E%3Cstop stop-color='%236f675e'/%3E%3Cstop offset='.38' stop-color='%23f1ece4'/%3E%3Cstop offset='.62' stop-color='%23b9b1a6'/%3E%3Cstop offset='1' stop-color='%235c544b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%232b241c' stroke-opacity='.55'%3E%3Crect x='9' y='.5' width='22' height='13' rx='3' fill='url(%23m)'/%3E%3Ccircle cx='20' cy='19' r='6' fill='none' stroke='url(%23m)' stroke-opacity='1' stroke-width='3'/%3E%3Crect x='15.500' y='24' width='9' height='9' rx='2.500' fill='url(%23m)'/%3E%3Cpath d='M13 33h14l-1 7q-.5 3-2.500 5v7a3.500 3.500 0 0 1-7 0v-7q-2-2-2.500-5z' fill='url(%23m)'/%3E%3C/g%3E%3Ccircle cx='20' cy='39' r='2.200' fill='%235c544b'/%3E%3Cpath d='M12 4.500h16M12 9.500h16' stroke='%235c544b' stroke-opacity='.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #1f1a1440)}
+.hv7 .lm .acc-card.acc-carnet #view::after{top:calc(var(--hook) - var(--hwh) - var(--cord) + 2px);width:12.5rem;height:var(--cord);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath d='M174 0H196L107 100H90z' fill='%239c310c'/%3E%3Cpath d='M185 0 98.500 100' stroke='%23fff' stroke-opacity='.5' stroke-dasharray='3 3' vector-effect='non-scaling-stroke' fill='none'/%3E%3Cpath d='M4 0H26L110 100H93z' fill='%23c84012'/%3E%3Cpath d='M15 0 101.500 100' stroke='%23fff' stroke-opacity='.65' stroke-dasharray='3 3' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-mask:linear-gradient(#0000,#000 75%);mask:linear-gradient(#0000,#000 75%)}
+.hv7 .lm[data-door=admin] .acc-card.acc-carnet #view::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath d='M174 0H196L107 100H90z' fill='%23b98220'/%3E%3Cpath d='M185 0 98.500 100' stroke='%231f1a14' stroke-opacity='.5' stroke-dasharray='3 3' vector-effect='non-scaling-stroke' fill='none'/%3E%3Cpath d='M4 0H26L110 100H93z' fill='%23f0b13c'/%3E%3Cpath d='M15 0 101.500 100' stroke='%231f1a14' stroke-opacity='.65' stroke-dasharray='3 3' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E")}
+@media(min-width:1024px) and (min-height:860px){
+ .hv7 .lm .acc-card.acc-carnet{--cord:6.5rem}
+}
+
+/* La franja reserva arriba la ranura y el clip; nombre y tipo de pase van en los costados. */
+@media(min-width:1024px) and (max-height:859px){
+ .hv7 .lm .acc-card.acc-carnet{--band:3.5rem;--cord:2.75rem;--hwh:3rem;--hook:.875rem;--sy:.375rem;--sw:3.5rem;--sh:.75rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:.875rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:.875rem}
+}
+@media(max-width:1023px){
+ .hv7 .lm .acc-card.acc-carnet{--band:4.25rem;--sy:.5rem;--sw:3.5rem;--sh:.8125rem;--hook:1rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:1.125rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:1.125rem}
+}
+/* Tableta: respiro para el cordón, compensado dentro del card. */
+@media(min-width:480px) and (max-width:1023px){
+ .hv7 .lm .acc-card.acc-carnet{--cord:1.125rem;--hwh:2.75rem;margin-top:2.125rem}
+ .hv7 .lm .acc-card.acc-carnet form{gap:.625rem}
+ .hv7 .lm .acc-card.acc-carnet .lm-foot{margin-top:.625rem;padding-block:.5rem}
+ .hv7 .lm .acc-card.acc-carnet #view::after{width:9rem;-webkit-mask-image:linear-gradient(#0000,#000 35%);mask-image:linear-gradient(#0000,#000 35%)}
+}
+/* Tableta baja: sin edificio, el titular queda encima; solo el clip. */
+@media(min-width:480px) and (max-width:1023px) and (max-height:700px){
+ .hv7 .lm .acc-card.acc-carnet{--hwh:2.25rem;--hook:.875rem;margin-top:1.375rem}
+ .hv7 .lm .acc-card.acc-carnet #view::after{display:none}
+}
+/* Móvil: solo el clip asomando. */
+@media(max-width:479px){
+ .hv7 .lm .acc-card.acc-carnet{--band:3.75rem;--hwh:2.25rem;--hook:.875rem;--sy:.375rem;--sw:3rem;--sh:.75rem;margin-top:.75rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:1rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:1rem}
+ .hv7 .lm .acc-card.acc-carnet #view::after{display:none}
+}
+@media(max-width:360px),(max-width:479px) and (max-height:700px){
+ .hv7 .lm .acc-card.acc-carnet{margin-top:1.375rem}
+}
+@media(max-width:359px){
+ .hv7 .lm .acc-card.acc-carnet{--sw:2.5rem}
+}
+
+/* Cabecera: nombre y pase centrados en la franja, el sello apenas la pisa (no toca el nombre) y el holograma queda en segundo plano. */
+.hv7 .lm .acc-card.acc-carnet{--band:5rem;--over:1.25rem;--seal:5rem;--top:1.4375rem}
+.hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:var(--top)}
+.hv7 .lm .acc-card.acc-carnet>.acc-pass{top:var(--top)}
+.hv7 .lm .acc-card.acc-carnet .acc-hd::after{align-self:flex-end;width:1.75rem;height:1.9375rem;opacity:.6;background:repeating-linear-gradient(60deg,#ffffffa6 0 2px,#fff0 2px 6px),conic-gradient(from 30deg,#f3c9b4,#ffe2a8,#cfe6d8,#cbd9f0,#ead3ea,#f3c9b4)}
+@media(min-width:1024px) and (min-height:860px){
+ .hv7 .lm .acc-card.acc-carnet{--band:5.75rem;--over:1.5rem;--seal:5.75rem;--top:1.75rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:var(--top)}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:var(--top)}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd::after{width:2.25rem;height:2.5rem}
+}
+/* Escritorio de altura media: se compacta el formulario para que el cordón asome sobre el carnet. */
+@media(min-width:1024px) and (min-height:860px) and (max-height:1049px){
+ .hv7 .lm .acc-card.acc-carnet{--cord:5rem;margin-top:3.5rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd{padding-block:.875rem 1rem;margin-bottom:1rem}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{margin-top:calc(-.875rem - var(--over))}
+ .hv7 .lm .acc-card.acc-carnet form{gap:.75rem}
+ .hv7 .lm .acc-card.acc-carnet .lm-foot{margin-top:.875rem;padding-block:.625rem}
+}
+@media(min-width:1024px) and (min-height:1050px){
+ .hv7 .lm .acc-card.acc-carnet{--cord:10rem}
+}
+@media(min-width:1024px) and (max-height:859px){
+ .hv7 .lm .acc-card.acc-carnet{--band:3.5rem;--over:.75rem;--seal:3.75rem;--top:.75rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:var(--top)}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:var(--top)}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{margin-top:calc(-.375rem - var(--over))}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd::after{width:1.5rem;height:1.6875rem}
+}
+@media(max-width:1023px){
+ .hv7 .lm .acc-card.acc-carnet{--band:4.25rem;--over:1rem;--seal:4.25rem;--top:1.125rem}
+ .hv7 .lm .acc-card.acc-carnet>.acc-band{padding-top:var(--top)}
+ .hv7 .lm .acc-card.acc-carnet>.acc-pass{top:var(--top)}
+ .hv7 .lm .acc-card.acc-carnet .acc-hd-ico{margin-top:calc(-.625rem - var(--over))}
+}
+@media(max-width:479px){
+ .hv7 .lm .acc-card.acc-carnet{--band:3.75rem;--over:.75rem;--seal:3.25rem;--top:.875rem}
+}
+/* Tableta: entre el edificio y el carnet no cabe un cordón creíble; queda el clip. Solo con alto de sobra cuelga el cordón. */
+@media(min-width:480px) and (max-width:1023px){
+ .hv7 .lm .acc-card.acc-carnet #view::after{display:none}
+}
+@media(min-width:480px) and (max-width:1023px) and (min-height:1150px){
+ .hv7 .lm .acc-card.acc-carnet{--cord:4rem;margin-top:5rem}
+ .hv7 .lm .acc-card.acc-carnet #view::after{display:block;width:6.5rem;-webkit-mask-image:linear-gradient(#0000,#000 60%);mask-image:linear-gradient(#0000,#000 60%)}
+}
+/* Con poco alto, el margen del cordón se descuenta del espacio inferior para no generar scroll. */
+@media(min-width:1024px) and (min-height:860px) and (max-height:929px){
+ .hv7 .lm .acc-card.acc-carnet{margin-bottom:-3rem}
+}
+/* Tableta: el edificio en miniatura cede su sitio al cordón completo. */
+@media(min-width:480px) and (max-width:1023px){
+ .hv7 .lm:has(.acc-card.acc-carnet) #model{display:none}
+ .hv7 .lm .acc-card.acc-carnet{--cord:4.75rem;--hwh:2.75rem;margin-top:6.25rem}
+ .hv7 .lm .acc-card.acc-carnet #view::after{display:block;width:10rem;-webkit-mask-image:linear-gradient(#0000,#000 55%);mask-image:linear-gradient(#0000,#000 55%)}
+}
+@media(min-width:480px) and (max-width:1023px) and (max-height:760px){
+ .hv7 .lm .acc-card.acc-carnet{--cord:2.5rem;margin-top:3.25rem}
+}

@@ -1,0 +1,114 @@
+/* Pantallas de estado 400–504: pantalla completa con su propia cabecera, sin menú ni pie. */
+.hv7.er{--tone:var(--ink);--ft:#3a3128;--tt:#5a4e41;--ts:#14100c;display:flex;flex-direction:column;min-height:100dvh;background:var(--sand);background-image:linear-gradient(#c8401212 1px,#0000 1px),linear-gradient(90deg,#c8401212 1px,#0000 1px);background-size:2.5rem 2.5rem}
+.hv7.er[data-tone=accent]{--tone:var(--brick);--ft:#e94e1b;--tt:#ff7a45;--ts:#b23a10}
+.hv7.er[data-tone=danger]{--tone:#b3261e;--ft:#c5362d;--tt:#e0665e;--ts:#8c1d17}
+.hv7 .er-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem clamp(1.15rem,4vw,4rem)}
+.hv7 .er-logo{display:flex;align-items:center;min-height:2.75rem}
+.hv7 .er-logo img{height:2.4rem;width:auto}
+.hv7 .er-back{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.5rem;font-weight:700;font-size:.9rem;color:var(--ink2);white-space:nowrap}
+.hv7 .er-back:hover{color:var(--ink)}
+.hv7 .er-body{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,30rem);align-content:center;align-items:center;gap:clamp(1.5rem,5vw,5rem);width:100%;max-width:88rem;margin-inline:auto;padding:1rem clamp(2.5rem,4vw,4rem) 4.5rem}
+/* Marco común: una lámina de obra con su rótulo. Dentro cambia la escena. */
+.hv7 .er-art{min-width:0;width:100%;max-width:44rem;justify-self:center;margin:0;overflow:hidden;border:2px solid var(--ink);border-radius:1.75rem;background:#fff;box-shadow:.75rem .75rem 0 #c8401226}
+.hv7 .er-art svg{display:block;width:100%;height:auto;max-height:60dvh;padding:1.25rem 1rem .5rem;background:linear-gradient(#c840120f 1px,#0000 1px) 0 0/1.5rem 1.5rem,linear-gradient(90deg,#c840120f 1px,#0000 1px) 0 0/1.5rem 1.5rem;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .er-art figcaption{display:flex;align-items:center;gap:1rem;padding:.6rem 1.25rem;border-top:2px solid var(--ink)}
+.hv7 .er-art figcaption i{flex:1;height:.9rem;border-radius:99px;background:repeating-linear-gradient(-45deg,var(--tone) 0 .6rem,#0000 .6rem 1.2rem)}
+.hv7 .er-art figcaption b{font:800 2.25rem/1 var(--d);color:var(--tone);font-variant-numeric:tabular-nums}
+.hv7 .er-art figcaption span{font:600 .65rem 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+/* Trazos compartidos */
+.hv7 .er-art :is(.w,.o,.t,.sand,.ink,.dark,.field,.red,.led,.glass,.hole){stroke:var(--ink);stroke-width:3}
+.hv7 .er-art .w{fill:#fff}.hv7 .er-art .o{fill:#e94e1b}.hv7 .er-art .t{fill:var(--ft)}.hv7 .er-art .sand{fill:#f4ebd9}.hv7 .er-art .ink{fill:#1f1a14}
+.hv7 .er-art .dark{fill:#4a4036}.hv7 .er-art .field{fill:#fde3dd;stroke:#b3261e}.hv7 .er-art .red{fill:#d93a2f}.hv7 .er-art .led{fill:#ff7a45;stroke-width:1;animation:er-blink 1s steps(2) infinite}
+.hv7 .er-art .glass{fill:#ffffffc4;stroke-width:8}.hv7 .er-art .hole{fill:#d9cbb0;stroke-dasharray:8 7}
+.hv7 .er-art .ln{stroke:var(--ink);stroke-width:3}.hv7 .er-art .thin{stroke:#1f1a1466;stroke-width:3}.hv7 .er-art .thick{stroke:var(--ink);stroke-width:9}
+.hv7 .er-art .white{stroke:#fff;stroke-width:4}.hv7 .er-art .bad{stroke:#c5362d;stroke-width:6}.hv7 .er-art .ok{stroke:#1c7a46;stroke-width:6}
+.hv7 .er-art .ghost{stroke:var(--brick);stroke-width:3;stroke-dasharray:9 9;animation:er-flow 1.4s linear infinite}
+.hv7 .er-art .road{stroke:#1f1a1455;stroke-width:5;stroke-dasharray:22 18;animation:er-flow 3s linear infinite}
+.hv7 .er-art .handle{stroke:#8a5a35;stroke-width:18}.hv7 .er-art .pipe{stroke:var(--ink);stroke-width:5;fill:#e8d3b8}
+.hv7 .er-art .tape{stroke:#e94e1b;stroke-width:16;stroke-linecap:butt;stroke-dasharray:22 4}
+.hv7 .er-art .ring{fill:none;stroke:var(--tone);stroke-width:8;stroke-dasharray:1;animation:er-empty 3s linear infinite}
+.hv7 .er-art .crack{stroke:var(--ink);stroke-width:7;stroke-dasharray:1;animation:er-crack 3.6s ease-in infinite}
+.hv7 .er-art .dust{fill:#c9b896;opacity:.6}
+.hv7 .er-art text{fill:var(--brick);text-anchor:middle;font:800 72px var(--d)}.hv7 .er-art text.z{fill:var(--ink);font-size:28px}
+/* Movimiento propio de cada escena */
+.hv7 .er-art .a-fit{animation:er-fit 2.4s ease-in-out infinite}
+.hv7 .er-art .a-hit{animation:er-hit 2.4s linear infinite}
+.hv7 .er-art .a-gate{animation:er-gate 3s ease-in-out infinite}
+.hv7 .er-art .a-bob{animation:er-bob 3s ease-in-out infinite}
+.hv7 .er-art .a-shake{animation:er-shake 2.6s linear infinite}
+.hv7 .er-art .a-key{animation:er-key 2.6s ease-in-out infinite}
+.hv7 .er-art .a-seek{animation:er-seek 6s ease-in-out infinite}
+.hv7 .er-art .a-swing{animation:er-swing 2s cubic-bezier(.6,0,.4,1) infinite}
+.hv7 .er-art .a-flash{animation:er-hit 2s linear infinite}
+.hv7 .er-art .a-spin{animation:er-spin 3s linear infinite}
+.hv7 .er-art .a-crawl{animation:er-crawl 5s ease-in-out infinite}
+.hv7 .er-art .a-puff{animation:er-puff 1.6s ease-out infinite}
+.hv7 .er-art .a-left{animation:er-left 2.4s ease-in-out infinite}
+.hv7 .er-art .a-right{animation:er-right 2.4s ease-in-out infinite}
+.hv7 .er-art .a-ball{animation:er-ball 2.6s ease-in-out infinite}
+.hv7 .er-art .a-dust{animation:er-puff 2.6s ease-out infinite}
+.hv7 .er-art .a-mark{animation:er-mark 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hv7 .er-art .a-seek2{animation:er-seek2 5s ease-in-out infinite}
+.hv7 .er-art .a-rain{animation:er-rain 1.8s cubic-bezier(.5,0,1,1) infinite both}
+.hv7 .er-art .a-chip{animation:er-chip 2.4s ease-in infinite}
+.hv7 .er-art .a-junk{animation:er-junk 1.8s ease-in infinite both}
+.hv7 .er-art .a-blink{animation:er-blink 1.2s steps(2) infinite}
+.hv7 .er-art .a-wrench{animation:er-wrench 2s ease-in-out infinite}
+.hv7 .er-art .a-wait{animation:er-wait 2.4s ease-in-out infinite}
+.hv7 .er-art .a-zzz{animation:er-zzz 2.4s ease-in-out infinite both}
+.hv7 .er-art .a-ping{animation:er-ping 1.8s ease-in-out infinite both}
+/* El aire inferior deja el texto a la misma altura que en la maqueta. */
+.hv7 .er-text{min-width:0;padding-bottom:2.07rem}
+.hv7 .er-code{display:flex;align-items:center;gap:.75rem;margin:0;font:700 .8rem 'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--tone)}
+.hv7 .er-badge{display:grid;place-items:center;width:3rem;height:3rem;border:1.5px solid currentColor;border-radius:50%;background:#fff}
+.hv7 .er-badge svg{width:1.4rem;height:1.4rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .er-text h1{margin:1rem 0 .75rem;font:800 clamp(2rem,3.8vw,3.5rem)/1.05 var(--d);letter-spacing:-.02em;text-wrap:balance}
+.hv7 .er-sub{display:grid;gap:.75rem;margin:0}
+.hv7 .er-sub>div{padding:.1rem 0 .1rem 1rem;border-left:4px solid var(--line)}
+.hv7 .er-sub>div+div{border-color:var(--tone)}
+.hv7 .er-sub dt{font:700 .7rem 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.hv7 .er-sub dd{margin:.15rem 0 0;font-size:1.05rem;text-wrap:pretty}
+.hv7 .er-path{display:inline-block;max-width:100%;margin:1rem 0 0;padding:.45rem .9rem;border:1px solid var(--line);border-radius:1rem;background:#fff;font:500 .8rem 'JetBrains Mono',monospace;color:var(--ink2);overflow-wrap:anywhere}
+.hv7 .er-act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.hv7 .er-act .btn.solid{background:var(--brick);color:#fff}
+.hv7 .er-act .er-ghost{border-color:var(--ink);color:var(--ink);background:none}
+.hv7 .er-act .er-ghost:hover{background:var(--ink);color:#fff}
+.hv7 .er-act [hidden],.hv7 .er-text [hidden]{display:none}
+.hv7 .er-count{margin-top:1.25rem;max-width:20rem;font:500 .8rem 'JetBrains Mono',monospace;color:var(--ink2)}
+.hv7 .er-count p{margin:0 0 .5rem}
+.hv7 .er-count>i{display:block;height:.45rem;border-radius:9px;background:#1f1a1417;overflow:hidden}
+.hv7 .er-count>i>i{display:block;height:100%;background:var(--brick);transform-origin:left;transition:scale 1s linear}
+.hv7 .er-support{display:grid;gap:.25rem;margin-top:1.75rem;padding-top:1rem;border-top:2px dashed #cbbb9d;font-size:.82rem;color:var(--ink2)}
+.hv7 .er-support b{font:600 .82rem 'JetBrains Mono',monospace;color:var(--ink);overflow-wrap:anywhere}
+@keyframes er-flow{to{stroke-dashoffset:-36}}
+@keyframes er-blink{50%{opacity:.25}}
+@keyframes er-fit{0%,100%{translate:0 0}45%,55%{translate:112px 0}65%{translate:82px 0;rotate:0deg}}
+@keyframes er-hit{0%,40%,75%,100%{opacity:0}46%,66%{opacity:1}}
+@keyframes er-gate{0%,15%{rotate:28deg}45%,90%{rotate:0deg}}
+@keyframes er-bob{50%{translate:0 -9px}}
+@keyframes er-empty{to{stroke-dashoffset:1}}
+@keyframes er-shake{0%,44%,70%,100%{translate:0 0}48%,56%,64%{translate:-8px 0}52%,60%,68%{translate:8px 0}}
+@keyframes er-key{0%,100%{translate:0 0}40%,55%{translate:56px 0}70%{translate:10px 0}}
+@keyframes er-seek{0%,100%{translate:0 0}25%{translate:80px -40px}50%{translate:90px 50px}75%{translate:-40px 40px}}
+@keyframes er-swing{0%,100%{rotate:18deg}55%{rotate:-9deg}65%{rotate:4deg}}
+@keyframes er-spin{to{rotate:360deg}}
+@keyframes er-crawl{0%{translate:0 0}50%{translate:26px -2px}60%{translate:22px 0}100%{translate:0 0}}
+@keyframes er-puff{0%{opacity:0;translate:10px 6px}30%{opacity:1}100%{opacity:0;translate:-14px -22px}}
+@keyframes er-left{0%,100%{translate:-30px 0}45%,55%{translate:18px 26px}}
+@keyframes er-right{0%,100%{translate:30px 0}45%,55%{translate:-18px 0}}
+@keyframes er-ball{0%,100%{rotate:32deg}55%{rotate:-46deg}}
+@keyframes er-mark{50%{scale:1.35}}
+@keyframes er-seek2{50%{translate:-70px -90px}}
+@keyframes er-rain{0%{translate:0 -40px;opacity:0}20%{opacity:1}85%{opacity:1}100%{translate:0 100px;opacity:0}}
+@keyframes er-crack{0%{stroke-dashoffset:1}45%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes er-chip{0%{translate:0 0;opacity:0}15%{opacity:1}90%{opacity:1}100%{translate:8px 190px;rotate:40deg;opacity:0}}
+@keyframes er-junk{0%{translate:-30px 0;opacity:0}25%{opacity:1}100%{translate:8px 52px;opacity:0;rotate:60deg}}
+@keyframes er-wrench{50%{rotate:-38deg}}
+@keyframes er-wait{50%{translate:18px 0}}
+@keyframes er-zzz{0%{opacity:0;translate:10px 10px}40%,70%{opacity:1}100%{opacity:0;translate:-8px -10px}}
+@keyframes er-ping{0%{opacity:0;translate:-10px 0}40%{opacity:1}100%{opacity:0;translate:60px 0}}
+@media(max-width:900px){.hv7 .er-body{grid-template-columns:minmax(0,32rem);justify-content:center;align-content:start;gap:1.5rem;padding:.25rem 1.15rem 9rem}.hv7 .er-art{max-width:26rem;border-radius:1.25rem}.hv7 .er-art figcaption b{font-size:1.75rem}.hv7 .er-code{justify-content:center}.hv7 .er-text{text-align:center}.hv7 .er-sub{text-align:left}.hv7 .er-act{justify-content:center}.hv7 .er-count{margin-inline:auto}}
+@media(min-width:601px) and (max-width:900px){.hv7 .er-body{padding-inline:2.5rem}}
+@media(max-width:900px) and (max-height:500px){.hv7 .er-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-content:start;align-items:start;gap:1.5rem;padding:0 1.25rem 4rem 2.5rem}.hv7 .er-art{position:sticky;top:.5rem}.hv7 .er-art svg{max-height:56dvh;padding-block:.5rem}.hv7 .er-art figcaption{padding-block:.3rem}.hv7 .er-text{text-align:left}.hv7 .er-code,.hv7 .er-act{justify-content:flex-start}.hv7 .er-text h1{font-size:1.5rem;margin-block:.4rem}.hv7 .er-sub{gap:.4rem}.hv7 .er-sub dd{font-size:.95rem}.hv7 .er-act{margin-top:.9rem}.hv7 .er-badge{width:2.25rem;height:2.25rem}.hv7 .er-top{padding-block:.25rem}}
+@media(min-width:1900px){.hv7 .er-body{max-width:none;grid-template-columns:minmax(0,1.15fr) minmax(0,38rem)}.hv7 .er-art{max-width:60rem}.hv7 .er-sub dd{font-size:1.25rem}}
+@media(prefers-reduced-motion:reduce){.hv7.er *{animation:none!important;transition:none!important}}

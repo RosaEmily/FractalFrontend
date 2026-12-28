@@ -1,10 +1,31 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import type { PageAction } from '../v7/page/types'
 import { useSiteContact } from '../../composables/useSiteContact'
 import './cierre.css'
 
+/* Sin props es el cierre de la home; cada página v7 pone el suyo. */
+withDefaults(
+  defineProps<{
+    title?: string
+    text?: string
+    /** Botón blanco: `to` o `href`. */
+    primary?: PageAction
+    /** Botón con borde; sin pasarlo es WhatsApp y con `null` se omite. */
+    secondary?: PageAction | null
+    compact?: boolean
+  }>(),
+  {
+    title: 'Tu obra empieza con una llamada.',
+    text: 'Cuéntanos en qué trabajas y a dónde quieres llegar: un asesor te ayuda a elegir el programa que va contigo.',
+    primary: () => ({ label: 'Quiero que me llamen', to: '/contact' }),
+    secondary: undefined,
+  },
+)
+
 const { phone, whatsappHref } = useSiteContact()
+const external = (href: string) => /^https?:/.test(href)
 
 /* Ciudad isométrica: cada torre tiene 10 pisos dibujados y muestra los de su nivel.
    Sobran torres a propósito: las que no caben en la fila quedan recortadas. */
@@ -47,19 +68,29 @@ onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
-  <section id="contacto" class="cta">
+  <section id="contacto" class="cta" :class="{ compact }">
     <div
       ref="box" class="box rv"
       @pointermove="near($event.clientX)" @pointerdown="near($event.clientX)"
       @pointerleave="near(null)" @pointercancel="near(null)"
     >
       <div class="wrap pie-pitch">
-        <h2>Tu obra empieza con una llamada.</h2>
+        <h2>{{ title }}</h2>
         <div>
-          <p>Cuéntanos en qué trabajas y a dónde quieres llegar: un asesor te ayuda a elegir el programa que va contigo.</p>
+          <p>{{ text }}</p>
           <div class="go">
-            <RouterLink to="/contact" class="btn white" @pointermove="pull" @pointerleave="release">Quiero que me llamen</RouterLink>
-            <a v-if="whatsappHref()" class="btn ghost" :href="whatsappHref()!" target="_blank" rel="noopener noreferrer">
+            <RouterLink v-if="primary.to" :to="primary.to" class="btn white" @pointermove="pull" @pointerleave="release">{{ primary.label }}</RouterLink>
+            <a
+              v-else-if="primary.href" :href="primary.href" class="btn white"
+              :target="external(primary.href) ? '_blank' : undefined" :rel="external(primary.href) ? 'noopener noreferrer' : undefined"
+              @pointermove="pull" @pointerleave="release"
+            >{{ primary.label }}</a>
+            <RouterLink v-if="secondary?.to" :to="secondary.to" class="btn ghost">{{ secondary.label }}</RouterLink>
+            <a
+              v-else-if="secondary?.href" :href="secondary.href" class="btn ghost"
+              :target="external(secondary.href) ? '_blank' : undefined" :rel="external(secondary.href) ? 'noopener noreferrer' : undefined"
+            >{{ secondary.label }}</a>
+            <a v-else-if="secondary === undefined && whatsappHref()" class="btn ghost" :href="whatsappHref()!" target="_blank" rel="noopener noreferrer">
               Prefiero WhatsApp<template v-if="phone"> · {{ phone }}</template>
             </a>
           </div>

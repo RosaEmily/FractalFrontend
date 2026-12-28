@@ -1,0 +1,173 @@
+/*
+ * Instructores (maqueta `instructores.css`). Lo común sale de page.css y las
+ * fichas parten de home/mentors.css. Generado a partir de la maqueta.
+ */
+.hv7.in-page .in-art{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.hv7.in-page .in-art svg{height:clamp(7rem,11vw,11rem)}
+.hv7.in-page .in-art figcaption b{font:800 clamp(2rem,3.6vw,3.25rem)/1 var(--d);color:var(--brick);font-variant-numeric:tabular-nums}
+.hv7.in-page .in-art figcaption span{font-size:.95rem;max-width:12rem;text-wrap:balance}
+.hv7.in-page .in-main{padding-block:2.5rem 4.5rem;scroll-margin-top:1rem}
+.hv7.in-page .pg-main.solo{grid-template-columns:minmax(0,1fr)}
+.hv7.in-page .in-box{padding:1rem 0;border-bottom:1px solid var(--line)}
+.hv7.in-page .in-search{display:flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:0 1rem;border:1px solid var(--line);border-radius:99px;background:var(--cream)}
+.hv7.in-page .in-search:focus-within{border-color:var(--brick);box-shadow:0 0 0 1px var(--brick)}
+.hv7.in-page .in-search svg{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:var(--brick);stroke-width:2;stroke-linecap:round}
+.hv7.in-page .in-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 .95rem var(--b);color:var(--ink)}
+.hv7.in-page .in-radio{width:1.05rem;height:1.05rem;flex:none;border-radius:50%;border:2px solid #cbbb9d;background:#fff;transition:border .15s}
+.hv7.in-page .pg-opt:has(:checked) .in-radio{border:.34rem solid var(--brick)}
+.hv7.in-page .in-nada{margin:.5rem 0;color:var(--ink2);font-size:.85rem}
+.hv7.in-page .in-skc{display:block;height:2.5rem;border-radius:.85rem;background:var(--sand);animation:in-pulse 1.3s ease-in-out infinite alternate}
+.hv7.in-page .in-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;min-width:0}
+.hv7.in-page .gallery .blank svg{fill:none;stroke:#f4ebd9;stroke-width:2}
+@keyframes in-pulse{to{opacity:.45}}
+@media(max-width:600px){.hv7.in-page .in-art figcaption span{font-size:.75rem}.hv7.in-page .in-art svg{height:clamp(4rem,18vw,7rem)}
+}
+@media(max-width:900px){.hv7.in-page .pg-bar .pg-count{order:5}.hv7.in-page .pg-open{margin-left:auto}}
+/* Dibujos de la cabecera en movimiento */
+.hv7.in-page .in-art .helmet{animation:in-bob 3.2s ease-in-out 2s infinite}
+.hv7.in-page .in-art .ray{stroke-dasharray:4 9;animation:pg-flow .9s linear infinite}
+.hv7.in-page .in-art .layer{animation:in-float 3s ease-in-out infinite}
+.hv7.in-page .in-art .layer:nth-of-type(2){animation-delay:.25s}.hv7.in-page .in-art .layer:nth-of-type(3){animation-delay:.5s}
+.hv7.in-page .in-art .bar{transform-box:fill-box;transform-origin:bottom;animation:in-grow 4.5s var(--ease) infinite}
+.hv7.in-page .in-art .runner{fill:var(--brick);stroke:var(--ink);stroke-width:2;animation:in-run 4.5s ease-in-out infinite}
+@keyframes in-bob{50%{translate:0 -10px;rotate:-2deg}}
+@keyframes in-float{50%{translate:0 -12px}}
+@keyframes in-grow{0%,100%{scale:1 1}12%{scale:1 .25}45%{scale:1 1}}
+@keyframes in-run{0%{translate:55px 112px;opacity:0}12%{opacity:1}80%{translate:225px 36px;opacity:1}100%{translate:225px 36px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.hv7.in-page .in-art .runner{display:none}}
+@media(min-width:901px) and (max-width:1100px){.hv7.in-page .pg-main.in-main:not(.solo){grid-template-columns:14rem minmax(0,1fr);gap:1.25rem}}
+
+/* Fichas de docentes: colores y piezas de la galería de la home, abiertas y en rejilla. */
+.hv7.in-page .mentors .in-grid .gallery.in-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:1rem;width:100%;height:auto}
+.hv7.in-page .mentors .gallery.in-cards article{display:flex;flex-direction:column;flex:none;height:auto;min-width:0;transition:translate .35s var(--ease),box-shadow .35s var(--ease)}
+.hv7.in-page .mentors .gallery.in-cards article:hover{translate:0 -6px;box-shadow:0 1.5rem 2.5rem -1.25rem #1f1a1466}
+.hv7.in-page .mentors .gallery.in-cards .media{position:relative;inset:auto;flex:none;height:auto;aspect-ratio:4/4.2}
+.hv7.in-page .mentors .gallery.in-cards .blank b{scale:1.25}
+.hv7.in-page .mentors .gallery.in-cards .info{position:static;inset:auto;width:auto;flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:.8rem;padding:1.25rem;opacity:1;visibility:visible}
+.hv7.in-page .mentors .gallery.in-cards .info>*{animation:none}
+.hv7.in-page .mentors .gallery.in-cards .mentors-top{justify-content:flex-start}
+.hv7.in-page .mentors .gallery.in-cards .spec{max-width:100%;margin:0}
+.hv7.in-page .mentors .gallery.in-cards .info h3{font-size:1.6rem;line-height:1.1;margin:0 0 .4rem;-webkit-line-clamp:2}
+.hv7.in-page .mentors .gallery.in-cards .mentors-who p{margin:0;font-size:.95rem;opacity:.9;-webkit-line-clamp:2}
+.hv7.in-page .mentors .gallery.in-cards .in-foot{margin-top:auto}
+.hv7.in-page .mentors .gallery.in-cards .mentors-years dd{font-size:2.25rem}
+@media(prefers-reduced-motion:reduce){.hv7.in-page .mentors .gallery.in-cards article{transition:none}.hv7.in-page .mentors .gallery.in-cards article:hover{translate:none}}
+.hv7.in-page .mentors .gallery.in-cards .actions{flex-wrap:nowrap;gap:.4rem}
+.hv7.in-page .mentors .gallery.in-cards .actions .btn{min-width:0;padding-inline:.5rem}
+.hv7.in-page .mentors .gallery.in-cards .round{width:2.6rem;height:2.6rem}
+/* Cards más anchas: la página usa todo el ancho, como la sección de docentes de la home. */
+.hv7.in-page .wrap.in-main,.hv7.in-page .pg-head>.wrap{max-width:none;padding-inline:clamp(1.25rem,2.2vw,4rem)}
+.hv7.in-page .pg-main.in-main:not(.solo){grid-template-columns:15rem minmax(0,1fr);gap:1.5rem}
+.hv7.in-page .mentors .in-grid .gallery.in-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1.25rem}
+.hv7.in-page .mentors .gallery.in-cards .media{aspect-ratio:4/3.9}
+@media(max-width:900px){.hv7.in-page .pg-main.in-main:not(.solo){grid-template-columns:minmax(0,1fr)}}
+/* Ficha horizontal, como la abierta de la home: datos a la izquierda y foto a la derecha; si no entra, la foto va arriba. */
+.hv7.in-page .mentors .in-grid .gallery.in-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,29rem),1fr))}
+.hv7.in-page .mentors .gallery.in-cards article{flex-direction:row-reverse;flex-wrap:wrap;align-content:stretch}
+.hv7.in-page .mentors .gallery.in-cards .media{flex:1 1 12rem;aspect-ratio:auto;min-height:21rem}
+.hv7.in-page .mentors .gallery.in-cards .info{flex:1 1 17rem;min-width:0;padding:1.5rem}
+/* Filtros más anchos */
+@media(min-width:1101px){.hv7.in-page .pg-main.in-main:not(.solo){grid-template-columns:20rem minmax(0,1fr)}}
+@media(min-width:1800px){.hv7.in-page .pg-main.in-main:not(.solo){grid-template-columns:23rem minmax(0,1fr)}}
+@media(min-width:1101px) and (max-width:1500px){.hv7.in-page .pg-main.in-main:not(.solo){grid-template-columns:18.5rem minmax(0,1fr);gap:1.25rem}.hv7.in-page .gallery.in-cards dd{font-size:.9rem;overflow-wrap:break-word}}
+
+/* Móvil angosto: la formación no se parte a media palabra. */
+.hv7.in-page .mentors .gallery.in-cards dd{overflow-wrap:break-word}
+@media(max-width:360px){.hv7.in-page .mentors .gallery.in-cards .info{padding:1.1rem}.hv7.in-page .mentors .gallery.in-cards dl:has(>div+div)>div:last-child{padding-left:.6rem}.hv7.in-page .mentors .gallery.in-cards dl>div:not(.mentors-years) dd{font-size:.85rem}}
+@media(min-width:1800px){.hv7.in-page .mentors .gallery.in-cards dl>div:not(.mentors-years) dd{font-size:.85rem}}
+/* Movimiento: fichas que siguen al puntero, teclado y toque. */
+.hv7.in-page .mentors .gallery.in-cards article[data-k]{--px:0;--py:0;position:relative;container-type:inline-size;transform:perspective(70rem) rotateY(calc(var(--px)*6deg)) rotateX(calc(var(--py)*-5deg));transition:translate .35s var(--ease),transform .25s var(--ease),scale .15s,box-shadow .35s var(--ease)}
+.hv7.in-page .mentors .gallery.in-cards article[data-k]:focus-within{translate:0 -6px;box-shadow:0 1.5rem 2.5rem -1.25rem #1f1a1466}
+.hv7.in-page .mentors .gallery.in-cards article[data-k]:active{scale:.98}
+.hv7.in-page .mentors .gallery.in-cards article[data-k]::after{content:'';position:absolute;z-index:3;left:50%;top:50%;width:30rem;height:30rem;margin:-15rem 0 0 -15rem;border-radius:50%;background:radial-gradient(closest-side,#ffffff29,#fff0);opacity:0;pointer-events:none;translate:calc(var(--px)*100cqi) calc(var(--py)*26rem);transition:opacity .3s}
+.hv7.in-page .mentors .gallery.in-cards article[data-k]:hover::after{opacity:1}
+.hv7.in-page .gallery.in-cards .doc-front{transition:translate .4s var(--ease),scale .5s var(--ease)}
+.hv7.in-page .gallery.in-cards article:is(:hover,:focus-within) .doc-front{scale:1.07;translate:calc(var(--px)*-14px) calc(var(--py)*-10px)}
+.hv7.in-page .gallery.in-cards .blank :is(svg,b){transition:translate .4s var(--ease)}
+.hv7.in-page .gallery.in-cards .blank svg{translate:calc(var(--px)*1.75rem) calc(var(--py)*1.25rem)}
+.hv7.in-page .gallery.in-cards .blank b{animation:in-float 4s ease-in-out infinite;translate:0 0}
+.hv7.in-page .gallery.in-cards article:is(:hover,:focus-within) .blank path{stroke-dasharray:1;animation:in-trazo 1.4s var(--ease) both}
+.hv7.in-page .gallery.in-cards :is(.spec,.round,.actions .btn){transition:translate .3s var(--ease),scale .15s,background-color .2s,color .2s}
+.hv7.in-page .gallery.in-cards article:is(:hover,:focus-within) .spec{translate:.3rem 0}
+.hv7.in-page .gallery.in-cards :is(.round,.actions .btn):is(:hover,:focus-visible){translate:0 -3px}
+.hv7.in-page .gallery.in-cards :is(.round,.actions .btn):active{scale:.92}
+.hv7.in-page .gallery.in-cards .mentors-years dd{transition:scale .35s var(--ease);transform-origin:left}
+.hv7.in-page .gallery.in-cards article:is(:hover,:focus-within) .mentors-years dd{scale:1.15}
+.hv7.in-page .in-art figure{transition:translate .3s var(--ease),scale .3s var(--ease)}
+.hv7.in-page .in-art figure:hover{translate:0 -6px;scale:1.04}
+.hv7.in-page :is(.pg-chips button,.pg-nav button,.pg-opt,.pg-open):active:not(:disabled){scale:.93}
+.hv7.in-page .pg-chips button:hover,.hv7.in-page .pg-nav button:not(:disabled):hover{translate:0 -2px}
+.hv7.in-page :is(.pg-chips button,.pg-nav button){transition:translate .2s var(--ease),scale .15s,background-color .2s}
+.hv7.in-page .in-search svg{transition:scale .25s var(--ease),rotate .25s var(--ease)}
+.hv7.in-page .in-search:focus-within svg{scale:1.2;rotate:-12deg}
+@keyframes in-trazo{from{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:reduce){.hv7.in-page .mentors .gallery.in-cards article[data-k],.hv7.in-page .mentors .gallery.in-cards article[data-k]:focus-within{transform:none;translate:none;scale:none;transition:none}.hv7.in-page .gallery.in-cards *,.hv7.in-page .gallery.in-cards article::after,.hv7.in-page .in-art figure,.hv7.in-page .in-search svg,.hv7.in-page :is(.pg-chips button,.pg-nav button){transition:none!important;animation:none!important}.hv7.in-page .gallery.in-cards :is(.doc-front,.mentors-years dd,.spec,.round,.actions .btn),.hv7.in-page .in-art figure{translate:none!important;scale:none!important}}
+/* En reposo y al hacer scroll: la ficha en pantalla (.seen, solo con movimiento permitido) no se queda quieta. */
+.hv7.in-page .gallery.in-cards article[data-k]{--sy:0}
+.hv7.in-page .gallery.in-cards .blank svg{translate:calc(var(--px)*1.75rem) calc(var(--py)*1.25rem + var(--sy)*2rem)}
+.hv7.in-page .gallery.in-cards .doc-front,.hv7.in-page .gallery.in-cards article:is(:hover,:focus-within) .doc-front{translate:calc(var(--px)*-14px) calc(var(--py)*-10px + var(--sy)*14px)}
+/* Foto o dibujo: acercamiento lento, barrido de luz y marco de plano. */
+.hv7.in-page .gallery.in-cards article.seen .doc-front{animation:in-acerca 7s ease-in-out infinite alternate}
+.hv7.in-page .gallery.in-cards article.seen .blank path{stroke-dasharray:1;animation:in-plano 6s ease-in-out infinite}
+.hv7.in-page .gallery.in-cards article.seen .blank b::after{content:'';position:absolute;inset:-.6rem;border:2px dashed #f4ebd9;border-radius:50%;animation:in-gira 14s linear infinite}
+.hv7.in-page .gallery.in-cards article.seen .media::before{content:'';position:absolute;z-index:2;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(100deg,#fff0,#ffffff40,#fff0);animation:in-barrido 4.5s ease-in-out infinite}
+.hv7.in-page .gallery.in-cards article.seen .media::after{--c:linear-gradient(#ffffffd9,#ffffffd9);content:'';position:absolute;z-index:2;inset:.9rem;pointer-events:none;background:var(--c) 0 0/1.5rem 2px,var(--c) 0 0/2px 1.5rem,var(--c) 100% 0/1.5rem 2px,var(--c) 100% 0/2px 1.5rem,var(--c) 0 100%/1.5rem 2px,var(--c) 0 100%/2px 1.5rem,var(--c) 100% 100%/1.5rem 2px,var(--c) 100% 100%/2px 1.5rem;background-repeat:no-repeat;animation:in-marco 2.8s ease-in-out infinite alternate}
+.hv7.in-page .gallery.in-cards .media{overflow:hidden}
+/* Datos: cuadrícula de plano que avanza, punto en la especialidad, años y separador. */
+.hv7.in-page .mentors .gallery.in-cards article[data-k] .info{position:relative;isolation:isolate;overflow:hidden}
+.hv7.in-page .gallery.in-cards .info::before{content:'';position:absolute;z-index:-1;inset:-2.5rem;pointer-events:none;opacity:.09;background:linear-gradient(#fff 1px,#0000 1px) 0 0/2.5rem 2.5rem,linear-gradient(90deg,#fff 1px,#0000 1px) 0 0/2.5rem 2.5rem}
+.hv7.in-page .gallery.in-cards article.seen .info::before{animation:in-cuadricula 5s linear infinite}
+.hv7.in-page .gallery.in-cards .spec::before{content:'';display:inline-block;width:.5rem;height:.5rem;margin-right:.45rem;border-radius:50%;background:var(--sun)}
+.hv7.in-page .gallery.in-cards article.seen .spec::before{animation:in-latido 1.6s ease-in-out infinite}
+.hv7.in-page .gallery.in-cards .mentors-who{position:relative}
+.hv7.in-page .gallery.in-cards article.seen .mentors-who::before{content:'';position:absolute;left:0;top:-.45rem;width:4rem;height:3px;border-radius:3px;background:var(--sun);transform-origin:left;animation:in-regla 1.8s ease-in-out infinite alternate}
+.hv7.in-page .gallery.in-cards .in-foot{position:relative}
+.hv7.in-page .gallery.in-cards article.seen .in-foot::before{content:'';position:absolute;left:0;top:-1px;width:30%;height:2px;background:linear-gradient(90deg,#fff0,var(--sun),#fff0);animation:in-recorre 3.2s ease-in-out infinite}
+.hv7.in-page .gallery.in-cards .mentors-years{position:relative}
+.hv7.in-page .gallery.in-cards article.seen .mentors-years dd{animation:in-anio 3.6s var(--ease) infinite;color:var(--sun)}
+.hv7.in-page .gallery.in-cards article.seen .mentors-years::after{content:'';position:absolute;left:0;right:0;bottom:-.4rem;height:3px;border-radius:3px;background:var(--sun);transform-origin:left;animation:in-regla 1.8s ease-in-out infinite alternate}
+.hv7.in-page .gallery.in-cards article.seen .round{animation:in-saluda 5s ease-in-out infinite}
+.hv7.in-page .gallery.in-cards article.seen .round:nth-of-type(3){animation-delay:.15s}
+.hv7.in-page .gallery.in-cards article.seen .round:nth-of-type(4){animation-delay:.3s}
+/* Cifras de la cabecera y filtros. */
+@media(prefers-reduced-motion:no-preference){
+.hv7.in-page .in-art figcaption b{animation:in-cifra 2.6s ease-in-out infinite}
+.hv7.in-page .in-art figure:nth-child(2) figcaption b{animation-delay:.3s}
+.hv7.in-page .in-art figure:nth-child(3) figcaption b{animation-delay:.6s}
+.hv7.in-page .pg-side > header circle{animation:in-perilla 3s ease-in-out infinite alternate}
+.hv7.in-page .pg-side > header circle:last-of-type{animation-direction:alternate-reverse}
+.hv7.in-page .in-esp .pg-opt span{display:inline-block;animation:in-ola 5s ease-in-out infinite}
+.hv7.in-page .in-esp .pg-opt:nth-child(3n+2) span{animation-delay:.2s}
+.hv7.in-page .in-esp .pg-opt:nth-child(3n) span{animation-delay:.4s}
+.hv7.in-page .pg-count .pg-tile:not(.build){animation:in-saluda 5s ease-in-out infinite}
+}
+@keyframes in-acerca{from{transform:scale(1)}to{transform:scale(1.09) translateY(-2%)}}
+@keyframes in-plano{0%{stroke-dashoffset:1}40%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes in-gira{to{rotate:1turn}}
+@keyframes in-barrido{0%{translate:-110% 0}60%,100%{translate:260% 0}}
+@keyframes in-marco{from{scale:1;opacity:.45}to{scale:.94;opacity:1}}
+@keyframes in-cuadricula{to{translate:2.5rem 2.5rem}}
+@keyframes in-latido{50%{scale:1.6;opacity:.5}}
+@keyframes in-regla{from{scale:.25 1}to{scale:1 1}}
+@keyframes in-recorre{from{translate:-100% 0}to{translate:340% 0}}
+@keyframes in-anio{0%{translate:0 .5em;opacity:.3}18%,70%{translate:0 0;opacity:1}78%{translate:0 -.18em}86%,100%{translate:0 0}}
+@keyframes in-saluda{0%,80%,100%{rotate:0deg;translate:0 0}85%{rotate:-10deg;translate:0 -3px}90%{rotate:9deg}95%{rotate:-4deg}}
+@keyframes in-cifra{50%{translate:0 -6px;scale:1.07}}
+@keyframes in-perilla{to{translate:-4px 0}}
+@keyframes in-ola{0%,12%,100%{translate:0 0}6%{translate:0 -3px}}
+
+/* De la maqueta `programas.css`: unión punteada entre figuras, grupo con +/- y lista larga. */
+.hv7.in-page .pg-art figure + figure::before { content: ""; position: absolute; left: -2.25rem; top: 42%; width: 3rem; border-top: 2px dashed var(--brick); opacity: .45; animation: pg-flow 1.2s linear infinite; }
+.hv7.in-page .pg-art svg { stroke-linecap: round; stroke-linejoin: round; }
+.hv7.in-page .pg-group summary::after { display: none; }
+.hv7.in-page .pg-group summary::before { content: ""; order: 2; flex: none; margin-left: auto; width: 1.75rem; height: 1.75rem; border-radius: 50%; background-color: var(--sand); background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink)); background-position: center; background-repeat: no-repeat; background-size: .7rem 2px, 2px .7rem; transition: rotate .3s var(--ease), background-size .3s; }
+.hv7.in-page .pg-group[open] summary::before { rotate: 180deg; background-size: .7rem 2px, 2px 0; }
+.hv7.in-page .in-find { width: 100%; margin-bottom: .4rem; border: 1px solid var(--line); border-radius: 99px; padding: .5rem .9rem; font: 500 .85rem var(--b); }
+.hv7.in-page .in-more { max-height: 15rem; overflow: auto; margin-inline: -.4rem; padding-inline: .4rem; scrollbar-width: thin; scrollbar-color: var(--brick) var(--sand); }
+.hv7.in-page .in-grid { transition: opacity .2s; }
+.hv7.in-page .in-grid.in-busy { opacity: .55; }
+.hv7.in-page .pills .pg-opt .in-radio { display: none; }
+@media (max-width: 900px) { .hv7.in-page .pg-open { margin-left: auto; } }
+@media (max-width: 600px) { .hv7.in-page .pg-art figure + figure::before { display: none; } }
+@media (pointer: coarse), (max-width: 900px) { .hv7.in-page .in-find { min-height: 2.75rem; font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .hv7.in-page .pg-group summary::before { transition: none; } }

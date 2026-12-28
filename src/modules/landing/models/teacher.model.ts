@@ -45,6 +45,9 @@ export interface TeacherDetailCourse {
   program_name: string | null;
   program_prefix: string | null;
   name: string;
+  /** Programa al que enlaza el curso; sin él no hay "Ver programa". */
+  offer_id?: number | null;
+  image_url?: string | null;
   tags: string[];
   start_date: string;
   end_date: string;
@@ -60,6 +63,7 @@ export interface TeacherDetail {
   specialty: string;
   experience_years: number;
   description: string;
+  cv?: string | null;
   social_networks: {
     other: string | null;
     linkedin: string | null;

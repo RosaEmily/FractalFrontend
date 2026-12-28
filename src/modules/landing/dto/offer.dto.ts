@@ -62,6 +62,8 @@ export interface OfferDTO {
   /** Estado calculado por el servidor (America/Lima). */
   status: "open" | "upcoming" | "ongoing" | "ended";
   status_label: string;
+  /** Solo en el detalle y solo en líneas de carrera; la API anterior no lo manda. */
+  learning_path?: { description: string | null; image_url: string | null } | null;
 }
 
 export type OfferListDTO = DataPaginationMeta<OfferDTO>;

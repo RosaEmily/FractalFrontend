@@ -1,6 +1,6 @@
-const AuthPage = () => import("../pages/AuthPage.vue");
-const ForgotPasswordPage = () => import("../pages/ForgotPasswordPage.vue");
-const ResetPasswordPage = () => import("../pages/ResetPasswordPage.vue");
+const AuthPage = () => import("../pages/v7/AuthPage.vue");
+const ForgotPasswordPage = () => import("../pages/v7/ForgotPasswordPage.vue");
+const ResetPasswordPage = () => import("../pages/v7/ResetPasswordPage.vue");
 const LayoutMain = () => import("@/modules/layouts/main.vue");
 import type { RouteRecordRaw } from "vue-router";
 

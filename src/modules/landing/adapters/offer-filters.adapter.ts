@@ -39,5 +39,11 @@ export const OfferFiltersAdapter = {
     })),
     defaultCurrencyId: dto.default_currency_id,
     durationRange: toRange(dto.duration_range, { min: 1, max: 1 }),
+    statuses: dto.statuses,
+    startMonths: dto.start_months,
+    days: dto.days,
+    shifts: dto.shifts,
+    seatsCount: dto.has_seats?.count,
+    programs: dto.programs,
   }),
 };

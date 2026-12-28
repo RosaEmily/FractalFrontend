@@ -38,4 +38,10 @@ export interface OfferFiltersDTO {
   currencies: OfferFilterCurrencyDTO[];
   default_currency_id: number | null;
   duration_range: OfferFilterRangeDTO;
+  statuses?: OfferFilterTypeDTO[];
+  start_months?: OfferFilterTypeDTO[];
+  days?: OfferFilterTypeDTO[];
+  shifts?: OfferFilterTypeDTO[];
+  has_seats?: { count: number };
+  programs?: { id: number; name: string }[];
 }

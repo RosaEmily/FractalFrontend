@@ -18,8 +18,10 @@ export const TeacherAdapter = {
 
   detail: (dto: TeacherDetailDTO): TeacherDetail => ({
     ...dto,
+    cv: safeWebUrl(dto.cv),
     courses: dto.courses?.map((course) => ({
       ...course,
+      image_url: safeWebUrl(course.image_url),
       schedules: localizeSchedules(course.schedules ?? []),
     })),
     social_networks: socialLinks(dto.social_networks),

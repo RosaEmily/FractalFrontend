@@ -1,0 +1,134 @@
+/* Verificar certificado: cabecera, grúa de sellos y constancia. Lo demás sale de app.css y programas.css */
+.hv7.vf{--ok:#1c7a46;--bad:#b3261e;--st:var(--brick)}
+.hv7.vf[data-state=valid]{--st:var(--ok)}
+.hv7.vf:is([data-state=void],[data-state=none]){--st:var(--bad)}
+.hv7 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,38rem) minmax(0,30rem);justify-content:center;gap:clamp(1.5rem,5vw,5rem);padding-block:clamp(1.5rem,4vw,4rem)}
+.hv7 .vf-intro{min-width:0}
+.hv7 .vf-head p{margin:1rem 0 0;max-width:30rem;color:var(--ink2);font-size:1.05rem;line-height:1.55;text-wrap:pretty}
+.hv7 .vf-eyebrow{display:flex;align-items:center;gap:.5rem;margin:0 0 .9rem;font:600 .75rem 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--brick)}
+.hv7 .vf-eyebrow svg{flex:none;width:1.6rem;height:1.6rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.hv7 .vf-head h1{font-size:clamp(2rem,4.2vw,4.25rem);overflow-wrap:anywhere;animation:vf-up .5s var(--ease) both;outline-offset:6px}
+.hv7.vf:not([data-state=idle]) .vf-head h1{font-size:clamp(1.9rem,3.6vw,3.5rem);color:var(--st)}
+.hv7 .vf-head #vf-lead p{overflow-wrap:anywhere}
+.hv7 .vf-head #vf-lead p.vf-small{font-size:.92rem;margin-top:.6rem}
+.hv7 .vf-head #vf-lead .btn{margin-top:1.25rem}
+.hv7 .vf-mono{font-family:'JetBrains Mono',monospace;color:var(--ink)}
+.hv7 .vf-form{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+.hv7 .vf-form input{flex:1 1 14rem;min-width:0;min-height:3.25rem;padding:0 1.25rem;border:2px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:600 1rem 'JetBrains Mono',monospace;text-transform:uppercase}
+.hv7 .vf-form input::placeholder{text-transform:none;font-weight:400;color:#7a6f61}
+.hv7 .vf-form input:focus{border-color:var(--brick);outline:3px solid #c8401233;outline-offset:0}
+.hv7 .vf-form .btn{flex:0 0 auto;gap:.5rem;min-height:3.25rem;background:var(--brick);color:#fff}
+.hv7 .vf-form .btn:disabled{opacity:.55;cursor:not-allowed}
+.hv7 .vf-form svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hv7 .vf-privacy{font-size:.82rem!important;max-width:34rem!important;margin-top:.9rem!important}
+.hv7 .vf-privacy a{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.35rem;color:var(--brick);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+/* Documento que se escanea y recibe el sello */
+.hv7 .vf-art{min-width:0}
+.hv7 .vf-art svg{display:block;width:100%;height:auto;max-height:24rem;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .vf-art .back{fill:#e8d3b8}
+.hv7 .vf-art .paper{fill:#fff;stroke:var(--ink);stroke-width:2}
+.hv7 .vf-art .frame{stroke:var(--brick);stroke-width:1.5;stroke-dasharray:10 6}
+.hv7 .vf-art .ink path{stroke:#1f1a1459;stroke-width:5}
+.hv7 .vf-art .ink .big{stroke:var(--ink);stroke-width:10}
+.hv7 .vf-art .d{stroke-dasharray:1;animation:pg-trace 1s var(--ease) calc(var(--i)*.12s) both}
+.hv7 .vf-art .qr path{stroke:var(--ink);stroke-width:3}
+.hv7 .vf-art .qr .bit{fill:var(--ink);stroke:none}
+.hv7 .vf-art .sheet{animation:vf-float 5s ease-in-out infinite}
+.hv7 .vf-art .beam{fill:#e94e1b;opacity:0;filter:drop-shadow(0 0 8px #e94e1b)}
+.hv7.vf[data-state=idle] .beam{animation:vf-scan 3.2s ease-in-out 1s infinite}
+.hv7.vf[data-state=load] .beam{animation:vf-scan .9s linear infinite}
+.hv7 .vf-art .stamp{display:none;stroke:var(--st);stroke-width:5}
+.hv7 .vf-art .stamp text{fill:var(--st);stroke:none;text-anchor:middle;font:800 15px var(--d);letter-spacing:.08em}
+.hv7.vf[data-state=valid] .s-valid,.hv7.vf[data-state=void] .s-void,.hv7.vf[data-state=none] .s-none,.hv7.vf[data-state=fail] .s-fail{display:block}
+.hv7 .vf-art .s-valid circle:first-child{fill:#fff}
+.hv7 .vf-art .s-valid .thin{stroke-width:1.5;stroke-dasharray:4 6}
+.hv7 .vf-art .s-valid .mark{stroke-width:11;stroke-dasharray:1;animation:pg-trace .5s var(--ease) .65s both}
+.hv7 .vf-art .hit{animation:vf-stamp .55s cubic-bezier(.3,1.5,.5,1) .2s both}
+.hv7 .vf-art .s-void rect{fill:#fff;stroke-width:7}
+.hv7 .vf-art .s-void text{font-size:40px}
+.hv7 .vf-art .s-none circle{fill:#ffffffd9}
+.hv7 .vf-art .s-none path{stroke:var(--ink);stroke-width:16}
+.hv7 .vf-art .s-none text{font-size:64px}
+.hv7 .vf-art .lens{animation:vf-search 3.5s ease-in-out infinite alternate}
+.hv7 .vf-art .s-fail circle{fill:#fff;stroke-dasharray:8 10}
+.hv7 .vf-art .s-fail path{stroke:var(--ink);stroke-width:6}
+.hv7 .vf-art .s-fail .a{animation:vf-pa 1.6s ease-in-out infinite alternate}
+.hv7 .vf-art .s-fail .b{animation:vf-pb 1.6s ease-in-out infinite alternate}
+.hv7.vf:is([data-state=void],[data-state=none]) .paper{stroke-dasharray:9 8}
+/* Constancia: hoja con talón, como un documento emitido */
+.hv7 .vf-main{display:grid;gap:2rem;max-width:72rem;padding-block:2.5rem 4rem}
+.hv7 .vf-main[hidden],.hv7 .vf-again[hidden]{display:none}
+.hv7 #vf-result:empty{display:none}
+.hv7 .vf-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19rem);overflow:hidden;border:1px solid var(--line);border-radius:1.75rem;background:#fff;box-shadow:0 2rem 3rem -2.5rem #1f1a1466;animation:vf-up .6s var(--ease) .15s both}
+.hv7 .vf-who{padding:clamp(1.5rem,4vw,3.25rem);min-width:0;overflow-wrap:anywhere}
+.hv7 .vf-k{margin:0;font:600 .72rem 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.hv7 .vf-who h2{margin:.5rem 0 1.75rem;font:800 clamp(2rem,4.6vw,3.75rem)/1.05 var(--d);letter-spacing:-.02em}
+.hv7 .vf-who h3{margin:.5rem 0 0;font:700 clamp(1.25rem,2.2vw,1.9rem)/1.2 var(--d);color:var(--brick)}
+.hv7 .vf-coh{margin:.75rem 0 0;color:var(--ink2)}
+.hv7 .vf-stub{display:flex;flex-direction:column;justify-content:center;gap:.6rem;min-width:0;padding:1.75rem;background:var(--sand);border-left:2px dashed #cbbb9d}
+.hv7 .vf-code{margin:0 0 .75rem;font:700 1.25rem 'JetBrains Mono',monospace;color:var(--brick);overflow-wrap:anywhere}
+.hv7 .vf-copy{display:grid;gap:.6rem}
+.hv7 .vf-copy button{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:0 1rem;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:700 .9rem var(--b);cursor:pointer;transition:border-color .2s,translate .2s var(--ease)}
+.hv7 .vf-copy button:hover{border-color:var(--brick);translate:0 -2px}
+.hv7 .vf-copy button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.hv7 .vf-card svg{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .vf-card dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:var(--line);border-top:1px solid var(--line)}
+.hv7 .vf-card dl>div{padding:1.1rem 1.5rem;background:#fff;min-width:0}
+.hv7 .vf-card dt{display:flex;align-items:center;gap:.4rem;font:600 .7rem 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.hv7 .vf-card dt svg{color:var(--brick)}
+.hv7 .vf-card dd{margin:.35rem 0 0;font-weight:700;overflow-wrap:anywhere}
+.hv7 .vf-when{grid-column:1/-1;margin:0;padding:.9rem 1.5rem;border-top:1px solid var(--line);text-align:center;font-size:.8rem;color:var(--ink2)}
+.hv7 .vf-sk i{display:block;height:.9rem;width:100%;margin-bottom:1rem;border-radius:.6rem;background:#1f1a1417;animation:vf-pulse 1.1s ease-in-out infinite alternate}
+.hv7 .vf-sk i.big{height:3.25rem;margin-bottom:2rem}.hv7 .vf-sk i.mid{height:2.25rem}
+.hv7 .vf-again{width:100%;max-width:40rem;margin-inline:auto;text-align:center}
+.hv7 .vf-again h2{margin:0;font:700 1.35rem var(--d)}
+.hv7 .vf-again .vf-form{margin-top:1rem}
+.hv7 .vf-again .vf-privacy{color:var(--ink2);margin-inline:auto!important}
+@keyframes vf-up{from{opacity:0;translate:0 1rem}}
+@keyframes vf-float{50%{translate:0 -8px}}
+@keyframes vf-scan{0%{translate:0 0;opacity:0}12%,88%{opacity:.85}100%{translate:0 222px;opacity:0}}
+@keyframes vf-stamp{from{opacity:0;scale:2.4;rotate:-18deg}}
+@keyframes vf-search{0%{translate:-70px -20px}50%{translate:40px 30px}100%{translate:60px -30px}}
+@keyframes vf-pa{to{translate:-12px 0}}
+@keyframes vf-pb{to{translate:12px 0}}
+@keyframes vf-pulse{to{opacity:.4}}
+/* Movimiento continuo y respuesta */
+.hv7 .vf-art{transition:transform .25s ease-out}
+.hv7 .vf-art .frame{animation:vf-march 1.6s linear infinite}
+@keyframes vf-march{to{stroke-dashoffset:-16}}
+.hv7 .vf-art .ink path:last-child{animation:pg-trace 1s var(--ease) .6s both,vf-sign 5s ease-in-out 2.5s infinite}
+@keyframes vf-sign{0%,55%,100%{stroke-dashoffset:0}70%{stroke-dashoffset:1}90%{stroke-dashoffset:0}}
+.hv7 .vf-art .qr .bit{animation:vf-pulse 1.3s ease-in-out infinite alternate}
+.hv7.vf[data-state=load] .vf-art .qr .bit{animation-duration:.35s}
+.hv7 .vf-art .s-valid .thin{transform-box:fill-box;transform-origin:center;animation:vf-turn 14s linear infinite}
+@keyframes vf-turn{to{rotate:1turn}}
+.hv7 .vf-art .s-void text{animation:vf-pulse 1.4s ease-in-out 1s infinite alternate}
+.hv7.vf[data-state=void] .vf-art .sheet{animation:vf-nod .5s ease .55s,vf-float 5s ease-in-out 1.1s infinite}
+@keyframes vf-nod{20%,60%{translate:-8px 0}40%,80%{translate:8px 0}}
+.hv7 .vf-form input{transition:border-color .2s}
+.hv7 .vf-form .btn{transition:translate .2s var(--ease),opacity .25s}
+.hv7 .vf-form .btn:not(:disabled){animation:vf-ready .45s var(--ease)}
+.hv7 .vf-form .btn:not(:disabled):hover{translate:0 -2px}
+.hv7 .vf-form .btn:not(:disabled):active{scale:.97}
+@keyframes vf-ready{50%{scale:1.06}}
+.hv7 .vf-form .btn svg{transition:rotate .3s var(--ease)}
+.hv7 .vf-form .btn:not(:disabled):hover svg{rotate:-20deg}
+.hv7 .vf-eyebrow svg path{stroke-dasharray:80;animation:vf-shield 1.2s var(--ease) .3s backwards}
+@keyframes vf-shield{from{stroke-dashoffset:80}}
+.hv7 .vf-card dl>div{animation:vf-up .5s var(--ease) .45s backwards}
+.hv7 .vf-card dl>div:nth-child(2){animation-delay:.55s}.hv7 .vf-card dl>div:nth-child(3){animation-delay:.65s}
+.hv7 .vf-card dl>div svg{transition:scale .25s var(--ease),rotate .25s var(--ease)}
+.hv7 .vf-card dl>div:hover svg{scale:1.35;rotate:-8deg}
+.hv7 .vf-copy button.done svg{stroke-dasharray:60;animation:vf-tick .5s var(--ease)}
+@keyframes vf-tick{from{stroke-dashoffset:60}}
+@media(max-width:900px){.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,40rem)}.hv7 .vf-art{width:min(100%,22rem);justify-self:center}.hv7 .vf-card{grid-template-columns:minmax(0,1fr)}.hv7 .vf-stub{border-left:0;border-top:2px dashed #cbbb9d}}
+@media(max-width:700px){.hv7 .vf-card dl{grid-template-columns:minmax(0,1fr)}.hv7 .vf-art{width:min(80%,17rem)}.hv7.vf:not([data-state=idle]) .vf-art{width:min(60%,13rem)}.hv7 .vf-form .btn{flex:1 0 100%}.hv7 .vf-form input{flex-basis:100%}}
+@media(min-width:701px) and (max-width:900px){.hv7 .vf-card dl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Móvil horizontal: texto y documento lado a lado. */
+@media(max-height:500px) and (min-width:700px) and (max-width:900px){.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.hv7 .vf-head h1{font-size:2rem!important}}
+@media(min-width:1900px){.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,46rem) minmax(0,38rem)}.hv7 .vf-art svg{max-height:32rem}.hv7 .vf-main{max-width:86rem}}
+@media(prefers-reduced-motion:reduce){.hv7.vf *{animation:none!important;transition:none!important}.hv7.vf .vf-art .beam{display:none}.hv7.vf .vf-art{transform:none!important}}
+/* Con resultado, la cabecera se compacta para que la constancia se vea antes. */
+.hv7.vf:not([data-state=idle]) .vf-head>.wrap{padding-block:clamp(1.25rem,2vw,2rem)}
+.hv7.vf:not([data-state=idle]) .vf-art svg{max-height:16rem}

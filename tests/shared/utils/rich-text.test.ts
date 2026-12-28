@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { renderMarkdown } from "@/shared/utils/markdown";
 import { richPlainText, sanitizeRichHtml, toRichHtml } from "@/shared/utils/rich-text";
 
 describe("sanitizeRichHtml", () => {
@@ -60,6 +61,23 @@ describe("sanitizeRichHtml", () => {
 describe("toRichHtml", () => {
   it("convierte el Markdown viejo", () => {
     expect(toRichHtml("## Título\n\nHola **mundo**")).toBe("<h3>Título</h3>\n<p>Hola <strong>mundo</strong></p>");
+  });
+  it("convierte las listas numeradas", () => {
+    expect(toRichHtml("1. uno\n2. **dos**")).toBe("<ol><li>uno</li><li><strong>dos</strong></li></ol>");
+  });
+  it("no reinicia la numeración con líneas en blanco", () => {
+    expect(toRichHtml("1. uno\n\n2. dos\n\nfin")).toBe("<ol><li>uno</li><li>dos</li></ol>\n<p>fin</p>");
+  });
+  it("separa viñetas de numeradas", () => {
+    expect(toRichHtml("- a\n1. b\n- c")).toBe("<ul><li>a</li></ul>\n<ol><li>b</li></ol>\n<ul><li>c</li></ul>");
+  });
+  it("un número al inicio de una línea de párrafo sigue siendo texto", () => {
+    expect(toRichHtml("Fundada en\n2024. Desde entonces")).toBe("<p>Fundada en 2024. Desde entonces</p>");
+  });
+  it("escapa el HTML y los enlaces peligrosos dentro de la lista", () => {
+    const html = renderMarkdown('1. <img src=x onerror="a()">\n2. [x](javascript:alert)');
+    expect(html).toContain("<li>&lt;img src=x onerror=&quot;a()&quot;&gt;</li>");
+    expect(html).not.toContain("<a ");
   });
   it("deja pasar HTML saneado", () => {
     expect(toRichHtml("<p>Hola</p><script>x</script>")).toBe("<p>Hola</p>");

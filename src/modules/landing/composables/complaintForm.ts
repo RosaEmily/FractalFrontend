@@ -3,8 +3,7 @@ import { safeRequest } from '@/shared/utils/request'
 import { useCaptcha } from '@/shared/composables/useCaptcha'
 import { ErrorCode } from '@/shared/constants/error-code'
 import { getDocumentRule } from '@/modules/admin/constants/documents'
-import { offerService } from '../services/offer.service'
-import { offerFiltersService } from '../services/offer-filters.service'
+import { loadProgramCatalog } from './programCatalog'
 import { complaintService } from '../services/complaint.service'
 import type { ComplaintReceiptDTO } from '../dto/complaint.dto'
 import { blankComplaintForm, complaintObject, crossIssues, type ComplaintFieldName } from './complaintSchema'
@@ -69,15 +68,18 @@ export function useComplaintForm() {
   /* ───────── Opciones ───────── */
   const offerOptions = ref<{ label: string; value: number }[]>([])
   const currencyOptions = ref<{ label: string; value: number }[]>([])
-  onMounted(async () => {
-    const [offers, filters] = await Promise.all([
-      safeRequest(() => offerService.list({ limit: '48' }), { showAlert: false }),
-      safeRequest(() => offerFiltersService.get(), { showAlert: false }),
-    ])
-    offerOptions.value = (offers.data?.offers ?? []).map((o) => ({ label: o.name, value: o.id }))
-    currencyOptions.value = (filters.data?.currencies ?? []).map((c) => ({ label: `${c.symbol} · ${c.name}`, value: c.id }))
+  const optionsLoading = ref(true)
+  const optionsFailed = ref(false)
+  async function loadOptions() {
+    optionsLoading.value = true
+    const { filters, programs } = await loadProgramCatalog()
+    optionsFailed.value = !filters || !programs
+    offerOptions.value = (programs ?? []).map((p) => ({ label: p.name, value: p.id }))
+    currencyOptions.value = (filters?.currencies ?? []).map((c) => ({ label: `${c.symbol} · ${c.name}`, value: c.id }))
     if (currencyOptions.value.length === 1) form.value.currencyId = currencyOptions.value[0]!.value
-  })
+    optionsLoading.value = false
+  }
+  onMounted(loadOptions)
 
   // Elegir un programa propone su nombre como bien contratado, sin pisar lo que ya escribió.
   watch(() => form.value.offerId, (id) => {
@@ -161,7 +163,7 @@ export function useComplaintForm() {
 
   return {
     captcha, captchaError, form, website, sending, sendError, receipt, submitted, errors, docRule, guardianDocRule,
-    offerOptions, currencyOptions, onBlur, submit, reset,
+    offerOptions, currencyOptions, optionsLoading, optionsFailed, loadOptions, onBlur, submit, reset,
   }
 }
 

@@ -64,6 +64,7 @@ export interface Offer {
   status: OfferStatus;
   status_label: string;
   status_class: string;
+  learning_path?: { description: string | null; image_url: string | null } | null;
 }
 
 export interface OfferList {
@@ -120,4 +121,12 @@ export interface OfferFilters {
   currencies: OfferFilterCurrencyOption[];
   defaultCurrencyId: number | null;
   durationRange: OfferFilterRange;
+  /* Las siguientes pueden no venir: su sección de filtros se oculta. */
+  statuses?: OfferFilterOption[];
+  startMonths?: OfferFilterOption[];
+  days?: OfferFilterOption[];
+  shifts?: OfferFilterOption[];
+  /** Programas con cupos disponibles. */
+  seatsCount?: number;
+  programs?: { id: number; name: string }[];
 }

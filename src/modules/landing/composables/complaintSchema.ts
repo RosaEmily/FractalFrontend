@@ -41,7 +41,8 @@ export const complaintObject = z.object({
     documentType: z.string().min(1, 'Elige el tipo de documento'),
     documentNumber: z.string().trim().min(1, 'Escribe tu número de documento'),
     email: z.string().trim().min(1, 'Escribe tu correo').email('Escribe un correo válido').max(150, 'Máximo 150 caracteres'),
-    phone: z.string().refine((v) => !v || isValidPhone(v), 'Escribe un celular válido'),
+    // El campo de teléfono devuelve `null` al vaciarlo.
+    phone: z.string().nullable().refine((v) => !v || isValidPhone(v), 'Escribe un celular válido'),
     address: z.string().trim().min(5, 'Escribe tu domicilio').max(255, 'Máximo 255 caracteres'),
     isMinor: z.boolean(),
     guardianName: z.string().trim().max(200, 'Máximo 200 caracteres'),

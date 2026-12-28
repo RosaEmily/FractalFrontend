@@ -4,8 +4,21 @@ import { RouterLink } from 'vue-router'
 import HomePicture from './HomePicture.vue'
 import type { Offer } from '../../models/offer.model'
 
-/** Ficha del carrusel de programas. Sin `offer` es la silueta de carga. */
-const props = defineProps<{ offer?: Offer; index: number }>()
+/**
+ * Ficha del carrusel de programas. Sin `offer` es la silueta de carga.
+ * `catalog`: añade «Curso con {docente}», como en la página de programas.
+ */
+const props = defineProps<{ offer?: Offer; index: number; catalog?: boolean }>()
+
+const who = computed(() => {
+  const o = props.offer
+  if (!props.catalog || !o) return ''
+  const kind = o.type === 'learning_path' ? 'Línea de carrera' : 'Curso'
+  const names = [...new Set(o.courses.map((c) => c.teacher).filter(Boolean))]
+  if (!names.length) return kind
+  const shown = names.slice(0, 2).join(' y ')
+  return `${kind} con ${names.length > 2 ? `${names.slice(0, 2).join(', ')} y ${names.length - 2} más` : shown}`
+})
 
 // Dibujos que quedan a la vista cuando el programa no tiene imagen (o falla).
 const ART = [
@@ -86,6 +99,7 @@ onBeforeUnmount(() => io?.disconnect())
       </div>
       <div v-if="offer" class="prog-body">
         <h3>{{ offer.name }}</h3>
+        <p v-if="who" class="pg-who">{{ who }}</p>
         <ol v-if="path.length" class="prog-path">
           <li v-for="(name, i) in path" :key="i">{{ name }}</li>
           <li v-if="rest" class="prog-rest">+{{ rest }} cursos más</li>

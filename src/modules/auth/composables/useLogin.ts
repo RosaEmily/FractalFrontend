@@ -23,6 +23,7 @@ import {
   syncClassroomUser,
 } from "@/modules/classroom/composables/useClassroomRole";
 import { loginSchema } from "../constants/loginSchema";
+import { AuthFrontError, type AuthFailure } from "../utils/auth-alert";
 import type { MfaChallenge } from "../models/mfa.model";
 import type { AuthResponse } from "../models/auth.model";
 import { useCaptcha } from "@/shared/composables/useCaptcha";
@@ -39,6 +40,10 @@ export const useLogin = () => {
 
   const loading = ref<boolean>(false);
   const messageError = ref<string | null>(null);
+  /** Código y estado HTTP del último fallo, para elegir el aviso. */
+  const failure = ref<AuthFailure | null>(null);
+  /** Acceso completado, mientras se navega al destino. */
+  const done = ref(false);
 
   /** Paso 2: con verificación en más de un paso activa el login no abre sesión todavía. */
   const challenge = ref<MfaChallenge | null>(null);
@@ -69,7 +74,7 @@ export const useLogin = () => {
     void captcha.load();
   });
 
-  const isClassroom = computed(() => variant.value.stats !== undefined);
+  const isClassroom = computed(() => variant.value.zone === "classroom");
 
   /** `me()` y `logout()` declaran la zona de la sesión, no la que se deduzca de la URL. */
   const zoneConfig = (zone: LoginVariantKey) => ({
@@ -178,6 +183,7 @@ export const useLogin = () => {
       });
       messageError.value = null;
       wrongDoor.value = false;
+      done.value = false;
       // Esos pasos ya gastaron el captcha: el formulario que vuelve necesita otro.
       if (challenge.value || pendingRoles.value.length) void captcha.load();
       // Elegir rol ya tiene la sesión del aula abierta: abandonarlo la cierra.
@@ -237,6 +243,7 @@ export const useLogin = () => {
      */
     if (!user) {
       await discardSession(door.zone);
+      failure.value = { code: AuthFrontError.PROFILE_UNAVAILABLE };
       messageError.value =
         "No pudimos cargar tu perfil. Vuelve a intentarlo en unos segundos.";
       return;
@@ -267,6 +274,7 @@ export const useLogin = () => {
 
     if (!belongsHere) {
       await discardSession(door.zone);
+      failure.value = { code: AuthFrontError.ACCESS_UNCONFIRMED };
       messageError.value =
         "No pudimos confirmar tu acceso a esta zona. Vuelve a intentarlo.";
       return;
@@ -280,6 +288,7 @@ export const useLogin = () => {
      * las dos cookies de sesión del backend.
      */
     setSessionUser(door.zone, safeJsonStringify(user), session.expires_at);
+    done.value = true;
 
     toastStore.showToastSuccess({
       detail: "Se ha iniciado sesión correctamente.",
@@ -317,6 +326,7 @@ export const useLogin = () => {
       messageError.value = null;
       wrongDoor.value = false;
       if (!captcha.filled.value) {
+        failure.value = { code: ErrorCode.CAPTCHA_REQUIRED };
         messageError.value = "Por seguridad, escribe el código de la imagen.";
         return;
       }
@@ -340,6 +350,7 @@ export const useLogin = () => {
       if (!status && error) {
         // Cada captcha sirve una sola vez: tras cualquier intento fallido se carga otro.
         void captcha.load();
+        failure.value = { code: error.code, httpCode: error.httpCode };
         if (
           error.code === ErrorCode.CAPTCHA_REQUIRED ||
           error.code === ErrorCode.CAPTCHA_INVALID
@@ -393,6 +404,7 @@ export const useLogin = () => {
         if (messageError.value) void captcha.load();
       }
     } catch {
+      failure.value = { code: "UNKNOWN_ERROR" };
       messageError.value =
         "No pudimos iniciar sesión. Vuelve a intentarlo en unos segundos.";
       void captcha.load();
@@ -407,6 +419,7 @@ export const useLogin = () => {
     try {
       await finishLogin(session);
     } catch {
+      failure.value = { code: "UNKNOWN_ERROR" };
       messageError.value =
         "No pudimos iniciar sesión. Vuelve a intentarlo en unos segundos.";
     }
@@ -416,8 +429,9 @@ export const useLogin = () => {
   };
 
   /** El desafío venció o el usuario quiere cambiar de cuenta: vuelve a la contraseña. */
-  const backToPassword = (message?: string) => {
+  const backToPassword = (message?: string, cause?: AuthFailure) => {
     challenge.value = null;
+    if (cause) failure.value = cause;
     messageError.value = message ?? null;
     void captcha.load();
     resetForm({ values: { email: fields.email.value, password: "" } });
@@ -432,6 +446,8 @@ export const useLogin = () => {
     errors,
     loading,
     messageError,
+    failure,
+    done,
     variant,
     isClassroom,
     wrongDoor,

@@ -12,7 +12,7 @@ import { ERROR_CODES } from "../constants/codes";
  * diseño. Envolverlas en el layout de la landing metería el header y el footer
  * del sitio dentro de un 500.
  */
-const ErrorPage = () => import("../pages/index.vue");
+const ErrorPage = () => import("../pages/v7/ErrorView.vue");
 
 export const routesError: RouteRecordRaw[] = [
   ...Object.keys(ERROR_CODES).map((code) => ({

@@ -212,6 +212,26 @@ export interface EnrollmentDetail {
       count: number;
     }[];
   };
+  payment?: {
+    operationNumber: string | null;
+    methodName: string | null;
+    paidAt: string | null;
+    total: number;
+    currency: string;
+  } | null;
+  lines?: {
+    name: string | null;
+    type: "course" | "learning_path";
+    price: number;
+    imageUrl: string | null;
+  }[];
+  totals?: {
+    total: number;
+    base: number;
+    igv: number;
+    igvRate: number;
+    currency: string | null;
+  };
 }
 
 export interface StudentAgenda {

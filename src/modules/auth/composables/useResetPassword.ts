@@ -10,6 +10,7 @@ import { ErrorCode } from "@/shared/constants/error-code";
 import { useCaptcha } from "@/shared/composables/useCaptcha";
 import { useAuthVariant } from "./useAuthVariant";
 import mfaService from "../services/mfa.service";
+import type { AuthFailure } from "../utils/auth-alert";
 
 /** El enlace trae 64 caracteres hexadecimales. */
 const TOKEN_FORMAT = /^[a-f0-9]{64}$/i;
@@ -39,6 +40,8 @@ export const useResetPassword = () => {
   const loading = ref(false);
   const messageError = ref<string | null>(null);
   const captchaError = ref<string | null>(null);
+  /** Código y estado HTTP del último fallo, para elegir el aviso. */
+  const failure = ref<AuthFailure | null>(null);
   /** Enlace roto, vencido o ya usado: no hay formulario que mostrar. */
   const invalidLink = ref(!TOKEN_FORMAT.test(token));
 
@@ -106,6 +109,7 @@ export const useResetPassword = () => {
     }
     // El captcha ya se gastó: se pide otra imagen en cualquier fallo.
     void captcha.load();
+    failure.value = { code: error?.code, httpCode: error?.httpCode, message: error?.message };
     messageError.value =
       error?.message ?? "No pudimos cambiar la contraseña. Inténtalo de nuevo.";
   });
@@ -119,6 +123,7 @@ export const useResetPassword = () => {
     matches,
     loading,
     messageError,
+    failure,
     captchaError,
     invalidLink,
     onSubmit,

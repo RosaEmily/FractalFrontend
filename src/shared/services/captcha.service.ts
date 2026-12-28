@@ -12,7 +12,8 @@ export interface CaptchaDTO {
 class CaptchaService {
   async get(): Promise<CaptchaDTO | null> {
     const response: ApiResponse<CaptchaDTO> =
-      await apiFractal.get<CaptchaDTO>("auth/captcha");
+      // `background`: un 429 o 5xx se avisa en el campo, sin salir a la pantalla de error.
+      await apiFractal.get<CaptchaDTO>("auth/captcha", { background: true });
     return response.data;
   }
 }
