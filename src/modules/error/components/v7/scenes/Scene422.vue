@@ -1,32 +1,26 @@
 <template>
-  <!-- 422: planilla en inspección con campos observados. -->
+  <!-- 422: lámina devuelta con observaciones. -->
   <g>
-    <path class="ln" d="M14 306H466"/>
-    <rect class="w" x="110" y="34" width="240" height="272" rx="14"/>
-    <rect class="ink" x="186" y="20" width="88" height="30" rx="8"/>
-    <path class="thin" d="M134 76h60"/>
-    <rect class="sand" x="134" y="86" width="150" height="26" rx="6"/>
-    <path class="ln" d="M146 99h100"/>
-    <path class="ok" d="M306 98l9 10 18-22"/>
-    <path class="thin" d="M134 132h60"/>
-    <rect class="field" x="134" y="142" width="150" height="26" rx="6"/>
-    <path class="ln" d="M146 155h52"/>
-    <g class="a-mark" style="animation-delay:0.25s">
-    <path class="bad" d="M309 144l22 22M331 144l-22 22"/>
-    </g>
-    <path class="thin" d="M134 188h60"/>
-    <rect class="sand" x="134" y="198" width="150" height="26" rx="6"/>
-    <path class="ln" d="M146 211h100"/>
-    <path class="ok" d="M306 210l9 10 18-22"/>
-    <path class="thin" d="M134 244h60"/>
-    <rect class="field" x="134" y="254" width="150" height="26" rx="6"/>
-    <path class="ln" d="M146 267h52"/>
-    <g class="a-mark" style="animation-delay:0.75s">
-    <path class="bad" d="M309 256l22 22M331 256l-22 22"/>
-    </g>
-    <g class="a-seek2">
-    <circle class="glass" cx="392" cy="210" r="34"/>
-    <path class="handle" d="M416 236l34 34"/>
-    </g>
+    <text class="lb" x="24" y="34">LÁMINA A-02 · OBSERVADA</text>
+    <path class="f" d="M24 46h592"/>
+    <rect class="p" x="96" y="68" width="448" height="340" rx="0"/>
+    <rect class="thin" x="112" y="84" width="416" height="308" rx="0"/>
+    <path class="wall" d="M160 130H380V300H160ZM160 220H262M300 220H380M262 130V220"/>
+    <path class="f" d="M160 336H380M160 327v18M380 327v18M155 341l10-10M375 341l10-10"/>
+    <text class="m" x="270" y="329">5.40</text>
+    <path class="f" d="M142 130V300M133 130h18M133 300h18M137 135l10-10M137 305l10-10"/>
+    <text class="m" transform="translate(134 215) rotate(-90)">??</text>
+    <rect class="s" x="408" y="318" width="120" height="74" rx="0"/>
+    <path class="f" d="M408 342h120M408 366h120"/>
+    <text class="t" x="468" y="336">REVISIÓN</text>
+    <text class="t" x="468" y="384">A-02</text>
+    <path class="a draw" pathLength="1" d="M208 306a14.588235294117649 14.588235294117649 0 0 1 24.8 0a14.588235294117649 14.588235294117649 0 0 1 24.8 0a14.588235294117649 14.588235294117649 0 0 1 24.8 0a14.588235294117649 14.588235294117649 0 0 1 24.8 0a14.588235294117649 14.588235294117649 0 0 1 24.8 0a15.294117647058824 15.294117647058824 0 0 1 0 26a15.294117647058824 15.294117647058824 0 0 1 0 26a14.588235294117649 14.588235294117649 0 0 1 -24.8 0a14.588235294117649 14.588235294117649 0 0 1 -24.8 0a14.588235294117649 14.588235294117649 0 0 1 -24.8 0a14.588235294117649 14.588235294117649 0 0 1 -24.8 0a14.588235294117649 14.588235294117649 0 0 1 -24.8 0a15.294117647058824 15.294117647058824 0 0 1 0 -26a15.294117647058824 15.294117647058824 0 0 1 0 -26"/>
+    <path class="a draw" pathLength="1" d="M108 180a15.294117647058824 15.294117647058824 0 0 1 26 0a15.294117647058824 15.294117647058824 0 0 1 26 0a15.294117647058824 15.294117647058824 0 0 1 0 26a15.294117647058824 15.294117647058824 0 0 1 0 26a15.294117647058824 15.294117647058824 0 0 1 0 26a15.294117647058824 15.294117647058824 0 0 1 -26 0a15.294117647058824 15.294117647058824 0 0 1 -26 0a15.294117647058824 15.294117647058824 0 0 1 0 -26a15.294117647058824 15.294117647058824 0 0 1 0 -26a15.294117647058824 15.294117647058824 0 0 1 0 -26"/>
+    <path class="p tri" d="M362 290l20 34h-40z"/>
+    <text class="m ac" x="362" y="318">1</text>
+    <path class="p tri" d="M196 150l20 34h-40z"/>
+    <text class="m ac" x="196" y="178">2</text>
+    <path class="f" d="M424 134h80M424 156h80M424 178h52"/>
+    <path class="a x" d="M442 230l40 40M482 230l-40 40"/>
   </g>
 </template>

@@ -16,7 +16,6 @@ import ProgramRoute from "../../components/v7/detail/ProgramRoute.vue";
 import ProgramTeacherCard from "../../components/v7/detail/ProgramTeacherCard.vue";
 import ScheduleSection from "../../components/v7/detail/ScheduleSection.vue";
 import { teacherName } from "../../components/v7/detail/detail-format";
-import { useTilt } from "../../components/v7/detail/useTilt";
 import { useSiteContact } from "../../composables/useSiteContact";
 import { useGeneralStore } from "../../stores/useGeneralStore";
 import { useOfferDetailStore } from "../../stores/useOfferDetailStore";
@@ -53,9 +52,6 @@ const team = computed(() => [
     (offer.value?.courses ?? []).map((c) => [c.teacher_detail?.public_id || teacherName(c) || "sin", c]),
   ).values(),
 ]);
-
-const root = ref<HTMLElement | null>(null);
-useTilt(root);
 
 const courses = ref<InstanceType<typeof CourseList> | null>(null);
 const buy = ref<InstanceType<typeof ProgramBuyCard> | null>(null);
@@ -98,7 +94,7 @@ watch(
 
 <template>
   <PageShell>
-    <div ref="root">
+    <div>
       <div v-if="missing" class="wrap dt-alone">
         <PageEmpty
           :level="1" title="Este programa ya no está aquí"

@@ -72,7 +72,7 @@ function changePage(page: number) {
   main.value?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
 }
 
-const { tilt, rest } = useCardMotion(grid, teachers, () => query.value.page)
+useCardMotion(grid, teachers, () => query.value.page)
 </script>
 
 <template>
@@ -147,10 +147,7 @@ const { tilt, rest } = useCardMotion(grid, teachers, () => query.value.page)
         </div>
 
         <div class="mentors">
-          <div
-            ref="grid" class="in-grid" :class="{ 'in-busy': loading && !first }" :aria-busy="loading"
-            @pointermove="tilt" @pointerout="rest"
-          >
+          <div ref="grid" class="in-grid" :class="{ 'in-busy': loading && !first }" :aria-busy="loading">
             <div v-if="first" class="gallery in-cards">
               <article v-for="n in Math.min(6, INSTRUCTORS_PER_PAGE)" :key="n" class="on" aria-hidden="true">
                 <div class="media" />

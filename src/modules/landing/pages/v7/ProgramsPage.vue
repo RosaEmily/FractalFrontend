@@ -133,7 +133,7 @@ function goTo(page: number) {
               text="Quita algún filtro y vuelven a aparecer." :actions="[{ label: 'Quitar filtros', key: 'clear' }]" @action="clear"
             />
             <TransitionGroup v-else tag="div" name="pp" class="pg-grid" :class="{ list: state.view === 'list', stale: busy }">
-              <div v-for="(offer, i) in offers" :key="offer.id" class="pp-cell rv" :style="{ '--n': i % 4 }">
+              <div v-for="(offer, i) in offers" :key="offer.id" class="pp-cell" :style="{ '--n': i % 4 }">
                 <ProgramDeckCard :offer="offer" :index="i" catalog />
               </div>
             </TransitionGroup>

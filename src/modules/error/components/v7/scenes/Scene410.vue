@@ -1,33 +1,29 @@
 <template>
-  <!-- 410: demolición: bola, escombros y la huella de lo que estaba. -->
+  <!-- 410: lo que había en el plano fue demolido. -->
   <g>
-    <path class="ln" d="M14 306H466"/>
-    <path class="ghost" d="M250 306V90h160v216M250 160h160M250 232h160"/>
-    <path class="thick" d="M60 306V24h150M60 52l30-28"/>
-    <g class="a-ball" style="transform-origin:200px 24px">
-    <path class="ln" d="M200 24v150"/>
-    <circle class="ink" cx="200" cy="200" r="34"/>
-    <path class="white" d="M184 188a18 18 0 0 1 16-8"/>
+    <text class="lb" x="24" y="34">PLANO DE DEMOLICIÓN</text>
+    <path class="f" d="M24 46h592"/>
+    <path class="h" d="M24 390H616"/>
+    <path class="f" d="M36 391l-10 12M56 391l-10 12M76 391l-10 12M96 391l-10 12M116 391l-10 12M136 391l-10 12M156 391l-10 12M176 391l-10 12M196 391l-10 12M216 391l-10 12M236 391l-10 12M256 391l-10 12M276 391l-10 12M296 391l-10 12M316 391l-10 12M336 391l-10 12M356 391l-10 12M376 391l-10 12M396 391l-10 12M416 391l-10 12M436 391l-10 12M456 391l-10 12M476 391l-10 12M496 391l-10 12M516 391l-10 12M536 391l-10 12M556 391l-10 12M576 391l-10 12M596 391l-10 12M616 391l-10 12"/>
+    <path class="missing" d="M170 390V88h300v302M170 188h300M170 288h300"/>
+    <path class="d" d="M200 112h56v52h-56z"/>
+    <path class="d" d="M292 112h56v52h-56z"/>
+    <path class="d" d="M384 112h56v52h-56z"/>
+    <path class="d" d="M200 212h56v52h-56z"/>
+    <path class="d" d="M292 212h56v52h-56z"/>
+    <path class="d" d="M384 212h56v52h-56z"/>
+    <path class="d" d="M200 312h56v52h-56z"/>
+    <path class="d" d="M292 312h56v52h-56z"/>
+    <path class="d" d="M384 312h56v52h-56z"/>
+    <path class="s" d="M70 390l38-44 34 20 30-36 40 60zM432 390l34-50 26 22 32-28 46 56z"/>
+    <path class="s" d="M262 390l18-24 30 8 12 16zM352 390l10-18 28-4 14 22z"/>
+    <g class="in">
+      <g transform="rotate(-9 320 236)">
+        <rect class="p stamp" x="196" y="200" width="248" height="72" rx="8"/>
+        <text class="big" x="320" y="249">DEMOLIDO</text>
+      </g>
     </g>
-    <g transform="rotate(8 282 287)">
-    <rect class="o" x="262" y="272" width="40" height="30" rx="3"/>
-    </g>
-    <g transform="rotate(-6 332 294)">
-    <rect class="sand" x="306" y="282" width="52" height="24" rx="3"/>
-    </g>
-    <g transform="rotate(22 373 285)">
-    <rect class="t" x="356" y="268" width="34" height="34" rx="3"/>
-    </g>
-    <g transform="rotate(-14 412 295)">
-    <rect class="w" x="392" y="284" width="40" height="22" rx="3"/>
-    </g>
-    <g transform="rotate(34 338 265)">
-    <rect class="w" x="322" y="252" width="32" height="26" rx="3"/>
-    </g>
-    <g class="a-dust">
-    <circle class="dust" cx="268" cy="250" r="16"/>
-    <circle class="dust" cx="350" cy="236" r="22"/>
-    <circle class="dust" cx="420" cy="262" r="14"/>
-    </g>
+    <path class="f" d="M130 88V390M121 88h18M121 390h18M125 93l10-10M125 395l10-10"/>
+    <text class="m" transform="translate(122 239) rotate(-90)">9.00</text>
   </g>
 </template>

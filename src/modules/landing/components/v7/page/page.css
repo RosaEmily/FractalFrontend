@@ -101,7 +101,7 @@
 .hv7 .pg-tile { display: grid; place-items: center; flex: none; min-width: 3.25rem; height: 3.25rem; padding: 0 .6rem; border-radius: 1rem; background: var(--brick); color: #fff; font: 800 1.6rem var(--d); font-variant-numeric: tabular-nums; }
 .hv7 .pg-tile.build { background: var(--sand); }
 .hv7 .pg-tile svg { width: 2.4rem; height: 2.4rem; stroke: var(--brick); stroke-width: 2.5; }
-.hv7 .pg-tile path { stroke-dasharray: 1; animation: pg-build 1.8s var(--ease) infinite both; }
+.hv7 .pg-tile path { stroke-dasharray: 1; animation: pg-build 1.8s var(--ease) 1 backwards; }
 .hv7 .pg-tile path:nth-child(2) { animation-delay: .18s; }
 .hv7 .pg-tile path:nth-child(3) { animation-delay: .36s; }
 
@@ -121,9 +121,9 @@
 .hv7 .pg-empty > svg { width: min(100%, 24rem); height: auto; stroke: var(--brick); stroke-width: 2.5; }
 .hv7 .pg-empty .mast, .hv7 .pg-empty .ground, .hv7 .pg-empty .cable { stroke: var(--ink); stroke-width: 2; }
 .hv7 .pg-empty .thin { stroke-width: 1.2; opacity: .6; }
-.hv7 .pg-empty .ghost-line { stroke-dasharray: 6 7; opacity: .6; animation: pg-flow 1.4s linear infinite; }
+.hv7 .pg-empty .ghost-line { stroke-dasharray: 6 7; opacity: .6; animation: pg-flow 1.4s linear backwards; }
 .hv7 .pg-empty .block { fill: #fff; }
-.hv7 .pg-empty .load { transform-origin: 114px 26px; animation: pg-swing 3.2s ease-in-out infinite alternate; }
+.hv7 .pg-empty .load { transform-origin: 114px 26px; animation: pg-swing 3.2s ease-in-out 2 alternate backwards; }
 .hv7 .pg-empty .pg-empty-title { margin: 1.5rem 0 .6rem; font: 800 clamp(1.5rem, 2.6vw, 2.25rem)/1.1 var(--d); text-wrap: balance; }
 .hv7 .pg-empty p { margin: 0 0 1.5rem; max-width: 32rem; color: var(--ink2); line-height: 1.55; text-wrap: pretty; }
 .hv7 .pg-empty .actions { justify-content: center; }

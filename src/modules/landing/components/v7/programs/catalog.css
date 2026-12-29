@@ -5,8 +5,8 @@
 .hv7.pp .pg-head h1 span { white-space: nowrap; }
 
 /* Cabecera: plano, grúa y cronograma */
-.hv7.pp .pg-art figure + figure::before { content: ""; position: absolute; left: calc(-.75rem - 1.5rem); top: 42%; width: 3rem; border-top: 2px dashed var(--brick); opacity: .45; animation: pg-flow 1.2s linear infinite; }
-.hv7.pp .pg-art .cursor { stroke: var(--ink); stroke-width: 1.5; translate: 50px 45px; animation: pp-cursor 9s var(--ease) 2s infinite both; }
+.hv7.pp .pg-art figure + figure::before { content: ""; position: absolute; left: calc(-.75rem - 1.5rem); top: 42%; width: 3rem; border-top: 2px dashed var(--brick); opacity: .45; animation: pg-flow 1.2s linear 1 backwards; }
+.hv7.pp .pg-art .cursor { stroke: var(--ink); stroke-width: 1.5; translate: 50px 45px; animation: pp-cursor 9s var(--ease) 2s 1 backwards; }
 .hv7.pp .pg-art .floor { animation: pp-drop .7s var(--ease) calc(.5s + var(--i) * .35s) both; }
 .hv7.pp .pg-art .floor .l { fill: #fff; }
 .hv7.pp .pg-art .floor .r { fill: #f0dcc4; }
@@ -14,14 +14,14 @@
 .hv7.pp .pg-art .floor .roof { fill: var(--brick); }
 .hv7.pp .pg-art .floor .w { fill: var(--brick); stroke: none; opacity: .35; }
 .hv7.pp .pg-art .crane { stroke: var(--ink); stroke-width: 2; }
-.hv7.pp .pg-art .crane .load { animation: pp-load 4s ease-in-out infinite; }
-.hv7.pp .pg-art .crane .cable { transform-box: fill-box; transform-origin: top; animation: pp-cable 4s ease-in-out infinite; }
+.hv7.pp .pg-art .crane .load { animation: pp-load 4s ease-in-out 1 backwards; }
+.hv7.pp .pg-art .crane .cable { transform-box: fill-box; transform-origin: top; animation: pp-cable 4s ease-in-out 1 backwards; }
 .hv7.pp .pg-art .crane .sling { fill: none; stroke-width: 1.5; }
 .hv7.pp .pg-art .crane .s0 { fill: #e94e1b; stroke: var(--brick); }
 .hv7.pp .pg-art .crane .s1 { fill: var(--sand); stroke: var(--brick); }
 .hv7.pp .pg-art .crane .s2 { fill: #e8d3b8; stroke: var(--brick); }
 .hv7.pp .pg-art .road { stroke: var(--ink); stroke-width: 13; }
-.hv7.pp .pg-art .lane { stroke: #fff; stroke-width: 2; stroke-dasharray: 8 10; animation: pg-flow 1s linear infinite; }
+.hv7.pp .pg-art .lane { stroke: #fff; stroke-width: 2; stroke-dasharray: 8 10; animation: pg-flow 1s linear 1 backwards; }
 .hv7.pp .pg-art .pt { fill: var(--brick); stroke: var(--ink); stroke-width: 2; animation: pp-drop .6s var(--ease) calc(2s + var(--i) * .25s) both; }
 @keyframes pp-drop { from { translate: 0 -28px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @keyframes pp-cursor { 0%, 100% { translate: 50px 45px; } 20% { translate: 270px 45px; } 40% { translate: 270px 185px; } 60% { translate: 150px 118px; } 80% { translate: 50px 185px; } }
@@ -103,8 +103,6 @@
 .hv7.pp .pg-grid.stale { opacity: .55; }
 .hv7.pp .pp-cell { display: grid; min-width: 0; }
 .hv7.pp .pp-cell:is(:hover, :focus-within) { z-index: 2; }
-.hv7.pp.js .pp-cell.rv { scale: .96; transition: opacity .55s var(--ease) calc(var(--n) * 70ms), translate .55s var(--ease) calc(var(--n) * 70ms), scale .55s var(--ease) calc(var(--n) * 70ms), transform .52s var(--ease); }
-.hv7.pp.js .pp-cell.rv.in { scale: 1; }
 .hv7.pp .pp-cell.pp-move { transition: transform .52s var(--ease); }
 .hv7.pp .pg-grid .prog-card { flex: none; }
 .hv7.pp .pg-grid:not(.list) .prog-art { height: auto; aspect-ratio: 16 / 9; }
@@ -132,8 +130,9 @@
 .hv7.pp :is(.prog-tags, .prog-path) li { transition: translate .3s var(--ease); }
 .hv7.pp .prog-card:is(:hover, :focus-within) :is(.prog-tags, .prog-path) li { translate: .25rem 0; }
 .hv7.pp .prog-card:is(:hover, :focus-within) :is(.prog-tags, .prog-path) li:nth-child(2n) { transition-delay: .06s; }
-.hv7.pp .prog-state::before { animation: pp-dot 1.8s ease-in-out infinite; }
-@keyframes pp-dot { 50% { scale: 1.6; opacity: .55; } }
+/* La ficha del catálogo no se inclina con el puntero (el carrusel de la portada sí usa estas variables). */
+.hv7.pp .prog-card { --px: 0 !important; --py: 0 !important; }
+.hv7.pp .prog-card .prog-state::before { animation: none; }
 
 @media (min-width: 1101px) { .hv7.pp .pg-main:not(.solo) { grid-template-columns: 20rem minmax(0, 1fr); } }
 @media (min-width: 1800px) { .hv7.pp .pg-main:not(.solo) { grid-template-columns: 23rem minmax(0, 1fr); } }

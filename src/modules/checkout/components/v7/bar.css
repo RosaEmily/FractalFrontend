@@ -1,0 +1,38 @@
+/*
+ * Pie de la compra: las acciones quedan pegadas abajo y debajo va la franja
+ * legal. Con poco contenido ambas tocan el fondo; con mucho, no tapan nada.
+ */
+.hv7.cp-root { display: flex; flex-direction: column; }
+.hv7.cp-root > * { flex-shrink: 0; }
+.hv7.cp-root > main { flex: 1 0 auto; }
+
+.hv7.cp-root .cp-bar{position:sticky;bottom:0;z-index:30;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;padding:1rem clamp(1.25rem,4vw,4rem) calc(1rem + env(safe-area-inset-bottom));background:var(--ink);color:#fff;overflow:visible}
+.hv7.cp-root .cp-bar .cancel{min-height:2.75rem;padding:0 1.1rem;border:1px solid #ffffff33;border-radius:99px;background:none;font:600 .875rem var(--b);color:#e6dcc8;cursor:pointer;transition:border-color .2s,color .2s}
+.hv7.cp-root .cp-bar .cancel:hover{border-color:#ffb4ab;color:#ffb4ab}
+.hv7.cp-root .cp-bar .cpend{display:flex;align-items:center;gap:1.5rem}
+.hv7.cp-root .cp-bar .ssl{display:flex;align-items:center;gap:.4rem;font-size:.875rem;color:#e6dcc8;font-weight:600}
+.hv7.cp-root .cp-bar .btn:disabled{opacity:1;background:#ffffff1f;color:#cfc5b2;box-shadow:none}
+.hv7.cp-root .cp-bar .mt{display:none;line-height:1.2}
+.hv7.cp-root .cp-bar .mt small{font-size:.7rem;color:#e6dcc8}
+.hv7.cp-root .cp-bar .mt b{font:800 1.05rem var(--d);white-space:nowrap}
+
+.hv7.cp-root .cp-legal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 2rem;padding:.75rem clamp(1.25rem,4vw,4rem) calc(.75rem + env(safe-area-inset-bottom));border-top:1px solid #ffffff1f;background:var(--ink);color:#bfb4a0;font-size:.8125rem;overflow:visible}
+.hv7.cp-root .cp-legal p{margin:0}
+.hv7.cp-root .cp-legal nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.hv7.cp-root .cp-legal a{display:inline-flex;align-items:center;min-height:2.75rem;color:#e6dcc8;text-decoration:none}
+.hv7.cp-root .cp-legal a:hover{color:#fff;text-decoration:underline}
+
+@media(max-width:600px){
+ .hv7.cp-root .cp-bar{flex-direction:column-reverse;align-items:stretch;gap:0;padding-block:.5rem calc(.25rem + env(safe-area-inset-bottom))}
+ .hv7.cp-root .cp-bar .cpend{justify-content:space-between;gap:.75rem}
+ .hv7.cp-root .cp-bar .cpend .btn{margin-left:auto;padding-inline:1.1rem}
+ .hv7.cp-root .cp-bar .mt{display:grid}
+ .hv7.cp-root .cp-bar .ssl{display:none}
+ .hv7.cp-root .cp-bar .cancel{border:0;font-size:.8125rem}
+ .hv7.cp-root .cp-legal{justify-content:center;text-align:center}
+ .hv7.cp-root .cp-legal nav{justify-content:center}
+}
+@media(max-width:900px){.hv7.cp-root .cp-bar .mt{display:grid}}
+@media(max-height:500px){.hv7.cp-root .cp-bar{flex-direction:row;align-items:center;padding-block:.35rem}}
+@media(max-height:500px) and (max-width:600px){.hv7.cp-root .cp-bar .mt{display:none}}
+@media(min-width:1800px){.hv7.cp-root .cp-bar,.hv7.cp-root .cp-legal{padding-inline:clamp(1.25rem,3vw,4rem)}}

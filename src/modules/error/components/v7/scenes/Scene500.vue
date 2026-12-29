@@ -1,30 +1,26 @@
 <template>
-  <!-- 500: la estructura se agrieta por dentro. -->
+  <!-- 500: fisura en una columna, con su detalle ampliado. -->
   <g>
-    <path class="ln" d="M14 306H466"/>
-    <rect class="w" x="130" y="62" width="220" height="244" rx="6"/>
-    <path class="sand" d="M130 62l110-44 110 44"/>
-    <rect class="sand" x="152" y="88" width="44" height="36" rx="4"/>
-    <rect class="sand" x="218" y="88" width="44" height="36" rx="4"/>
-    <rect class="sand" x="284" y="88" width="44" height="36" rx="4"/>
-    <rect class="sand" x="152" y="150" width="44" height="36" rx="4"/>
-    <rect class="sand" x="218" y="150" width="44" height="36" rx="4"/>
-    <rect class="t" x="284" y="150" width="44" height="36" rx="4"/>
-    <rect class="sand" x="152" y="212" width="44" height="36" rx="4"/>
-    <rect class="sand" x="218" y="212" width="44" height="36" rx="4"/>
-    <rect class="sand" x="284" y="212" width="44" height="36" rx="4"/>
-    <rect class="ink" x="218" y="262" width="44" height="44" rx="4"/>
-    <path class="crack" pathLength="1" d="M262 24l-22 62 30 26-42 56 34 24-26 50 14 30"/>
-    <g class="a-flash">
-    <path class="bad" d="M374 150l26-10-12 22 30-4M104 220l-26-4 16 18-30 6"/>
-    </g>
-    <g class="a-chip">
-    <rect class="t" x="96" y="96" width="18" height="14" rx="4"/>
-    </g>
-    <g class="a-chip" style="animation-delay:.8s">
-    <rect class="o" x="372" y="82" width="14" height="18" rx="4"/>
-    </g>
-    <path class="o" d="M392 306l18-58h10l18 58z"/>
-    <path class="white" d="M403 270h24M398 288h34"/>
+    <text class="lb" x="24" y="34">ELEVACIÓN · PÓRTICO EJE B</text>
+    <path class="f" d="M24 46h592"/>
+    <path class="h" d="M24 390H616"/>
+    <path class="f" d="M36 391l-10 12M56 391l-10 12M76 391l-10 12M96 391l-10 12M116 391l-10 12M136 391l-10 12M156 391l-10 12M176 391l-10 12M196 391l-10 12M216 391l-10 12M236 391l-10 12M256 391l-10 12M276 391l-10 12M296 391l-10 12M316 391l-10 12M336 391l-10 12M356 391l-10 12M376 391l-10 12M396 391l-10 12M416 391l-10 12M436 391l-10 12M456 391l-10 12M476 391l-10 12M496 391l-10 12M516 391l-10 12M536 391l-10 12M556 391l-10 12M576 391l-10 12M596 391l-10 12M616 391l-10 12"/>
+    <rect class="s" x="64" y="104" width="320" height="42" rx="0"/>
+    <rect class="p" x="84" y="146" width="50" height="218" rx="0"/>
+    <rect class="p" x="314" y="146" width="50" height="218" rx="0"/>
+    <rect class="s" x="62" y="364" width="94" height="26" rx="0"/>
+    <rect class="s" x="292" y="364" width="94" height="26" rx="0"/>
+    <path class="axis" d="M109 80v310M339 80v310"/>
+    <circle class="p" cx="109" cy="70" r="17"/>
+    <text class="t" x="109" y="76">1</text>
+    <circle class="p" cx="339" cy="70" r="17"/>
+    <text class="t" x="339" y="76">2</text>
+    <path class="a" d="M339 196l-12 22 18 12-22 30 14 14-10 24"/>
+    <circle class="loupe" cx="339" cy="246" r="52"/>
+    <path class="f" d="M386 222L432 190M384 280l50 34"/>
+    <circle class="p" cx="504" cy="238" r="100"/>
+    <path class="crack draw" pathLength="1" d="M522 140l-30 52 36 26-52 56 30 30-22 34"/>
+    <path class="f" d="M470 200h-44M540 262h56M462 300h-40"/>
+    <text class="m ac" x="504" y="372">DETALLE A</text>
   </g>
 </template>

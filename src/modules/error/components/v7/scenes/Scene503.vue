@@ -1,35 +1,30 @@
 <template>
-  <!-- 503: cortina bajada, baliza y barrera de mantenimiento. -->
+  <!-- 503: obra cerrada por mantenimiento: andamio y valla. -->
   <g>
-    <path class="ln" d="M14 306H466"/>
-    <rect class="sand" x="100" y="50" width="280" height="256" rx="4"/>
-    <rect class="w" x="124" y="92" width="232" height="214" rx="2"/>
-    <path class="thin" d="M124 118h232"/>
-    <path class="thin" d="M124 145h232"/>
-    <path class="thin" d="M124 172h232"/>
-    <path class="thin" d="M124 199h232"/>
-    <path class="thin" d="M124 226h232"/>
-    <path class="thin" d="M124 253h232"/>
-    <path class="thin" d="M124 280h232"/>
-    <rect class="ink" x="116" y="74" width="248" height="28" rx="4"/>
-    <g class="a-blink">
-    <circle class="red" cx="240" cy="48" r="20"/>
-    <path class="bad" d="M200 40l-22-8M280 40l22-8M240 14V2"/>
+    <text class="lb" x="24" y="34">FACHADA · EN MANTENIMIENTO</text>
+    <path class="f" d="M24 46h592"/>
+    <path class="h" d="M24 390H616"/>
+    <path class="f" d="M36 391l-10 12M56 391l-10 12M76 391l-10 12M96 391l-10 12M116 391l-10 12M136 391l-10 12M156 391l-10 12M176 391l-10 12M196 391l-10 12M216 391l-10 12M236 391l-10 12M256 391l-10 12M276 391l-10 12M296 391l-10 12M316 391l-10 12M336 391l-10 12M356 391l-10 12M376 391l-10 12M396 391l-10 12M416 391l-10 12M436 391l-10 12M456 391l-10 12M476 391l-10 12M496 391l-10 12M516 391l-10 12M536 391l-10 12M556 391l-10 12M576 391l-10 12M596 391l-10 12M616 391l-10 12"/>
+    <rect class="p" x="150" y="80" width="340" height="310" rx="0"/>
+    <rect class="s" x="176" y="106" width="52" height="48" rx="0"/>
+    <rect class="s" x="254" y="106" width="52" height="48" rx="0"/>
+    <rect class="s" x="332" y="106" width="52" height="48" rx="0"/>
+    <rect class="s" x="410" y="106" width="52" height="48" rx="0"/>
+    <rect class="s" x="176" y="182" width="52" height="48" rx="0"/>
+    <rect class="s" x="254" y="182" width="52" height="48" rx="0"/>
+    <rect class="s" x="332" y="182" width="52" height="48" rx="0"/>
+    <rect class="s" x="410" y="182" width="52" height="48" rx="0"/>
+    <rect class="s" x="176" y="258" width="52" height="48" rx="0"/>
+    <rect class="s" x="254" y="258" width="52" height="48" rx="0"/>
+    <rect class="s" x="332" y="258" width="52" height="48" rx="0"/>
+    <rect class="s" x="410" y="258" width="52" height="48" rx="0"/>
+    <path class="l" d="M100 390V76M140 390V76M500 390V76M540 390V76M100 150h40M100 226h40M100 302h40M500 150h40M500 226h40M500 302h40M100 150l40 76-40 76 40 76M540 150l-40 76 40 76-40 76"/>
+    <g class="in">
+      <rect class="at" x="186" y="292" width="268" height="54" rx="0"/>
+      <text class="sign" x="320" y="327">EN MANTENIMIENTO</text>
     </g>
-    <rect class="ink" x="224" y="58" width="32" height="16" rx="4"/>
-    <g class="a-wrench" style="transform-origin:262px 192px">
-    <path class="t" d="M208 150a34 34 0 1 0 46 40l44 46a13 13 0 0 0 19-19l-46-44a34 34 0 0 0-40-46l22 22-6 20-20 6z"/>
-    </g>
-    <rect class="w" x="92" y="244" width="296" height="30" rx="4"/>
-    <path class="o" d="M112 245l-18 28h28l18-28z"/>
-    <path class="o" d="M170 245l-18 28h28l18-28z"/>
-    <path class="o" d="M228 245l-18 28h28l18-28z"/>
-    <path class="o" d="M286 245l-18 28h28l18-28z"/>
-    <path class="o" d="M344 245l-18 28h28l18-28z"/>
-    <path class="thick" d="M128 274l-14 32M352 274l14 32"/>
-    <path class="o" d="M24 306l18-58h10l18 58z"/>
-    <path class="white" d="M35 270h24M30 288h34"/>
-    <path class="o" d="M410 306l18-58h10l18 58z"/>
-    <path class="white" d="M421 270h24M416 288h34"/>
+    <path class="h" d="M206 346v44M434 346v44"/>
+    <rect class="p" x="250" y="360" width="140" height="14" rx="0"/>
+    <path class="fill" d="M262 374l12-14h14l-12 14zM296 374l12-14h14l-12 14zM330 374l12-14h14l-12 14zM364 374l12-14h14l-12 14z"/>
   </g>
 </template>

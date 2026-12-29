@@ -22,7 +22,7 @@ vi.mock("@/modules/checkout/components/v7/CheckoutShell.vue", async () => {
   };
 });
 vi.mock("@/modules/landing/composables/useSiteContact", () => ({ useSiteContact: () => ({ advisorHref: () => "#" }) }));
-vi.mock("@/modules/checkout/components/v7/CaptchaBox.vue", () => ({ default: { render: () => null } }));
+vi.mock("@/shared/components", () => ({ CaptchaFieldUi: { render: () => null } }));
 vi.mock("@/shared/composables/useCaptcha", async () => {
   const { ref } = await import("vue");
   return {

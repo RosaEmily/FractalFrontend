@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Marco de la compra v7: franja, logo y sesión arriba; pasos en la cabecera y
- * barra de acciones abajo. Sin menú ni pie del sitio, como la maqueta.
+ * barra de acciones abajo, sobre la franja legal. Sin menú ni pie del sitio.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
@@ -15,6 +15,7 @@ import { useNotice } from "../../composables/v7/useNotice";
 import { useCartStore } from "../../stores/useCartStore";
 import { formatMoney } from "../../utils/money";
 import CheckoutDialog from "./CheckoutDialog.vue";
+import CheckoutLegal from "./CheckoutLegal.vue";
 import CheckoutSteps from "./CheckoutSteps.vue";
 import CkIcon from "./CkIcon.vue";
 import type { StepKey } from "./stepKeys";
@@ -22,6 +23,7 @@ import "@/modules/landing/components/home/base.css";
 import "@/modules/landing/components/navbar/header.css";
 import "@/modules/landing/components/v7/page/page.css";
 import "./checkout.css";
+import "./bar.css";
 
 const props = defineProps<{
   view: "carrito" | "cuenta" | "pago" | "pagar" | "verificando" | "sinconfirmar" | "exito" | "rechazado";
@@ -108,7 +110,7 @@ onBeforeUnmount(() => window.removeEventListener("resize", measure));
       <div class="wrap cp-body"><slot /></div>
     </main>
 
-    <footer v-if="props.bar" ref="barEl" class="cp-bar">
+    <div v-if="props.bar" ref="barEl" class="cp-bar" role="region" aria-label="Acciones de la compra">
       <button type="button" class="cancel" @click="confirmCancel = true">Cancelar compra</button>
       <div class="cpend">
         <span v-if="cart.totals && cart.count && !cart.validateFailed && !mixed" class="mt">
@@ -128,7 +130,9 @@ onBeforeUnmount(() => window.removeEventListener("resize", measure));
           <template v-else>{{ props.bar.primary }}<CkIcon name="go" /></template>
         </button>
       </div>
-    </footer>
+    </div>
+
+    <CheckoutLegal />
 
     <CheckoutDialog
       :open="confirmCancel"

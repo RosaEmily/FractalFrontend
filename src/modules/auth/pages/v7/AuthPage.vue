@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { CaptchaFieldUi } from "@/shared/components";
 import { useLogin } from "../../composables/useLogin";
 import AuthShell from "../../components/v7/AuthShell.vue";
 import LoginPanel from "../../components/v7/LoginPanel.vue";
 import MfaPanel from "../../components/v7/MfaPanel.vue";
 import RolePanel from "../../components/v7/RolePanel.vue";
-import AuthCaptcha from "../../components/v7/AuthCaptcha.vue";
 
 const {
   fields,
@@ -49,7 +49,7 @@ const {
       @submit="onSubmit"
     >
       <template #captcha>
-        <AuthCaptcha
+        <CaptchaFieldUi
           v-model:answer="captcha.answer.value"
           :image="captcha.image.value"
           :loading="captcha.loading.value"

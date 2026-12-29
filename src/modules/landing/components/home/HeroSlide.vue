@@ -15,18 +15,13 @@ watch(desktop, () => { failed.value = false })
 const isMobile = useMediaQuery('(max-width:52rem)')
 const alt = computed(() => (isMobile.value && props.slide.mobile && props.slide.image_alt_mobile) || props.slide.image_alt)
 
-/** Título en palabras (entran una por una); la porción `**...**` va resaltada. */
+/** La porción `**...**` del título va resaltada. */
 const title = computed(() => {
   const text = props.slide.title ?? ''
   const match = text.match(/\*\*(.+?)\*\*/)
-  const parts = match
+  return match
     ? [text.slice(0, match.index), match[1]!, text.slice(match.index! + match[0].length)]
     : [text]
-  let word = 0
-  return parts.map((part, i) => ({
-    accent: i === 1,
-    tokens: part.split(/(\s+)/).filter(Boolean).map(t => ({ text: t, word: t.trim() ? word++ : -1 })),
-  }))
 })
 
 const facts = computed(() => {
@@ -70,7 +65,7 @@ function onEnd(e: PointerEvent) {
       <div class="copy">
         <span v-if="slide.tag" class="tag">{{ slide.tag }}</span>
         <p v-if="slide.kicker" class="kicker">{{ slide.kicker }}</p>
-        <h1 v-if="slide.title" :class="{ 'hero-long': slide.title.length > 55 }"><template v-for="(part, i) in title" :key="i"><span :class="{ acc: part.accent }"><template v-for="(token, j) in part.tokens" :key="j"><span v-if="token.word >= 0" class="hero-word" :style="{ '--w': token.word }">{{ token.text }}</span><template v-else>{{ token.text }}</template></template></span></template></h1>
+        <h1 v-if="slide.title" :class="{ 'hero-long': slide.title.length > 55 }"><span v-for="(part, i) in title" :key="i" :class="{ acc: i === 1 }">{{ part }}</span></h1>
         <p v-if="slide.sub" class="sub">{{ slide.sub }}</p>
         <div v-if="slide.cta || slide.cta2" class="actions">
           <RouterLink v-if="slide.cta" class="btn main" to="/programs">{{ slide.cta }}</RouterLink>
@@ -93,11 +88,6 @@ function onEnd(e: PointerEvent) {
         <picture>
           <source media="(max-width:52rem)" :srcset="mobile">
           <img :src="desktop" :alt="alt" draggable="false" @error="failed = true">
-        </picture>
-        <!-- Copia «en plano» (bordes por filtro SVG), decorativa. -->
-        <picture class="hero-plan" aria-hidden="true">
-          <source media="(max-width:52rem)" :srcset="mobile">
-          <img :src="desktop" alt="" draggable="false">
         </picture>
         <span v-if="draggable" class="hero-hint" aria-hidden="true">‹ Arrastra ›</span>
       </figure>

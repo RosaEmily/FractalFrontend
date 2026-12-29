@@ -16,7 +16,7 @@ const props = withDefaults(
   defineProps<{
     title: string
     html: string
-    /** Entrada al hacer scroll, guía de lectura e inclinación de fichas. Apagado en la vista previa. */
+    /** Guía de lectura al hacer scroll. Apagada en la vista previa. */
     reveal?: boolean
   }>(),
   { reveal: true },

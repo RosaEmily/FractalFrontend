@@ -11,7 +11,7 @@ import Logo from "@/assets/fractal.png";
 import "@/modules/landing/components/home/base.css";
 import "./errores.css";
 import { ERROR_CODES, SERVER_CODES } from "../../constants/codes";
-import { ERROR_BADGE, ERROR_DETAIL } from "../../constants/v7";
+import { ERROR_DETAIL } from "../../constants/v7";
 import Scene400 from "../../components/v7/scenes/Scene400.vue";
 import Scene401 from "../../components/v7/scenes/Scene401.vue";
 import Scene403 from "../../components/v7/scenes/Scene403.vue";
@@ -149,36 +149,35 @@ onBeforeUnmount(() => clearInterval(timer));
     </header>
 
     <div class="er-body">
-      <figure class="er-art" aria-hidden="true">
-        <svg viewBox="0 0 480 340"><component :is="SCENES[code]" /></svg>
-        <figcaption><i /><b>{{ state.code }}</b><span>Fractal Studio</span></figcaption>
-      </figure>
-
       <div class="er-text">
-        <p class="er-code">
-          <span class="er-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path :d="ERROR_BADGE[state.icon]" /></svg></span>
-          <span>ERROR {{ state.code }}</span>
-        </p>
+        <p class="er-code">Error {{ state.code }}</p>
         <h1>{{ state.title }}</h1>
-        <dl class="er-sub">
-          <div><dt>Qué pasó</dt><dd>{{ detail.what }}</dd></div>
-          <div><dt>Qué hacer</dt><dd>{{ detail.todo }}</dd></div>
-        </dl>
-        <p v-if="failedPath" class="er-path">{{ failedPath }}</p>
+        <p class="er-sub">{{ detail.what }} {{ detail.todo }}</p>
         <div class="er-act">
-          <button type="button" class="btn solid" @click="onPrimary">{{ state.cta }}</button>
+          <button type="button" class="btn er-main" @click="onPrimary">{{ state.cta }}</button>
           <button v-if="state.secondary" type="button" class="btn er-ghost" @click="onSecondary">{{ state.secondary }}</button>
         </div>
         <div v-if="secondsLeft > 0" class="er-count">
-          <p>Reintentamos en <b>{{ secondsLeft }}</b>s…</p>
+          <p>Reintentamos en <b>{{ secondsLeft }}</b> s…</p>
           <i><i :style="{ scale: `${secondsLeft / (state.autoRedirect || 1)} 1` }" /></i>
         </div>
-        <!-- En un fallo del servidor lo único útil es algo concreto que pasar a soporte. -->
-        <div v-if="isServer" class="er-support">
-          <span>Si el problema sigue, comparte esto con soporte:</span>
-          <b>ID {{ reference }} · {{ stamp }}</b>
-        </div>
       </div>
+
+      <div class="er-art" aria-hidden="true">
+        <svg viewBox="0 0 640 440">
+          <defs><pattern id="hx" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" /></pattern></defs>
+          <component :is="SCENES[code]" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="er-bar">
+      <b aria-hidden="true">{{ state.code }}</b>
+      <p v-if="failedPath" class="er-path">{{ failedPath }}</p>
+      <!-- En un fallo del servidor lo único útil es algo concreto que pasar a soporte. -->
+      <p v-if="isServer" class="er-support">
+        <span>Si el problema sigue, comparte esto con soporte:</span> <b>ID {{ reference }} · {{ stamp }}</b>
+      </p>
     </div>
   </main>
 </template>

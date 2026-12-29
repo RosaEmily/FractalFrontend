@@ -4,7 +4,6 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import PageEmpty from '../page/PageEmpty.vue'
 import { useSiteContact } from '../../../composables/useSiteContact'
 import { useLandingScroller } from '../../../composables/useLandingScroller'
-import { vEnter } from './enter'
 
 defineProps<{ loading: boolean; failed: boolean }>()
 defineEmits<{ retry: [] }>()
@@ -32,21 +31,6 @@ const mapsHref = computed(() =>
 const BLOCKS = [[30, 20, 80, 48], [140, 10, 60, 38], [30, 92, 70, 40], [140, 92, 60, 44], [232, 10, 60, 58], [318, 20, 70, 48], [232, 92, 62, 44], [318, 92, 82, 48], [428, 10, 80, 38], [428, 92, 48, 44], [500, 30, 80, 106], [30, 160, 80, 40], [140, 160, 70, 40], [320, 160, 80, 40], [428, 160, 90, 40]]
 const GO = 'M5 12h14M13 6l6 6-6 6'
 
-/* WhatsApp y el plano siguen al puntero. */
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-function follow(event: PointerEvent) {
-  if (event.pointerType !== 'mouse' || reduce) return
-  const el = event.currentTarget as HTMLElement
-  const r = el.getBoundingClientRect()
-  el.style.setProperty('--px', ((event.clientX - r.left) / r.width - 0.5).toFixed(3))
-  el.style.setProperty('--py', ((event.clientY - r.top) / r.height - 0.5).toFixed(3))
-}
-function release(event: PointerEvent) {
-  const el = event.currentTarget as HTMLElement
-  el.style.removeProperty('--px')
-  el.style.removeProperty('--py')
-}
-
 /* La columna acompaña al formulario solo si cabe entera. */
 const scroller = useLandingScroller()
 const side = ref<HTMLElement | null>(null)
@@ -73,24 +57,21 @@ onBeforeUnmount(() => observer?.disconnect())
       :actions="[{ label: 'Reintentar' }]" @action="$emit('retry')"
     />
     <template v-else>
-      <a
-        v-if="chat" v-enter class="ct-wa" :href="chat" target="_blank" rel="noopener noreferrer"
-        @pointermove="follow" @pointerleave="release"
-      >
+      <a v-if="chat" class="ct-wa" :href="chat" target="_blank" rel="noopener noreferrer">
         <svg class="ct-chat" viewBox="0 0 150 110" aria-hidden="true"><g class="b1"><rect x="6" y="8" width="96" height="42" rx="18" /><circle cx="34" cy="29" r="4" /><circle cx="54" cy="29" r="4" /><circle cx="74" cy="29" r="4" /></g><g class="b2"><rect x="48" y="60" width="96" height="42" rx="18" /><path d="M76 81l10 10 20-20" /></g></svg>
         <small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8.500 19zM9 9c0 3 3 6 6 6l1-1.500-2.200-1-1 1c-1.300-.5-2.300-1.500-2.800-2.800l1-1-1-2.200z" /></svg> WhatsApp</small>
         <b>{{ chatNumber }}</b>
         <em>{{ notes?.whatsappNote ?? 'Escríbenos por chat' }}</em>
         <span class="go">Abrir chat <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GO" /></svg></span>
       </a>
-      <div v-if="rows.length" v-enter="1" class="ct-rows">
+      <div v-if="rows.length" class="ct-rows">
         <a v-for="row in rows" :key="row.key" class="ct-row" :href="row.href">
           <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="row.path" /></svg></span>
           <span><small>{{ row.label }}</small><b>{{ row.value.split('@')[0] }}<template v-if="row.value.includes('@')"><wbr>@{{ row.value.split('@')[1] }}</template></b><em>{{ row.note }}</em></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="GO" /></svg>
         </a>
       </div>
-      <div v-if="address" v-enter="2" class="ct-sede" @pointermove="follow" @pointerleave="release">
+      <div v-if="address" class="ct-sede">
         <div class="ct-plano">
           <svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <rect v-for="([x, y, w, h], i) in BLOCKS" :key="i" :x="x" :y="y" :width="w" :height="h" rx="5" />

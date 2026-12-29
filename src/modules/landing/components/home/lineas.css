@@ -1,7 +1,7 @@
 /* Líneas de carrera (mockup v7: lineas.css, final.css, final-end.css y adapt.css). */
 .hv7 {
 .routes.block{background:var(--ink);color:#fff}
-.routes>.wrap{max-width:none;padding-inline:clamp(1.25rem,4vw,4rem)}
+.routes>.wrap{max-width:none;padding-inline:var(--gutter)}
 .routes .intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem 3rem;align-items:end;margin-bottom:3rem}
 .routes .lead{max-width:36rem;margin:0;justify-self:end;color:#d9d0c0}
 .lineas{border:1px solid #ffffff26;border-radius:1.5rem;overflow:hidden}.lineas+.lineas{margin-top:2rem}

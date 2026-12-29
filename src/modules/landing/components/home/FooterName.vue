@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Nombre gigante del pie: ocupa justo el ancho de la página, las letras entran al
- * verse, una ola naranja las recorre y suben cerca del puntero.
+ * Nombre gigante del pie: ocupa justo el ancho de la página y sus letras suben
+ * cerca del puntero.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -48,14 +48,12 @@ function near(x: number | null) {
   })
 }
 
-let io: IntersectionObserver | null = null
 let ro: ResizeObserver | null = null
 
 watch(words, fit, { flush: 'post' })
 
 onMounted(() => {
   const el = box.value!
-  if (!reduce) el.classList.add('pie-anim')
   let width = 0
   ro = new ResizeObserver(() => {
     if (el.clientWidth === width) return
@@ -64,12 +62,9 @@ onMounted(() => {
   })
   ro.observe(el)
   document.fonts.load('800 100px "Bricolage Grotesque"').then(fit)
-  io = new IntersectionObserver((entries) => el.classList.toggle('seen', !!entries[entries.length - 1]?.isIntersecting), { threshold: 0.3 })
-  io.observe(el)
 })
 
 onBeforeUnmount(() => {
-  io?.disconnect()
   ro?.disconnect()
 })
 </script>

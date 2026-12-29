@@ -1,23 +1,25 @@
 <template>
-  <!-- 403: puerta cerrada con candado; la llave no es. -->
+  <!-- 403: planta con un ambiente al que no se puede entrar. -->
   <g>
-    <path class="ln" d="M14 306H466"/>
-    <rect class="sand" x="176" y="54" width="200" height="252" rx="4"/>
-    <rect class="ink" x="196" y="74" width="160" height="232" rx="4"/>
-    <path class="white" d="M196 150h160M196 228h160"/>
-    <path class="tape" d="M150 112l252 66M150 178l252-66"/>
-    <g class="a-shake">
-    <path class="thick" d="M246 190v-30a30 30 0 0 1 60 0v30"/>
-    <rect class="t" x="230" y="186" width="92" height="76" rx="12"/>
-    <circle class="w" cx="276" cy="216" r="10"/>
-    <path class="white" d="M276 224v18"/>
+    <text class="lb" x="24" y="34">PLANTA · NIVEL 2</text>
+    <path class="f" d="M24 46h592"/>
+    <rect class="p" x="70" y="78" width="500" height="292" rx="0"/>
+    <rect class="hatch" x="330" y="78" width="240" height="292" rx="0"/>
+    <path class="wall" d="M70 78H570V370H70ZM330 78V190M330 258V370M70 224H180M248 224H330"/>
+    <path class="l" d="M180 224v-68M180 156a68 68 0 0 1 68 68"/>
+    <path class="a" d="M330 190V258"/>
+    <path class="a" d="M330 190v68"/>
+    <text class="m" x="200" y="120">AULA 1</text>
+    <text class="m" x="200" y="330">OFICINA</text>
+    <g class="in">
+      <path class="h" d="M424 210v-22a26 26 0 0 1 52 0v22"/>
+      <rect class="af" x="408" y="206" width="84" height="66" rx="10"/>
+      <circle class="p" cx="450" cy="234" r="8"/>
+      <path class="w" d="M450 240v16"/>
     </g>
-    <g class="a-key">
-    <circle class="o" cx="70" cy="224" r="26"/>
-    <circle class="w" cx="70" cy="224" r="9"/>
-    <path class="thick" d="M96 224h74M146 224v18M164 224v14"/>
-    </g>
-    <path class="o" d="M400 306l18-58h10l18 58z"/>
-    <path class="white" d="M411 270h24M406 288h34"/>
+    <rect class="p" x="372" y="292" width="156" height="34" rx="0"/>
+    <text class="m ac" x="450" y="315">RESTRINGIDO</text>
+    <path class="f" d="M70 412H570M70 403v18M570 403v18M65 417l10-10M565 417l10-10"/>
+    <text class="m" x="320" y="405">12.00</text>
   </g>
 </template>

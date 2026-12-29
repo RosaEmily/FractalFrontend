@@ -30,6 +30,8 @@ export interface OfferCourse {
     end_time: string;
     starts_at?: string | null;
     ends_at?: string | null;
+    /** Lo pone el adapter: días que la clase se corre respecto de Lima. */
+    day_shift?: number;
   }[];
 }
 

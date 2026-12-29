@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import dayjs from 'dayjs'
 import 'dayjs/locale/es'
@@ -25,23 +25,10 @@ function span(schedule: TeacherDetailSchedule) {
 }
 
 const times = computed(() => (props.course.schedules ?? []).map((s) => ({ ...s, bar: span(s) })))
-
-const card = ref<HTMLElement | null>(null)
-const entered = ref(false)
-let io: IntersectionObserver | null = null
-onMounted(() => {
-  io = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return
-    entered.value = true
-    io?.disconnect()
-  }, { threshold: 0.08 })
-  io.observe(card.value!)
-})
-onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
-  <article ref="card" class="dc-card" :class="[`dt-c${index % 3}`, { 'rv-in': entered }]" :style="{ '--col': index % 3 }" data-live>
+  <article class="dc-card" :class="`dt-c${index % 3}`" :style="{ '--col': index % 3 }">
     <div class="dt-media">
       <LineasArt :i="index" />
       <HomePicture :src="course.image_url" :alt="course.name" />

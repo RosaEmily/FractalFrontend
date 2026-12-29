@@ -1,6 +1,6 @@
 /* Opiniones: se mueven solas y se pueden agarrar. */
 .hv7 .op-section {
-  .wrap { max-width: none; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+  .wrap { max-width: none; padding-inline: var(--gutter); }
   &.block { padding-block: clamp(3rem, 6vw, 4.5rem); }
   .op-head { display: grid; grid-template-columns: minmax(0, auto) minmax(16rem, 1fr); gap: 1rem 3rem; align-items: end; margin-bottom: 2rem; }
   .op-head h2 { margin: 0; }

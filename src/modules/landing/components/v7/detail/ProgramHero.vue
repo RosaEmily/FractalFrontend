@@ -69,7 +69,7 @@ const facts = computed(() => {
         <p class="dt-lead">{{ description }}</p>
         <ul v-if="!path && course?.tags?.length" class="dt-tags"><li v-for="t in course.tags" :key="t">{{ t }}</li></ul>
         <dl class="dt-facts" :style="{ '--cols': facts.length }">
-          <div v-for="([label, value], n) in facts" :key="label" :style="{ '--n': n }" data-live>
+          <div v-for="([label, value], n) in facts" :key="label" :style="{ '--n': n }">
             <dt>{{ value === 1 && (label === "Cursos" || label === "Docentes") ? label.slice(0, -1) : label }}</dt>
             <dd>{{ value }}</dd>
             <svg viewBox="0 0 320 180" aria-hidden="true">
@@ -78,7 +78,7 @@ const facts = computed(() => {
           </div>
         </dl>
       </div>
-      <div class="dt-shot" data-live>
+      <div class="dt-shot">
         <DetailMedia :src="image" :alt="offer.name" :art="path ? 2 : 1" big />
       </div>
     </div>

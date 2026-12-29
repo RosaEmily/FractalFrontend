@@ -2,9 +2,8 @@
 /** Línea de carrera: un desplegable por curso. */
 import { useId } from "vue";
 import type { Offer, OfferCourse } from "../../../models/offer.model";
-import CourseDates from "./CourseDates.vue";
 import DetailMedia from "./DetailMedia.vue";
-import ScheduleWeek from "./ScheduleWeek.vue";
+import ClassSchedule from "./schedule/ClassSchedule.vue";
 import { courseDay, teacherName } from "./detail-format";
 
 defineProps<{ offer: Offer }>();
@@ -38,13 +37,12 @@ defineExpose({ show });
         <span class="dt-mod-t"><b>{{ c.name }}</b><small>{{ summary(c) }}</small></span>
       </summary>
       <div class="dt-mod-body">
-        <DetailMedia :src="c.image_url" :alt="c.name" :art="i" data-live />
+        <DetailMedia :src="c.image_url" :alt="c.name" :art="i" />
         <div>
           <p v-if="c.description">{{ c.description }}</p>
           <ul v-if="c.tags?.length" class="dt-tags"><li v-for="t in c.tags" :key="t">{{ t }}</li></ul>
-          <ScheduleWeek :schedules="c.schedules" />
-          <CourseDates :start="c.start_date" :end="c.end_date" />
         </div>
+        <div class="dt-sched"><ClassSchedule :course="c" /></div>
       </div>
     </details>
   </div>

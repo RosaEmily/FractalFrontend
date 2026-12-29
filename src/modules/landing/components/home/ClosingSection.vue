@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { PageAction } from '../v7/page/types'
 import { useSiteContact } from '../../composables/useSiteContact'
@@ -35,55 +34,21 @@ const floors = Array.from({ length: 10 }, (_, f) => {
   return `M2 ${y}l50-22l35 15.4l-50 22zM2 ${y}v16M52 ${y - 22}v16M87 ${y - 6.6}v16M37 ${y + 15.4}v16`
 })
 
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const fine = window.matchMedia('(pointer: fine)').matches
-const box = ref<HTMLElement | null>(null)
-
-/** Las torres cercanas al puntero (o al dedo) suben hasta su último piso. */
-function near(x: number | null) {
-  if (reduce) return
-  box.value?.querySelectorAll<SVGElement>('.pie-city svg').forEach((tower) => {
-    const r = tower.getBoundingClientRect()
-    const value = x === null ? 0 : Math.max(0, 1 - Math.abs(x - r.left - r.width / 2) / 260)
-    tower.style.setProperty('--pie-near', value.toFixed(2))
-  })
-}
-
-/** El botón blanco sigue un poco al puntero. */
-function pull(event: PointerEvent) {
-  if (reduce || !fine) return
-  const el = event.currentTarget as HTMLElement
-  const r = el.getBoundingClientRect()
-  el.style.transform = `translate(${(event.clientX - r.left - r.width / 2) * 0.15}px,${(event.clientY - r.top - r.height / 2) * 0.25}px)`
-}
-const release = (event: PointerEvent) => { (event.currentTarget as HTMLElement).style.transform = '' }
-
-let io: IntersectionObserver | null = null
-onMounted(() => {
-  /* classList y no `:class`: el mismo elemento es `.rv` y Vue borraría `.in`. */
-  io = new IntersectionObserver((entries) => box.value?.classList.toggle('pie-live', !!entries[entries.length - 1]?.isIntersecting))
-  io.observe(box.value!)
-})
-onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
   <section id="contacto" class="cta" :class="{ compact }">
-    <div
-      ref="box" class="box rv"
-      @pointermove="near($event.clientX)" @pointerdown="near($event.clientX)"
-      @pointerleave="near(null)" @pointercancel="near(null)"
-    >
+    <div class="box">
       <div class="wrap pie-pitch">
         <h2>{{ title }}</h2>
         <div>
           <p>{{ text }}</p>
           <div class="go">
-            <RouterLink v-if="primary.to" :to="primary.to" class="btn white" @pointermove="pull" @pointerleave="release">{{ primary.label }}</RouterLink>
+            <RouterLink v-if="primary.to" :to="primary.to" class="btn white">{{ primary.label }}</RouterLink>
             <a
               v-else-if="primary.href" :href="primary.href" class="btn white"
               :target="external(primary.href) ? '_blank' : undefined" :rel="external(primary.href) ? 'noopener noreferrer' : undefined"
-              @pointermove="pull" @pointerleave="release"
+             
             >{{ primary.label }}</a>
             <RouterLink v-if="secondary?.to" :to="secondary.to" class="btn ghost">{{ secondary.label }}</RouterLink>
             <a

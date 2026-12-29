@@ -12,7 +12,6 @@ import MentorsSection from '../components/home/MentorsSection.vue'
 import AlliesSection from '../components/home/AlliesSection.vue'
 import OpinionsSection from '../components/home/OpinionsSection.vue'
 import ClosingSection from '../components/home/ClosingSection.vue'
-import { useReveal } from '../composables/useReveal'
 import { useGeneralStore } from '@/modules/landing/stores/useGeneralStore'
 import { useOfferStore } from '@/modules/landing/stores/useOfferStore'
 import ServiceState from '@/shared/components/ui/service-state/index.vue'
@@ -117,7 +116,6 @@ onMounted(async () => {
 })
 
 const root = ref<HTMLElement | null>(null)
-useReveal(root)
 
 const generalLoading = computed(() => !generalStore.data && !generalStore.error)
 const offersLoading = computed(() => !offerStore.data && !offerStore.error)

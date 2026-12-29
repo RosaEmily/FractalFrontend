@@ -2,15 +2,13 @@ import type { Ref } from "vue";
 import { useLandingScroller } from "../../../composables/useLandingScroller";
 
 /**
- * Lectura de una página informativa: cada bloque entra al verse, llena su guía
- * lateral y marca cuál se está leyendo; las fichas se inclinan hacia el ratón.
+ * Lectura de una página informativa: cada bloque llena su guía lateral a medida
+ * que se avanza y marca cuál se está leyendo.
  */
 export function useInfoReading(sheet: Ref<HTMLElement | null>, bar: Ref<HTMLElement | null>) {
   const scroller = useLandingScroller();
-  let io: IntersectionObserver | null = null;
   let stops: (() => void)[] = [];
   let frame = 0;
-  let card: HTMLElement | null = null;
 
   const listen = (target: EventTarget, type: string, fn: (event: Event) => void) => {
     target.addEventListener(type, fn, { passive: true });
@@ -41,43 +39,7 @@ export function useInfoReading(sheet: Ref<HTMLElement | null>, bar: Ref<HTMLElem
     frame ||= requestAnimationFrame(read);
   };
 
-  const rest = () => {
-    card?.style.removeProperty("--rx");
-    card?.style.removeProperty("--ry");
-    card = null;
-  };
-  function tilt(event: Event) {
-    const e = event as PointerEvent;
-    if (e.pointerType !== "mouse") return;
-    const li = (e.target as HTMLElement).closest<HTMLElement>(".nf-col>ul>li");
-    if (li !== card) rest();
-    if (!li) return;
-    card = li;
-    const r = li.getBoundingClientRect();
-    li.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 7}deg`);
-    li.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 7}deg`);
-  }
-
-  function reveal(host: HTMLElement) {
-    io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(({ isIntersecting, boundingClientRect, target }) => {
-          if (!isIntersecting && boundingClientRect.top >= 0) return;
-          target.classList.add("in");
-          io?.unobserve(target);
-        }),
-      { rootMargin: "0px 0px -6% 0px" },
-    );
-    host.querySelectorAll<HTMLElement>(".nf-col>:not(ul,ol),.nf-col>:is(ul,ol)>li").forEach((el) => {
-      const index = el.tagName === "LI" ? [...el.parentElement!.children].indexOf(el) : 0;
-      el.style.setProperty("--w", `${Math.min(index, 5) * 0.09}s`);
-      el.classList.add("nf-r");
-      io!.observe(el);
-    });
-  }
-
   function stop() {
-    io?.disconnect();
     stops.forEach((off) => off());
     stops = [];
     cancelAnimationFrame(frame);
@@ -92,10 +54,6 @@ export function useInfoReading(sheet: Ref<HTMLElement | null>, bar: Ref<HTMLElem
     listen(window, "resize", later);
     host.querySelectorAll(".nf-table").forEach((table) => listen(table, "scroll", later));
     later();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    listen(host, "pointermove", tilt);
-    listen(host, "pointerleave", rest);
-    if ("IntersectionObserver" in window) reveal(host);
   }
 
   return { start, stop };

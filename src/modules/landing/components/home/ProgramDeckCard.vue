@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import HomePicture from './HomePicture.vue'
 import type { Offer } from '../../models/offer.model'
@@ -53,41 +53,10 @@ const specs = computed(() => {
     },
   ].filter((s) => s.value)
 })
-
-// Inclinación que sigue al ratón y trazo del dibujo al entrar en pantalla.
-const card = ref<HTMLElement | null>(null)
-const seen = ref(false)
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-let io: IntersectionObserver | null = null
-
-function tilt(event: PointerEvent) {
-  const el = card.value
-  if (!el || still || event.pointerType !== 'mouse') return
-  const r = el.getBoundingClientRect()
-  el.style.setProperty('--px', ((event.clientX - r.left) / r.width - 0.5).toFixed(3))
-  el.style.setProperty('--py', ((event.clientY - r.top) / r.height - 0.5).toFixed(3))
-}
-function untilt() {
-  card.value?.style.setProperty('--px', '0')
-  card.value?.style.setProperty('--py', '0')
-}
-
-onMounted(() => {
-  if (still || !props.offer || !card.value) return
-  io = new IntersectionObserver(([e]) => { if (e) seen.value = e.isIntersecting }, { threshold: 0.25 })
-  io.observe(card.value)
-})
-onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
-  <article
-    ref="card"
-    class="prog-card"
-    :class="[`prog-t${index % 3}`, { 'prog-seen': seen }]"
-    @pointermove="tilt"
-    @pointerleave="untilt"
-  >
+  <article class="prog-card" :class="`prog-t${index % 3}`">
     <div class="prog-in">
       <div class="prog-art">
         <template v-if="offer">

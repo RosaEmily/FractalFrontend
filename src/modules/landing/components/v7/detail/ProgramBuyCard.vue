@@ -75,7 +75,7 @@ defineExpose({ root });
       </dl>
       <div class="dt-cta">
         <template v-if="canBuy">
-          <button type="button" class="btn solid" data-act="enroll" data-live @click="enroll">
+          <button type="button" class="btn solid" data-act="enroll" @click="enroll">
             {{ inCart ? "Ver mi carrito" : "Inscribirme ahora" }}
           </button>
           <div v-if="inCart" class="dt-incart" role="status">

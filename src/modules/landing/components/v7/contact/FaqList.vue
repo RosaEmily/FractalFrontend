@@ -3,7 +3,6 @@
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { toRichHtml } from '@/shared/utils/rich-text'
-import { vEnter } from './enter'
 
 defineProps<{
   faqs: readonly { id: number | string; question: string; answer: string }[]
@@ -24,7 +23,7 @@ watch(() => route.hash, jump)
 <template>
   <section id="faqs" ref="section" class="ct-faq">
     <div class="wrap">
-      <header v-enter class="fq-help">
+      <header class="fq-help">
         <svg class="fq-art" viewBox="0 0 220 140" aria-hidden="true"><g class="q"><path d="M20 16h100v70H66l-24 22V86H20z" /><text x="70" y="68">?</text></g><g class="a"><path d="M104 56h96v62h-14v18l-22-18h-60z" /><path class="ok" pathLength="1" d="M132 88l13 13 27-27" /></g></svg>
         <h2>Resolvemos tus dudas antes de matricularte.</h2>
         <p>¿No está la tuya? Pregúntanos directamente.</p>
@@ -35,7 +34,7 @@ watch(() => route.hash, jump)
         <button v-else type="button" class="btn white" @click="$emit('ask')">Escribir mi pregunta</button>
       </header>
       <div class="fq-list">
-        <details v-for="(faq, i) in faqs" :key="faq.id" v-enter="i" name="faq" :open="i === 0">
+        <details v-for="(faq, i) in faqs" :key="faq.id" name="faq" :open="i === 0">
           <summary><span>{{ faq.question }}</span><i aria-hidden="true" /></summary>
           <!-- eslint-disable-next-line vue/no-v-html -- HTML del panel, saneado por toRichHtml -->
           <div class="fq-a" v-html="toRichHtml(faq.answer)" />

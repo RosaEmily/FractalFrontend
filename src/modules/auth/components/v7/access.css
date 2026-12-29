@@ -64,7 +64,7 @@
 .hv7 .acc-sub{margin:0 0 1.5rem;color:var(--ink2);font-size:.98rem}
 .hv7 .acc-card form{display:flex;flex-direction:column;gap:1rem;min-width:0}
 .hv7 #top:empty{display:none}
-.hv7 .acc-card .landing-field .p-inputtext,.hv7 .acc-card .acc-captcha>.p-inputtext,.hv7 .acc-card #f-rec{min-height:2.875rem;font-size:1rem}
+.hv7 .acc-card .landing-field .p-inputtext,.hv7 .acc-card #f-rec{min-height:2.875rem;font-size:1rem}
 .hv7 .acc-input{position:relative}
 .hv7 .acc-input:has(.acc-eyebtn) input{padding-right:3rem}
 .hv7 .acc-eyebtn{position:absolute;right:0;top:50%;translate:0 -50%;display:grid;place-items:center;width:2.875rem;height:2.875rem;border:0;border-radius:.75rem;background:none;color:var(--ink2);cursor:pointer}
@@ -79,7 +79,6 @@
 .hv7 .acc-send:hover:not(:disabled){translate:0 -2px}
 .hv7 .acc-send:disabled{opacity:.55;cursor:not-allowed}
 .hv7 .acc-send>span{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#ffffff2b}
-.hv7 .acc-send:hover:not(:disabled)>span .acc-ico{animation:acc-nudge 1s ease-in-out infinite}
 .hv7 .acc-send.busy{cursor:wait;opacity:.8}
 .hv7 .acc-send.busy>span .acc-ico{display:none}
 .hv7 .acc-send.busy>span::after{content:'';width:1.1rem;height:1.1rem;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:acc-spin .7s linear infinite}
@@ -97,15 +96,6 @@
 .hv7 .acc-small{display:flex;gap:.5rem;margin:1rem 0 0;color:var(--ink2);font-size:.85rem;line-height:1.5}
 .hv7 .acc-note{display:flex;gap:.6rem;margin:1rem 0 .5rem;padding:.8rem .9rem;border-radius:1rem;background:var(--sand);color:#8f2e0b;font-size:.85rem}
 .hv7 .acc-note p{margin:0;min-width:0}
-.hv7 .acc-cap-img{position:relative;display:grid;place-items:center;width:min(100%,18rem);aspect-ratio:252/76;margin-inline:auto;overflow:hidden;border:1px solid var(--line);border-radius:.75rem;background:#fff;text-align:center}
-.hv7 #capimg{display:grid;place-items:center;width:100%;height:100%}
-.hv7 #capimg svg{width:100%;height:100%;font:700 26px var(--d);fill:#4a3326}
-.hv7 #capimg svg path{fill:none;stroke:#8a6d52;stroke-width:1}
-.hv7 #capimg small{display:grid;place-items:center;width:100%;height:100%}
-.hv7 #capimg .bad{color:#b3261e}
-.hv7 .acc-cap-img .adm-captcha-timer{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brick);--adm-captcha-ttl:85s}
-.hv7 .acc-cap-note{margin:.5rem 0 .75rem;text-align:center;color:var(--ink2);font-size:.75rem}
-.hv7 .acc-cap-note .warn{color:#8a5a00}
 .hv7 .acc-card input.acc-mono{font-family:var(--font-mono,monospace);font-weight:600;letter-spacing:.3em;text-align:center;text-transform:uppercase}
 .hv7 .acc-otp{margin:0;padding:0;border:0;min-width:0}
 .hv7 .acc-otp legend{padding:0;margin-bottom:.4rem;font-weight:600;font-size:.85rem}
@@ -127,26 +117,19 @@
 
 @keyframes acc-in{from{opacity:0;translate:0 .6rem}}
 @keyframes acc-spin{to{rotate:1turn}}
-@keyframes acc-nudge{50%{translate:4px 0}}
 @keyframes acc-blink{50%{opacity:.35}}
-@keyframes acc-bob{50%{translate:0 -8px}}
 @keyframes acc-shake{20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
 @keyframes acc-pop{50%{scale:1.35}}
 
 /* Respuesta a mouse, toque y teclado */
-.hv7 .acc-card .landing-field label,.hv7 .acc-captcha>label{transition:color .2s}
-.hv7 .acc-card .landing-field:focus-within label,.hv7 .acc-captcha:focus-within>label,.hv7 .acc-otp:focus-within legend{color:var(--brick)}
-.hv7 .acc-captcha:focus-within{border-color:var(--brick)}
+.hv7 .acc-card .landing-field label{transition:color .2s}
+.hv7 .acc-card .landing-field:focus-within label,.hv7 .acc-otp:focus-within legend{color:var(--brick)}
 .hv7 .acc-eyebtn:active{scale:.85}
 .hv7 .acc-eyebtn .acc-ico{animation:acc-blinkeye .35s var(--ease)}
 @keyframes acc-blinkeye{from{scale:1 .1}}
-.hv7 #capimg>*{animation:acc-in .35s var(--ease)}
-.hv7 [data-recap] .acc-ico{transition:rotate .45s var(--ease)}
-.hv7 [data-recap]:is(:hover,:focus-visible) .acc-ico{rotate:180deg}
-.hv7 [data-recap]:active .acc-ico{rotate:360deg}
 .hv7 :is(.acc-send,.acc-dark,.acc-roles button):active:not(:disabled){scale:.98}
 .hv7 .acc-link .acc-ico,.hv7 .acc-dark .acc-ico,.hv7 .acc-roles .chev{transition:translate .25s var(--ease)}
-.hv7 :is(.acc-link:not([data-recap],[data-go=login]),.acc-dark,.acc-roles button):is(:hover,:focus-visible)>.acc-ico:last-child{translate:5px 0}
+.hv7 :is(.acc-link:not([data-go=login]),.acc-dark,.acc-roles button):is(:hover,:focus-visible)>.acc-ico:last-child{translate:5px 0}
 .hv7 [data-go=login]:is(:hover,:focus-visible) .acc-ico{translate:-5px 0}
 .hv7 .acc-send.busy{position:relative;overflow:hidden}
 .hv7 .acc-send.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000,#ffffff3d,#0000);transform:translateX(-100%);animation:acc-sweep 1.2s linear infinite}
@@ -158,10 +141,6 @@
 .hv7 .acc-match:not([hidden]){animation:acc-in .3s var(--ease)}
 .hv7 .acc-match .acc-ico{stroke-dasharray:28;animation:acc-tick .5s var(--ease) both}
 @keyframes acc-tick{from{stroke-dashoffset:28}}
-.hv7 #view .acc-badge:not(.mini){position:relative}
-.hv7 #view .acc-badge:not(.mini) .acc-ico{animation:acc-bob 2.8s ease-in-out infinite}
-.hv7 #view .acc-badge:not(.mini)::after{content:"";position:absolute;inset:0;border:2px solid currentColor;border-radius:50%;opacity:0;animation:acc-ring 2.4s ease-out infinite}
-@keyframes acc-ring{from{opacity:.6}to{opacity:0;transform:scale(1.6)}}
 .hv7 #view .acc-badge.amber .acc-ico{animation:acc-shake .5s ease .4s 2}
 .hv7 .acc-roles button{animation:acc-in .45s var(--ease) backwards}
 .hv7 .acc-roles button:nth-child(2){animation-delay:.08s}.hv7 .acc-roles button:nth-child(3){animation-delay:.16s}
@@ -171,7 +150,6 @@
 .hv7 #view h2{font-size:1.6rem;margin-bottom:.2rem}
 .hv7 .acc-sub{margin-bottom:.75rem}
 .hv7 .acc-card form{gap:.625rem}
-.hv7 .acc-cap-img{grid-area:img;width:100%;height:100%;min-height:4.25rem;aspect-ratio:auto}
 .hv7 .acc-small{margin:0 0 .5rem;font-size:.8rem;line-height:1.45}
 .hv7 .acc-note{margin:0 0 .5rem;padding:.5rem .75rem;font-size:.8rem;line-height:1.45;border-radius:.6rem}
 .hv7 #view>.acc-link{min-height:2rem;margin-top:.25rem}
@@ -196,7 +174,7 @@
  .hv7 .lm-logo img{width:7.5rem}
 }
 @media(max-width:1023px) and (max-height:600px),(max-width:360px){.hv7 #model{display:none}}
-@media(prefers-reduced-motion:reduce){.hv7 .lm *,.hv7 .lm *::after{animation:none!important;transition:none!important}.hv7 #view .acc-badge::after{display:none}}
+@media(prefers-reduced-motion:reduce){.hv7 .lm *,.hv7 .lm *::after{animation:none!important;transition:none!important}}
 
 /* Tarjeta sobria */
 .hv7 .acc-card,.hv7 .lm[data-door=admin] .acc-card{max-width:27.5rem;padding:2rem;border:1px solid #1f1a141f;border-radius:.75rem;box-shadow:0 1px 2px #1f1a140f,0 16px 40px -16px #1f1a1433}
@@ -209,32 +187,20 @@
 .hv7 .acc-sub{margin-bottom:1.25rem;font-size:.9rem}
 .hv7 .acc-card form{gap:1rem}
 .hv7 .acc-card .landing-field{position:relative}
-.hv7 .acc-card .landing-field label,.hv7 .acc-card .acc-captcha>label,.hv7 .acc-card .acc-otp legend{margin-bottom:.375rem;font-size:.8125rem;font-weight:600;color:var(--ink)}
-.hv7 .acc-card .landing-field .p-inputtext,.hv7 .acc-card .acc-captcha>.p-inputtext,.hv7 .acc-card #f-rec,.hv7 .acc-card .acc-otp input{min-height:2.75rem;border:1px solid #8f857a;border-radius:.5rem;background:#fff;font-size:1rem;box-shadow:none}
+.hv7 .acc-card .landing-field label,.hv7 .acc-card .acc-otp legend{margin-bottom:.375rem;font-size:.8125rem;font-weight:600;color:var(--ink)}
+.hv7 .acc-card .landing-field .p-inputtext,.hv7 .acc-card #f-rec,.hv7 .acc-card .acc-otp input{min-height:2.75rem;border:1px solid #8f857a;border-radius:.5rem;background:#fff;font-size:1rem;box-shadow:none}
 .hv7 .acc-card .p-inputtext::placeholder{color:#766d63}
 .hv7 .acc-card .p-inputtext:focus{border-color:var(--brick);outline:0;box-shadow:0 0 0 3px #c8401133}
 .hv7 .acc-card .p-inputtext.p-invalid{border-color:#b3261e}
 .hv7 .acc-eyebtn{width:2.75rem;height:2.75rem;border-radius:.5rem}
 .hv7 .acc-card .acc-forgot{position:absolute;top:-.2rem;right:0;min-height:1.5rem;font-size:.8125rem}
-.hv7 .acc-card .acc-captcha{display:grid;grid-template-columns:9.5rem 2.75rem minmax(0,1fr);grid-template-areas:"label label label" "img re input" "note note note" "error error error";column-gap:.5rem;align-items:center}
-.hv7 .acc-card .acc-captcha>label{grid-area:label}
-.hv7 .acc-card .acc-cap-img{grid-area:img;width:100%;height:2.75rem;border-radius:.5rem;background:var(--cream)}
-.hv7 .acc-cap-img small{font-size:.72rem;line-height:1.2}
-.hv7 .acc-recap{grid-area:re;display:grid;place-items:center;width:2.75rem;height:2.75rem;border:1px solid #8f857a;border-radius:.5rem;background:#fff;color:var(--ink2);cursor:pointer}
-.hv7 .acc-recap:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
-.hv7 .acc-card .acc-captcha>.p-inputtext{grid-area:input;min-width:0;padding-inline:.5rem}
-.hv7 .acc-card .acc-captcha>.p-message{grid-area:error}
 .hv7 .acc-card input.acc-mono::placeholder{font:400 .875rem var(--b);letter-spacing:0;text-transform:none}
-.hv7 .acc-card .acc-cap-note{grid-area:note;margin:.375rem 0 0;text-align:left}
 .hv7 .acc-send,.hv7 .acc-dark{justify-content:center;min-height:3rem;padding:.5rem 1rem;border-radius:.5rem}
 .hv7 .acc-send:hover:not(:disabled){translate:none;background:#a9350d}
 .hv7 .acc-send>span{display:none}
 .hv7 .acc-send.busy>span{display:grid;width:1.1rem;height:1.1rem;background:none}
 .hv7 .lm-foot{margin-top:1.25rem;padding-top:.5rem}
 .hv7 .lm-foot .acc-link{font-size:.85rem}
-.hv7 #view .acc-badge:not(.mini){width:2.75rem;height:2.75rem;border-radius:.5rem}
-.hv7 #view .acc-badge:not(.mini) .acc-ico{animation:none}
-.hv7 #view .acc-badge:not(.mini)::after{content:none}
 .hv7 #top>.p-message,.hv7 #wrong:not([hidden]),.hv7 .acc-otp input.p-invalid{animation:none}
 .hv7 #top>.p-message,.hv7 .acc-wrong,.hv7 .acc-note{border-radius:.5rem}
 .hv7 .acc-reqs{padding:0;border:0;background:none}
@@ -248,7 +214,6 @@
 @media(min-width:1800px) and (min-height:900px){.hv7 .acc-card{max-width:30rem;padding:2.5rem}}
 @media(max-width:479px){
  .hv7 .acc-card,.hv7 .lm[data-door=admin] .acc-card{padding:1.25rem 1rem}
- .hv7 .acc-card .acc-captcha{grid-template-columns:minmax(0,1fr) 2.75rem;grid-template-areas:"label label" "img re" "input input" "note note" "error error";row-gap:.5rem}
  .hv7 .acc-card .acc-forgot{position:static;min-height:2rem}
 }
 
@@ -268,10 +233,9 @@
 .hv7 .acc-input .lead{position:absolute;left:.875rem;top:50%;translate:0 -50%;color:#766d63;pointer-events:none;transition:color .2s}
 .hv7 .acc-input:focus-within .lead{color:var(--brick)}
 .hv7 .lm .acc-card .acc-input input{padding-left:2.75rem}
-.hv7 .lm .acc-card .landing-field .p-inputtext,.hv7 .lm .acc-card .acc-captcha>.p-inputtext,.hv7 .lm .acc-card #f-rec{min-height:3rem;border-radius:.625rem;background:#fbf8f3;border-color:#8f857a}
+.hv7 .lm .acc-card .landing-field .p-inputtext,.hv7 .lm .acc-card #f-rec{min-height:3rem;border-radius:.625rem;background:#fbf8f3;border-color:#8f857a}
 .hv7 .lm .acc-card .p-inputtext:focus{background:#fff;border-color:var(--brick)}
 .hv7 .lm .acc-card .p-inputtext.p-invalid{border-color:#b3261e}
-.hv7 .lm .acc-card :is(.acc-recap,.acc-cap-img){height:3rem;border-radius:.625rem}
 .hv7 .lm .acc-card .acc-send,.hv7 .lm .acc-card .acc-dark{border-radius:.625rem;min-height:3.125rem;font-size:1rem}
 .hv7 .lm .acc-card .acc-send:not(:disabled){box-shadow:0 10px 20px -10px #c84011}
 .hv7 .lm .lm-foot{margin:1.5rem calc(-1 * var(--px)) -1.5rem;padding:.375rem var(--px);border-top:1px solid var(--line);background:var(--cream)}
@@ -283,7 +247,6 @@
  .hv7 .lm .acc-hd h2{font-size:1.3rem}
  .hv7 .lm .acc-hd-ico{width:2.5rem;height:2.5rem}
 }
-.hv7 .lm .acc-card #capimg svg text{fill:#4a3326;stroke:none}
 .hv7 .lm[data-door=admin] .acc-card .acc-send:not(:disabled){background:#1f1a14;box-shadow:0 10px 20px -12px #1f1a14}
 .hv7 .lm[data-door=admin] .acc-card .acc-send:disabled{background:#1f1a14}
 .hv7 .lm[data-door=admin] .acc-card.ok .acc-send{background:#1f7a45}
@@ -300,7 +263,6 @@
  .hv7 .lm .lm-foot{margin-top:1.125rem}
 }
 @media(max-width:479px){
- .hv7 .lm .acc-card .acc-captcha{grid-template-columns:minmax(0,1.2fr) 2.75rem minmax(0,1fr);grid-template-areas:"label label label" "img re input" "note note note" "error error error";row-gap:0}
  .hv7 .lm .acc-card .acc-forgot{position:absolute;min-height:1.5rem}
  .hv7 .lm .acc-card input.acc-mono::placeholder{font-size:.8125rem}
  .hv7 .lm .acc-hd-ico{width:2.25rem;height:2.25rem}
@@ -313,9 +275,6 @@
 .hv7 .lm .acc-hd>:not(.acc-art){position:relative;z-index:1}
 .hv7 .acc-art{position:absolute;right:-1.25rem;top:-.5rem;width:9rem;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;opacity:.22;pointer-events:none}
 /* Código de seguridad: imagen, botón y campo en un solo bloque. */
-.hv7 .lm .acc-card .acc-captcha{padding:.75rem;border:1px solid var(--line);border-radius:.875rem;background:var(--cream)}
-.hv7 .lm .acc-card .acc-captcha>label{margin-bottom:.5rem}
-.hv7 .lm .acc-card :is(.acc-cap-img,.acc-recap,.acc-captcha>.p-inputtext){background:#fff}
 /* Ayuda de acceso: cubre la tarjeta sin cambiar su tamaño. */
 .hv7 .lm .acc-help{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:0;border:0;background:none;font:600 .875rem var(--b);color:var(--ink);text-align:left;cursor:pointer}
 .hv7 .lm .acc-help:hover{color:var(--brick)}
@@ -337,7 +296,7 @@
 .hv7 .lm .acc-sheet-act .acc-send{text-decoration:none}
 .hv7 .acc-sheet-act small{display:block;margin-top:.5rem;color:var(--ink2);font-size:.8rem;overflow-wrap:anywhere}
 .hv7 .lm[data-door=admin] .acc-sheet-act .acc-send{background:#1f1a14}
-@media(max-width:479px){.hv7 .lm{padding-bottom:4rem}.hv7 .lm .acc-card .acc-captcha{padding:.5rem .625rem}.hv7 .lm .acc-card .acc-captcha>label{margin-bottom:.25rem}.hv7 #model{height:clamp(4.5rem,9vh,8rem)}}
+@media(max-width:479px){.hv7 .lm{padding-bottom:4rem}.hv7 #model{height:clamp(4.5rem,9vh,8rem)}}
 
 /* Pie: cada salida es una ficha que dice a dónde lleva. */
 .hv7 .lm .lm-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.625rem;padding:.875rem var(--px)}
@@ -375,9 +334,8 @@
  .hv7 .lm .acc-hd .acc-sub{font-size:1rem}
  .hv7 .lm .acc-hd-ico{width:3.5rem;height:3.5rem}
  .hv7 .lm .acc-card form{gap:1.25rem}
- .hv7 .lm .acc-card .landing-field label,.hv7 .lm .acc-card .acc-captcha>label,.hv7 .lm .acc-card .acc-forgot{font-size:.9375rem}
- .hv7 .lm .acc-card .landing-field .p-inputtext,.hv7 .lm .acc-card .acc-captcha>.p-inputtext,.hv7 .lm .acc-card #f-rec{min-height:3.375rem;font-size:1.0625rem}
- .hv7 .lm .acc-card :is(.acc-recap,.acc-cap-img){height:3.375rem}
+ .hv7 .lm .acc-card .landing-field label,.hv7 .lm .acc-card .acc-forgot{font-size:.9375rem}
+ .hv7 .lm .acc-card .landing-field .p-inputtext,.hv7 .lm .acc-card #f-rec{min-height:3.375rem;font-size:1.0625rem}
  .hv7 .lm .acc-card .acc-send{min-height:3.5rem;font-size:1.0625rem}
  .hv7 .lm .acc-tile{min-height:4.5rem}
  .hv7 .lm .acc-tile b{font-size:1rem}
@@ -422,4 +380,3 @@
 
 /* Base de los campos (en la maqueta la ponía el tema de PrimeVue). */
 .hv7 .acc-card .p-inputtext { width: 100%; padding: 9px 14px; color: var(--ink); line-height: inherit; transition: background .2s, border-color .2s, box-shadow .2s, translate .2s var(--ease); }
-.hv7 #capimg img { width: 100%; height: 100%; object-fit: contain; }

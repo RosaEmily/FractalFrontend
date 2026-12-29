@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { CaptchaFieldUi } from "@/shared/components";
 import { computed } from "vue";
 import AuthShell from "../../components/v7/AuthShell.vue";
 import AuthHead from "../../components/v7/AuthHead.vue";
 import AuthField from "../../components/v7/AuthField.vue";
 import AuthAlert from "../../components/v7/AuthAlert.vue";
-import AuthCaptcha from "../../components/v7/AuthCaptcha.vue";
 import AuthIcon from "../../components/v7/AuthIcon.vue";
 import { useForgotPassword } from "../../composables/useForgotPassword";
 import { toAuthAlert } from "../../utils/auth-alert";
@@ -47,7 +47,7 @@ const alert = computed(() =>
           inputmode="email"
           :error="errors.email"
         />
-        <AuthCaptcha
+        <CaptchaFieldUi
           v-model:answer="captcha.answer.value"
           :image="captcha.image.value"
           :loading="captcha.loading.value"

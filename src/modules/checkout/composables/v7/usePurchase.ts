@@ -20,7 +20,7 @@ const CART_CHECK_FAILED = "No pudimos validar tu carrito. Inténtalo de nuevo.";
 export function usePurchase(method: () => PaymentMethod | null) {
   const router = useRouter();
   const cart = useCartStore();
-  const { show } = useNotice();
+  const { show, hide } = useNotice();
 
   /* Cada imagen admite UN intento: tras cualquier fallo se pide otra. */
   const captcha = useCaptcha();
@@ -48,6 +48,8 @@ export function usePurchase(method: () => PaymentMethod | null) {
     if (paying.value || !chosen) return;
 
     captchaError.value = null;
+    // El aviso del intento anterior no debe acompañar al resultado de este.
+    hide();
     if (!canPay.value) {
       captchaError.value = "Escribe el código de la imagen.";
       return;

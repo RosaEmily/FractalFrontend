@@ -4,12 +4,13 @@
  * (`/verificar/CODIGO`) o escribiendo el código en `/verificar`. Diseño v7.
  */
 import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import PageShell from '../../components/v7/page/PageShell.vue'
 import ClosingSection from '../../components/home/ClosingSection.vue'
 import CodeForm from '../../components/v7/verify/CodeForm.vue'
 import CertificateCard from '../../components/v7/verify/CertificateCard.vue'
 import VerifyArt from '../../components/v7/verify/VerifyArt.vue'
+import VerifyPrivacy from '../../components/v7/verify/VerifyPrivacy.vue'
 import { isUncertainFailure, safeRequest } from '@/shared/utils/request'
 import { useServiceReload } from '@/shared/composables/useServiceStatus'
 import { useSiteContact } from '../../composables/useSiteContact'
@@ -50,7 +51,7 @@ const state = computed<State>(() => {
   return failed.value ? 'fail' : 'none'
 })
 const TITLES: Record<State, string> = {
-  idle: 'Comprueba la autenticidad de un certificado',
+  idle: 'Comprueba un certificado',
   load: 'Verificando…',
   valid: 'Certificado auténtico',
   void: 'Certificado anulado',
@@ -81,27 +82,10 @@ function verify(value: string) {
   else void router.push({ name: 'certificate-verify', params: { code: value } })
 }
 
-/* El documento se inclina hacia el puntero y cada tecla deja una onda en el QR. */
-const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-const art = ref<InstanceType<typeof VerifyArt> | null>(null)
-const artBox = () => art.value?.$el as HTMLElement | undefined
-const clamp = (v: number) => Math.max(-1, Math.min(1, v))
-
-function lean(event: PointerEvent) {
-  const el = artBox()
-  if (still || event.pointerType === 'touch' || !el) return
-  const r = el.getBoundingClientRect()
-  const y = clamp((event.clientX - r.left - r.width / 2) / r.width) * 9
-  const x = clamp((r.top + r.height / 2 - event.clientY) / r.height) * 7
-  el.style.transform = `perspective(60rem) rotateY(${y}deg) rotateX(${x}deg)`
-}
-function settle() {
-  const el = artBox()
-  if (el) el.style.transform = ''
-}
-function ripple() {
-  if (!still) artBox()?.querySelector('.qr')?.animate?.([{ opacity: 0.25 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
-}
+/* La hoja de muestra refleja lo que se escribe; con código en la URL, el consultado. */
+const typed = ref('')
+watch(code, () => (typed.value = ''))
+const STAMPS: Partial<Record<State, string>> = { void: 'Anulado', none: 'No encontrado', fail: 'Sin respuesta' }
 
 const closing = computed(() => {
   const chat = whatsappHref()
@@ -116,15 +100,18 @@ const closing = computed(() => {
 
 <template>
   <PageShell class="vf" :data-state="state">
-    <section class="pg-head vf-head" @pointermove="lean" @pointerleave="settle">
+    <section class="pg-head vf-head">
       <div class="wrap">
         <div class="vf-intro">
           <p class="vf-eyebrow">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5" /></svg>Verificación de certificados
           </p>
-          <h1 :key="state" ref="title" tabindex="-1">{{ TITLES[state] }}</h1>
+          <h1 :key="state" ref="title" tabindex="-1">
+            <template v-if="state === 'idle'">Comprueba <em>un certificado</em></template>
+            <template v-else>{{ TITLES[state] }}</template>
+          </h1>
           <div :key="`lead-${state}`" :role="alerting ? 'alert' : undefined" id="vf-lead">
-            <p v-if="state === 'idle'">Ingresa el código que figura en el documento, o escanea su código QR.</p>
+            <p v-if="state === 'idle'">Confirma que sea auténtico: ingresa el código que figura en el documento, o escanea su código QR.</p>
             <p v-else-if="state === 'load'">Consultando el código <b class="vf-mono">{{ code }}</b>.</p>
             <p v-else-if="state === 'valid'">Registrado y vigente en {{ certificate!.issuer }}</p>
             <template v-else-if="state === 'void'">
@@ -141,11 +128,11 @@ const closing = computed(() => {
             </template>
           </div>
           <template v-if="state === 'idle'">
-            <CodeForm @submit="verify" @typing="ripple" />
-            <p class="vf-privacy">Por privacidad solo se muestra el nombre y la inicial del apellido. <RouterLink to="/contact">Contacto</RouterLink></p>
+            <CodeForm @submit="verify" @typing="typed = $event" />
+            <VerifyPrivacy />
           </template>
         </div>
-        <VerifyArt ref="art" />
+        <VerifyArt :code="state === 'idle' ? typed : code" :stamp="STAMPS[state] ?? ''" />
       </div>
     </section>
 
@@ -163,8 +150,8 @@ const closing = computed(() => {
       </div>
       <section class="vf-again">
         <h2>Verificar otro certificado</h2>
-        <CodeForm @submit="verify" @typing="ripple" />
-        <p class="vf-privacy">Por privacidad solo se muestra el nombre y la inicial del apellido. <RouterLink to="/contact">Contacto</RouterLink></p>
+        <CodeForm @submit="verify" />
+        <VerifyPrivacy />
       </section>
     </div>
     <p class="vh" role="status">{{ said }}</p>

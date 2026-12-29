@@ -69,19 +69,6 @@ function onKey(e: KeyboardEvent) {
   if (inSlide) film.value?.focus(current.value)
 }
 
-// El fondo desenfocado acompaña al puntero y la cuadrícula de plano se ilumina a su alrededor.
-function aim(x: string, y: string, mx: string, my: string) {
-  for (const [key, value] of Object.entries({ '--x': x, '--y': y, '--mx': mx, '--my': my })) hero.value?.style.setProperty(key, value)
-}
-function onMove(e: PointerEvent) {
-  if (reduce || e.pointerType !== 'mouse' || !hero.value) return
-  const box = hero.value.getBoundingClientRect()
-  const x = e.clientX - box.left
-  const y = e.clientY - box.top
-  aim(`${x}px`, `${y}px`, (x / box.width - .5).toFixed(3), (y / box.height - .5).toFixed(3))
-}
-const onLeave = () => aim('-30rem', '-30rem', '0', '0')
-
 watch(() => props.banner, () => {
   current.value = 0
   elapsed.value = 0
@@ -112,18 +99,7 @@ onBeforeUnmount(() => clearInterval(timer))
     :style="{ '--dir': direction }"
     aria-roledescription="carrusel"
     @keydown="onKey"
-    @pointermove="onMove"
-    @pointerleave="onLeave"
   >
-    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
-      <filter id="hero-plan" color-interpolation-filters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feGaussianBlur stdDeviation=".7" />
-        <feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" />
-        <feColorMatrix values="5 0 0 0 .12 0 4 0 0 .1 0 0 3 0 .08 0 0 0 1 0" />
-      </filter>
-    </svg>
-
     <div class="slides">
       <HeroSlide
         v-for="(slide, i) in banner"

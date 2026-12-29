@@ -31,7 +31,7 @@ const links = computed(() => {
         <span aria-hidden="true">/</span>
         <span>{{ name }}</span>
       </nav>
-      <div class="dc-photo" data-live>
+      <div class="dc-photo">
         <b aria-hidden="true">{{ initialsFromParts(teacher.first_name, teacher.last_name) }}</b>
         <HomePicture :src="teacher.photo_url" :alt="name" />
       </div>

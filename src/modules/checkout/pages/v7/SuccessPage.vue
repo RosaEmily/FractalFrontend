@@ -19,7 +19,8 @@ const enrollmentId = route.query.enrollment as string | undefined;
 
 /* La URL no prueba nada: solo lo que devuelve la API (pagadas y propias). */
 const { data: enrollment, loading, run } = useAsyncLoad(
-  () => studentService.enrollment(enrollmentId!),
+  // `background`: un 5xx se avisa aquí, sin salir a /500 justo después de cobrar.
+  () => studentService.enrollment(enrollmentId!, { background: true }),
   { showAlert: false },
 );
 if (enrollmentId && /^\d+$/.test(enrollmentId)) run();

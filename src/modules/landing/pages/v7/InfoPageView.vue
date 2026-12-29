@@ -13,11 +13,13 @@ import { isUncertainFailure, safeRequest } from '@/shared/utils/request'
 import { toRichHtml } from '@/shared/utils/rich-text'
 import { useServiceReload } from '@/shared/composables/useServiceStatus'
 import { useSiteContact } from '../../composables/useSiteContact'
+import { useGeneralStore } from '../../stores/useGeneralStore'
 import { pageService } from '../../services/page.service'
 import type { PageDTO } from '../../dto/page.dto'
 
 const route = useRoute()
 const router = useRouter()
+const general = useGeneralStore()
 const { whatsappHref } = useSiteContact()
 const page = ref<PageDTO | null>(null)
 const loading = ref(true)
@@ -38,10 +40,13 @@ async function load(value: string) {
   page.value = data
   failed.value = !data && !!error && isUncertainFailure(error)
   loading.value = false
-  if (data) document.title = `${data.title} | Fractal Studio`
 }
 
 watch(slug, load, { immediate: true })
+/* También al llegar los datos del sitio: su título pisaba el de la página. */
+watch([page, () => general.data], ([data]) => {
+  if (data) document.title = `${data.title} | Fractal Studio`
+}, { flush: 'post' }) // después del layout, que es hijo de esta vista
 useServiceReload(() => (failed.value ? load(slug.value) : undefined))
 
 /*

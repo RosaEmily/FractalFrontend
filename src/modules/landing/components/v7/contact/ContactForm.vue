@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Checkbox } from 'primevue'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { CaptchaFieldUi, InputPhoneCore, InputTextCore, SelectCore, TextAreaCore } from '@/shared/components'
 import MessageCore from '@/shared/components/core/message/index.vue'
 import LabelCore from '@/shared/components/core/label/index.vue'
@@ -23,6 +23,14 @@ function onFocus(event: FocusEvent) {
 /* Tras un envío con errores, los campos señalados se sacuden. */
 async function send() {
   await submit()
+  if (sent.value) {
+    // El formulario se encoge a la constancia: sin esto queda fuera de la vista.
+    await nextTick()
+    const done = root.value?.querySelector<HTMLElement>('.ct-done')
+    done?.scrollIntoView({ block: 'center' })
+    done?.focus({ preventScroll: true })
+    return
+  }
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   root.value?.querySelectorAll('.landing-field:has(.p-invalid, [aria-invalid="true"])').forEach((el) =>
     el.animate?.({ translate: ['0', '-6px', '6px', '-4px', '4px', '0'] }, 380))
@@ -57,7 +65,7 @@ defineExpose({ focusMessage })
         </div>
 
         <!-- Success state -->
-        <div v-if="sent" class="ct-done flex flex-col items-center text-center gap-4 py-8">
+        <div v-if="sent" tabindex="-1" class="ct-done outline-none flex flex-col items-center text-center gap-4 py-8">
           <div class="w-14 h-14 rounded-full bg-accent-soft text-primary-500 flex items-center justify-center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 6L9 17L4 12"/>

@@ -29,6 +29,7 @@ import {
   studentCourseAdapter,
   studentCoursesAdapter,
 } from "../adapters/classroom.adapter";
+import type { ApiRequestConfig } from "@/shared/helpers/axios/base";
 import type {
   StudentTestimonialBodyDTO,
   StudentTestimonialDTO,
@@ -88,9 +89,11 @@ class StudentRepository {
 
   async enrollment(
     id: number | string,
+    config?: ApiRequestConfig,
   ): Promise<ApiResponse<EnrollmentDetail | null>> {
     const response = await apiFractal.get<EnrollmentDTO>(
       `${this.route}/enrollments/${encodeURIComponent(String(id))}`,
+      config,
     );
     return {
       ...response,

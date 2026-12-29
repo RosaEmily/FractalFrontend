@@ -10,6 +10,8 @@ interface PublicSchedule {
   end_time: string;
   starts_at?: string | null;
   ends_at?: string | null;
+  /** Días que la clase se corre respecto de Lima al verla en otra zona. */
+  day_shift?: number;
 }
 
 const DAY_NAMES: Record<string, string> = {
@@ -21,6 +23,12 @@ const DAY_NAMES: Record<string, string> = {
   saturday: "Sábado",
   sunday: "Domingo",
 };
+
+const WEEK = Object.values(DAY_NAMES);
+
+/** -1, 0 o 1: de un día de la semana al que ve el visitante. */
+const dayShift = (lima: string, viewer = lima): number =>
+  ((WEEK.indexOf(viewer) - WEEK.indexOf(lima) + 10) % 7) - 3;
 
 /** Horario público en la zona del visitante; la conversión puede cambiar el día. */
 export const localizeSchedules = <T extends PublicSchedule>(
@@ -47,6 +55,7 @@ export const localizeSchedules = <T extends PublicSchedule>(
         schedule: {
           ...schedule,
           day: DAY_NAMES[view.day] ?? schedule.day,
+          day_shift: dayShift(schedule.day, DAY_NAMES[view.day]),
           start_time: view.startTime ?? "",
           end_time: view.endTime ?? "",
         },

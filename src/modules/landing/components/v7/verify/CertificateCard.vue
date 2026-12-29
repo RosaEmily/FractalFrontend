@@ -61,6 +61,7 @@ async function copy(kind: 'code' | 'link') {
       <p v-if="certificate.program" class="vf-coh">Cohorte: {{ certificate.program }}</p>
     </div>
     <div class="vf-stub">
+      <svg class="vf-seal" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="62" /><circle class="thin" cx="66" cy="66" r="52" /><path class="mark" d="M44 56l16 16 30-32" /><text x="66" y="98">AUTÉNTICO</text></svg>
       <p class="vf-k">Código de verificación</p>
       <p class="vf-code">{{ certificate.code }}</p>
       <div class="vf-copy">

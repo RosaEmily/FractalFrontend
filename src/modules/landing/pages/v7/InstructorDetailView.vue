@@ -7,12 +7,13 @@ import PageShell from '../../components/v7/page/PageShell.vue'
 import ClosingSection from '../../components/home/ClosingSection.vue'
 import InstructorCourseCard from '../../components/v7/teacher/InstructorCourseCard.vue'
 import InstructorHero from '../../components/v7/teacher/InstructorHero.vue'
-import { useLiveTilt } from '../../composables/v7/useLiveTilt'
+import { useGeneralStore } from '../../stores/useGeneralStore'
 import { useTeacherDetailStore } from '../../stores/useTeacherDetailStore'
 import '../../components/v7/teacher/teacher.css'
 
 const route = useRoute()
 const store = useTeacherDetailStore()
+const general = useGeneralStore()
 const publicId = computed(() => String(route.params.publicId ?? ''))
 /* El store guarda la última ficha: no mostrarla bajo la URL de otro docente. */
 const teacher = computed(() => (store.data?.public_id === publicId.value ? store.data : null))
@@ -20,11 +21,11 @@ const failed = computed(() => !store.loading && !!store.error)
 const loading = computed(() => !teacher.value && !failed.value)
 
 watch(publicId, (id) => { if (id) void store.fetch(id) }, { immediate: true })
-watch(teacher, (t) => {
+/* También al llegar los datos del sitio: su título pisaba el del docente. */
+watch([teacher, () => general.data], ([t]) => {
   if (t) document.title = `${t.first_name} ${t.last_name} · Fractal Studio`
-})
+}, { flush: 'post' }) // después del layout, que es hijo de esta vista
 useServiceReload(() => (failed.value && !store.notFound ? store.fetch(publicId.value) : undefined))
-useLiveTilt()
 
 const back = { label: 'Volver a instructores', to: '/instructors' }
 </script>

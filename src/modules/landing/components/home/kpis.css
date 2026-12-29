@@ -1,7 +1,7 @@
 /* Cifras: protagonistas arriba y secundarias en una fila por páginas; el alto no crece con la cantidad. */
 .hv7 {
 .v4num{background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/2.5rem 2.5rem,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/2.5rem 2.5rem,var(--ink);color:#fff;text-align:left;padding-block:clamp(2.75rem,7vh,5rem)}
-.v4num .wrap{max-width:none;padding-inline:clamp(1.25rem,4vw,4rem)}
+.v4num .wrap{max-width:none;padding-inline:var(--gutter)}
 .v4num h2{text-align:center;margin-bottom:clamp(1.5rem,4vh,2.75rem)}
 .v4num ul{list-style:none;margin:0;padding:0}
 .v4num-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
@@ -64,12 +64,6 @@
 .v4num-bar{position:relative;width:min(16rem,24vw);height:3px;border-radius:3px;background:#ffffff26;overflow:hidden}
 .v4num-bar i{position:absolute;inset:0;width:calc(var(--size,1)*100%);border-radius:3px;background:var(--orange);translate:calc(var(--pos,0)*100%) 0;transition:translate .35s var(--ease)}
 
-/* Entrada: el dibujo se arma al llegar; sin animación se ve completo. */
-@media(prefers-reduced-motion:no-preference){
-  .v4num-grid i.v4num-on{transition:background .25s calc(var(--d)*9ms + .15s)}&.js .v4num-card:not(.in) .v4num-grid i.v4num-on{background:var(--off)}
-  .v4num-cube{transition:opacity .4s calc(var(--d)*70ms + .15s),translate .5s var(--ease) calc(var(--d)*70ms + .15s)}&.js .v4num-card:not(.in) .v4num-cube{opacity:0;translate:0 -10px}
-  .v4num-marks path,.v4num-rule{transition:clip-path 1.4s var(--ease) .15s;clip-path:inset(0)}&.js .v4num-card:not(.in) :is(.v4num-marks path,.v4num-rule){clip-path:inset(0 100% 0 0)}
-}
 @media(max-width:68rem){
   .v4num-top[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}.v4num-top[data-n="3"]>li:first-child{grid-column:1/-1}
 }

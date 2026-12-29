@@ -21,14 +21,11 @@
 .hv7.in-teacher .dt-media>svg path{stroke-dasharray:1;animation:pg-trace 1.4s var(--ease) calc(var(--i)*.12s) both}
 .hv7.in-teacher .dt-media:has(.pic.ok)>svg{visibility:hidden}
 .hv7.in-teacher .dt-sub{margin:0 0 .25rem;color:var(--ink2)}
-.hv7.in-teacher .rv-in{animation:tc-dt-rise .6s cubic-bezier(.2,.8,.2,1) both}
-@keyframes tc-dt-rise{from{opacity:0;translate:0 1.5rem}}
 .hv7.in-teacher .dt-skc{display:grid;gap:1rem;align-content:start}
 .hv7.in-teacher .dt-alone{padding-block:2.5rem 4.5rem}
 .hv7.in-teacher .pg-empty h1{margin:1.5rem 0 .6rem;font-size:clamp(1.7rem,3vw,2.6rem)}
 .hv7.in-teacher .pg-empty .btn{text-decoration:none}
 .hv7.in-teacher .dt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
-.hv7.in-teacher .dt-media>svg path.run{display:none}
 .hv7.in-teacher .dt-span{display:block;flex:0 0 100%;height:.3rem;overflow:hidden;border-radius:9px;background:color-mix(in srgb,currentColor 14%,#0000)}
 .hv7.in-teacher .dt-span>i{display:block;height:100%;background:var(--brick);transform-origin:left;transform:translateX(calc(var(--a)*100%)) scaleX(var(--w))}
 .hv7.in-teacher .dt-media,.hv7.in-teacher .dt-mod,.hv7.in-teacher .dt-who{overflow:clip}
@@ -54,11 +51,6 @@
 .hv7.in-teacher .dc-figs figcaption{display:grid;justify-items:center;min-width:0}
 .hv7.in-teacher .dc-figs b{font:800 clamp(2.2rem,4vw,3.5rem)/1 var(--d);color:var(--brick);font-variant-numeric:tabular-nums}
 .hv7.in-teacher .dc-figs span{color:var(--ink2);font-size:.95rem;text-wrap:balance}
-.hv7.in-teacher .dc-figs .years svg{animation:tc-dc-bob 3.2s ease-in-out 2s infinite}
-.hv7.in-teacher .dc-figs .programs path{animation:pg-trace 1.4s var(--ease) calc(var(--n)*.35s + var(--i)*.18s) both,tc-dc-float 3s ease-in-out calc(2s + var(--i)*.25s) infinite}
-.hv7.in-teacher .dc-figs .courses svg{animation:tc-dc-bob 3.6s ease-in-out 2.4s infinite}
-@keyframes tc-dc-bob{50%{translate:0 -6px;rotate:-2deg}}
-@keyframes tc-dc-float{50%{translate:0 -8px}}
 
 .hv7.in-teacher .dc-main{max-width:none;padding-inline:clamp(1.25rem,3vw,4rem);padding-block:2.5rem 4.5rem}
 .hv7.in-teacher .dc-main>h2{margin:0 0 .5rem;font-size:clamp(1.7rem,3vw,2.8rem)}
@@ -98,7 +90,7 @@
 @media(min-width:701px) and (max-width:900px){.hv7.in-teacher .pg-head.dc-head>.wrap{grid-template-columns:minmax(0,15rem) minmax(0,1fr)}.hv7.in-teacher .dc-figs figure{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.hv7.in-teacher .dc-figs *{animation:none!important}.hv7.in-teacher .dc-card{transition:none}.hv7.in-teacher .dc-card:hover,.hv7.in-teacher .dc-card:focus-within{translate:none}}
 
-/* Vida de la ficha: el brillo, el anillo, las franjas y el trazo vienen de detalle.css */
+/* Anillo de la foto, franjas y trazo de la ficha. */
 .hv7.in-teacher .dc-card{position:relative;overflow:clip}
 .hv7.in-teacher .dc-photo{overflow:clip}
 .hv7.in-teacher .dc-photo>b{position:relative}
@@ -107,99 +99,35 @@
 .hv7.in-teacher .dc-times .dt-span>i{background:var(--sun)}
 
 @media(prefers-reduced-motion:no-preference){
- .hv7.in-teacher .dc-photo{transform:perspective(60rem) rotateX(calc(var(--py,0)*-7deg)) rotateY(calc(var(--px,0)*9deg));transition:transform .35s var(--ease)}
- .hv7.in-teacher .dc-photo::after{content:'';position:absolute;inset:0;border-top:3px solid var(--sun);pointer-events:none;opacity:0;animation:tc-dc-scan 1.8s var(--ease) .4s}
- .hv7.in-teacher .dc-card{transform:perspective(60rem) rotateX(calc(var(--py,0)*-4deg)) rotateY(calc(var(--px,0)*5deg));transition:translate .35s var(--ease),box-shadow .35s var(--ease),transform .3s var(--ease)}
- .hv7.in-teacher .dc-card.rv-in{animation-delay:calc(var(--col)*.1s)}
  .hv7.in-teacher .dc-card:hover,.hv7.in-teacher .dc-card:focus-within{--z:1.05}
  .hv7.in-teacher .dc-card .dt-media>svg{transition:scale .5s var(--ease)}
  .hv7.in-teacher .dc-card:hover .dt-media>svg{scale:1.07}
  .hv7.in-teacher .dc-times li{transition:translate .25s var(--ease)}
  .hv7.in-teacher .dc-card:hover .dc-times li,.hv7.in-teacher .dc-card:focus-within .dc-times li{translate:.35rem 0}
  .hv7.in-teacher .dc-times li:nth-child(2){transition-delay:.04s}.hv7.in-teacher .dc-times li:nth-child(3){transition-delay:.08s}
- .hv7.in-teacher .dc-card.rv-in .dt-span>i{animation:tc-dt-draw 1s var(--ease) .4s both}
  .hv7.in-teacher .dc-foot .btn::after{content:'→';display:inline-block;margin-left:.45rem;transition:translate .25s var(--ease)}
  .hv7.in-teacher .dc-card:hover .dc-foot .btn::after,.hv7.in-teacher .dc-foot .btn:focus-visible::after{translate:.3rem 0}
- .hv7.in-teacher .dc-figs figure svg{transform:translate(calc(var(--px,0)*1.4rem),calc(var(--py,0)*1rem)) scale(var(--s,1));transition:transform .3s var(--ease)}
  .hv7.in-teacher .dc-figs figure:hover{--s:1.12}
  .hv7.in-teacher .dc-figs figure:hover svg path{animation:tc-dt-retrace .9s var(--ease) calc(var(--i)*.12s) both}
  .hv7.in-teacher .dc-figs figcaption{transition:translate .3s var(--ease)}
  .hv7.in-teacher .dc-figs figure:hover figcaption{translate:0 -4px}
 }
-@keyframes tc-dc-scan{from{transform:translateY(0);opacity:1}90%{opacity:1}to{transform:translateY(100%);opacity:0}}
 
-/* En reposo: foto, nombre, cifras y tarjetas siguen en movimiento; al bajar, el contenido entra deslizando */
 @media(prefers-reduced-motion:no-preference){
- .hv7.in-teacher .dc-photo::after{animation:tc-dt-sweep 5s ease-in-out .6s infinite}
- .hv7.in-teacher .pg-head.dc-head h1 span{animation:pg-word .55s var(--ease) calc(var(--i)*.07s) both,tc-dc-jump 5s ease-in-out calc(1.5s + var(--i)*.18s) infinite}
- .hv7.in-teacher .pg-head.dc-head h1 i{display:inline-block;animation:tc-dt-beat 2.4s ease-in-out infinite}
- .hv7.in-teacher .dc-intro .dt-badges span{position:relative;overflow:hidden}
- .hv7.in-teacher .dc-intro .dt-badges span::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#0000 30%,#e94e1b3d 50%,#0000 70%);translate:-100% 0;animation:tc-dt-sheen 4s ease-in-out infinite}
+ .hv7.in-teacher .pg-head.dc-head h1 span{animation:pg-word .55s var(--ease) calc(var(--i)*.07s) both}
  .hv7.in-teacher .dc-intro .dt-lead{position:relative;padding-left:1rem}
  .hv7.in-teacher .dc-intro .dt-lead::before,.hv7.in-teacher .dc-intro .dt-lead::after{content:'';position:absolute;left:0;top:.2rem;bottom:.2rem;width:3px;border-radius:9px;background:var(--brick);opacity:.25}
- .hv7.in-teacher .dc-intro .dt-lead::after{opacity:1;transform-origin:top;animation:tc-dc-fill 4s ease-in-out infinite}
- .hv7.in-teacher .dc-figs figcaption b{display:inline-block;animation:tc-dt-beat 3.6s ease-in-out calc(var(--n)*.4s) infinite}
- .hv7.in-teacher .dc-figs figure .run{stroke-width:5}
- .hv7.in-teacher .dc-figs figcaption::after{content:'';width:4rem;height:.25rem;margin-top:.45rem;border-radius:9px;background:var(--brick);animation:tc-dc-bar 3.6s ease-in-out calc(var(--n)*.4s) infinite}
- .hv7.in-teacher .dc-main>h2::after{content:'';display:block;width:5rem;height:.3rem;margin-top:.4rem;border-radius:9px;background:var(--brick);transform-origin:left;animation:tc-dc-stretch 3s ease-in-out infinite}
- .hv7.in-teacher .dc-card .dt-media .pic-front{animation:tc-dc-ken 8s ease-in-out calc(var(--col)*-2.6s) infinite alternate}
- .hv7.in-teacher .dc-card .dt-span{position:relative}
- .hv7.in-teacher .dc-card .dt-span::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 35%,#fff9 50%,#0000 65%);translate:-100% 0;animation:tc-dt-sheen 3.4s ease-in-out calc(var(--col)*.3s) infinite}
- .hv7.in-teacher .dc-foot .btn{animation:tc-dc-nudge 3.5s ease-in-out calc(var(--col)*.35s) infinite}
- @supports (animation-timeline:view()){
-  .hv7.in-teacher .dc-body>:is(.dc-program,h3,.dt-tags,.dc-times,.dc-foot){animation:tc-dt-slide linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
- }
-}
-@keyframes tc-dc-jump{0%,24%,100%{transform:none}10%{transform:translateY(-.18em) rotate(-2deg)}}
-@keyframes tc-dc-fill{0%{transform:scaleY(0)}55%,80%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
-@keyframes tc-dc-bar{0%,100%{transform:scaleX(.25)}50%{transform:scaleX(1)}}
-@keyframes tc-dc-stretch{50%{transform:scaleX(1.8)}}
-@keyframes tc-dc-ken{from{transform:scale(1)}to{transform:scale(1.14) translateX(2%)}}
-@keyframes tc-dc-nudge{0%,70%,100%{transform:none}78%{transform:scale(1.07)}86%{transform:scale(.98)}}
-.hv7.in-teacher .dc-figs svg path.run{display:none}
-@media(prefers-reduced-motion:no-preference){
- .hv7.in-teacher .dc-figs figure svg path.run,.hv7.in-teacher .dc-figs figure:hover svg path.run{display:inline;stroke:var(--sun);stroke-dasharray:.12 .88;opacity:0;animation:tc-dt-run 2.8s linear calc(1.6s + var(--i)*.4s + var(--n)*.3s) infinite}
+ .hv7.in-teacher .dc-intro .dt-lead::after{opacity:1;transform-origin:top}
+ .hv7.in-teacher .dc-figs figcaption::after{content:'';width:4rem;height:.25rem;margin-top:.45rem;border-radius:9px;background:var(--brick)}
+ .hv7.in-teacher .dc-main>h2::after{content:'';display:block;width:5rem;height:.3rem;margin-top:.4rem;border-radius:9px;background:var(--brick);transform-origin:left}
 }
 @container (min-width:120rem){.hv7.in-teacher .dc-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.hv7.in-teacher .dc-photo::after{display:none}
 
 @media(prefers-reduced-motion:no-preference){
- .hv7.in-teacher :is(.dt-media,.dt-face,.dc-photo) .pic-front{translate:calc(var(--px,0)*-1rem) calc(var(--py,0)*-.8rem);scale:var(--z,1);transition:translate .35s var(--ease),scale .6s var(--ease)}
- .hv7.in-teacher .dt-face>b,.hv7.in-teacher .dc-photo>b{translate:calc(var(--px,0)*1.5rem) calc(var(--py,0)*1.2rem);transition:translate .35s var(--ease)}
- .hv7.in-teacher .dt-face>b::after,.hv7.in-teacher .dc-photo>b::after{animation:tc-dt-spin 18s linear infinite}
- .hv7.in-teacher :is(.dt-who,.dc-card)::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(closest-side,#fff3,#fff0);opacity:0;translate:calc(var(--px,0)*100%) calc(var(--py,0)*100%);transition:opacity .3s}
- .hv7.in-teacher :is(.dt-who,.dc-card):hover::after{opacity:1}
- .hv7.in-teacher .dt-media>svg path.run{display:inline;stroke:#fff;stroke-width:3;stroke-dasharray:.07 .93;opacity:0;animation:tc-dt-run 3.2s linear calc(1.8s + var(--i)*.4s) infinite}
  .hv7.in-teacher .dt-actions .btn,.hv7.in-teacher .dc-link,.hv7.in-teacher .dt-tags li{transition:translate .2s var(--ease),background-color .2s,color .2s}
  .hv7.in-teacher .dt-actions .btn:hover,.hv7.in-teacher .dc-link:hover,.hv7.in-teacher .dt-tags li:hover{translate:0 -3px}
- .hv7.in-teacher :is(.dt-face,.dc-photo) .pic{animation:tc-dt-live 9s ease-in-out infinite alternate}
- .hv7.in-teacher .dt-face>b,.hv7.in-teacher .dc-photo>b{animation:tc-dt-float 3.6s ease-in-out infinite}
- .hv7.in-teacher :is(.dt-who,.dc-intro) .dt-tags li{animation:tc-dt-wave 3.6s ease-in-out calc(var(--i,0)*.25s) infinite}
- .hv7.in-teacher :is(.dt-who,.dc-intro) .dt-tags li:nth-child(2){animation-delay:.25s}
- .hv7.in-teacher :is(.dt-who,.dc-intro) .dt-tags li:nth-child(3){animation-delay:.5s}
- .hv7.in-teacher :is(.dt-who,.dc-intro) .dt-tags li:nth-child(n+4){animation-delay:.75s}
- .hv7.in-teacher :is(.dt-actions,.dc-links) .btn svg{animation:tc-dt-hop 4s var(--ease) infinite}
- .hv7.in-teacher :is(.dt-actions,.dc-links) .btn:nth-child(2) svg{animation-delay:.3s}
- .hv7.in-teacher :is(.dt-actions,.dc-links) .btn:nth-child(3) svg{animation-delay:.6s}
- .hv7.in-teacher :is(.dt-actions,.dc-links) .btn:nth-child(4) svg{animation-delay:.9s}
- @supports (animation-timeline:view()){
-  .hv7.in-teacher :is(.dt-mod-body,.dc-card) .dt-media .pic{animation:tc-dt-pan linear both;animation-timeline:view()}
-  @media(min-width:801px){.hv7.in-teacher .dc-photo{animation:tc-dt-drift linear both;animation-timeline:scroll();animation-range:0 40rem}}
- }
 }
-@keyframes tc-dt-spin{to{rotate:360deg}}
-@keyframes tc-dt-run{0%{stroke-dashoffset:1;opacity:0}10%,80%{opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
 @keyframes tc-dt-retrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes tc-dt-sheen{60%,100%{translate:100% 0}}
-@keyframes tc-dt-pan{from{translate:0 -4%;scale:1.1}to{translate:0 4%;scale:1.1}}
-@keyframes tc-dt-drift{to{translate:0 2.5rem}}
-@keyframes tc-dt-live{from{scale:1.02;translate:-1.5% 1%}to{scale:1.14;translate:1.5% -1.5%}}
-@keyframes tc-dt-sweep{0%{transform:translateY(0);opacity:0}8%{opacity:.9}55%{opacity:.9}65%,100%{transform:translateY(100%);opacity:0}}
-@keyframes tc-dt-float{50%{transform:translateY(-.6rem)}}
-@keyframes tc-dt-beat{12%{transform:scale(1.22)}24%{transform:scale(1)}}
-@keyframes tc-dt-wave{0%,40%,100%{transform:none}18%{transform:translateY(-.4rem)}}
-@keyframes tc-dt-hop{0%,30%,100%{transform:none}8%{transform:translateY(-.3rem) rotate(-10deg)}16%{transform:rotate(8deg)}}
-@keyframes tc-dt-slide{from{transform:translateX(1rem)}to{transform:none}}
 .hv7.in-teacher .pg-head.dt-head .dt-lead { margin: 1rem 0 0; color: var(--ink2); line-height: 1.55; text-wrap: pretty; }
 .hv7.in-teacher .dt-skc .hv-sk { max-width: 100%; }
 .hv7.in-teacher .dc-main > h2, .hv7.in-teacher .dt-sub { overflow-wrap: anywhere; }

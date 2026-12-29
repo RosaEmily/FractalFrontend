@@ -36,7 +36,7 @@ const links = computed(() =>
       <p v-if="!name">Publicaremos quién dicta este curso apenas esté definido.</p>
     </div>
   </article>
-  <article v-else class="dt-who" :class="`dt-c${index % 3}`" data-live>
+  <article v-else class="dt-who" :class="`dt-c${index % 3}`">
     <div class="dt-face">
       <b aria-hidden="true">{{ initials }}</b>
       <HomePicture :src="teacher.photo_url" :alt="name" />

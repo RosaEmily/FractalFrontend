@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { CaptchaFieldUi } from "@/shared/components";
 import { computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSiteContact } from "@/modules/landing/composables/useSiteContact";
 import BrandMark from "../../components/v7/BrandMark.vue";
-import CaptchaBox from "../../components/v7/CaptchaBox.vue";
 import CheckoutIntro from "../../components/v7/CheckoutIntro.vue";
 import CheckoutShell from "../../components/v7/CheckoutShell.vue";
 import CheckoutVoucher from "../../components/v7/CheckoutVoucher.vue";
@@ -157,7 +157,7 @@ const backToPay = () => (uncertainAt.value = null);
             </div>
           </div>
           <p class="cp-test"><CkIcon name="alert" /><span><b>Pago de prueba:</b> {{ test }}</span></p>
-          <CaptchaBox
+          <CaptchaFieldUi
             v-model:answer="captcha.answer.value"
             :image="captcha.image.value"
             :loading="captcha.loading.value"

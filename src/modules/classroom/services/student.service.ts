@@ -13,6 +13,7 @@ import type {
 import { localizeNotifications } from "../utils/viewer-classroom";
 import type { StudentTestimonialBodyDTO } from "../dto/testimonial.dto";
 import type { StudentTestimonial } from "../models/testimonial.model";
+import type { ApiRequestConfig } from "@/shared/helpers/axios/base";
 
 /**
  * Servicio del alumno.
@@ -51,8 +52,8 @@ class StudentService {
     return response.data;
   }
 
-  async enrollment(id: number | string): Promise<EnrollmentDetail | null> {
-    const response = await studentRepository.enrollment(id);
+  async enrollment(id: number | string, config?: ApiRequestConfig): Promise<EnrollmentDetail | null> {
+    const response = await studentRepository.enrollment(id, config);
     return response.data;
   }
 
