@@ -5,3 +5,8 @@
    El carrusel de la portada va a sangre, sin margen en su `.wrap`. */
 .hdr-strip, .hdr-row, .hv7 .wrap:not(.slide > .wrap), .hv7 .nf-band, .hv7 .er-top, .hv7 .er-bar,
 .hv7 .cp-top, .hv7 .cp-bar, .hv7 .legal { padding-inline: var(--gutter) !important; }
+
+/* Pantallas de error: el texto del panel arranca en la misma línea que el logo y la barra. */
+.hv7 .er-text {
+  padding-inline-start: var(--gutter) !important;
+}
