@@ -1,6 +1,8 @@
 .hv7 .ct-eye::before{content:"";width:.5rem;height:.5rem;flex:none;border-radius:50%;background:var(--orange)}
 #ct .ct-head h1 span{white-space:normal;overflow-wrap:break-word}
 #ct .ct-head h1 span.hi{animation-delay:.18s}
+/* La columna del texto mide 30rem: con más cuerpo, "asesor académico." se parte. */
+#ct .ct-head:not(.is-long) h1{font-size:clamp(2.2rem,3.5vw,3.1rem)}
 #ct .ct-head.is-long h1{font-size:clamp(2rem,3vw,2.9rem)}
 .hv7 .ct-main{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);align-items:start;gap:clamp(1.25rem,3vw,3rem);padding-block:2.5rem 4.5rem}
 .hv7 .ct-main.solo{grid-template-columns:minmax(0,46rem);justify-content:center}
