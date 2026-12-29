@@ -48,7 +48,6 @@ const name = computed(() => [props.teacher.first_name, props.teacher.last_name].
           <a v-if="teacher.social_networks?.other" class="round" :href="teacher.social_networks.other" target="_blank" rel="noopener noreferrer" aria-label="Sitio web">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 .01 0zM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z" /></svg>
           </a>
-          <a v-if="teacher.cv" class="round" :href="teacher.cv" target="_blank" rel="noopener noreferrer" aria-label="CV">CV</a>
         </div>
       </div>
     </div>

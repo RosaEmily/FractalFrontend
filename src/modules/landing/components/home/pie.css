@@ -14,12 +14,12 @@
   .cols > .brandcol { flex: 1.6 1 16rem; display: flex; flex-direction: column; align-items: flex-start; }
   .logo { display: block; height: 3.25rem; width: auto; }
   .cols p { margin: 1.25rem 0 1.75rem; max-width: 22rem; font-size: .92rem; overflow-wrap: anywhere; }
-  .brandcol h4 { margin-top: auto; }
+  .brandcol h3 { margin-top: auto; }
   .social { display: flex; flex-wrap: wrap; gap: .6rem; }
   .social a { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fff; border: 1px solid var(--line); color: var(--ink); display: grid; place-items: center; transition: .3s var(--ease); }
   .social a:hover { background: var(--orange); border-color: var(--orange); color: #fff; translate: 0 -4px; }
   .social svg { width: 1.15rem; height: 1.15rem; }
-  .cols h4 { font: 700 1.05rem var(--d); color: var(--ink); margin-bottom: 1.1rem; overflow-wrap: anywhere; }
+  .cols h3 { font: 700 1.05rem var(--d); color: var(--ink); margin-bottom: 1.1rem; letter-spacing: normal; text-wrap: wrap; overflow-wrap: anywhere; }
   .cols li a { display: flex; gap: .7rem; align-items: center; padding-block: .55rem; border-bottom: 1px solid var(--line); color: var(--ink); transition: color .2s, padding .3s var(--ease), border-color .2s; }
   .cols li a:hover { color: var(--brick); border-color: var(--orange); padding-left: .4rem; }
   .cols li svg { flex: none; width: 1.1rem; height: 1.1rem; stroke: var(--orange); }

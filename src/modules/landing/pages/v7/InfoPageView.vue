@@ -11,6 +11,7 @@ import InfoState from '../../components/v7/info/InfoState.vue'
 import ClosingSection from '../../components/home/ClosingSection.vue'
 import { isUncertainFailure, safeRequest } from '@/shared/utils/request'
 import { toRichHtml } from '@/shared/utils/rich-text'
+import { applyPageMeta, excerpt } from '@/shared/utils/meta'
 import { useServiceReload } from '@/shared/composables/useServiceStatus'
 import { useSiteContact } from '../../composables/useSiteContact'
 import { useGeneralStore } from '../../stores/useGeneralStore'
@@ -45,7 +46,8 @@ async function load(value: string) {
 watch(slug, load, { immediate: true })
 /* También al llegar los datos del sitio: su título pisaba el de la página. */
 watch([page, () => general.data], ([data]) => {
-  if (data) document.title = `${data.title} | Fractal Studio`
+  if (!data) return
+  applyPageMeta({ base: { title: data.title, description: excerpt(toRichHtml(data.content)) || general.data?.meta_description || undefined } })
 }, { flush: 'post' }) // después del layout, que es hijo de esta vista
 useServiceReload(() => (failed.value ? load(slug.value) : undefined))
 

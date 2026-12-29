@@ -26,7 +26,6 @@ export const OfferAdapter = {
         image_alt: `Imagen representativa de ${c.name}`,
         teacher_detail: c.teacher_detail ? {
           ...c.teacher_detail,
-          cv: safeWebUrl(c.teacher_detail.cv),
           social_networks: {
             linkedin: safeWebUrl(c.teacher_detail.social_networks?.linkedin),
             other: safeWebUrl(c.teacher_detail.social_networks?.other),

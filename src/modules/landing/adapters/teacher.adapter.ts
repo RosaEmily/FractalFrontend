@@ -10,7 +10,7 @@ const socialLinks = (links: TeacherDTO["social_networks"]) => ({
 });
 
 export const TeacherAdapter = {
-  one: (dto: TeacherDTO): Teacher => ({ ...dto, cv: safeWebUrl(dto.cv) ?? "", social_networks: socialLinks(dto.social_networks) }),
+  one: (dto: TeacherDTO): Teacher => ({ ...dto, social_networks: socialLinks(dto.social_networks) }),
 
   many: (dto: TeacherDTO[]): TeacherList => ({
     teachers: dto.map((t) => TeacherAdapter.one(t)),
@@ -18,7 +18,6 @@ export const TeacherAdapter = {
 
   detail: (dto: TeacherDetailDTO): TeacherDetail => ({
     ...dto,
-    cv: safeWebUrl(dto.cv),
     courses: dto.courses?.map((course) => ({
       ...course,
       image_url: safeWebUrl(course.image_url),

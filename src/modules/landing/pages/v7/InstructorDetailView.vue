@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useServiceReload } from '@/shared/composables/useServiceStatus'
+import { applyPageMeta, excerpt } from '@/shared/utils/meta'
 import PageEmpty from '../../components/v7/page/PageEmpty.vue'
 import PageShell from '../../components/v7/page/PageShell.vue'
 import ClosingSection from '../../components/home/ClosingSection.vue'
@@ -23,7 +24,8 @@ const loading = computed(() => !teacher.value && !failed.value)
 watch(publicId, (id) => { if (id) void store.fetch(id) }, { immediate: true })
 /* También al llegar los datos del sitio: su título pisaba el del docente. */
 watch([teacher, () => general.data], ([t]) => {
-  if (t) document.title = `${t.first_name} ${t.last_name} · Fractal Studio`
+  if (!t) return
+  applyPageMeta({ base: { title: `${t.first_name} ${t.last_name}`, description: excerpt(t.description) || general.data?.meta_description || undefined } })
 }, { flush: 'post' }) // después del layout, que es hijo de esta vista
 useServiceReload(() => (failed.value && !store.notFound ? store.fetch(publicId.value) : undefined))
 

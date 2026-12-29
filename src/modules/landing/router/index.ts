@@ -18,11 +18,27 @@ export const routesLanding: RouteRecordRaw[] = [
   {
     path: "/programs",
     name: "programs",
+    meta: {
+      page: {
+        base: {
+          title: "Programas y cursos BIM",
+          description: "Cursos y líneas de carrera en BIM, AutoCAD y Revit. Compara horarios, duración y precios y matricúlate en línea.",
+        },
+      },
+    },
     component: () => import("../pages/v7/ProgramsPage.vue"),
   },
   {
     path: "/instructors",
     name: "instructors",
+    meta: {
+      page: {
+        base: {
+          title: "Instructores",
+          description: "Conoce a los docentes de Fractal Studio: especialidad, años de experiencia y los cursos que dicta cada uno.",
+        },
+      },
+    },
     component: () => import("../pages/v7/InstructorsView.vue"),
   },
   {
@@ -57,11 +73,26 @@ export const routesLanding: RouteRecordRaw[] = [
     path: "/verificar/:code?",
     name: "certificate-verify",
     component: () => import("../pages/v7/CertificateVerifyView.vue"),
-    meta: { page: { base: { title: "Verificar certificado" } } },
+    meta: {
+      page: {
+        base: {
+          title: "Verificar certificado",
+          description: "Comprueba con su código o QR que un certificado de Fractal Studio es auténtico y sigue vigente.",
+        },
+      },
+    },
   },
   {
     path: "/contact",
     name: "contact",
+    meta: {
+      page: {
+        base: {
+          title: "Contacto",
+          description: "Escríbenos por WhatsApp, teléfono o formulario. Un asesor te ayuda a elegir tu programa y resolver dudas de matrícula.",
+        },
+      },
+    },
     component: () => import("../pages/v7/ContactView.vue"),
   },
 ];

@@ -79,6 +79,7 @@ function goTo(page: number) {
     </PageHead>
 
     <div ref="main" class="wrap pg-main" :class="{ solo }" :aria-busy="busy">
+      <h2 class="vh">Programas disponibles</h2>
       <PageSheet
         v-if="!solo" v-model:open="open" title="Filtros" :clearable="!!chips.length" :done-label="done" @clear="clear"
       >

@@ -18,7 +18,6 @@ const links = computed(() => {
   return [
     { label: 'LinkedIn', href: social?.linkedin, d: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 10v7M8 7v.01M12 17v-7M12 13c0-4 5-4 5 0v4' },
     { label: 'Sitio web', href: social?.other, d: 'M12 2a10 10 0 1 0 .01 0zM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z' },
-    { label: 'Ver CV', href: props.teacher.cv, d: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8' },
   ].filter((l) => l.href)
 })
 </script>

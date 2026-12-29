@@ -21,7 +21,6 @@ export interface OfferCourseDTO {
     first_name: string | null;
     last_name: string | null;
     social_networks: { linkedin?: string | null; other?: string | null; instagram?: string | null } | null;
-    cv: string | null;
     specialty: string | null;
     experience_years: number | null;
     description: string | null;

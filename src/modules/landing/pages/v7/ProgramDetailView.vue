@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useServiceReload } from "@/shared/composables/useServiceStatus";
+import { applyPageMeta, excerpt } from "@/shared/utils/meta";
 import ClosingSection from "../../components/home/ClosingSection.vue";
 import PageEmpty from "../../components/v7/page/PageEmpty.vue";
 import PageShell from "../../components/v7/page/PageShell.vue";
@@ -86,7 +87,10 @@ watch(
   [offer, () => general.data],
   () => {
     if (!offer.value) return;
-    document.title = [offer.value.name, general.data?.site_name].filter(Boolean).join(" · ");
+    const about = offer.value.learning_path?.description || offer.value.courses?.[0]?.description;
+    applyPageMeta({
+      base: { title: offer.value.name, description: excerpt(about) || general.data?.meta_description || undefined },
+    });
   },
   { flush: "post" },
 );

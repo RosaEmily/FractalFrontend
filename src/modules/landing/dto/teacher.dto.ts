@@ -10,7 +10,6 @@ export interface TeacherDTO {
   specialty: string;
   experience_years: number;
   description: string;
-  cv: string;
   social_networks: {
     other: string | null;
     linkedin: string | null;
@@ -49,7 +48,6 @@ export interface TeacherDetailDTO {
   specialty: string;
   experience_years: number;
   description: string;
-  cv?: string | null;
   social_networks: {
     other: string | null;
     linkedin: string | null;

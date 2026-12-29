@@ -87,6 +87,7 @@ useCardMotion(grid, teachers, () => query.value.page)
     </PageHead>
 
     <div ref="main" class="wrap pg-main in-main" :class="{ solo }">
+      <h2 class="vh">Docentes</h2>
       <PageSheet
         v-if="!solo" v-model:open="sheet" title="Filtros" :clearable="filtered && !first"
         :done-label="`Ver ${total} ${total === 1 ? 'docente' : 'docentes'}`" @clear="clear"
