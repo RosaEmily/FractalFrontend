@@ -65,8 +65,8 @@ const isServer = computed(() => SERVER_CODES.includes(props.status ?? 404));
  * falló es otra cosa.
  */
 const failedPath = computed(() =>
-  // Siempre la URL real de la pantalla.
-  [404, 410].includes(props.status ?? 404) ? route.fullPath : null,
+  // Ruta real sin parámetros ni ancla: pueden traer tokens (enlace de recuperación).
+  [404, 410].includes(props.status ?? 404) ? route.path : null,
 );
 
 /*

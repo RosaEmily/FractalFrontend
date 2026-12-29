@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "vue";
 
 vi.mock("vue-router", () => ({
-  useRoute: () => ({ fullPath: "/no-existe", query: { path: "Llama al 999 999 999" } }),
+  useRoute: () => ({ path: "/no-existe", fullPath: "/no-existe?token=secreto#x", query: { path: "Llama al 999 999 999" } }),
   useRouter: () => ({ push: vi.fn() }),
   RouterLink: { render: () => null },
 }));
