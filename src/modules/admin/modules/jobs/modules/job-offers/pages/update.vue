@@ -9,6 +9,7 @@ import {
   TextAreaCore,
   DatePicketCore,
 } from "@/shared/components";
+import SalaryField from "../components/salary-field.vue";
 import jobOfferService from "../services/job-offer.service";
 import { jobOfferSchema } from "../schema";
 import type { JobOfferBodyDTO } from "../dto/job-offer.dto";
@@ -104,14 +105,8 @@ const { loadingData, loadFailed, load } = useEditLoad(
         />
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <InputTextCore
-          v-model="fields.salary.value"
-          label="Salario"
-          hint-label="Texto libre. Ej: S/ 2,500 - 3,500 mensual"
-          :invalid="!!errors.salary"
-          :message-error="errors.salary"
-        />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-start gap-4">
+        <SalaryField v-model="fields.salary.value" :message-error="errors.salary" />
         <InputTextCore
           v-model="fields.employment_type.value"
           label="Tipo de empleo"

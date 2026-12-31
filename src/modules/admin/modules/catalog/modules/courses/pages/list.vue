@@ -8,7 +8,16 @@ import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
 import { minValueFilter } from "@/modules/admin/utils/column-filters";
 
+const placeholder = new URL("@/assets/course/placeholder.jpg", import.meta.url).href;
+
 const columns: GridUiColumnProps<Course>[] = [
+  {
+    field: "imageUrl",
+    header: "Imagen",
+    type: "image",
+    showFilterMenu: false,
+    image: { fit: "cover", class: "h-11 w-18 min-w-18 rounded-adm-sm", fallback: placeholder },
+  },
   {
     field: "name",
     header: "Curso",

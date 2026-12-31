@@ -8,6 +8,7 @@ import ModeToggle from "@/modules/admin/components/ui/mode-toggle.vue";
 import CreateBulk from "./create-bulk.vue";
 import { SelectCore, DatePicketCore } from "@/shared/components";
 import EnrollmentCourseSelect from "@/modules/admin/components/ui/enrollment-course-select.vue";
+import CertificateLivePreview from "../components/certificate-live-preview.vue";
 import certificateService from "../services/certificate.service";
 import { issuedDateSchema } from "../constants/issued-date";
 import templateService from "../../templates/services/template.service";
@@ -50,38 +51,47 @@ const formSchema = z.object({
     :service="(body) => certificateService.create(body)"
   >
     <template #default="{ fields, errors }">
-      <ModeToggle v-model="mode" :options="MODE_OPTIONS" />
+      <!-- Datos a la izquierda, el certificado a la derecha; en pantallas chicas va debajo. -->
+      <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div class="flex min-w-0 flex-col gap-4">
+          <ModeToggle v-model="mode" :options="MODE_OPTIONS" />
 
-      <EnrollmentCourseSelect
-        v-model="fields.enrollment_course_id.value"
-        :invalid="!!errors.enrollment_course_id"
-        :message-error="errors.enrollment_course_id"
-      />
+          <EnrollmentCourseSelect
+            v-model="fields.enrollment_course_id.value"
+            :invalid="!!errors.enrollment_course_id"
+            :message-error="errors.enrollment_course_id"
+          />
 
-      <SelectCore
-        v-model="fields.certificate_template_id.value"
-        label="Plantilla"
-        required
-        option-label="name"
-        option-value="id"
-        placeholder="Selecciona una plantilla"
-        :service="() => templateService.all()"
-        auto-load
-        :invalid="!!errors.certificate_template_id"
-        :message-error="errors.certificate_template_id"
-      />
+          <SelectCore
+            v-model="fields.certificate_template_id.value"
+            label="Plantilla"
+            required
+            option-label="name"
+            option-value="id"
+            placeholder="Selecciona una plantilla"
+            :service="() => templateService.all()"
+            auto-load
+            :invalid="!!errors.certificate_template_id"
+            :message-error="errors.certificate_template_id"
+          />
 
-      <!--
-        Sin campo Código: lo genera el servidor al emitir. Ver el DTO.
-      -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <DatePicketCore
-          v-model="fields.issued_date.value"
-          label="Fecha de emisión"
-          dayjs-format-value="YYYY-MM-DD"
-          :max-date="new Date()"
-          :invalid="!!errors.issued_date"
-          :message-error="errors.issued_date"
+          <!--
+            Sin campo Código: lo genera el servidor al emitir. Ver el DTO.
+          -->
+          <DatePicketCore
+            v-model="fields.issued_date.value"
+            label="Fecha de emisión"
+            dayjs-format-value="YYYY-MM-DD"
+            :max-date="new Date()"
+            :invalid="!!errors.issued_date"
+            :message-error="errors.issued_date"
+          />
+        </div>
+
+        <CertificateLivePreview
+          :enrollment-course-id="fields.enrollment_course_id.value"
+          :template-id="fields.certificate_template_id.value"
+          :issued-date="fields.issued_date.value"
         />
       </div>
     </template>

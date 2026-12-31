@@ -1,0 +1,49 @@
+.preview-trace {
+  stroke-dasharray: 30 70;
+  animation: preview-trace 1.4s linear infinite;
+}
+.preview-core {
+  transform-origin: center;
+  animation: preview-core 1.4s ease-in-out infinite;
+}
+.preview-sweep {
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%);
+  animation: preview-sweep 1.8s ease-in-out infinite;
+}
+.preview-fade-enter-active,
+.preview-fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+.preview-fade-enter-from,
+.preview-fade-leave-to {
+  opacity: 0;
+}
+@keyframes preview-trace {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes preview-core {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+}
+@keyframes preview-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-trace,
+  .preview-core,
+  .preview-sweep {
+    animation: none;
+  }
+  .preview-sweep {
+    display: none;
+  }
+}
