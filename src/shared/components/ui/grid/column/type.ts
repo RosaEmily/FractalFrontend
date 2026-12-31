@@ -117,6 +117,8 @@ export interface GridUiColumnProps<T> {
     fit?: "contain" | "cover";
     /** Clases de tamaño del <img>, ej. "h-10 w-auto max-w-32". */
     class?: string;
+    /** Imagen a mostrar si la fila no tiene una o no carga. */
+    fallback?: string;
   };
   actions?: Action[];
   filter?: Filter;

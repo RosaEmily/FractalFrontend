@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import ImageCore from "@/shared/components/core/image/index.vue";
+import ImageCell from "./type/image.vue";
 import TagCore from "@/shared/components/core/tag/index.vue";
 import Filter from "./filters.vue";
 import SelectCore from "@/shared/components/core/select/index.vue";
@@ -56,6 +56,8 @@ const matchModes = computed(() =>
     : [],
 );
 
+const isCentered = computed(() => props.col.field === "actions" || props.col.type === "image");
+
 // `filterKey` es solo del grid: no se reenvía a PrimeVue.
 const col = computed(() => ({
   ...props.col,
@@ -82,18 +84,18 @@ const col = computed(() => ({
     :frozen="(col.field === 'actions' && frozen.right && !isNarrow) || col.frozen"
     :align-frozen="col.field === 'actions' ? 'right' : col.alignFrozen"
     :header-class="`uppercase ${
-      col.field === 'actions' ? '!text-center' : '!text-left'
+      isCentered ? '!text-center [&>div]:justify-center' : '!text-left'
     } ${col.headerClass || ''}`"
   >
     <template #body="{ data }">
       <!--
-        El contenido va a la izquierda salvo la columna de acciones, que se
-        centra junto a su cabecera; `col.class` permite ajustarlo por columna.
+        El contenido va a la izquierda salvo acciones e imágenes, que se
+        centran junto a su cabecera; `col.class` permite ajustarlo por columna.
       -->
       <div
         class="flex items-center"
         :class="[
-          col.field === 'actions'
+          isCentered
             ? 'justify-center text-center'
             : 'justify-start text-left',
           col.class,
@@ -110,21 +112,15 @@ const col = computed(() => ({
           <template v-else>
             <!-- Imagen -->
             <!--
-              ImageCore expone `src` e `imageClass`; `img`/`baseClasses` no
-              son props suyas y v-bind las descartaba, dejando la celda vacía.
               Por defecto se usa object-contain con alto fijo y ancho libre:
               `cover` en un cuadrado recorta los banners panorámicos.
             -->
-            <ImageCore
-              v-if="col.type === 'image' && data[col.field]"
-              :src="String(data[col.field])"
+            <ImageCell
+              v-if="col.type === 'image'"
+              :src="data[col.field] ? String(data[col.field]) : null"
               :image-class="imageClass"
-              preview
+              :fallback="col.image?.fallback"
             />
-
-            <span v-else-if="col.type === 'image'" class="text-secondary-400">
-              —
-            </span>
 
             <!-- Status -->
             <template v-else-if="col.type === 'state'">

@@ -1,6 +1,6 @@
 /* Docentes (mockup v7: final-end.css, docentes.css, docentes-foto.css y adapt.css). */
 .hv7 {
-.mentors>.wrap{max-width:none;padding-inline:clamp(1.25rem,4vw,4rem)}
+.mentors>.wrap{max-width:none;padding-inline:var(--gutter)}
 .mentors .lead{color:var(--ink2)}
 .gallery{display:flex;gap:.75rem;height:31rem}.gallery article{position:relative;flex:1 1 0;min-width:0;border-radius:1.75rem;overflow:hidden;color:#fff;background:var(--bg);transition:flex-grow .7s var(--ease)}.gallery article.on{flex-grow:4.6}
 .gallery article:nth-child(4n+1){--bg:#c84011}.gallery article:nth-child(4n+2){--bg:#1f1a14}.gallery article:nth-child(4n+3){--bg:#7a2c0e}.gallery article:nth-child(4n){--bg:#a9370f}

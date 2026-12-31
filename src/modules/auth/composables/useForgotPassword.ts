@@ -5,6 +5,7 @@ import { safeRequest } from "@/shared/utils/request";
 import { useAuthVariant } from "./useAuthVariant";
 import { useCaptcha } from "@/shared/composables/useCaptcha";
 import mfaService from "../services/mfa.service";
+import type { AuthFailure } from "../utils/auth-alert";
 
 const schema = z.object({
   email: z
@@ -27,6 +28,8 @@ export const useForgotPassword = () => {
   const sent = ref(false);
   const messageError = ref<string | null>(null);
   const captchaError = ref<string | null>(null);
+  /** Código y estado HTTP del último fallo, para elegir el aviso. */
+  const failure = ref<AuthFailure | null>(null);
 
   /** El correo escrito en el login viaja en el estado de navegación, no en la URL. */
   const emailFromLogin = (): string => {
@@ -78,6 +81,7 @@ export const useForgotPassword = () => {
       setFieldError("email", emailIssue);
       return;
     }
+    failure.value = { code: error?.code, httpCode: error?.httpCode, message: error?.message };
     messageError.value =
       error?.message ?? "No pudimos procesar la solicitud. Inténtalo de nuevo.";
   });
@@ -90,6 +94,7 @@ export const useForgotPassword = () => {
     loading,
     sent,
     messageError,
+    failure,
     captchaError,
     onSubmit,
   };

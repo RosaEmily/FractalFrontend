@@ -135,7 +135,7 @@ const {
     description="Como administrador puedes fijarla tú."
     :icon="mdiLockOutline"
   >
-    <div class="max-w-xl">
+    <div>
       <PasswordField
         v-model="fields.password.value"
         label="Contraseña"

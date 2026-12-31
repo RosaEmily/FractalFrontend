@@ -1,7 +1,7 @@
 import type { PageMeta } from "../interface/meta";
 
-const DEFAULT_TITLE = "Fractal";
-const DEFAULT_ICON = "/FractalFrontend/vite.svg";
+const DEFAULT_TITLE = "Fractal Studio";
+const DEFAULT_ICON = "/FractalFrontend/favicon.png";
 
 export const applyPageMeta = (meta: PageMeta = {}) => {
   // TITLE
@@ -19,7 +19,11 @@ export const applyPageMeta = (meta: PageMeta = {}) => {
   });
 
   // OPEN GRAPH
-  applyPropertyMeta("og", meta.og);
+  applyPropertyMeta("og", {
+    title: document.title,
+    description: meta.base?.description,
+    ...meta.og,
+  });
 
   // TWITTER
   applyNamedMeta(
@@ -36,6 +40,25 @@ export const applyPageMeta = (meta: PageMeta = {}) => {
   if (meta.custom) {
     applyNamedMeta(meta.custom);
   }
+};
+
+/** Texto plano y corto para la meta descripción, a partir de un texto o HTML del panel. */
+export const excerpt = (html?: string | null, max = 155) => {
+  const { body } = new DOMParser().parseFromString((html ?? "").replace(/<\/(p|li|div)>|<br\s*\/?>/gi, "$& "), "text/html");
+  // Un encabezado repite el título de la página.
+  body.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((h) => h.remove());
+  const text = (body.textContent ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : text;
+};
+
+/** La dirección que Google debe indexar: sin filtros ni parámetros. */
+export const setCanonical = (path: string) => {
+  const link = document.querySelector("link[rel='canonical']") || document.createElement("link");
+  link.setAttribute("rel", "canonical");
+  link.setAttribute("href", `${window.location.origin}${path}`);
+  document.head.appendChild(link);
 };
 
 const applyNamedMeta = (meta: object) => {

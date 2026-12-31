@@ -1,0 +1,217 @@
+/* Páginas del administrador (/info/:slug): cabecera, pestañas, índice y hoja de lectura. */
+.hv7 .nf-sheet{background:#fff;border:1px solid var(--line);border-radius:1.75rem;padding:clamp(1.25rem,4vw,3.5rem);font-size:1.05rem;line-height:1.7;color:var(--ink2);overflow-wrap:anywhere}
+.hv7 .nf-sheet p{margin:0 0 1rem}
+.hv7 .nf-sheet :is(h2,h3,h4){color:var(--ink);font-family:var(--d);line-height:1.2;text-wrap:balance;scroll-margin-top:1rem}
+.hv7 .nf-sheet h2{font-size:clamp(1.5rem,2.4vw,2rem);margin:2.5rem 0 1rem}
+.hv7 .nf-sheet h3{font-size:1.35rem;margin:2rem 0 .75rem}
+.hv7 .nf-sheet h4{font-size:1.1rem;margin:1.5rem 0 .5rem}
+.hv7 .nf-sheet strong,.hv7 .nf-sheet b{color:var(--ink)}
+.hv7 .nf-sheet a{color:var(--brick);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+.hv7 .nf-sheet ul,.hv7 .nf-sheet ol{margin:0 0 1.25rem;padding:0;list-style:none;display:grid;gap:.6rem}
+.hv7 .nf-sheet li{position:relative;padding-left:2.25rem}
+.hv7 .nf-sheet li>p{margin:0}
+.hv7 .nf-sheet li>:is(ul,ol){margin:.6rem 0 0}
+.hv7 .nf-sheet ul>li::before{content:'';position:absolute;left:.55rem;top:.62em;width:.55rem;height:.55rem;border-radius:.15rem;background:var(--brick);rotate:45deg}
+.hv7 .nf-sheet ol{counter-reset:n}
+.hv7 .nf-sheet ol>li{counter-increment:n}
+.hv7 .nf-sheet ol>li::before{content:counter(n);position:absolute;left:0;top:.05em;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--sand);color:var(--brick);font:800 .85rem var(--d)}
+.hv7 .nf-sheet blockquote{margin:1.5rem 0;padding:1.25rem 1.5rem;border-radius:1.25rem;background:var(--sand);color:var(--ink)}
+.hv7 .nf-sheet blockquote>:last-child{margin:0}
+.hv7 .nf-sheet hr{margin:2rem 0;border:0;border-top:2px dashed var(--line)}
+.hv7 .nf-sheet pre{overflow-x:auto;padding:1rem;border-radius:1rem;background:var(--ink);color:#fff;font-size:.9rem}
+.hv7 .nf-table{overflow-x:auto;margin:0 0 1.25rem;border:1px solid var(--line);border-radius:1rem}
+.hv7 .nf-table table{width:100%;border-collapse:collapse;font-size:.95rem;overflow-wrap:normal}
+.hv7 .nf-table :is(th,td){min-width:8rem;padding:.7rem 1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.hv7 .nf-table :is(th,td):last-child{border-right:0}
+.hv7 .nf-table tr:last-child>*{border-bottom:0}
+.hv7 .nf-table th{background:var(--ink);color:#fff}
+.hv7 .nf-table th *{color:inherit;margin:0}
+.hv7 .nf-table td>p{margin:0}
+@keyframes nf-pulse{to{opacity:.45}}
+.hv7 .pg-head.nf-head.long h1{font-size:clamp(1.75rem,3vw,3rem);line-height:1.08}
+/* Todo sobre un mismo eje: título, pestañas y una sola hoja con el contenido tal como se escribió. */
+
+.hv7 .nf-in{max-width:54rem;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:2rem}
+.hv7 .pg-head.nf-head>.wrap{padding-block:2rem 4.5rem}
+.hv7 .nf-head h1{margin:0;overflow-wrap:anywhere;text-wrap:balance}
+.hv7 .nf-head .pg-intro{min-width:0;flex:1}
+.hv7 .nf-art{flex:none;width:clamp(12rem,20vw,17rem);overflow:visible;fill:none}
+.hv7 .nf-art .nf-grid{stroke:#1f1a1440;stroke-width:4;stroke-dasharray:44 12 6 12;animation:nf-fade 1.2s .2s both}
+.hv7 .nf-art .nf-grid circle{stroke-dasharray:none;fill:var(--cream)}
+.hv7 .nf-art .nf-orbit{stroke:#c8401280;stroke-width:4.5;stroke-dasharray:14 16;animation:nf-fade 1.2s .4s both,nf-march 2.4s linear 1 backwards}
+.hv7 .nf-art .nf-plate{fill:#f4ebd9;animation:nf-fade .8s both}
+.hv7 .nf-art :is(.nf-solid,.nf-face){fill:#e94e1b}
+.hv7 .nf-art .nf-side{fill:#a5370f}
+.hv7 .nf-art .nf-top{animation:nf-top .8s var(--ease) 1.15s both}
+.hv7 .nf-art .nf-base{animation:nf-base .8s var(--ease) .8s both}
+.hv7 .nf-art .nf-f{animation:nf-build .8s var(--ease) 1s both}
+.hv7 .nf-art .nf-fill{fill:#fff}
+.hv7 .nf-art .nf-line{stroke:#c84011;stroke-width:6;stroke-linejoin:round;stroke-dasharray:1;animation:nf-draw 1.1s var(--ease) 1.5s both}
+/* Plano: el logo se dibuja en líneas y luego llega en piezas sólidas. */
+.hv7 .nf-art .nf-wire{stroke:#c84011;stroke-width:6;stroke-linejoin:round;stroke-dasharray:1;opacity:0;animation:nf-wire 2.1s ease-in-out both}
+@keyframes nf-build{from{opacity:0;scale:.7;transform-origin:444px 468px}to{transform-origin:444px 468px}}
+@keyframes nf-wire{0%{opacity:1;stroke-dashoffset:1}50%{opacity:1;stroke-dashoffset:0}70%{opacity:1}100%{opacity:0}}
+.hv7 .nf-art .nf-pop{animation:nf-pop .9s var(--ease) calc(var(--d) + .4s) both}
+.hv7 .nf-art .nf-float{animation:nf-float 3s ease-in-out calc(var(--d)*3) 2 alternate backwards}
+@keyframes nf-draw{from{stroke-dashoffset:1;opacity:0}}
+@keyframes nf-fade{from{opacity:0}}
+@keyframes nf-top{from{opacity:0;translate:0 -220px}}
+@keyframes nf-base{from{opacity:0;translate:0 220px}}
+@keyframes nf-pop{from{opacity:0;translate:var(--x) var(--y);scale:.2}}
+@keyframes nf-float{to{translate:0 -16px}}
+@keyframes nf-march{to{stroke-dashoffset:-30}}
+.hv7 .nf-art :is(.nf-guide,.nf-scan){display:none}
+.hv7 .nf-main{position:relative;margin-top:-2.75rem}
+@media(max-width:700px){.hv7 .nf-art{display:none}.hv7 .pg-head.nf-head>.wrap{padding-block:1.5rem 4rem}}
+@media(prefers-reduced-motion:reduce){.hv7 .nf-art *{animation:none!important}}
+.hv7 .pg-head.nf-head>.wrap{display:block}
+.hv7 .nf-table tr:nth-child(even)>td{background:var(--cream)}
+@media(min-width:701px){.hv7 .nf-head .nf-in{max-width:68rem}}
+@media(min-width:1900px){.hv7 .nf-head .nf-in{max-width:80rem}}
+.hv7 .nf-art .nf-echo{stroke:var(--brick);stroke-width:5;opacity:0;transform-origin:444px 468px;animation:nf-echo 7s ease-out calc(3s + var(--n)*.3s) 1 backwards}
+.hv7 .nf-art .nf-par{translate:calc(var(--px,0)*var(--k)*1px) calc(var(--py,0)*var(--k)*1px);transition:translate .5s var(--ease)}
+@keyframes nf-echo{0%,77%{opacity:0;scale:1}79%{opacity:.6;scale:1}99%,100%{opacity:0;scale:1.35}}
+@media(prefers-reduced-motion:reduce){.hv7 .nf-art :is(.nf-echo,.nf-wire,.nf-guide,.nf-scan){display:none}.hv7 .nf-art .nf-par{translate:none}}
+
+/* Contenido en bloques de color (info.js los arma a partir de h2/h3 del texto enriquecido). */
+.hv7 .nf-sheet.nf-flow{padding:0;border:0;border-radius:0;background:none;box-shadow:none;counter-reset:sec;font-size:1.08rem}
+.hv7 .nf-band{--bg:#fff;--fg:color-mix(in srgb,var(--ink) 84%,#fff);--head:var(--ink);--accent:var(--brick);--card:var(--cream);position:relative;padding:clamp(3rem,6vw,5.5rem) max(1.15rem,calc((100% - 62rem)/2)) clamp(5rem,8vw,7.5rem);margin-top:-2.25rem;border-radius:2.25rem 2.25rem 0 0;background:var(--bg);color:var(--fg);box-shadow:0 -14px 30px -24px #1f1a1466}
+.hv7 .nf-band:first-child{margin-top:0}
+.hv7 .nf-band.t-cream{--bg:var(--cream);--card:#fff}
+.hv7 .nf-band.t-sand{--bg:#f4ebd9;--card:#fff}
+.hv7 .nf-band.t-brick{--bg:#c84011;--fg:#fff;--head:#fff;--accent:#fff;--card:#ffffff1f}
+.hv7 .nf-band.t-ink{--bg:#1f1a14;--fg:#e9e0d0;--head:#fff;--accent:#ff7a45;--card:#ffffff12;background-image:linear-gradient(#ffffff0a 1px,#0000 1px),linear-gradient(90deg,#ffffff0a 1px,#0000 1px);background-size:40px 40px}
+.hv7 .nf-col>*{max-width:48rem}
+.hv7 .nf-col>:is(h2,h3,h4,ul,ol,.nf-table,blockquote,hr,pre){max-width:none}
+.hv7 .nf-col>:first-child{margin-top:0}
+.hv7 .nf-col>:last-child{margin-bottom:0}
+.hv7 .nf-flow :is(h2,h3,h4,strong,b){color:var(--head)}
+.hv7 .nf-flow a{color:var(--accent)}
+.hv7 .nf-flow h3{font-size:1.5rem}
+.hv7 .nf-flow .nf-title{margin:0 0 2rem;font-size:clamp(2rem,4.6vw,3.75rem);font-weight:800;line-height:1.04;letter-spacing:-.02em}
+.hv7 .nf-title::after{content:'';display:block;width:5rem;height:.45rem;margin-top:1.1rem;border-radius:9px;background:var(--accent);transform-origin:left;transition:scale .7s var(--ease) .25s}
+.hv7 .nf-flow.num .nf-title{counter-increment:sec}
+.hv7 .nf-flow.num .nf-title::before{content:counter(sec,decimal-leading-zero);display:block;margin-bottom:.35rem;font:800 clamp(3.5rem,8vw,6.5rem)/.9 var(--d);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px var(--accent)}
+.hv7 .nf-intro>.nf-col>p:first-child{font:600 clamp(1.35rem,2.6vw,2.15rem)/1.38 var(--d);color:var(--head);letter-spacing:-.01em;max-width:none}
+.hv7 .nf-intro>.nf-col>p.nf-long:first-child{font:400 1.28rem/1.65 var(--b)}
+.hv7 .nf-intro>.nf-col>p.nf-tag{display:inline-block;margin-bottom:1.5rem;padding:.35rem 1rem;border-radius:99px;background:var(--ink);color:#fff;font:600 .9rem var(--b)}
+.hv7 .nf-intro>.nf-col>p.nf-tag em{font-style:normal}
+.hv7 .nf-intro>.nf-col>p.nf-tag+p{font-size:1.3rem;line-height:1.6;color:var(--head)}
+/* Listas como fichas */
+.hv7 .nf-col>ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(19rem,40%)),1fr));gap:1rem;margin:1.75rem 0}
+.hv7 .nf-col>ul>li{padding:3.1rem 1.4rem 1.4rem;border-radius:1.25rem;background:var(--card);overflow:hidden}
+.hv7 .nf-col>ul>li:last-child:nth-child(odd){grid-column:1/-1}
+.hv7 .nf-col>ul>li::before{left:1.5rem;top:1.4rem;width:.9rem;height:.9rem;border-radius:.22rem;background:var(--accent);transition:rotate .5s var(--ease),scale .5s var(--ease)}
+.hv7 .nf-col>ul>li:hover::before{rotate:225deg;scale:1.3}
+.hv7 .nf-col>ul>li::after{content:'';position:absolute;inset:auto 0 0;height:5px;background:var(--accent);scale:0 1;transform-origin:left;transition:scale .45s var(--ease)}
+.hv7 .nf-col>ul>li:hover::after{scale:1 1}
+.hv7 .nf-flow strong.nf-lead{display:block;margin-bottom:.35rem;font:700 1.3rem/1.2 var(--d)}
+.hv7 .nf-flow ul ul>li::before{background:var(--accent)}
+/* Pasos numerados que se conectan */
+.hv7 .nf-col>ol{gap:0;margin:2rem 0}
+.hv7 .nf-col>ol>li{padding:.55rem 0 2.25rem 5rem;min-height:3.5rem;font-size:1.15em}
+.hv7 .nf-col>ol>li:last-child{padding-bottom:0}
+.hv7 .nf-col>ol>li::before{width:3.5rem;height:3.5rem;top:0;background:var(--head);color:var(--bg);font-size:1.5rem;transition:scale .5s var(--ease) calc(var(--i)*.22s)}
+.hv7 .nf-col>ol>li:not(:last-child)::after{content:'';position:absolute;left:1.6rem;top:3.9rem;bottom:.4rem;width:4px;border-radius:4px;background:var(--accent);transform-origin:top;transition:scale .5s var(--ease) calc(var(--i)*.22s + .2s)}
+@media(min-width:900px){
+.hv7 .nf-col>ol.nf-row{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.75rem}
+.hv7 .nf-col>ol.nf-row>li{padding:5rem 0 0}
+.hv7 .nf-col>ol.nf-row>li:not(:last-child)::after{left:4rem;right:-1.25rem;top:1.65rem;bottom:auto;width:auto;height:4px;transform-origin:left}
+}
+.hv7 .nf-flow blockquote{background:var(--card);color:var(--head);border-left:6px solid var(--accent);font:600 1.3em/1.45 var(--d)}
+.hv7 .nf-flow .nf-table{margin-block:1.75rem;background:#fff;color:var(--ink)}
+.hv7 .nf-flow .nf-table strong{color:inherit}
+.hv7 .nf-flow .nf-table a{color:var(--brick)}
+.hv7 .nf-flow .nf-table th{background:var(--ink);color:#fff}
+.hv7 .nf-flow .nf-table tr:nth-child(even)>td{background:var(--cream)}
+/* Sobre fondos oscuros mandan los colores del bloque, no los elegidos en el editor. */
+.hv7 .nf-end :is(p,li){font-size:1.15em}
+.hv7 .nf-end a{display:inline-block;padding:.05em .8em;border-radius:99px;background:#e94e1b;color:#fff;text-decoration:none;transition:scale .25s var(--ease)}
+.hv7 .nf-end a:hover{scale:1.08}
+/* Aparición al hacer scroll: las clases solo las pone info.js. */
+.nf-read{position:fixed;z-index:60;left:0;top:0;width:100%;height:5px;background:#e94e1b;transform-origin:left;scale:0 1;pointer-events:none}
+@supports (animation-timeline:scroll()){.nf-read{animation:nf-read linear both;animation-timeline:scroll(root)}}
+@keyframes nf-read{to{scale:1 1}}
+@media(min-width:1900px){.hv7 .nf-sheet.nf-flow{font-size:1.2rem}.hv7 .nf-band{padding-inline:max(1.15rem,calc((100% - 76rem)/2))}.hv7 .nf-head .nf-in{max-width:76rem}.hv7 .nf-col>*{max-width:58rem}}
+@media(max-width:700px){.hv7 .nf-band{margin-top:-1.5rem;border-radius:1.5rem 1.5rem 0 0;padding-top:2.5rem;padding-bottom:4rem}.hv7 .nf-col>ol>li{padding-left:4rem;font-size:1.05em}.hv7 .nf-col>ol>li::before{width:2.75rem;height:2.75rem;font-size:1.2rem}.hv7 .nf-col>ol>li:not(:last-child)::after{left:1.25rem;top:3.1rem}}
+/* Mismo eje que los bloques; en documentos largos, ritmo más compacto. */
+.hv7 .nf-head .nf-in{max-width:62rem}
+@media(min-width:701px) and (max-width:1899px){.hv7 .nf-head .nf-art{margin-right:min(0px,calc((62rem - 100vw)/2 + 4rem))}}
+@media(min-width:1900px){.hv7 .nf-head .nf-in{max-width:76rem}}
+.hv7 .nf-flow.dense .nf-band{padding-top:clamp(2.25rem,4vw,3.5rem);padding-bottom:clamp(4.25rem,5vw,5.25rem)}
+.hv7 .nf-flow.dense .nf-title{margin-bottom:1.5rem;font-size:clamp(1.65rem,3vw,2.6rem)}
+.hv7 .nf-flow.dense .nf-title::before{font-size:clamp(2.5rem,4.5vw,4rem)}
+@media(max-width:700px){.hv7 .nf-col>ul{gap:.7rem}.hv7 .nf-col>ul>li{padding:1rem 1.1rem 1.1rem 2.7rem}.hv7 .nf-col>ul>li::before{left:1.1rem;top:1.55rem;width:.7rem;height:.7rem}}
+
+/* Movimiento continuo con el logo entero: flota, una luz recorre el borde y los cubos suben y bajan. */
+.hv7 .nf-art .nf-bob{animation:nf-bob 4s ease-in-out 2.2s 1 backwards}
+.hv7 .nf-art .nf-run{stroke:#c84011;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.14 .36;opacity:0;animation:nf-run 3s linear 2.4s 1 backwards,nf-on .6s 2.4s forwards}
+.hv7 .nf-art .nf-float{animation:nf-hop 2.2s ease-in-out calc(var(--d)*2) 2 alternate backwards}
+@keyframes nf-bob{50%{translate:0 -34px}}
+@keyframes nf-run{to{stroke-dashoffset:-1}}
+@keyframes nf-on{to{opacity:1}}
+@keyframes nf-hop{to{translate:0 -60px;rotate:8deg}}
+@media(prefers-reduced-motion:reduce){.hv7 .nf-art .nf-run{display:none}}
+/* Opciones del editor del panel. */
+.hv7 .nf-col>:is(p,h2,h3,h4)[style*="text-align"]{max-width:none}
+.hv7 .nf-flow [style*="color"] :is(strong,b,a){color:inherit}
+.hv7 .nf-flow p:empty::before{content:'\a0'}
+.hv7 .nf-flow code{padding:.1em .4em;border-radius:.35rem;background:color-mix(in srgb,currentColor 12%,#0000);font:.88em 'JetBrains Mono',monospace}
+.hv7 .nf-flow .nf-end .nf-table a{padding:0;border-radius:0;background:none;color:var(--brick);text-decoration:underline;scale:1}
+.hv7 .nf-flow .nf-title[style*="center"]::after{margin-inline:auto}
+.hv7 .nf-flow .nf-title[style*="right"]::after{margin-left:auto}
+.hv7 .nf-flow h4{font-weight:700;font-size:1.2rem}
+.hv7 .nf-col>ol ol>li::before{top:.2em}
+/* Estados (carga, no existe, sin conexión): misma estructura que la página publicada. */
+.hv7 .nf-act{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.hv7 .nf-flow .nf-act a{margin:0;text-decoration:none}
+.hv7 .nf-flow .nf-act a.solid{color:#fff}
+.hv7 .nf-flow .nf-act a.ghost{color:var(--ink)}
+.hv7 .nf-st .nf-col>ul>li a{display:block;margin-top:.9rem}
+.hv7 .nf-st .nf-col>ul>li a::after{content:'';position:absolute;inset:0;z-index:1}
+.hv7 .nf-sk{display:block;height:1rem;margin-bottom:.85rem;border-radius:.6rem;background:color-mix(in srgb,currentColor 10%,#0000);animation:nf-pulse 1.2s ease-in-out infinite alternate}
+.hv7 .nf-sk.lead{height:1.7rem}
+.hv7 .nf-sk.title{height:clamp(2.2rem,4.6vw,3.75rem);margin-bottom:2rem}
+.hv7 .nf-sk.h{height:.9em;margin:.1em 0;width:min(100%,9em);background:#1f1a1414}
+.hv7 .nf-intro .nf-sk.lead+.nf-sk:not(.lead){margin-top:1.75rem}
+@media(prefers-reduced-motion:reduce){.hv7 .nf-sk{animation:none!important}}
+@media(min-width:900px){.hv7 .nf-st .nf-col>ul{grid-template-columns:repeat(3,minmax(0,1fr))}.hv7 .nf-st .nf-col>ul>li:last-child:nth-child(odd){grid-column:auto}}
+
+/* Movimiento de lectura: guía por bloque (la llena info.js), números y viñetas ligados al scroll. */
+.hv7 .nf-col{position:relative}
+@media(min-width:1100px){
+.hv7 .nf-flow:not(:has(.nf-st)) .nf-band:not(.nf-intro) .nf-col::before,.hv7 .nf-flow .nf-band:not(.nf-intro) .nf-col::after{content:'';position:absolute;left:-2.5rem;top:0;bottom:0;width:4px;border-radius:4px}
+.hv7 .nf-flow .nf-band:not(.nf-intro) .nf-col::before{background:color-mix(in srgb,var(--fg) 14%,#0000)}
+.hv7 .nf-flow .nf-band:not(.nf-intro) .nf-col::after{background:var(--accent);transform-origin:top;scale:1 var(--p,0);transition:scale .15s linear}
+.hv7 .nf-flow.nf-st .nf-col::before,.hv7 .nf-flow.nf-st .nf-col::after{display:none}
+}
+.hv7 .nf-title::after{transition:scale .7s var(--ease),translate .5s var(--ease)}
+.hv7 .nf-table tr>*{transition:opacity .2s}
+.hv7 .nf-table tbody:has(tr:hover) tr:not(:hover)>td:not([rowspan]){opacity:.5}
+.hv7 .nf-flow hr{transform-origin:left}
+@media(prefers-reduced-motion:reduce){.hv7 .nf-col>ul>li{transform:none}.hv7 .nf-col::after{transition:none}}
+/* Ancho completo, con los mismos márgenes que la home. El contenido es HTML libre del editor:
+   solo se asume que un bloque puede empezar con un título. */
+.hv7 .nf-head .wrap .nf-in{max-width:none}
+.hv7 .nf-head .nf-art{margin-right:0}
+.hv7 .nf-flow .nf-band{padding-inline:clamp(1.25rem,3vw,4rem)}
+@media(min-width:1100px){
+.hv7 .nf-flow .nf-band:not(.nf-intro)>.nf-col:has(>.nf-title:first-child){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);column-gap:clamp(2rem,5vw,7rem);align-content:start;align-items:start}
+.hv7 .nf-flow .nf-col:has(>.nf-title:first-child)>*{grid-column:2;min-width:0;max-width:64rem}
+.hv7 .nf-flow .nf-col:has(>.nf-title:first-child)>:is(ul,ol,.nf-table,hr,pre){max-width:none;justify-self:stretch}
+.hv7 .nf-flow .nf-band:not(.nf-intro)>.nf-col>.nf-title:first-child{grid-column:1;grid-row:1/span 60;position:sticky;top:2rem;margin:0}
+.hv7 .nf-flow .nf-col:has(>.nf-title:first-child)>.nf-title:first-child+*{margin-top:0}
+.hv7 .nf-flow .nf-intro>.nf-col:has(>:nth-child(2)):not(:has(>.nf-tag)){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:clamp(2rem,5vw,7rem);align-content:start;align-items:start}
+.hv7 .nf-flow .nf-intro>.nf-col:has(>:nth-child(2)):not(:has(>.nf-tag))>*{grid-column:2;margin-top:0;min-width:0}
+.hv7 .nf-flow .nf-intro>.nf-col:has(>:nth-child(2)):not(:has(>.nf-tag))>:first-child{grid-column:1;grid-row:1/span 60}
+}
+@media(min-width:1100px){
+.hv7 .nf-flow .nf-intro>.nf-col:has(>.nf-tag){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);column-gap:clamp(2rem,5vw,7rem);align-content:start;align-items:start}
+.hv7 .nf-flow .nf-intro>.nf-col:has(>.nf-tag)>*{grid-column:2;margin-top:0;min-width:0;max-width:64rem}
+.hv7 .nf-flow .nf-intro>.nf-col>.nf-tag:first-child{grid-column:1;grid-row:1/span 60;justify-self:start}
+}
+
+/* Solo en la app: pista de que la tabla sigue a la derecha y enlaces táctiles. */
+.hv7 .nf-table.more{mask-image:linear-gradient(90deg,#000 calc(100% - 3rem),#0000)}
+@media(pointer:coarse){.hv7 .nf-flow .nf-col :is(p,li,td) a{padding-block:.7rem}.hv7 .nf-flow .nf-end a,.hv7 .nf-flow .nf-act a{padding-block:0}.hv7 .nf-flow .nf-end .nf-col :is(p,li)>a{padding-block:.55rem}}
+

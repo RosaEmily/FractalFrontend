@@ -10,7 +10,7 @@ const DEFAULT_TEXT = "Autodesk Authorized Training Center en Perú";
 <template>
   <div class="hdr-strip">
     <span class="flex items-center gap-2.5">
-      <span class="size-1.5 shrink-0 rounded-full bg-primary-500 animate-pulse-dot" />
+      <span class="size-1.5 shrink-0 rounded-full bg-primary-500" />
       {{ topStripText ?? DEFAULT_TEXT }}
     </span>
     <span class="flex flex-wrap gap-x-6 gap-y-1">

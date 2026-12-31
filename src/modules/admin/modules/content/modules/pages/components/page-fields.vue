@@ -8,7 +8,7 @@ import { computed, defineAsyncComponent, ref, watch } from "vue";
 import { InputTextCore, ToggleCore, LabelCore } from "@/shared/components";
 import FieldPreview from "../../../components/field-preview.vue";
 import LandingFrame from "../../../components/landing-frame.vue";
-import InfoArticle from "@/modules/landing/components/blocks/InfoArticle.vue";
+import InfoArticle from "@/modules/landing/components/v7/info/InfoArticle.vue";
 import { toRichHtml } from "@/shared/utils/rich-text";
 import { slugify } from "../../../utils/content-ux";
 
@@ -107,14 +107,13 @@ const slugPreview = computed(
 
   <FieldPreview hint="así se ve en la web">
     <LandingFrame :width="1100">
-      <section class="bg-surface-page px-16 py-16">
-        <div class="max-w-3xl mx-auto">
-          <InfoArticle
-            :title="(fields.title.value as string) || 'Título de la página'"
-            :html="html || '<p>Aquí aparecerá el contenido.</p>'"
-          />
-        </div>
-      </section>
+      <div class="hv7">
+        <InfoArticle
+          :title="(fields.title.value as string) || 'Título de la página'"
+          :html="html || '<p>Aquí aparecerá el contenido.</p>'"
+          :reveal="false"
+        />
+      </div>
     </LandingFrame>
   </FieldPreview>
 

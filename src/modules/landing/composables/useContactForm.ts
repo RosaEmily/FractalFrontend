@@ -4,7 +4,7 @@ import { isValidPhone } from '@/shared/components/core/input/phone/countries'
 import { safeRequest } from '@/shared/utils/request'
 import { useCaptcha } from '@/shared/composables/useCaptcha'
 import { ErrorCode } from '@/shared/constants/error-code'
-import { offerService } from '../services/offer.service'
+import { loadProgramCatalog } from './programCatalog'
 import { contactMessageService } from '../services/contact-message.service'
 
 /*
@@ -16,7 +16,8 @@ const schema = z.object({
   firstName: z.string().trim().min(2, 'Escribe tu nombre').max(100, 'Máximo 100 caracteres'),
   lastName: z.string().trim().min(2, 'Escribe tu apellido').max(100, 'Máximo 100 caracteres'),
   email: z.string().trim().min(1, 'Escribe tu correo').email('Escribe un correo válido').max(150, 'Máximo 150 caracteres'),
-  phone: z.string().refine((v) => !v || isValidPhone(v), 'Escribe un celular válido'),
+  // El campo de teléfono devuelve `null` al vaciarlo.
+  phone: z.string().nullable().refine((v) => !v || isValidPhone(v), 'Escribe un celular válido'),
   profession: z.string().trim().max(100, 'Máximo 100 caracteres'),
   program: z.string().nullable().optional(),
   message: z.string().trim().min(10, 'Cuéntanos un poco más (mínimo 10 caracteres)').max(2000, 'Máximo 2000 caracteres'),
@@ -136,13 +137,19 @@ export function useContactForm() {
 
   /* Los programas del selector son los que están a la venta, más "Otro". */
   const programOptions = ref<{ label: string; value: string }[]>([])
-  onMounted(async () => {
-    const { data } = await safeRequest(() => offerService.list({ limit: '48' }), { showAlert: false })
+  const programsLoading = ref(true)
+  const programsFailed = ref(false)
+  async function loadPrograms() {
+    programsLoading.value = true
+    const { programs } = await loadProgramCatalog()
+    programsFailed.value = !programs
     programOptions.value = [
-      ...(data?.offers ?? []).map((o) => ({ label: o.name, value: o.name })),
+      ...(programs ?? []).map((p) => ({ label: p.name, value: p.name })),
       { label: 'Otro / aún no decido', value: 'Otro / aún no decido' },
     ]
-  })
+    programsLoading.value = false
+  }
+  onMounted(loadPrograms)
 
-  return { captcha, captchaError, form, sent, sending, sendError, website, errors, onBlur, submit, resetForm, programOptions }
+  return { captcha, captchaError, form, sent, sending, sendError, website, errors, onBlur, submit, resetForm, programOptions, programsLoading, programsFailed, loadPrograms }
 }

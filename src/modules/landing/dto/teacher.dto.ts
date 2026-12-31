@@ -10,7 +10,6 @@ export interface TeacherDTO {
   specialty: string;
   experience_years: number;
   description: string;
-  cv: string;
   social_networks: {
     other: string | null;
     linkedin: string | null;
@@ -31,6 +30,9 @@ export interface TeacherDetailCourseDTO {
   program_name: string | null;
   program_prefix: string | null;
   name: string;
+  /** Programa al que enlaza el curso; sin él no hay "Ver programa". */
+  offer_id?: number | null;
+  image_url?: string | null;
   tags: string[];
   start_date: string;
   end_date: string;

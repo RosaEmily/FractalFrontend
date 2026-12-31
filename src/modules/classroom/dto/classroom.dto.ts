@@ -253,6 +253,28 @@ export interface EnrollmentDTO {
       count: number;
     }[];
   };
+  /** Constancia de la compra: pago, líneas e IGV calculados por la API. */
+  payment?: {
+    operation_number: string | null;
+    method_name: string | null;
+    /** UTC ISO con Z. */
+    paid_at: string | null;
+    total: number;
+    currency: string;
+  } | null;
+  lines?: {
+    name: string | null;
+    type: "course" | "learning_path";
+    price: number;
+    image_url: string | null;
+  }[];
+  totals?: {
+    total: number;
+    base: number;
+    igv: number;
+    igv_rate: number;
+    currency: string | null;
+  };
 }
 
 export interface AgendaDTO {

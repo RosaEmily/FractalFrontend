@@ -17,4 +17,9 @@ export interface OfferQueryParams {
   price_currency?: number;
   duration_min?: number;
   duration_max?: number;
+  statuses?: string[];
+  start_months?: string[];
+  days?: string[];
+  shifts?: string[];
+  has_seats?: 1;
 }

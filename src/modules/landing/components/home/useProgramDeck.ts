@@ -1,12 +1,11 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch, type Ref } from "vue";
 
 const EASE = "cubic-bezier(.2,.8,.2,1)";
-type Box = { left: string; top: string; width: string; height: string };
 
 /**
  * Fila de fichas sin tocar el scroll de la página: flechas, barra, arrastre,
- * teclado y desplazamiento nativo, o todas en rejilla a pedido. La primera vez
- * que entra en pantalla las fichas salen de un mazo; si todo cabe, no hay controles.
+ * teclado y desplazamiento nativo, o todas en rejilla a pedido. Si todo cabe,
+ * no hay controles.
  */
 export function useProgramDeck(
   section: Ref<HTMLElement | null>,
@@ -18,7 +17,6 @@ export function useProgramDeck(
 
   const open = ref(false); // «Ver los N»: todas en rejilla
   const dragging = ref(false);
-  const slots = ref<Box[]>([]); // huecos marcados mientras se reparte el mazo
   const nav = reactive({ fits: true, total: 0, count: "", size: 1, pos: 0, start: true, end: false });
   const grid = computed(() => open.value && !nav.fits);
 
@@ -56,49 +54,9 @@ export function useProgramDeck(
     nav.end = el.scrollLeft > el.scrollWidth - el.clientWidth - 2;
   }
 
-  // Reparto: la primera no se mueve; las demás esperan bajo ella y van a su sitio.
-  let deal: Animation[] = [];
-  let dealIo: IntersectionObserver | null = null;
-  const settle = () => deal.forEach((a) => a.finish());
   const above = (top: number) => top < (scroller.value?.getBoundingClientRect().top ?? 0);
 
-  function prepareDeal(el: HTMLElement) {
-    const cards = shown();
-    const lead = cards[0];
-    if (still || !lead || cards.length < 2) return;
-    const moving = cards.slice(1, view().n + 1);
-    slots.value = moving.map((c) => ({
-      left: `${c.offsetLeft}px`, top: `${c.offsetTop}px`, width: `${c.offsetWidth}px`, height: `${c.offsetHeight}px`,
-    }));
-    lead.style.zIndex = String(moving.length + 1);
-    deal = moving.map((c, i) => {
-      c.style.zIndex = String(moving.length - i);
-      const a = c.animate(
-        [
-          { translate: `${lead.offsetLeft - c.offsetLeft}px ${(i + 1) * 5}px`, rotate: `${(i % 2 ? -1 : 1) * Math.min(7, 3 + i)}deg` },
-          { translate: "0 0", rotate: "0deg" },
-        ],
-        { duration: 520, delay: Math.min(i, 4) * 70, easing: "cubic-bezier(.3,1.2,.4,1)", fill: "backwards" },
-      );
-      a.pause();
-      return a;
-    });
-    Promise.all(deal.map((a) => a.finished)).then(() => {
-      slots.value = [];
-      [lead, ...moving].forEach((c) => (c.style.zIndex = ""));
-      deal = [];
-    }, () => {});
-    dealIo = new IntersectionObserver(([e]) => {
-      if (!e?.isIntersecting) return;
-      dealIo?.disconnect();
-      if (above(e.boundingClientRect.top)) return settle(); // se llega desde abajo: ya están puestas
-      deal.forEach((a) => a.play());
-    }, { rootMargin: "0px 0px -12% 0px" });
-    dealIo.observe(el);
-  }
-
   function go(i: number) {
-    settle();
     const list = shown();
     deck.value?.scrollTo({ left: offset(list, Math.max(0, Math.min(list.length - 1, i))), behavior });
   }
@@ -132,7 +90,6 @@ export function useProgramDeck(
       const el = deck.value;
       if (event.button || !el) return;
       event.preventDefault();
-      settle();
       clearTimeout(snapTimer);
       dragging.value = true;
       el.classList.add("prog-drag"); // ya, sin esperar al render: el imán impediría mover
@@ -169,7 +126,6 @@ export function useProgramDeck(
     const d = event.clientX - drag.x;
     if (!drag.d && Math.abs(d) < 6) return;
     if (!drag.d) {
-      settle();
       clearTimeout(snapTimer);
       dragging.value = true;
       el.classList.add("prog-drag");
@@ -210,7 +166,6 @@ export function useProgramDeck(
   async function toggleOpen() {
     if (!deck.value) return;
     const seen = view().n;
-    settle();
     open.value = !open.value;
     deck.value.scrollLeft = 0;
     await nextTick();
@@ -226,7 +181,6 @@ export function useProgramDeck(
 
   /** Al filtrar se vuelve al inicio y las fichas entran desde la derecha. */
   async function refilter() {
-    settle();
     await nextTick();
     deck.value?.scrollTo({ left: 0, behavior: "instant" });
     update();
@@ -244,15 +198,10 @@ export function useProgramDeck(
   function onResize() {
     if (width === window.innerWidth) return;
     width = window.innerWidth;
-    settle();
     update();
   }
   function stop() {
     ro?.disconnect();
-    dealIo?.disconnect();
-    deal.forEach((a) => a.cancel());
-    deal = [];
-    slots.value = [];
     cancelAnimationFrame(frame);
     frame = 0;
     clearTimeout(snapTimer);
@@ -267,7 +216,6 @@ export function useProgramDeck(
     stop();
     if (!el) return;
     update();
-    prepareDeal(el);
     ro = new ResizeObserver(update);
     ro.observe(el);
     window.addEventListener("resize", onResize);
@@ -278,7 +226,7 @@ export function useProgramDeck(
   onBeforeUnmount(stop);
 
   return {
-    nav, grid, dragging, slots, bar,
+    nav, grid, dragging, bar,
     update, step, toggleOpen, refilter, onScroll, onPointerDown, onClickCapture, onKeydown,
   };
 }

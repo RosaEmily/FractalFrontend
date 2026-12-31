@@ -1,0 +1,79 @@
+/* Pantallas de estado 400–504: mismo patrón que la portada (panel de color, imagen a sangre y franja oscura). */
+.hv7.er{--panel:var(--brick);--ac:var(--brick);--paper2:#fffdf8;display:flex;flex-direction:column;min-height:100dvh;background:var(--cream)}
+.hv7.er[data-tone=danger]{--panel:#9f241d;--ac:#b3261e}
+.hv7 .er-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem var(--pad);border-bottom:1px solid var(--line)}
+.hv7 .er-logo{display:flex;align-items:center;min-height:2.75rem}
+.hv7 .er-logo img{height:2.4rem;width:auto}
+.hv7 .er-back{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.5rem;font-weight:700;font-size:.9rem;color:var(--ink2);white-space:nowrap}
+.hv7 .er-back:hover{color:var(--ink)}
+.hv7 .er-body{flex:1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3.2fr)}
+.hv7 .er-text{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;padding:2.5rem var(--pad);background:var(--panel);color:#fff}
+.hv7 .er-code{margin:0;padding:.35rem 1rem;border-radius:99px;background:var(--ink);font-size:.85rem;font-weight:600}
+.hv7 .er-text h1{margin:1.25rem 0 1rem;font:800 clamp(2.2rem,4.2vw,5rem)/1.02 var(--d);letter-spacing:-.025em;text-wrap:balance}
+.hv7 .er-sub{max-width:32rem;margin:0;font-size:clamp(1.05rem,1.2vw,1.35rem);line-height:1.5;text-wrap:pretty}
+.hv7 .er-act{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.hv7 .er-act .er-main{background:#fff;color:var(--panel)}
+.hv7 .er-act .er-main:hover{background:var(--sand)}
+.hv7 .er-act .er-ghost{border-color:#fff;color:#fff;background:none}
+.hv7 .er-act .er-ghost:hover{background:#fff;color:var(--panel)}
+.hv7 .er :focus-visible,.hv7 .er-text :focus-visible{outline-color:#fff}
+.hv7.er [hidden]{display:none}
+.hv7 .er-count{width:100%;max-width:20rem;margin-top:1.25rem;font-size:.9rem}
+.hv7 .er-count p{margin:0 0 .5rem}
+.hv7 .er-count>i{display:block;height:.4rem;border-radius:9px;background:#ffffff40;overflow:hidden}
+.hv7 .er-count>i>i{display:block;height:100%;background:#fff;transform-origin:left;transition:scale 1s linear}
+.hv7 .er-note{min-height:1.3em;margin:1rem 0 0;font-size:.85rem}
+.hv7 .er-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;min-height:5.25rem;padding:.9rem var(--pad);background:var(--ink);color:#fff}
+.hv7 .er-bar>b{font:800 2.5rem/1 var(--d);color:var(--sun);font-variant-numeric:tabular-nums}
+.hv7 .er-bar p{margin:0;min-width:0;max-width:100%;font-size:.85rem;overflow-wrap:anywhere}
+.hv7 .er-path{padding:.45rem 1rem;border:1px solid #ffffff33;border-radius:1rem;font-family:'JetBrains Mono',monospace}
+.hv7 .er-support b{font:600 .82rem 'JetBrains Mono',monospace}
+/* La lámina ocupa todo el espacio que deja el panel. */
+.hv7 .er-art{position:relative;min-width:0;min-height:26rem;background:linear-gradient(#c8401214 1px,#0000 1px) 0 0/2rem 2rem,linear-gradient(90deg,#c8401214 1px,#0000 1px) 0 0/2rem 2rem,var(--paper2)}
+.hv7 .er-art svg{position:absolute;inset:4%;width:92%;height:92%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .er-art :is(.p,.s,.at,.ink,.hole,.loupe){stroke:var(--ink);stroke-width:2.5}
+.hv7 .er-art .p{fill:#fff}
+.hv7 .er-art .s{fill:var(--sand)}
+.hv7 .er-art .at{fill:#fbe0d2;stroke:var(--ac)}
+.hv7 .er-art .ink{fill:var(--ink)}
+.hv7 .er-art .af{fill:var(--ac);stroke:var(--ink);stroke-width:2.5}
+.hv7 .er-art .hole{fill:#e9dec7;stroke-dasharray:10 8}
+.hv7 .er-art .loupe{stroke:var(--ac);stroke-width:3}
+.hv7 .er-art .hatch{fill:url(#hx)}
+.hv7 .er-art pattern line{stroke:var(--ac);stroke-width:3;opacity:.35}
+.hv7 .er-art .l{stroke:var(--ink);stroke-width:2.5}
+.hv7 .er-art .h{stroke:var(--ink);stroke-width:6}
+.hv7 .er-art .wall{stroke:var(--ink);stroke-width:9;stroke-linecap:square}
+.hv7 .er-art .thin{stroke:var(--ink);stroke-width:1}
+.hv7 .er-art .f{stroke:#1f1a1455;stroke-width:1.5}
+.hv7 .er-art .d{stroke:#1f1a1499;stroke-width:2.5;stroke-dasharray:9 8}
+.hv7 .er-art .axis{stroke:#1f1a1470;stroke-width:1.5;stroke-dasharray:16 6 3 6}
+.hv7 .er-art .missing{stroke:var(--ac);stroke-width:3;stroke-dasharray:10 9}
+.hv7 .er-art .a{stroke:var(--ac);stroke-width:5}
+.hv7 .er-art .x{stroke-width:8}
+.hv7 .er-art .w{stroke:#fff;stroke-width:5}
+.hv7 .er-art .x.w{stroke-width:16}
+.hv7 .er-art .over{stroke:var(--ac);stroke-width:30;stroke-linecap:butt}
+.hv7 .er-art .plazo{stroke:var(--ac);stroke-width:4;stroke-dasharray:12 8}
+.hv7 .er-art .beam{stroke:var(--ink);stroke-width:22}
+.hv7 .er-art .crack{stroke:var(--ac);stroke-width:7}
+.hv7 .er-art .stamp{stroke:var(--ac);stroke-width:6}
+.hv7 .er-art .tri{stroke:var(--ac)}
+.hv7 .er-art .fill{fill:var(--ac)}
+.hv7 .er-art text{fill:var(--ink);stroke:none;text-anchor:middle;font:600 15px 'JetBrains Mono',monospace}
+.hv7 .er-art text.lb{text-anchor:start;letter-spacing:.12em}
+.hv7 .er-art text.row{text-anchor:start;font-size:16px}
+.hv7 .er-art text.m{paint-order:stroke;stroke:var(--paper2);stroke-width:6px}
+.hv7 .er-art text.ac{fill:var(--ac);font-weight:700}
+.hv7 .er-art text.q{fill:var(--ac);font:800 44px var(--d)}
+.hv7 .er-art text.big{fill:var(--ac);font:800 42px var(--d)}
+.hv7 .er-art text.sign{font:800 22px var(--d)}
+/* Un único gesto al abrir: el trazo del problema se dibuja o cae en su sitio. */
+.hv7 .er-art .draw{stroke-dasharray:1;animation:er-draw .8s var(--ease) both}
+.hv7 .er-art .in{animation:er-in .6s var(--ease) both}
+@keyframes er-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes er-in{from{opacity:0;translate:0 -14px}}
+@media(min-width:1900px){.hv7 .er-text{padding-inline:6rem}.hv7 .er-sub{font-size:1.45rem}}
+@media(max-width:900px){.hv7 .er-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.hv7 .er-art{order:-1;min-height:0;aspect-ratio:640/440;max-height:44dvh;width:100%}.hv7 .er-art svg{inset:2%;width:96%;height:96%}.hv7 .er-text{justify-content:flex-start;padding-block:1.5rem 1.75rem}.hv7 .er-text h1{margin-block:.8rem .6rem}.hv7 .er-act{margin-top:1.25rem}.hv7 .er-note:empty{margin:0;min-height:0}.hv7 .er-bar{padding-bottom:4.5rem}}
+@media(min-width:601px) and (max-height:500px){.hv7 .er-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}.hv7 .er-art{order:0;min-height:0;aspect-ratio:auto;max-height:none}.hv7 .er-text{justify-content:center;padding:1rem 1.5rem}.hv7 .er-text h1{font-size:1.6rem;margin-block:.5rem}.hv7 .er-sub{font-size:.95rem}.hv7 .er-top{padding-block:.25rem}}
+@media(prefers-reduced-motion:reduce){.hv7.er *{animation:none!important;transition:none!important}}

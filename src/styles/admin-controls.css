@@ -481,3 +481,12 @@
 @media (prefers-reduced-motion: reduce) {
   .adm-captcha-timer { animation: none; transform: none; opacity: 0.35; }
 }
+
+/* ── Calendario ──────────────────────────────────────────────────
+   PrimeVue le pone de ancho mínimo el del campo: en un campo a todo lo
+   ancho los días quedaban separadísimos. Mide lo suyo y nada más. */
+.p-datepicker-panel:not(.p-datepicker-panel-inline) {
+  width: max-content;
+  min-width: min(20rem, calc(100vw - 2rem)) !important;
+  max-width: calc(100vw - 2rem);
+}

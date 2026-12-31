@@ -91,7 +91,7 @@ const openCookies = () => window.dispatchEvent(new CustomEvent('hv7:cookies'))
         <img class="logo" :src="logo" alt="Fractal Studio">
         <p v-if="view.brandText">{{ view.brandText }}</p>
         <template v-if="view.socialLinks.length">
-          <h4>Sigue la obra</h4>
+          <h3>Sigue la obra</h3>
           <div class="social">
             <a v-for="s in view.socialLinks" :key="s.name" :href="s.href" :aria-label="s.name" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="SOCIAL[s.name] ?? OTHER_NETWORK" /></svg>
@@ -100,7 +100,7 @@ const openCookies = () => window.dispatchEvent(new CustomEvent('hv7:cookies'))
         </template>
       </div>
       <div v-for="(col, c) in columns" :key="c">
-        <h4>{{ col.title }}</h4>
+        <h3>{{ col.title }}</h3>
         <ul>
           <li v-for="(item, i) in col.items" :key="i" :hidden="isHidden(c, i, col.items.length)">
             <!-- Internas con RouterLink: un <a href="/contact"> ignora la base del router. -->

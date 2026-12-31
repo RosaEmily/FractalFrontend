@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { mdiRefresh, mdiShieldLockOutline, mdiTimerSandEmpty } from "@mdi/js";
-import { HeroCore, InputTextCore } from "@/shared/components";
+import { InputTextCore } from "@/shared/components";
 import { useSecurityConfigStore } from "@/shared/stores/useSecurityConfigStore";
 import { formatDuration } from "@/shared/utils/format";
+import "./captcha.css";
 
 /**
  * Captcha propio: la imagen la genera el API. Cada imagen sirve para un solo
@@ -30,15 +30,35 @@ const renewAfter = computed(() =>
   Math.max(MIN_RENEW_SECONDS, config.captchaTtl - RENEW_MARGIN_SECONDS),
 );
 
+/** Trazos del captcha único (maqueta): escudo, recargar, reloj y sin imagen. */
+const ICONS = {
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
+  reload: "M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5",
+  sand: "M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9",
+  off: "M3 5h18v14H3zM3 16l5-5 4 4M4 3l16 18",
+};
+
 const answer = defineModel<string>("answer", { default: "" });
 const emit = defineEmits<{ refresh: [] }>();
 
 /** Solo letras y números, en mayúsculas: lo que dibuja el API. */
+const clean = (value: string) => value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 const typed = computed({
   get: () => answer.value,
   set: (value: string) => {
-    answer.value = value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    answer.value = clean(value);
   },
+});
+/** El control nativo conserva lo tecleado si el valor limpio no cambia: se corrige aquí. */
+const onInput = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  input.value = clean(input.value);
+};
+
+/** `load` pide imagen, `fail` no llegó, `ok` la hay. */
+const state = computed(() => {
+  if (props.loading || (!props.image && !props.failed)) return "load";
+  return props.failed ? "fail" : "ok";
 });
 
 /** Segundos que faltan para que se renueve la imagen (se muestra al usuario). */
@@ -75,95 +95,68 @@ onBeforeUnmount(stop);
 <template>
   <div
     v-if="config.captchaEnabled"
-    class="rounded-adm-md border border-line bg-surface-page p-3.5"
+    class="cap"
+    :class="{ low: state === 'ok' && remaining <= 15 }"
+    :data-s="state"
   >
-    <div class="mb-3 flex items-center justify-between gap-2">
-      <p
-        class="flex items-center gap-2 text-adm-sm font-semibold text-secondary-900"
-      >
-        <span
-          class="inline-flex size-6 items-center justify-center rounded-pill bg-accent-soft text-primary-500"
-        >
-          <HeroCore :path="mdiShieldLockOutline" class="size-3.5" />
-        </span>
+    <header>
+      <b>
+        <i><svg class="cap-ico" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS.shield" /></svg></i>
         Verificación de seguridad
-      </p>
-      <button
-        type="button"
-        class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-pill px-2.5 text-adm-xs font-semibold text-secondary-500 transition-colors hover:bg-accent-soft hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-wait disabled:opacity-60 max-sm:min-h-11"
-        :disabled="loading"
-        @click="emit('refresh')"
-      >
-        <HeroCore
-          :path="mdiRefresh"
-          class="size-4"
-          :class="{ 'animate-spin': loading }"
-        />
+      </b>
+      <button type="button" class="cap-re" :disabled="loading" @click="emit('refresh')">
+        <svg class="cap-ico" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS.reload" /></svg>
         Otra imagen
       </button>
-    </div>
+    </header>
 
-    <div
-      class="relative mx-auto flex aspect-[252/76] w-full max-w-72 items-center justify-center overflow-hidden rounded-adm-sm border border-line bg-surface-paper"
-    >
-      <span
-        v-if="loading || (!image && !failed)"
-        class="adm-skeleton absolute inset-0 flex items-center justify-center text-adm-xs text-secondary-500"
-        role="status"
-      >
-        Cargando imagen…
-      </span>
-      <span
-        v-else-if="failed"
-        class="px-2 text-center text-adm-xs text-danger-DEFAULT"
-        role="alert"
-      >
-        No pudimos cargar la imagen.
-      </span>
-      <template v-else>
-        <img
-          :src="image ?? ''"
-          alt="Código de verificación: letras y números en una imagen"
-          class="size-full object-contain"
-        />
-        <!-- Barra que se vacía durante la vida de la imagen; reinicia con cada una. -->
-        <span
-          :key="image ?? ''"
-          class="adm-captcha-timer absolute inset-x-0 bottom-0 h-0.5 bg-primary-500"
-          :style="{ '--adm-captcha-ttl': `${renewAfter}s` }"
-          aria-hidden="true"
-        />
-      </template>
-    </div>
-    <p
-      class="mt-2 flex items-center justify-center gap-1.5 text-adm-xs text-secondary-400"
-    >
-      <HeroCore :path="mdiTimerSandEmpty" class="size-3.5" />
-      <span v-if="image && !loading && !failed">
-        Cambia en
-        <strong
-          class="inline-block text-center font-mono font-semibold tabular-nums"
-          :class="remaining <= 15 ? 'text-amber-deep' : 'text-secondary-700'"
-          role="timer"
-        >
-          {{ formatDuration(remaining) }}
-        </strong>
-        · Letras y números, sin distinguir mayúsculas.
-      </span>
-      <span v-else>Letras y números, sin distinguir mayúsculas.</span>
-    </p>
+    <div class="cap-body">
+      <div class="cap-shot">
+        <div class="cap-img">
+          <span class="cap-view">
+            <small v-if="state === 'load'" class="adm-skeleton" role="status">Cargando imagen…</small>
+            <small v-else-if="state === 'fail'" role="alert">
+              <svg class="cap-ico" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS.off" /></svg>
+              No pudimos cargar la imagen.
+            </small>
+            <img
+              v-else
+              :src="image ?? ''"
+              alt="Código de verificación: letras y números en una imagen"
+            />
+          </span>
+          <!-- Barra que se vacía durante la vida de la imagen; reinicia con cada una. -->
+          <span
+            v-if="state === 'ok'"
+            :key="image ?? ''"
+            class="adm-captcha-timer"
+            :style="{ '--adm-captcha-ttl': `${renewAfter}s` }"
+            aria-hidden="true"
+          />
+        </div>
+        <p class="cap-note">
+          <svg class="cap-ico" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS.sand" /></svg>
+          <span>
+            <span v-if="state === 'ok'">Cambia en <strong role="timer">{{ formatDuration(remaining) }}</strong> · </span>
+            Letras y números, sin distinguir mayúsculas.
+          </span>
+        </p>
+      </div>
 
-    <InputTextCore
-      v-model="typed"
-      class="adm-captcha-input mt-3"
-      label="Escribe el código de la imagen"
-      autocomplete="off"
-      autocapitalize="characters"
-      spellcheck="false"
-      placeholder="••••••"
-      :maxlength="6"
-      :invalid="!!error"
-      :message-error="error"
-    />
+      <InputTextCore
+        v-model="typed"
+        class="adm-captcha-input cap-field"
+        name="captcha"
+        label="Escribe el código de la imagen"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        placeholder="••••••"
+        :maxlength="6"
+        :invalid="!!error"
+        :message-error="error"
+        @input="onInput"
+      />
+    </div>
   </div>
 </template>

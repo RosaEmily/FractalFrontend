@@ -47,8 +47,7 @@ describe("untrusted public links", () => {
   });
 
   it("sanitizes teacher links even when the source bypassed admin validation", () => {
-    const result = TeacherAdapter.one({ cv: "javascript:alert(1)", social_networks: { linkedin: "javascript:alert(1)", other: "https://example.test" } } as TeacherDTO);
-    expect(result.cv).toBe("");
+    const result = TeacherAdapter.one({ social_networks: { linkedin: "javascript:alert(1)", other: "https://example.test" } } as TeacherDTO);
     expect(result.social_networks.linkedin).toBeNull();
     expect(result.social_networks.other).toBe("https://example.test/");
   });

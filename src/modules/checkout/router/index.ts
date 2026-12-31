@@ -15,13 +15,13 @@ export const routesCheckout: RouteRecordRaw[] = [
       {
         path: "",
         name: "checkout-cart",
-        component: () => import("../pages/cart.vue"),
+        component: () => import("../pages/v7/CartPage.vue"),
         meta: { page: { base: { title: "Carrito" } } },
       },
       {
         path: "cuenta",
         name: "checkout-auth",
-        component: () => import("../pages/auth.vue"),
+        component: () => import("../pages/v7/AccountPage.vue"),
         meta: { page: { base: { title: "Cuenta · Checkout" } } },
       },
       {
@@ -33,7 +33,7 @@ export const routesCheckout: RouteRecordRaw[] = [
       {
         path: "pago",
         name: "checkout-method",
-        component: () => import("../pages/method.vue"),
+        component: () => import("../pages/v7/MethodPage.vue"),
         meta: {
           auth: true,
           roles: ["STUDENT"],
@@ -48,7 +48,7 @@ export const routesCheckout: RouteRecordRaw[] = [
          */
         path: "pagar",
         name: "checkout-pay",
-        component: () => import("../pages/pay.vue"),
+        component: () => import("../pages/v7/PayPage.vue"),
         meta: {
           auth: true,
           roles: ["STUDENT"],
@@ -58,7 +58,7 @@ export const routesCheckout: RouteRecordRaw[] = [
       {
         path: "rechazado",
         name: "checkout-rejected",
-        component: () => import("../pages/rejected.vue"),
+        component: () => import("../pages/v7/RejectedPage.vue"),
         meta: {
           auth: true,
           roles: ["STUDENT"],
@@ -68,7 +68,7 @@ export const routesCheckout: RouteRecordRaw[] = [
       {
         path: "confirmacion",
         name: "checkout-success",
-        component: () => import("../pages/success.vue"),
+        component: () => import("../pages/v7/SuccessPage.vue"),
         meta: {
           auth: true,
           roles: ["STUDENT"],

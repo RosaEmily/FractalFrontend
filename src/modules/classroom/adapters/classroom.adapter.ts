@@ -302,6 +302,28 @@ export const enrollmentAdapter = (dto: EnrollmentDTO): EnrollmentDetail => ({
       count: o.count,
     })),
   },
+  payment: dto.payment
+    ? {
+        operationNumber: dto.payment.operation_number,
+        methodName: dto.payment.method_name,
+        paidAt: dto.payment.paid_at,
+        total: dto.payment.total,
+        currency: dto.payment.currency,
+      }
+    : null,
+  lines: dto.lines?.map((l) => ({
+    name: l.name,
+    type: l.type,
+    price: l.price,
+    imageUrl: l.image_url,
+  })),
+  totals: dto.totals && {
+    total: dto.totals.total,
+    base: dto.totals.base,
+    igv: dto.totals.igv,
+    igvRate: dto.totals.igv_rate,
+    currency: dto.totals.currency,
+  },
 });
 
 /** La API agrupa por día de Lima: se reagrupa con el día de quien mira. */

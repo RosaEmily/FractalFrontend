@@ -1,11 +1,24 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import HomePicture from './HomePicture.vue'
 import type { Offer } from '../../models/offer.model'
 
-/** Ficha del carrusel de programas. Sin `offer` es la silueta de carga. */
-const props = defineProps<{ offer?: Offer; index: number }>()
+/**
+ * Ficha del carrusel de programas. Sin `offer` es la silueta de carga.
+ * `catalog`: añade «Curso con {docente}», como en la página de programas.
+ */
+const props = defineProps<{ offer?: Offer; index: number; catalog?: boolean }>()
+
+const who = computed(() => {
+  const o = props.offer
+  if (!props.catalog || !o) return ''
+  const kind = o.type === 'learning_path' ? 'Línea de carrera' : 'Curso'
+  const names = [...new Set(o.courses.map((c) => c.teacher).filter(Boolean))]
+  if (!names.length) return kind
+  const shown = names.slice(0, 2).join(' y ')
+  return `${kind} con ${names.length > 2 ? `${names.slice(0, 2).join(', ')} y ${names.length - 2} más` : shown}`
+})
 
 // Dibujos que quedan a la vista cuando el programa no tiene imagen (o falla).
 const ART = [
@@ -40,41 +53,10 @@ const specs = computed(() => {
     },
   ].filter((s) => s.value)
 })
-
-// Inclinación que sigue al ratón y trazo del dibujo al entrar en pantalla.
-const card = ref<HTMLElement | null>(null)
-const seen = ref(false)
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-let io: IntersectionObserver | null = null
-
-function tilt(event: PointerEvent) {
-  const el = card.value
-  if (!el || still || event.pointerType !== 'mouse') return
-  const r = el.getBoundingClientRect()
-  el.style.setProperty('--px', ((event.clientX - r.left) / r.width - 0.5).toFixed(3))
-  el.style.setProperty('--py', ((event.clientY - r.top) / r.height - 0.5).toFixed(3))
-}
-function untilt() {
-  card.value?.style.setProperty('--px', '0')
-  card.value?.style.setProperty('--py', '0')
-}
-
-onMounted(() => {
-  if (still || !props.offer || !card.value) return
-  io = new IntersectionObserver(([e]) => { if (e) seen.value = e.isIntersecting }, { threshold: 0.25 })
-  io.observe(card.value)
-})
-onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
-  <article
-    ref="card"
-    class="prog-card"
-    :class="[`prog-t${index % 3}`, { 'prog-seen': seen }]"
-    @pointermove="tilt"
-    @pointerleave="untilt"
-  >
+  <article class="prog-card" :class="`prog-t${index % 3}`">
     <div class="prog-in">
       <div class="prog-art">
         <template v-if="offer">
@@ -86,6 +68,7 @@ onBeforeUnmount(() => io?.disconnect())
       </div>
       <div v-if="offer" class="prog-body">
         <h3>{{ offer.name }}</h3>
+        <p v-if="who" class="pg-who">{{ who }}</p>
         <ol v-if="path.length" class="prog-path">
           <li v-for="(name, i) in path" :key="i">{{ name }}</li>
           <li v-if="rest" class="prog-rest">+{{ rest }} cursos más</li>

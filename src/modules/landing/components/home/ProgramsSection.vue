@@ -22,7 +22,7 @@ const filter = ref('all')
 const section = ref<HTMLElement | null>(null)
 const deck = ref<HTMLElement | null>(null)
 const {
-  nav, grid, dragging, slots, bar,
+  nav, grid, dragging, bar,
   update, step, toggleOpen, refilter, onScroll, onPointerDown, onClickCapture, onKeydown,
 } = useProgramDeck(section, deck, useLandingScroller())
 
@@ -117,7 +117,6 @@ watch(() => props.offers, () => {
         @dragstart.prevent
         @keydown="onKeydown"
       >
-        <i v-for="(box, i) in slots" :key="`slot-${i}`" class="prog-slot" :style="box" aria-hidden="true" />
         <ProgramDeckCard
           v-for="(offer, i) in offers"
           :key="offer.id"

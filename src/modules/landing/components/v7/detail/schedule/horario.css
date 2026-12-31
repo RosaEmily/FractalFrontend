@@ -1,0 +1,97 @@
+/* Horario del detalle (maqueta horario.css): una columna; en anchos grandes, tarjetas a la
+   izquierda y la vista elegida a la derecha. */
+.hv7 .hr{container-type:inline-size;min-width:0;color:var(--ink)}
+.hv7 .hr :is(h3,p,dl,dd,ul){margin:0;padding:0;list-style:none}
+.hv7 .hr-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
+.hv7 .hr-in>*{min-width:0}
+
+.hv7 .hr .hr-say h3{font:800 clamp(1.35rem,1rem + 2cqi,2rem)/1.15 var(--d);letter-spacing:-.02em;text-wrap:balance}
+.hv7 .hr .hr-say p{margin-top:.35rem;color:var(--ink2)}
+
+/* Periodo */
+.hv7 .hr .hr-period{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.hv7 .hr-period div{padding:.85rem 1rem;border-radius:1rem}
+.hv7 .hr-period .from{background:var(--sun)}
+.hv7 .hr-period .to{background:var(--ink);color:#fff}
+.hv7 .hr-period dt{font-size:.8rem;font-weight:600}
+.hv7 .hr-period dd{margin-top:.25rem;font:800 clamp(1.05rem,4.5cqi,1.3rem)/1.2 var(--d)}
+.hv7 .hr-period small{display:block;font:600 .8rem/1.5 var(--b)}
+.hv7 .hr .hr-mid{margin-top:.75rem;font:700 1rem var(--d)}
+.hv7 .hr-mid span{white-space:nowrap}
+.hv7 .hr .hr-note{margin-top:.5rem;font-size:.85rem;color:var(--ink2)}
+.hv7 .hr p.hr-span{margin:0}
+
+/* Tarjetas: una por horario */
+.hv7 .hr .hr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:.6rem;align-content:start}
+.hv7 .hr-cards>li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.85rem;align-content:center;align-items:center;min-width:0;padding:.85rem 1rem;border-radius:1.1rem;background:var(--sand)}
+.hv7 .hr-cards svg{grid-row:span 2;width:2.5rem;height:2.5rem;padding:.55rem;border-radius:50%;background:#fff;fill:none;stroke:var(--brick);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .hr-cards b{font:700 .95rem var(--d)}
+.hv7 .hr .hr-cards ul{grid-column:2;display:grid;gap:.35rem}
+.hv7 .hr-cards span{display:block;font:800 1.3rem/1.25 var(--d);color:var(--brick);font-variant-numeric:tabular-nums}
+.hv7 .hr-cards span.tbc{font-size:1rem;color:var(--ink2)}
+.hv7 .hr-cards small{display:block;font-size:.82rem;color:var(--ink2)}
+
+/* Selector de vista */
+.hv7 .hr-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;margin-bottom:1rem;padding:.25rem;border-radius:99px;background:var(--sand)}
+.hv7 .hr-tabs button{min-height:2.75rem;border:0;border-radius:99px;background:none;color:var(--ink);font:700 .9rem var(--d);cursor:pointer}
+.hv7 .hr-tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hv7 .hr button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+
+/* Semana */
+.hv7 .hr-grid{--axis:2.6rem;--h:min(1.35rem,24rem / var(--hours))}
+.hv7 .hr-days,.hv7 .hr-body{display:grid;grid-template-columns:var(--axis) repeat(7,minmax(0,1fr))}
+.hv7 .hr-days>span{display:grid;place-items:center;margin:0 1px;padding:.35rem 0;border-radius:.5rem;font:700 .8rem var(--d);color:var(--ink2)}
+.hv7 .hr-days>span.on{background:var(--ink);color:#fff}
+.hv7 .hr-days b{display:none}
+.hv7 .hr-days i{font-style:normal}
+.hv7 .hr-body{position:relative;height:calc(var(--hours) * var(--h));margin-top:.6rem}
+.hv7 .hr-axis{position:relative}
+.hv7 .hr-axis span{position:absolute;right:.4rem;translate:0 -50%;font-size:.68rem;line-height:1;color:var(--ink2);font-variant-numeric:tabular-nums}
+.hv7 .hr-col{position:relative;border-left:1px solid var(--line)}
+.hv7 .hr-col:nth-of-type(8){border-right:1px solid var(--line)}
+.hv7 .hr-col i{position:absolute;z-index:1;min-height:.4rem;border:1px solid #fff;border-radius:.5rem;background:var(--brick);box-sizing:border-box}
+.hv7 .hr-lines{position:absolute;inset:0 0 0 var(--axis);pointer-events:none}
+.hv7 .hr-lines u{position:absolute;left:0;right:0;border-top:1px solid #1f1a1412}
+
+/* Calendario */
+.hv7 .hr .hr-key{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-bottom:1rem;font-size:.82rem;color:var(--ink2)}
+.hv7 .hr-key span{display:inline-flex;align-items:center;gap:.4rem}
+.hv7 .hr-key span::before{content:'';width:.8rem;height:.8rem;border-radius:50%;background:var(--brick)}
+.hv7 .hr-key .first::before{background:var(--sun)}
+.hv7 .hr-key .last::before{background:var(--ink)}
+.hv7 .hr-months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(14rem,100%),1fr));gap:1.5rem;align-items:start;justify-items:center}
+.hv7 .hr-months:not(.all)>:nth-child(n+2){display:none}
+.hv7 .hr-month{width:100%;max-width:24rem;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hv7 .hr-month caption{padding:0 0 .5rem .4rem;text-align:left;font:800 1.05rem var(--d)}
+.hv7 .hr-month caption::first-letter{text-transform:uppercase}
+.hv7 .hr-month th{padding:0 0 .35rem;border-bottom:1px solid var(--line);font-size:.75rem;font-weight:600;text-align:center;color:var(--ink2)}
+.hv7 .hr-month td{padding:.12rem;border:0;text-align:center}
+.hv7 .hr-month td>span{position:relative;display:grid;place-items:center;width:100%;max-width:2.25rem;aspect-ratio:1;margin:auto;border-radius:50%;font-size:.82rem}
+.hv7 .hr-month tbody tr:first-child td{padding-top:.45rem}
+.hv7 .hr-month td.out>span{opacity:.35}
+.hv7 .hr-month td.on>span{background:var(--brick);color:#fff;font-weight:700}
+.hv7 .hr-month td.first>span{background:var(--sun);color:var(--ink)}
+.hv7 .hr-month td.last>span{background:var(--ink);color:#fff}
+.hv7 .hr-month sup{position:absolute;top:-.2rem;right:-.2rem;display:grid;place-items:center;width:.95rem;height:.95rem;border:1px solid var(--brick);border-radius:50%;background:#fff;color:var(--ink);font-size:.62rem;line-height:1}
+.hv7 .hr-more{display:block;min-height:2.75rem;margin-top:1rem;padding:0 1.1rem;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--brick);font:700 .9rem var(--b);cursor:pointer}
+.hv7 .hr-more .wide,.hv7 .hr-more .less,.hv7 .hr-more.open span{display:none}
+.hv7 .hr-more.open .less{display:inline}
+.hv7 .hr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@container (min-width:30rem){
+.hv7 .hr-days b{display:inline}
+.hv7 .hr-days i{display:none}
+.hv7 .hr-months{justify-items:start}
+.hv7 .hr-months:not(.all)>:nth-child(n+2){display:table}
+.hv7 .hr-months:not(.all)>:nth-child(n+5){display:none}
+.hv7 .hr-more{display:none}
+.hv7 .hr-more.big{display:block}
+.hv7 .hr-more .narrow{display:none}
+.hv7 .hr-more:not(.open) .wide{display:inline}
+.hv7 .hr-tabs{width:min(100%,20rem)}
+}
+@container (min-width:52rem){
+.hv7 .hr-in:has(.hr-views){grid-template-columns:minmax(17rem,24rem) minmax(0,1fr);column-gap:2.5rem;align-items:start}
+.hv7 .hr-in:has(.hr-views)>:is(.hr-say,.hr-span){grid-column:1/-1}
+.hv7 .hr-in:has(.hr-views) .hr-cards{grid-template-columns:minmax(0,1fr)}
+}

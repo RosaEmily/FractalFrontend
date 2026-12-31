@@ -6,6 +6,7 @@ import mfaService from "../services/mfa.service";
 import type { MfaChallenge } from "../models/mfa.model";
 import type { AuthResponse } from "../models/auth.model";
 import { FACTOR_RECOVERY } from "../models/mfa.model";
+import { AuthFrontError, type AuthFailure } from "../utils/auth-alert";
 
 const RESEND_FAILED =
   "No pudimos reenviar el código. Espera un momento e inténtalo de nuevo.";
@@ -33,6 +34,8 @@ export const useMfaStep = (
   const resending = ref(false);
   const error = ref<string | null>(null);
   const info = ref<string | null>(null);
+  /** De qué petición salió `error` y con qué código, para elegir el aviso. */
+  const failure = ref<(AuthFailure & { source: "mfa" | "resend" }) | null>(null);
   const { secondsLeft, start: startCountdown } = useCountdown();
 
   startCountdown(challenge.value.resend_in);
@@ -48,6 +51,7 @@ export const useMfaStep = (
     if (loading.value) return;
     const value = code.value.trim();
     if (!value) {
+      failure.value = { source: "mfa", code: AuthFrontError.CODE_EMPTY };
       error.value = "Ingresa el código.";
       return;
     }
@@ -55,7 +59,7 @@ export const useMfaStep = (
     loading.value = true;
     error.value = null;
     info.value = null;
-    const { data, error: failure } = await safeRequest(
+    const { data, error: rejected } = await safeRequest(
       () =>
         mfaService.verify({
           challenge_id: challenge.value.challenge_id,
@@ -66,17 +70,18 @@ export const useMfaStep = (
     );
     loading.value = false;
 
-    if (failure) {
-      if (failure.code === ErrorCode.MFA_CHALLENGE_EXPIRED) {
-        handlers.onExpired(failure.message ?? "");
+    if (rejected) {
+      if (rejected.code === ErrorCode.MFA_CHALLENGE_EXPIRED) {
+        handlers.onExpired(rejected.message ?? "");
         return;
       }
+      failure.value = { source: "mfa", code: rejected.code, httpCode: rejected.httpCode, message: rejected.message };
       // Sin respuesta del servidor (sin red) el código pudo ser bueno: se conserva y se invita a reintentar.
-      if (failure.httpCode === 0) {
-        error.value = `${failure.message ?? NETWORK_FAILED} ${RETRY_HINT}`;
+      if (rejected.httpCode === 0) {
+        error.value = `${rejected.message ?? NETWORK_FAILED} ${RETRY_HINT}`;
         return;
       }
-      error.value = failure.message ?? "El código no es correcto.";
+      error.value = rejected.message ?? "El código no es correcto.";
       code.value = "";
       return;
     }
@@ -100,18 +105,19 @@ export const useMfaStep = (
     if (secondsLeft.value > 0 || resending.value) return;
     resending.value = true;
     error.value = null;
-    const { data, error: failure } = await safeRequest(
+    const { data, error: rejected } = await safeRequest(
       () => mfaService.resend(challenge.value.challenge_id),
       { showAlert: false },
     );
     resending.value = false;
 
-    if (failure) {
-      if (failure.code === ErrorCode.MFA_CHALLENGE_EXPIRED) {
-        handlers.onExpired(failure.message ?? "");
+    if (rejected) {
+      if (rejected.code === ErrorCode.MFA_CHALLENGE_EXPIRED) {
+        handlers.onExpired(rejected.message ?? "");
         return;
       }
-      error.value = failure.message || RESEND_FAILED;
+      failure.value = { source: "resend", code: rejected.code, httpCode: rejected.httpCode, message: rejected.message };
+      error.value = rejected.message || RESEND_FAILED;
       return;
     }
 
@@ -126,6 +132,7 @@ export const useMfaStep = (
     loading,
     resending,
     error,
+    failure,
     info,
     secondsLeft,
     toggleRecovery,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Kpi } from '../../models/general.model'
-import { kpiAffix, kpiArt, kpiCounts } from './kpiArt'
+import { kpiAffix, kpiArt } from './kpiArt'
 
 const props = defineProps<{ kpi: Kpi; skeleton?: boolean }>()
 
@@ -22,7 +22,7 @@ const length = computed(() => {
       <p class="v4num-text">
         <b>
           <component :is="prefix.symbol ? 'i' : 'small'" v-if="prefix" :class="{ 'v4num-gap': prefix.gap }">{{ prefix.text }}</component>
-          <span :data-count="!skeleton && kpiCounts(kpi) ? kpi.value : undefined" v-text="kpi.value" />
+          <span v-text="kpi.value" />
           <component :is="suffix.symbol ? 'i' : 'small'" v-if="suffix" :class="{ 'v4num-gap': suffix.gap }">{{ suffix.text }}</component>
         </b>
         <span :title="kpi.label">{{ kpi.label }}</span>

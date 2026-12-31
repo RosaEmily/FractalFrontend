@@ -1,0 +1,225 @@
+.hv7 .ct-eye::before{content:"";width:.5rem;height:.5rem;flex:none;border-radius:50%;background:var(--orange)}
+#ct .ct-head h1 span{white-space:normal;overflow-wrap:break-word}
+#ct .ct-head h1 span.hi{animation-delay:.18s}
+/* La columna del texto mide 30rem: con más cuerpo, "asesor académico." se parte. */
+#ct .ct-head:not(.is-long) h1{font-size:clamp(2.2rem,3.5vw,3.1rem)}
+#ct .ct-head.is-long h1{font-size:clamp(2rem,3vw,2.9rem)}
+.hv7 .ct-main{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);align-items:start;gap:clamp(1.25rem,3vw,3rem);padding-block:2.5rem 4.5rem}
+.hv7 .ct-main.solo{grid-template-columns:minmax(0,46rem);justify-content:center}
+.hv7 .solo .ct-side{display:none}
+.hv7 .ct-side{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+.hv7 .ct-line{border-color:var(--ink);color:var(--ink);background:none}
+.hv7 .ct-faq:empty{display:none}
+.hv7 .ct-faq{scroll-margin-top:1rem;border-top:1px solid var(--line);background:var(--sand);padding-block:4rem}
+.hv7 .ct-sk{display:block;border-radius:.6rem;background:#1f1a1414;animation:ct-pulse 1.2s ease-in-out infinite alternate}
+.hv7 .ct-sk.s{width:12rem;height:.9rem}
+.hv7 .ct-sk.h{width:min(100%,22rem);height:3rem;margin-bottom:.6rem}
+.hv7 .ct-sk.l{width:100%;height:1rem;margin-bottom:.5rem}
+.hv7 .ct-sk.ch{height:5rem;border-radius:1.25rem}
+@keyframes ct-pulse{to{opacity:.4}}
+@media(max-width:900px){.hv7 .ct-main,.hv7 .ct-main.solo{grid-template-columns:minmax(0,1fr)}.hv7 .ct-main{padding-block:1.5rem 3rem}}
+@media(max-width:600px){.hv7 .ct-two{grid-template-columns:minmax(0,1fr)}.hv7 .ct-faq{padding-block:2.5rem}}
+@media(min-width:901px){.hv7 .ct-side.stick{position:sticky;top:1rem}}
+
+/* Dibujos de la cabecera en movimiento */
+.hv7 .ct-head .bubble{animation:ct-bob 3.6s ease-in-out 1.5s 1 backwards}
+.hv7 .ct-head .type{stroke-dasharray:1;animation:ct-type 4.5s var(--ease) 1 backwards}
+.hv7 .ct-head .plane{animation:ct-fly 4.5s ease-in 1 backwards}
+.hv7 .ct-head .plane path{fill:var(--brick)}
+.hv7 .ct-head .head{animation:ct-nod 3s ease-in-out 2s 1 backwards;transform-origin:160px 126px}
+.hv7 .ct-head .wave{animation:ct-wave 1.8s ease-out 1 backwards}
+.hv7 .ct-head .wave.w2{animation-delay:.35s}
+.hv7 .ct-head .win{fill:var(--brick);fill-opacity:0;animation:ct-light 4s ease-in-out 1 backwards}
+.hv7 .ct-head .win.w2{animation-delay:1.2s}
+.hv7 .ct-head .flag{fill:var(--brick);fill-opacity:.2;transform-box:fill-box;transform-origin:left;animation:ct-flag 1.6s ease-in-out 2 alternate backwards}
+@keyframes ct-bob{50%{translate:0 -9px}}
+@keyframes ct-type{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}30%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ct-fly{0%,55%{translate:215px 170px;opacity:0}62%{opacity:1}95%,100%{translate:300px 5px;opacity:0}}
+@keyframes ct-nod{50%{rotate:5deg}}
+@keyframes ct-wave{0%{opacity:0;scale:1}30%{opacity:1}100%{opacity:0}}
+@keyframes ct-light{0%,20%,100%{fill-opacity:0}40%,80%{fill-opacity:.55}}
+@keyframes ct-flag{from{scale:1 1;skew:0 0}to{scale:.82 .9}}
+@media(prefers-reduced-motion:reduce){.hv7 .ct-head .plane,.hv7 .ct-head .wave{display:none}}
+
+.hv7 .ct-form{min-width:0}
+.hv7 .ct-form [hidden]{display:none}
+.hv7 .contact-form #ct-again{min-height:2.75rem;padding-inline:1rem}
+.hv7 .contact-form h2{font-size:1.25rem;line-height:1.25;letter-spacing:-.025em;margin:0}
+
+/* Preguntas frecuentes: ficha de ayuda fija a la izquierda y preguntas a la derecha; la abierta toma la tinta de la marca. */
+.hv7 .ct-faq{interpolate-size:allow-keywords}
+.hv7 .ct-faq>.wrap{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);align-items:start;gap:clamp(1.25rem,3vw,3rem)}
+.hv7 .fq-help{position:sticky;top:1.5rem;padding:clamp(1.5rem,3vw,2.5rem);border-radius:1.75rem;background:#c84011;color:#fff;overflow:hidden}
+.hv7 .fq-help h2{margin:1.25rem 0 .75rem;font-size:clamp(1.9rem,3vw,2.6rem);line-height:1.05;color:#fff}
+.hv7 .fq-help p{margin:0 0 1.5rem;font-size:1.05rem}
+.hv7 .fq-help .btn{display:flex;width:100%;justify-content:center;align-items:center;gap:.5rem}
+.hv7 .fq-help .btn svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .fq-art{display:block;width:min(100%,14rem);height:auto;fill:none;stroke:#f4ebd9;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.hv7 .fq-art .q{animation:fq-bob 3.4s ease-in-out 1 backwards}
+.hv7 .fq-art .a{fill:#1f1a14;animation:fq-bob 3.4s ease-in-out -1.7s 1 backwards}
+.hv7 .fq-art text{fill:#f4ebd9;stroke:none;font:800 46px var(--d);text-anchor:middle}
+.hv7 .fq-art .ok{fill:none;stroke:var(--sun);stroke-width:6;stroke-dasharray:1;animation:fq-draw 3.4s var(--ease) 1 backwards}
+.hv7 .fq-list{display:grid;gap:.75rem;min-width:0}
+.hv7 .ct-faq details{border:1px solid var(--line);border-radius:1.5rem;background:#fff;transition:background .3s,color .3s,border-color .3s}
+.hv7 .ct-faq details:not([open]):hover{border-color:var(--brick)}
+.hv7 .ct-faq details[open]{background:#1f1a14;border-color:#1f1a14;color:#fff}
+.hv7 .ct-faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 1.25rem 1.25rem 1.75rem;list-style:none;cursor:pointer;font:700 1.2rem/1.3 var(--d);border-radius:inherit}
+.hv7 .ct-faq summary::-webkit-details-marker{display:none}
+.hv7 .ct-faq summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.hv7 .ct-faq summary span{min-width:0;overflow-wrap:anywhere}
+.hv7 .ct-faq summary i{flex:none;width:2.75rem;height:2.75rem;border-radius:50%;background-color:var(--sand);background-image:linear-gradient(var(--ink),var(--ink)),linear-gradient(var(--ink),var(--ink));background-position:center;background-size:1rem 2px,2px 1rem;background-repeat:no-repeat;transition:rotate .35s var(--ease),background-color .25s,background-size .35s}
+.hv7 .ct-faq details[open] summary i{rotate:180deg;background-color:#c84011;background-image:linear-gradient(#fff,#fff),linear-gradient(#fff,#fff);background-size:1rem 2px,2px 0}
+.hv7 .ct-faq details::details-content{height:0;overflow:clip;transition:height .35s var(--ease),content-visibility .35s allow-discrete}
+.hv7 .ct-faq details[open]::details-content{height:auto}
+.hv7 .ct-faq .fq-a{margin:0;padding:0 1.75rem 1.5rem;max-width:44rem;color:#e6dcc8;font-size:1.05rem;line-height:1.65;overflow-wrap:anywhere}
+.hv7 .ct-faq .fq-sk{height:22rem;border-radius:1.75rem}
+.hv7 .ct-faq .ct-sk.ch{margin-bottom:.75rem}
+@keyframes fq-bob{50%{translate:0 -7px}}
+@keyframes fq-draw{0%,15%{stroke-dashoffset:1}45%,100%{stroke-dashoffset:0}}
+@media(max-width:900px){.hv7 .ct-faq>.wrap{grid-template-columns:minmax(0,1fr)}.hv7 .fq-help{position:static}}
+@media(max-width:600px){.hv7 .ct-faq summary{font-size:1.05rem;padding:1rem 1rem 1rem 1.25rem}.hv7 .ct-faq .fq-a{padding:0 1.25rem 1.25rem}.hv7 .fq-art{width:10rem}}
+@media(prefers-reduced-motion:reduce){.hv7 .fq-art *,.hv7 .ct-faq details::details-content,.hv7 .ct-faq summary i{animation:none;transition:none}}
+
+/* Canales: WhatsApp, teléfono y correo, y la sede con su plano. */
+.hv7 .ct-side svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .ct-side a{text-decoration:none}
+.hv7 .ct-side a:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.hv7 .ct-wa{position:relative;display:grid;justify-items:start;gap:.35rem;padding:1.75rem;border-radius:1.75rem;background:#c84011;color:#fff;overflow:hidden;transition:translate .3s var(--ease),box-shadow .3s}
+.hv7 .ct-wa:hover{translate:0 -4px;box-shadow:0 1.5rem 2.5rem -1.25rem #c8401199}
+.hv7 .ct-wa>*{position:relative;min-width:0;max-width:100%}
+.hv7 .ct-wa>.ct-chat{position:absolute;right:1rem;top:1rem;width:8.5rem;color:#fff;opacity:.9;pointer-events:none}
+.hv7 .ct-chat .b1{animation:ct-pop 3.6s ease-in-out 1 backwards}
+.hv7 .ct-chat .b2{animation:ct-pop 3.6s ease-in-out .9s 1 backwards}
+.hv7 .ct-chat .b1 circle{fill:#fff;stroke:none}
+.hv7 .ct-chat .b2 rect{fill:#1f1a14;stroke:#1f1a14}
+.hv7 .ct-chat .b2 path{stroke:var(--sun);stroke-width:5}
+.hv7 .ct-wa small{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.9rem}
+.hv7 .ct-wa small svg{width:1.3rem;height:1.3rem}
+.hv7 .ct-wa b{margin-top:3.5rem;font:800 clamp(2rem,3.4vw,2.75rem)/1.05 var(--d);overflow-wrap:anywhere}
+.hv7 .ct-wa em{font-style:normal;color:#ffe3d3}
+.hv7 .ct-wa .go{display:flex;align-items:center;justify-content:center;gap:.5rem;justify-self:stretch;margin-top:1rem;min-height:3rem;border-radius:99px;background:#fff;color:#c84011;font-weight:700}
+.hv7 .ct-wa .go svg,.hv7 .ct-dir .btn svg{width:1.1rem;height:1.1rem;transition:translate .25s var(--ease)}
+.hv7 .ct-wa:hover .go svg,.hv7 .ct-dir .btn:hover svg{translate:4px 0}
+.hv7 .ct-rows{border:1px solid var(--line);border-radius:1.75rem;background:#fff;overflow:hidden}
+.hv7 .ct-row{display:flex;align-items:center;gap:1rem;padding:1.15rem 1.25rem;color:var(--ink);transition:background .25s,color .25s}
+.hv7 .ct-row+.ct-row{border-top:1px solid var(--line)}
+.hv7 .ct-row:hover,.hv7 .ct-row:focus-visible{background:#1f1a14;color:#fff}
+.hv7 .ct-row:focus-visible{outline-offset:-4px}
+.hv7 .ct-row .ic{display:grid;place-items:center;width:3rem;height:3rem;flex:none;border-radius:50%;background:var(--sand);color:#c84011;transition:background .25s,color .25s}
+.hv7 .ct-row:hover .ic{background:#c84011;color:#fff}
+.hv7 .ct-row svg{width:1.3rem;height:1.3rem;flex:none}
+.hv7 .ct-row>span:nth-child(2){display:grid;flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.hv7 .ct-row b{font:700 1.1rem var(--d)}
+.hv7 .ct-row :is(small,em){font-style:normal;font-size:.82rem;opacity:.75}
+.hv7 .ct-sede{border-radius:1.75rem;background:#1f1a14;color:#fff;overflow:hidden}
+.hv7 .ct-plano{position:relative;height:9rem;background:var(--sand)}
+.hv7 .ct-side .ct-plano>svg{width:100%;height:100%;stroke:var(--line);stroke-width:1}
+.hv7 .ct-plano rect{fill:#fff}
+.hv7 .ct-side .ct-plano .ruta{stroke:#c84011;stroke-width:5;stroke-dasharray:10 10;animation:ct-ruta 1.2s linear 1 backwards}
+.hv7 .ct-plano .pin{position:absolute;left:36%;top:39%;translate:-50% -100%;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50% 50% 50% 0;rotate:-45deg;background:#c84011;color:#fff;box-shadow:0 .5rem 1rem #0004;animation:ct-pin 2.4s ease-in-out 1 backwards}
+.hv7 .ct-plano .pin svg{width:1.5rem;height:1.5rem;rotate:45deg}
+.hv7 .ct-dir{display:grid;gap:.35rem;padding:1.5rem}
+.hv7 .ct-dir small{opacity:.7;font-size:.82rem}
+.hv7 .ct-dir b{font:700 1.3rem/1.25 var(--d);overflow-wrap:anywhere}
+.hv7 .ct-dir .btn{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:.9rem}
+@keyframes ct-pop{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes ct-ruta{to{stroke-dashoffset:-20}}
+@keyframes ct-pin{50%{margin-top:-.4rem}}
+@media(max-width:420px){.hv7 .ct-wa>.ct-chat{width:6.5rem}.hv7 .ct-row{gap:.75rem;padding-inline:1rem}.hv7 .ct-row>svg{display:none}.hv7 .ct-row b{font-size:.95rem}}
+@media(prefers-reduced-motion:reduce){.hv7 .ct-chat g,.hv7 .ct-plano .pin,.hv7 .ct-side .ct-plano .ruta{animation:none}.hv7 .ct-wa,.hv7 .ct-row{transition:none}}
+/* Movimiento continuo de los canales */
+.hv7 .ct-chat .b1 circle{animation:ct-dot 1.2s ease-in-out 1 backwards}
+.hv7 .ct-chat .b1 circle:nth-of-type(2){animation-delay:.18s}
+.hv7 .ct-chat .b1 circle:nth-of-type(3){animation-delay:.36s}
+.hv7 .ct-chat .b2 path{stroke-dasharray:44;animation:ct-check 3.6s var(--ease) 1 backwards}
+.hv7 .ct-row .ic{position:relative}
+.hv7 .ct-row .ic::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--brick);opacity:0;pointer-events:none;animation:ct-halo 3s ease-out 1 backwards}
+.hv7 .ct-row[href^="tel"] .ic svg{animation:ct-ring 3s ease-in-out 1 backwards}
+.hv7 .ct-row[href^="mailto"] .ic svg{animation:ct-mail 3s ease-in-out 1.5s 1 backwards}
+.hv7 .ct-row[href^="mailto"] .ic::after{animation-delay:1.5s}
+.hv7 .ct-row>svg,.hv7 .ct-wa .go svg,.hv7 .ct-dir .btn svg{animation:none}
+.hv7 .ct-side .ct-plano .pin{animation:ct-hop 1.8s ease-in-out 1 backwards}
+@keyframes ct-dot{0%,60%,100%{translate:0 0;opacity:.55}30%{translate:0 -6px;opacity:1}}
+@keyframes ct-check{0%,20%{stroke-dashoffset:44}55%,100%{stroke-dashoffset:0}}
+@keyframes ct-halo{0%{opacity:.7;scale:1}45%,100%{opacity:0;scale:1.45}}
+@keyframes ct-ring{0%,40%,100%{rotate:0deg}5%,15%,25%,35%{rotate:-16deg}10%,20%,30%{rotate:16deg}}
+@keyframes ct-mail{0%,40%,100%{translate:0 0;rotate:0deg}10%{translate:0 -6px;rotate:-8deg}22%{translate:0 0;rotate:0deg}30%{translate:0 -3px;rotate:5deg}}
+@keyframes ct-hop{0%,100%{margin-top:0}35%{margin-top:-.9rem}55%{margin-top:0}70%{margin-top:-.3rem}85%{margin-top:0}}
+@media(prefers-reduced-motion:reduce){.hv7 .ct-chat circle,.hv7 .ct-chat path,.hv7 .ct-row svg,.hv7 .ct-row .ic::after,.hv7 .ct-wa .go svg,.hv7 .ct-dir .btn svg,.hv7 .ct-side .ct-plano .pin{animation:none!important}}
+
+/* Columna de formulario angosta (901–1106 px): celular y profesión en una sola columna. */
+.hv7 .ct-form{container-type:inline-size}
+@container (max-width:34rem){.hv7 .ct-form .grid:has(.phone-core__select){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px),(min-width:901px) and (max-width:1106px){.hv7 .contact-form input.p-inputtext[name=phone]{padding-inline:.4rem!important}}
+
+/* Movimiento (solo #ct: acceso también carga esta hoja). */
+#ct.hv7 .ct-wa{transform:perspective(60rem) rotateY(calc(var(--px,0)*7deg)) rotateX(calc(var(--py,0)*-6deg));transition:translate .3s var(--ease),transform .25s var(--ease),box-shadow .3s,scale .15s}
+#ct.hv7 .ct-wa::after{content:'';position:absolute;left:50%;top:50%;width:26rem;height:26rem;margin:-13rem 0 0 -13rem;border-radius:50%;background:radial-gradient(closest-side,#ffffff33,#fff0);opacity:0;pointer-events:none;translate:calc(var(--px,0)*24rem) calc(var(--py,0)*18rem);transition:opacity .3s}
+#ct.hv7 .ct-wa:is(:hover,:focus-visible)::after{opacity:1}
+#ct.hv7 .ct-wa:focus-visible{translate:0 -4px}
+#ct.hv7 :is(.ct-wa,.ct-row,.ct-dir .btn,.fq-help .btn):active{scale:.97}
+#ct.hv7 .ct-wa b{transition:translate .3s var(--ease)}
+#ct.hv7 .ct-wa:is(:hover,:focus-visible) b{translate:.35rem 0}
+#ct.hv7 .ct-row{transition:background .25s,color .25s,scale .15s}
+#ct.hv7 .ct-row>span{transition:translate .3s var(--ease)}
+#ct.hv7 .ct-row:is(:hover,:focus-visible)>span:nth-child(2){translate:.4rem 0}
+#ct.hv7 .ct-row:focus-visible .ic{background:#c84011;color:#fff}
+#ct.hv7 .ct-row:is(:hover,:focus-visible) .ic{scale:1.1}
+#ct.hv7 .ct-row .ic{transition:background .25s,color .25s,scale .3s var(--ease)}
+#ct.hv7 .ct-plano{overflow:hidden}
+#ct.hv7 .ct-side .ct-plano>svg{scale:1.08;translate:calc(var(--px,0)*-1.5rem) calc(var(--py,0)*-.75rem);transition:translate .3s var(--ease),scale .5s var(--ease)}
+#ct.hv7 .ct-sede:is(:hover,:focus-within) .ct-plano>svg{scale:1.2}
+#ct.hv7 .ct-sede:is(:hover,:focus-within) .ct-plano rect{animation:ct-manzana 1.6s ease-in-out 1 backwards}
+#ct.hv7 .ct-sede:is(:hover,:focus-within) .ct-plano rect:nth-of-type(3n){animation-delay:.3s}
+#ct.hv7 .ct-sede:is(:hover,:focus-within) .ct-plano rect:nth-of-type(3n+1){animation-delay:.6s}
+#ct.hv7 .fq-help .btn{transition:translate .25s var(--ease),scale .15s}
+#ct.hv7 .fq-help .btn:is(:hover,:focus-visible){translate:0 -3px}
+#ct.hv7 .ct-faq summary span{transition:translate .3s var(--ease)}
+#ct.hv7 .ct-faq details:not([open]) summary:is(:hover,:focus-visible) span{translate:.4rem 0}
+#ct.hv7 .ct-faq details:not([open]) summary:is(:hover,:focus-visible) i{rotate:90deg}
+#ct.hv7 .ct-faq details:not([open]):active{scale:.99}
+#ct.hv7 .contact-form button[type=submit]:not(:disabled):active{scale:.98}
+#ct.hv7 .contact-form button[type=submit]:disabled>span{animation:ct-envio .8s ease-in infinite}
+#ct.hv7 .contact-form .p-checkbox-icon path{stroke-dasharray:19;animation:ct-tic .35s var(--ease)}
+#ct.hv7 .contact-form .step-label>span:first-child{display:inline-block}
+#ct.hv7 .contact-form .step-label>span:last-child{transform-origin:left;transition:background-color .3s}
+#ct.hv7 .contact-form .step-label.on>span:last-child{background:#e94e1b}
+#ct.hv7 .ct-done svg path{stroke-dasharray:24;animation:ct-tic-ok .7s var(--ease) .25s backwards}
+@keyframes ct-manzana{50%{opacity:.45}}
+@keyframes ct-envio{0%{translate:0 0;opacity:1}60%{translate:6px 0;opacity:0}61%{translate:-6px 0;opacity:0}100%{translate:0 0;opacity:1}}
+@keyframes ct-tic{from{stroke-dashoffset:19}}
+@keyframes ct-tic-ok{from{stroke-dashoffset:24}}
+@media(prefers-reduced-motion:reduce){#ct.hv7 .ct-wa,#ct.hv7 .ct-wa:focus-visible{transform:none;translate:none;transition:none}#ct.hv7 :is(.ct-wa,.ct-row,.ct-sede,.fq-help,.ct-faq details,.contact-form) *,#ct.hv7 .ct-wa::after,#ct.hv7 .ct-done svg path{animation:none!important;transition:none!important}#ct.hv7 :is(.ct-wa b,.ct-row>span,.ct-faq summary span,.fq-help .btn){translate:none!important}}
+
+/* Unión entre los dibujos de la cabecera. */
+.hv7 .ct-head .pg-art figure + figure::before { content: ""; position: absolute; left: calc(-.75rem - 1.5rem); top: 42%; width: 3rem; border-top: 2px dashed var(--brick); opacity: .45; animation: pg-flow 1.2s linear 1 backwards; }
+
+/* Respuesta con formato del editor. */
+.hv7 .ct-faq .fq-a > * { margin: 0 0 .75rem; }
+.hv7 .ct-faq .fq-a > :last-child { margin: 0; }
+.hv7 .ct-faq .fq-a ul { list-style: disc; padding-left: 1.5rem; }
+.hv7 .ct-faq .fq-a ol { list-style: decimal; padding-left: 1.5rem; }
+.hv7 .ct-faq .fq-a a { color: var(--sun); text-decoration: underline; }
+.hv7 .ct-faq .fq-a blockquote { border-left: 3px solid #ffffff55; padding-left: 1rem; font-style: italic; }
+.hv7 .ct-faq .fq-a :is(h2, h3, h4) { color: #fff; font-size: 1.15rem; }
+.hv7 .ct-faq .fq-a table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.hv7 .ct-faq .fq-a :is(th, td) { border: 1px solid #ffffff40; padding: .3rem .5rem; text-align: left; }
+.hv7 .ct-faq details[open] .fq-a { animation: ct-rise .45s var(--ease) .08s backwards; }
+.hv7 .ct-faq .fq-help .btn { min-height: 3rem; }
+
+/* Formulario */
+.hv7 .ct-form .p-message { animation: ct-rise .25s var(--ease) backwards; }
+.hv7 .ct-form .p-message-text { display: flex; align-items: flex-start; gap: .4rem; }
+.hv7 .ct-form .p-message-text::before { content: "!"; flex: none; display: grid; place-items: center; width: 1rem; height: 1rem; margin-top: calc((1lh - 1rem) / 2); border-radius: 50%; background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; }
+#ct.hv7 .contact-form .step-label.on > span:first-child { animation: ct-paso .35s var(--ease); }
+.hv7 .ct-form .ct-note { margin: .35rem 0 0; font-size: .8rem; color: #b91c1c; }
+.hv7 .ct-form .ct-note button { min-height: 2.75rem; border: 0; background: none; padding: 0 .5rem; color: var(--brick); font: 700 .8rem var(--b); cursor: pointer; }
+.hv7 .ct-side .pg-empty { padding: 1.5rem 1rem; }
+@keyframes ct-rise { from { opacity: 0; translate: 0 .75rem; } }
+@keyframes ct-paso { 50% { scale: 1.8; } }
+@media (pointer: coarse), (max-width: 900px) {
+  .hv7 .contact-form .p-inputtext, .hv7 .contact-form .p-select { min-height: 2.75rem; }
+  .hv7 .contact-form .p-select { align-items: center; }
+  .hv7 .contact-form button { min-height: 2.75rem; }
+}
+@media (max-width: 600px) { .hv7 .ct-head .pg-art figure + figure::before { display: none; } }

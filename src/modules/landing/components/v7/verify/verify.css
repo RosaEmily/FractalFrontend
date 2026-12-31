@@ -1,0 +1,115 @@
+/* Verificar certificado: formulario, hoja de muestra y constancia. Lo demás sale de app.css y programas.css */
+.hv7.vf{--ok:#1c7a46;--bad:#b3261e;--st:var(--brick)}
+.hv7.vf[data-state=valid]{--st:var(--ok)}
+.hv7.vf:is([data-state=void],[data-state=none]){--st:var(--bad)}
+.hv7 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,36rem) minmax(0,31rem);justify-content:center;gap:clamp(2rem,6vw,6rem);padding-block:clamp(2.5rem,6vw,5.5rem)}
+.hv7 .vf-intro{min-width:0}
+.hv7 .vf-head p{margin:1rem 0 0;max-width:30rem;color:var(--ink2);font-size:1.05rem;line-height:1.55;text-wrap:pretty}
+.hv7 .vf-head .vf-eyebrow{display:inline-flex;align-items:center;gap:.5rem;margin:0 0 1.25rem;padding:.4rem .9rem .4rem .7rem;border:1px solid var(--line);border-radius:99px;background:#fff;font:600 .85rem/1.3 var(--b);color:var(--ink)}
+.hv7 .vf-eyebrow svg{flex:none;width:1.15rem;height:1.15rem;fill:none;stroke:var(--st);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.hv7 .vf-head h1{font-size:clamp(2.25rem,4.6vw,4.25rem);line-height:1.02;overflow-wrap:break-word;animation:vf-up .4s var(--ease) both;outline-offset:6px}
+.hv7 .vf-head h1 em{display:block;font-style:normal;color:var(--brick)}
+.hv7.vf:not([data-state=idle]) .vf-head h1{font-size:clamp(1.9rem,3.6vw,3.25rem);color:var(--st)}
+.hv7 .vf-head #vf-lead p{overflow-wrap:anywhere}
+.hv7 .vf-head #vf-lead p.vf-small{font-size:.92rem;margin-top:.6rem}
+.hv7 .vf-head #vf-lead .btn{margin-top:1.25rem}
+.hv7 .vf-mono{font-family:'JetBrains Mono',monospace;color:var(--ink)}
+.hv7 .vf-form{margin-top:2rem;text-align:left}
+.hv7 .vf-form label{display:block;margin:0 0 .5rem 1.35rem;font:700 .85rem var(--b);color:var(--ink)}
+.hv7 .vf-field{display:flex;gap:.4rem;padding:.4rem;border:2px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 1.25rem 2rem -1.5rem #1f1a1455;transition:border-color .2s}
+.hv7 .vf-field:focus-within{border-color:var(--brick);outline:3px solid #c8401233}
+.hv7 .vf-field input{flex:1;min-width:0;min-height:3rem;padding:0 1rem;border:0;outline:0;background:none;color:var(--ink);font:600 1.05rem 'JetBrains Mono',monospace;text-transform:uppercase}
+.hv7 .vf-field input::placeholder{text-transform:none;font-weight:400;color:#7a6f61}
+.hv7 .vf-field .btn{flex:none;gap:.5rem;min-height:3rem;background:var(--brick);color:#fff}
+.hv7 .vf-field .btn:disabled{background:#eee5d6;color:#6f6557;cursor:not-allowed}
+.hv7 .vf-form svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hv7 .vf-privacy{max-width:36rem;margin-top:1.75rem;padding-inline:1.35rem;text-align:left}
+.hv7 .vf-privacy p{margin:0;max-width:none}
+.hv7 .vf-see{font-size:.85rem!important;font-weight:700;color:var(--ink)!important}
+.hv7 .vf-privacy ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1.25rem;margin:.7rem 0 0;padding:0;list-style:none}
+.hv7 .vf-privacy li{display:flex;align-items:center;gap:.55rem;font-size:.9rem;line-height:1.35}
+.hv7 .vf-privacy li::before{content:"";flex:none;width:.34rem;height:.66rem;margin:-.15rem .2rem 0;border:solid var(--brick);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hv7 .vf-help{margin-top:1.1rem!important;padding-top:.6rem;border-top:1px solid #e3d5bc;font-size:.8rem!important}
+.hv7 .vf-help a{display:inline-flex;align-items:center;min-height:2.75rem;margin-left:.35rem;font-weight:700;color:var(--brick);text-decoration:underline;text-underline-offset:.2em}
+.hv7 .vf-again .vf-privacy{margin-inline:auto;padding-inline:0;text-align:center}
+.hv7 .vf-again .vf-see,.hv7 .vf-again .vf-privacy ul{display:none}
+.hv7 .vf-again .vf-help{border:0;margin-top:0!important;color:var(--ink2)}
+@media(max-width:520px){.hv7 .vf-privacy{padding-inline:.25rem}.hv7 .vf-privacy ul{grid-template-columns:minmax(0,1fr)}}
+/* Hoja de muestra: enseña dónde están el código y el QR, y recibe el sello del resultado */
+.hv7 .vf-doc{min-width:0;padding:0 1rem 1rem 0}
+.hv7 .vf-sheet{position:relative;display:flex;flex-direction:column;container-type:inline-size;aspect-ratio:1.3;padding:8cqi 9cqi 7cqi;background:#fffdf9;box-shadow:.9rem .9rem 0 #e8d3b8,0 2rem 3rem -1.5rem #1f1a1455;text-align:center}
+.hv7 .vf-sheet::before{content:"";position:absolute;inset:3.5cqi;border:3px double #c8401288;pointer-events:none}
+.hv7 .vf-sheet p{margin:0;max-width:none}
+.hv7 .vf-sheet .vf-doc-brand{font:700 3.6cqi var(--d);color:var(--brick)}
+.hv7 .vf-sheet .vf-doc-title{margin-top:1cqi;font:800 9cqi/1 var(--d);letter-spacing:-.02em;color:var(--ink)}
+.hv7 .vf-doc-lines{display:grid;justify-items:center;gap:3.2cqi;margin-top:5cqi}
+.hv7 .vf-doc-lines i{height:1.6cqi;width:46%;border-radius:1cqi;background:#1f1a1420}
+.hv7 .vf-doc-lines i:nth-child(2){width:74%;height:3cqi;background:#1f1a1433}
+.hv7 .vf-doc-lines i:nth-child(3){width:58%}
+.hv7 .vf-doc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:3cqi;margin-top:auto;text-align:left}
+.hv7 .vf-sheet .vf-doc-code{min-width:0;padding:2cqi 2.5cqi;border:2px dashed var(--st);border-radius:2cqi;background:#c840120d}
+.hv7 .vf-doc-code span{display:block;font-size:3.2cqi;color:var(--ink2)}
+.hv7 .vf-doc-code b{display:block;font:700 4.4cqi 'JetBrains Mono',monospace;color:var(--ink);overflow-wrap:anywhere}
+.hv7 .vf-doc-code b:empty::before{content:"FRAC-····-·····";color:#7a6f61}
+.hv7 .vf-doc-qr{flex:none;width:17cqi;height:17cqi;fill:none;stroke:var(--ink);stroke-width:4}
+.hv7 .vf-doc-qr .bit{fill:var(--ink);stroke:none}
+.hv7 .vf-stamp{display:none}
+.hv7.vf:is([data-state=void],[data-state=none],[data-state=fail]) .vf-stamp{display:block;position:absolute;left:50%;top:47%;translate:-50% -50%;rotate:-10deg;padding:2.5cqi 5cqi;border:1.2cqi double var(--st);border-radius:2.5cqi;background:#fffffff2;color:var(--st);font:800 7.5cqi/1 var(--d);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;animation:vf-stamp .3s var(--ease) .15s both}
+/* Constancia: hoja con talón, como un documento emitido */
+.hv7 .vf-main{display:grid;gap:2rem;max-width:72rem;padding-block:2.5rem 4rem}
+.hv7 .vf-main[hidden],.hv7 .vf-again[hidden]{display:none}
+.hv7 #vf-result:empty{display:none}
+.hv7 .vf-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19rem);overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:#fff;box-shadow:.75rem .75rem 0 #e8d3b8,0 2rem 3rem -2rem #1f1a1455;animation:vf-up .4s var(--ease) both}
+.hv7 .vf-who{position:relative;padding:clamp(2rem,4vw,3.5rem);min-width:0;overflow-wrap:anywhere}
+.hv7 .vf-k{margin:0;font:600 .72rem 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.hv7 .vf-who h2{margin:.5rem 0 1.75rem;font:800 clamp(2rem,4.6vw,3.75rem)/1.05 var(--d);letter-spacing:-.02em}
+.hv7 .vf-who h3{margin:.5rem 0 0;font:700 clamp(1.25rem,2.2vw,1.9rem)/1.2 var(--d);color:var(--brick)}
+.hv7 .vf-coh{margin:.75rem 0 0;color:var(--ink2)}
+.hv7 .vf-stub{display:flex;flex-direction:column;justify-content:center;gap:.6rem;min-width:0;padding:1.75rem;background:var(--sand);border-left:2px dashed #cbbb9d}
+.hv7 .vf-code{margin:0 0 .75rem;font:700 1.25rem 'JetBrains Mono',monospace;color:var(--brick);overflow-wrap:anywhere}
+.hv7 .vf-copy{display:grid;gap:.6rem}
+.hv7 .vf-copy button{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:0 1rem;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:700 .9rem var(--b);cursor:pointer;transition:border-color .2s,translate .2s var(--ease)}
+.hv7 .vf-copy button:hover{border-color:var(--brick);translate:0 -2px}
+.hv7 .vf-copy button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.hv7 .vf-card svg{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hv7 .vf-card dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:var(--line);border-top:1px solid var(--line)}
+.hv7 .vf-card dl>div{padding:1.1rem 1.5rem;background:#fff;min-width:0}
+.hv7 .vf-card dt{display:flex;align-items:center;gap:.4rem;font:600 .7rem 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.hv7 .vf-card dt svg{color:var(--brick)}
+.hv7 .vf-card dd{margin:.35rem 0 0;font-weight:700;overflow-wrap:anywhere}
+.hv7 .vf-when{grid-column:1/-1;margin:0;padding:.9rem 1.5rem;border-top:1px solid var(--line);text-align:center;font-size:.8rem;color:var(--ink2)}
+.hv7 .vf-sk i{display:block;height:.9rem;width:100%;margin-bottom:1rem;border-radius:.6rem;background:#1f1a1417;animation:vf-pulse 1.1s ease-in-out infinite alternate}
+.hv7 .vf-sk i.big{height:3.25rem;margin-bottom:2rem}.hv7 .vf-sk i.mid{height:2.25rem}
+.hv7 .vf-again{width:100%;max-width:36rem;margin-inline:auto;text-align:center}
+.hv7 .vf-again h2{margin:0;font:700 1.35rem var(--d)}
+.hv7 .vf-again .vf-form{margin-top:1rem}
+.hv7 .vf-again .vf-form label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hv7 .vf-who::before{content:"";position:absolute;inset:.85rem;border:3px double #c8401255;pointer-events:none}
+.hv7 .vf-seal{display:block;align-self:center;width:8.5rem;height:8.5rem;margin-bottom:.75rem;rotate:-8deg;animation:vf-stamp .3s var(--ease) .25s both}
+.hv7 .vf-card .vf-seal{width:8.5rem;height:8.5rem;stroke:var(--ok);stroke-width:4}
+.hv7 .vf-seal .thin{stroke-width:1.2;stroke-dasharray:3 4}
+.hv7 .vf-seal .mark{stroke-width:8}
+.hv7 .vf-seal text{fill:var(--ok);stroke:none;text-anchor:middle;font:800 13px var(--d);letter-spacing:.08em}
+.hv7 .vf-sk{position:relative}
+.hv7 .vf-sk::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--brick);box-shadow:0 0 1rem 2px #e94e1b66;animation:vf-scan 1.1s linear both}
+/* Buscando y válido: la constancia es el documento; la cabecera solo da el veredicto */
+.hv7.vf:is([data-state=load],[data-state=valid]) .vf-head>.wrap{grid-template-columns:minmax(0,48rem);text-align:center}
+.hv7.vf:is([data-state=load],[data-state=valid]) .vf-doc{display:none}
+.hv7.vf:is([data-state=load],[data-state=valid]) .vf-head p{margin-inline:auto}
+.hv7.vf:is([data-state=load],[data-state=valid]) .vf-head .vf-eyebrow{margin-bottom:.9rem}
+.hv7.vf:not([data-state=idle]) .vf-head>.wrap{padding-block:clamp(1.5rem,3vw,2.75rem)}
+.hv7 .vf-main{padding-block:3rem 4.5rem;gap:3rem}
+@keyframes vf-up{from{opacity:0;translate:0 .75rem}}
+@keyframes vf-scan{to{top:100%}}
+@keyframes vf-stamp{from{opacity:0;scale:1.35}}
+@keyframes vf-pulse{to{opacity:.4}}
+.hv7 .vf-copy button.done svg{stroke-dasharray:60;animation:vf-tick .5s var(--ease)}
+@keyframes vf-tick{from{stroke-dashoffset:60}}
+@media(max-width:900px){.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,36rem)}.hv7 .vf-doc{width:min(100%,27rem);justify-self:center}.hv7 .vf-card{grid-template-columns:minmax(0,1fr)}.hv7 .vf-stub{border-left:0;border-top:2px dashed #cbbb9d}}
+@media(max-width:700px){.hv7 .vf-card dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.hv7 .vf-head>.wrap{padding-block:1.75rem}.hv7 .vf-field{flex-direction:column;border-radius:1.75rem}.hv7 .vf-field input{flex:none;width:100%;text-align:center}.hv7 .vf-field .btn{justify-content:center}.hv7 .vf-form label{margin-left:.25rem!important}}
+/* Móvil horizontal: texto y documento lado a lado. */
+@media(max-height:500px) and (min-width:700px) and (max-width:900px){.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.hv7 .vf-head h1{font-size:2rem!important}}
+@media(min-width:1900px){.hv7 .vf-head>.wrap{grid-template-columns:minmax(0,46rem) minmax(0,40rem);padding-block:7rem}.hv7 .vf-main{max-width:86rem}}
+@media(prefers-reduced-motion:reduce){.hv7.vf *,.hv7.vf *::after{animation:none!important;transition:none!important}.hv7.vf .vf-sk::after{display:none}}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { mdiArrowRight, mdiFileAccountOutline, mdiLinkedin, mdiWeb } from '@mdi/js'
+import { mdiArrowRight, mdiLinkedin, mdiWeb } from '@mdi/js'
 import { HeroCore } from '@/shared/components'
 import { initialsFromParts } from '@/shared/utils/initials'
 import ProgramTags from '../programs/ProgramTags.vue'
@@ -20,7 +20,6 @@ const specialties = computed<string[]>(() => {
 const links = computed(() => [
   { href: props.teacher.social_networks?.linkedin, icon: mdiLinkedin, label: 'LinkedIn' },
   { href: props.teacher.social_networks?.other, icon: mdiWeb, label: 'Sitio web' },
-  { href: props.teacher.cv, icon: mdiFileAccountOutline, label: 'CV' },
 ].filter((link) => link.href))
 </script>
 

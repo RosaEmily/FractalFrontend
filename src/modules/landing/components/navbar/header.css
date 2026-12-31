@@ -1,14 +1,14 @@
 /* Cabecera pública (diseño v7). La comparten todas las páginas del sitio. */
 .hdr-strip {
   display: none; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem;
-  padding: .55rem clamp(1.25rem, 5vw, 4.5rem);
+  padding: .55rem var(--gutter);
   background: var(--color-secondary-900); color: #e9e0d0;
   font: 400 .8rem/1.55 var(--font-body);
 }
 .hdr-strip a:hover { color: #fff; }
 
 .hdr { background: var(--color-secondary-50); border-bottom: 1px solid #e6dcc8; color: var(--color-secondary-900); }
-.hdr-row { display: flex; align-items: center; gap: 1.75rem; height: 4.25rem; padding-inline: clamp(1.25rem, 4vw, 4rem); }
+.hdr-row { display: flex; align-items: center; gap: 1.75rem; height: 4.25rem; padding-inline: var(--gutter); }
 .hdr-brand { display: flex; flex-shrink: 0; margin-right: auto; }
 .hdr-brand img { height: 2.75rem; width: auto; }
 
@@ -18,10 +18,6 @@
 .hdr-nav a:hover::after, .hdr-nav a.on::after { right: 0; }
 
 .hdr-acc { display: flex; align-items: center; gap: .4rem; }
-
-/* El carrito (NavbarCartLink) toma la forma de los demás controles. */
-.hdr-acc > button { width: 2.9rem; height: 2.9rem; background: transparent; border: 1.5px solid #1f1a1426; }
-.hdr-acc > button:hover { background: var(--color-secondary-900); border-color: var(--color-secondary-900); color: var(--color-secondary-50); }
 
 .hdr-login {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;

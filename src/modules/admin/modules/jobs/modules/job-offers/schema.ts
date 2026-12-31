@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { z } from "zod";
+import { parseSalary } from "./salary";
 
 /** Una oferta no puede publicarse en el futuro: `YYYY-MM-DD` ≤ hoy. */
 export const isNotFutureDate = (value: string | null | undefined) =>
@@ -25,7 +26,15 @@ export const jobOfferSchema = z.object({
     .max(20000, { message: "No puede tener más de 20 000 caracteres" })
     .nullable()
     .optional(),
-  salary: z.string().max(255).nullable().optional(),
+  salary: z
+    .string()
+    .max(255)
+    .nullable()
+    .optional()
+    .refine((value) => {
+      const salary = parseSalary(value);
+      return !salary || salary.max === null || salary.min === null || salary.max >= salary.min;
+    }, "El monto «Hasta» no puede ser menor que «Desde»."),
   employment_type: z.string().max(255).nullable().optional(),
   posted_at: z
     .string()

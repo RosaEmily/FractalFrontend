@@ -21,7 +21,6 @@ export interface TeacherCardData {
   specialty: string | string[] | null
   experience_years: number | null
   description: string | null
-  cv: string | null
   social_networks: { linkedin?: string | null; other?: string | null } | null
 }
 
@@ -145,17 +144,6 @@ const specialtyList = computed<string[]>(() => {
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-        </svg>
-      </a>
-      <a
-        v-if="teacher.cv"
-        :href="teacher.cv"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="w-8 h-8 rounded-full bg-surface-page border border-line flex items-center justify-center text-secondary-500 hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-colors"
-      >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7L12 13L22 7"/>
         </svg>
       </a>
       <RouterLink

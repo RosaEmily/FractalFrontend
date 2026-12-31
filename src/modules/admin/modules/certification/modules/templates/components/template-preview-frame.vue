@@ -117,12 +117,25 @@ const up = () => {
     >
       No se pudo generar la vista previa.
     </p>
-    <div
-      v-if="loading"
-      class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-md bg-white/60 text-adm-sm text-secondary-500"
-    >
-      Actualizando vista previa…
-    </div>
+    <Transition name="preview-fade">
+      <div
+        v-if="loading"
+        role="status"
+        class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-md border border-control-border bg-primary-50"
+      >
+        <div class="preview-sweep absolute inset-0" aria-hidden="true" />
+        <div class="relative flex h-full w-full flex-col items-center justify-center gap-4">
+          <svg viewBox="0 0 48 52" class="h-2/5 w-auto fill-none text-primary-600" aria-hidden="true">
+            <path class="opacity-20" d="M24 2 45 14v24L24 50 3 38V14Z" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" />
+            <path class="preview-trace" d="M24 2 45 14v24L24 50 3 38V14Z" pathLength="100" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+            <path class="preview-core fill-current" d="m24 17 8 4.5v9L24 35l-8-4.5v-9Z" />
+          </svg>
+          <span class="text-adm-base font-semibold text-secondary-700">Preparando el certificado…</span>
+        </div>
+      </div>
+    </Transition>
     </div>
   </div>
 </template>
+
+<style scoped src="./template-preview-frame.css"></style>

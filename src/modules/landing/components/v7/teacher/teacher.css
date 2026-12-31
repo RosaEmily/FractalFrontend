@@ -1,0 +1,133 @@
+/*
+ * Ficha del docente (maqueta `docente.css` y lo que toma de `detalle.css`).
+ * Generado a partir de la maqueta; las animaciones van con prefijo `tc-`.
+ */
+.hv7.in-teacher .dt-head>.wrap,.hv7.in-teacher .dt-main{max-width:none;padding-inline:clamp(1.25rem,3vw,4rem)}
+.hv7.in-teacher .pg-head.dt-head>.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1.5rem,3vw,3.5rem);padding-block:1rem 2.5rem}
+.hv7.in-teacher .dt-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.9rem;color:var(--ink2)}
+.hv7.in-teacher .dt-crumbs a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--brick);font-weight:700;text-underline-offset:3px}
+.hv7.in-teacher .pg-head p.dt-badges{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1rem}
+.hv7.in-teacher .dt-badges span,.hv7.in-teacher .dt-state{display:inline-flex;align-items:center;gap:.45rem;max-width:100%;padding:.3rem .85rem;border-radius:99px;background:#fff;color:var(--ink);font:600 .8rem var(--b);font-style:normal;overflow-wrap:anywhere}
+.hv7.in-teacher .pg-head.dt-head h1{margin:0;font:800 clamp(2.3rem,4.4vw,4.5rem)/1.02 var(--d)}
+.hv7.in-teacher .pg-head.dt-head h1.long{font-size:clamp(1.9rem,3vw,3rem)}
+.hv7.in-teacher .pg-head.dt-head h1 span{display:inline-block;white-space:normal;max-width:100%;animation:pg-word .55s var(--ease) calc(var(--i)*.07s) both}
+.hv7.in-teacher .pg-head.dt-head h1 i{font-style:normal;color:var(--brick)}
+.hv7.in-teacher .pg-head.dt-head .dt-lead{max-width:38rem;font-size:1.1rem;overflow-wrap:anywhere}
+.hv7.in-teacher .dt-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 0;padding:0;list-style:none}
+.hv7.in-teacher .dt-tags li{max-width:100%;padding:.2rem .75rem;border:1px solid color-mix(in srgb,currentColor 30%,#0000);border-radius:99px;font-size:.82rem;overflow-wrap:anywhere}
+.hv7.in-teacher .dt-media{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:1.25rem;background:#1f1a14}
+.hv7.in-teacher .dt-c0{--c:var(--brick)}.hv7.in-teacher .dt-c1{--c:#1f1a14}.hv7.in-teacher .dt-c2{--c:#7a2c0e}
+.hv7.in-teacher .dt-media>svg{position:absolute;inset:8%;width:84%;height:84%;fill:none;stroke:var(--sun);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hv7.in-teacher .dt-media>svg path{stroke-dasharray:1;animation:pg-trace 1.4s var(--ease) calc(var(--i)*.12s) both}
+.hv7.in-teacher .dt-media:has(.pic.ok)>svg{visibility:hidden}
+.hv7.in-teacher .dt-sub{margin:0 0 .25rem;color:var(--ink2)}
+.hv7.in-teacher .dt-skc{display:grid;gap:1rem;align-content:start}
+.hv7.in-teacher .dt-alone{padding-block:2.5rem 4.5rem}
+.hv7.in-teacher .pg-empty h1{margin:1.5rem 0 .6rem;font-size:clamp(1.7rem,3vw,2.6rem)}
+.hv7.in-teacher .pg-empty .btn{text-decoration:none}
+.hv7.in-teacher .dt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.hv7.in-teacher .dt-span{display:block;flex:0 0 100%;height:.3rem;overflow:hidden;border-radius:9px;background:color-mix(in srgb,currentColor 14%,#0000)}
+.hv7.in-teacher .dt-span>i{display:block;height:100%;background:var(--brick);transform-origin:left;transform:translateX(calc(var(--a)*100%)) scaleX(var(--w))}
+.hv7.in-teacher .dt-media,.hv7.in-teacher .dt-mod,.hv7.in-teacher .dt-who{overflow:clip}
+.hv7.in-teacher .pg-head.dc-head>.wrap{grid-template-columns:minmax(0,20rem) minmax(0,1fr);grid-template-areas:'crumbs crumbs' 'photo intro' 'figs figs';align-items:start;gap:1rem clamp(1.5rem,3vw,3.5rem)}
+.hv7.in-teacher .dc-head .dt-crumbs{grid-area:crumbs}
+.hv7.in-teacher .dc-photo{grid-area:photo;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/5;overflow:hidden;border-radius:1.75rem;background:#c84011 radial-gradient(#ffffff33 1px,#0000 1px) 0 0/.9rem .9rem;box-shadow:0 1.5rem 3rem -1.5rem #1f1a1477}
+.hv7.in-teacher .dc-photo>b{display:grid;place-items:center;width:9rem;height:9rem;border-radius:50%;background:var(--cream);color:var(--brick);font:800 3.5rem var(--d)}
+.hv7.in-teacher .dc-photo:has(.pic.ok)>b{visibility:hidden}
+.hv7.in-teacher .dc-photo>.hv-sk{position:absolute;inset:0}
+.hv7.in-teacher .dc-intro{grid-area:intro;align-self:center;min-width:0}
+.hv7.in-teacher .dc-intro .dt-tags{margin:1rem 0 0}
+.hv7.in-teacher .dc-intro .dt-tags li{background:#fff}
+.hv7.in-teacher .pg-head.dc-head .dt-lead{max-width:44rem}
+.hv7.in-teacher .dc-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.hv7.in-teacher .dc-link{gap:.5rem;background:#fff;border-color:var(--line);color:var(--ink);text-decoration:none}
+.hv7.in-teacher .dc-link:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.hv7.in-teacher .dc-link svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.hv7.in-teacher .dc-figs{grid-area:figs;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:1rem;margin-top:1.5rem}
+.hv7.in-teacher .dc-figs figure{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1.5rem;margin:0;min-width:0;text-align:center}
+.hv7.in-teacher .dc-figs svg{width:clamp(4.5rem,11vw,10rem);height:auto;overflow:visible;fill:none;stroke:var(--brick);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hv7.in-teacher .dc-figs svg path{stroke-dasharray:1;animation:pg-trace 1.4s var(--ease) calc(var(--n)*.35s + var(--i)*.18s) both}
+.hv7.in-teacher .dc-figs figcaption{display:grid;justify-items:center;min-width:0}
+.hv7.in-teacher .dc-figs b{font:800 clamp(2.2rem,4vw,3.5rem)/1 var(--d);color:var(--brick);font-variant-numeric:tabular-nums}
+.hv7.in-teacher .dc-figs span{color:var(--ink2);font-size:.95rem;text-wrap:balance}
+
+.hv7.in-teacher .dc-main{max-width:none;padding-inline:clamp(1.25rem,3vw,4rem);padding-block:2.5rem 4.5rem}
+.hv7.in-teacher .dc-main>h2{margin:0 0 .5rem;font-size:clamp(1.7rem,3vw,2.8rem)}
+.hv7.in-teacher .dc-main>.hv-sk{margin-bottom:1rem}
+.hv7.in-teacher .dc-wrap{container-type:inline-size;margin-top:1.5rem}
+.hv7.in-teacher .dc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
+@container (min-width:40rem){.hv7.in-teacher .dc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:62rem){.hv7.in-teacher .dc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:88rem){.hv7.in-teacher .dc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hv7.in-teacher .dc-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:1.5rem;background:var(--c);color:#fff;box-shadow:0 .5rem 1.5rem #1f1a141f;transition:translate .35s var(--ease),box-shadow .35s var(--ease)}
+.hv7.in-teacher .dc-card:hover,.hv7.in-teacher .dc-card:focus-within{translate:0 -6px;box-shadow:0 1.5rem 2.5rem -1.25rem #1f1a1466}
+.hv7.in-teacher .dc-card .dt-media{aspect-ratio:16/9;border-radius:0}
+.hv7.in-teacher .dc-body{display:flex;flex-direction:column;gap:.65rem;flex:1;min-width:0;padding:1.25rem}
+.hv7.in-teacher .dc-body :is(p,h3){margin:0;overflow-wrap:anywhere}
+.hv7.in-teacher .dc-body .dt-tags{margin:0}
+.hv7.in-teacher .dc-program{font-size:.85rem;font-weight:600;opacity:.85}
+.hv7.in-teacher .dc-body h3{font-size:1.5rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hv7.in-teacher .dc-times{margin:0;padding:0;list-style:none;border-top:1px solid #ffffff38}
+.hv7.in-teacher .dc-times li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;padding:.35rem 0;border-bottom:1px solid #ffffff38}
+.hv7.in-teacher .dc-times b{font:700 1.05rem var(--d);font-variant-numeric:tabular-nums}
+.hv7.in-teacher .dc-none{opacity:.85;font-size:.9rem}
+.hv7.in-teacher .dc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-top:auto;padding-top:.35rem;font-size:.85rem}
+.hv7.in-teacher .dc-foot .btn{margin-left:auto;text-decoration:none}
+.hv7.in-teacher .dc-skc{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:1.5rem}
+.hv7.in-teacher .dc-skc>.hv-sk{aspect-ratio:16/9}
+.hv7.in-teacher .dc-skc>div{padding:1.25rem}
+.hv7.in-teacher .dc-main .pg-empty h2{margin:1.5rem 0 .6rem;font-size:clamp(1.5rem,2.6vw,2.25rem)}
+
+@media(max-width:700px){
+ .hv7.in-teacher .pg-head.dc-head>.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:'crumbs' 'photo' 'intro' 'figs';padding-block:.5rem 1.5rem}
+ .hv7.in-teacher .dc-photo{max-width:18rem;justify-self:center}
+ .hv7.in-teacher .dc-figs{gap:.5rem;margin-top:.5rem}
+ .hv7.in-teacher .dc-figs figure{flex-direction:column;justify-content:flex-start}
+ .hv7.in-teacher .dc-figs span{font-size:.8rem}
+ .hv7.in-teacher .dc-main{padding-block:1.5rem 3rem}
+}
+@media(min-width:701px) and (max-width:900px){.hv7.in-teacher .pg-head.dc-head>.wrap{grid-template-columns:minmax(0,15rem) minmax(0,1fr)}.hv7.in-teacher .dc-figs figure{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.hv7.in-teacher .dc-figs *{animation:none!important}.hv7.in-teacher .dc-card{transition:none}.hv7.in-teacher .dc-card:hover,.hv7.in-teacher .dc-card:focus-within{translate:none}}
+
+/* Anillo de la foto, franjas y trazo de la ficha. */
+.hv7.in-teacher .dc-card{position:relative;overflow:clip}
+.hv7.in-teacher .dc-photo{overflow:clip}
+.hv7.in-teacher .dc-photo>b{position:relative}
+.hv7.in-teacher .dc-photo>b::after{content:'';position:absolute;inset:-.9rem;border-radius:50%;border:2px dashed #ffffff88}
+.hv7.in-teacher .dc-times .dt-span{flex:0 0 100%}
+.hv7.in-teacher .dc-times .dt-span>i{background:var(--sun)}
+
+@media(prefers-reduced-motion:no-preference){
+ .hv7.in-teacher .dc-card:hover,.hv7.in-teacher .dc-card:focus-within{--z:1.05}
+ .hv7.in-teacher .dc-card .dt-media>svg{transition:scale .5s var(--ease)}
+ .hv7.in-teacher .dc-card:hover .dt-media>svg{scale:1.07}
+ .hv7.in-teacher .dc-times li{transition:translate .25s var(--ease)}
+ .hv7.in-teacher .dc-card:hover .dc-times li,.hv7.in-teacher .dc-card:focus-within .dc-times li{translate:.35rem 0}
+ .hv7.in-teacher .dc-times li:nth-child(2){transition-delay:.04s}.hv7.in-teacher .dc-times li:nth-child(3){transition-delay:.08s}
+ .hv7.in-teacher .dc-foot .btn::after{content:'→';display:inline-block;margin-left:.45rem;transition:translate .25s var(--ease)}
+ .hv7.in-teacher .dc-card:hover .dc-foot .btn::after,.hv7.in-teacher .dc-foot .btn:focus-visible::after{translate:.3rem 0}
+ .hv7.in-teacher .dc-figs figure:hover{--s:1.12}
+ .hv7.in-teacher .dc-figs figure:hover svg path{animation:tc-dt-retrace .9s var(--ease) calc(var(--i)*.12s) both}
+ .hv7.in-teacher .dc-figs figcaption{transition:translate .3s var(--ease)}
+ .hv7.in-teacher .dc-figs figure:hover figcaption{translate:0 -4px}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .hv7.in-teacher .pg-head.dc-head h1 span{animation:pg-word .55s var(--ease) calc(var(--i)*.07s) both}
+ .hv7.in-teacher .dc-intro .dt-lead{position:relative;padding-left:1rem}
+ .hv7.in-teacher .dc-intro .dt-lead::before,.hv7.in-teacher .dc-intro .dt-lead::after{content:'';position:absolute;left:0;top:.2rem;bottom:.2rem;width:3px;border-radius:9px;background:var(--brick);opacity:.25}
+ .hv7.in-teacher .dc-intro .dt-lead::after{opacity:1;transform-origin:top}
+ .hv7.in-teacher .dc-figs figcaption::after{content:'';width:4rem;height:.25rem;margin-top:.45rem;border-radius:9px;background:var(--brick)}
+ .hv7.in-teacher .dc-main>h2::after{content:'';display:block;width:5rem;height:.3rem;margin-top:.4rem;border-radius:9px;background:var(--brick);transform-origin:left}
+}
+@container (min-width:120rem){.hv7.in-teacher .dc-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+@media(prefers-reduced-motion:no-preference){
+ .hv7.in-teacher .dt-actions .btn,.hv7.in-teacher .dc-link,.hv7.in-teacher .dt-tags li{transition:translate .2s var(--ease),background-color .2s,color .2s}
+ .hv7.in-teacher .dt-actions .btn:hover,.hv7.in-teacher .dc-link:hover,.hv7.in-teacher .dt-tags li:hover{translate:0 -3px}
+}
+@keyframes tc-dt-retrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.hv7.in-teacher .pg-head.dt-head .dt-lead { margin: 1rem 0 0; color: var(--ink2); line-height: 1.55; text-wrap: pretty; }
+.hv7.in-teacher .dt-skc .hv-sk { max-width: 100%; }
+.hv7.in-teacher .dc-main > h2, .hv7.in-teacher .dt-sub { overflow-wrap: anywhere; }

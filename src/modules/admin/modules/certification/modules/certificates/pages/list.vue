@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h } from "vue";
+import { h, ref } from "vue";
 import SectionList from "@/modules/admin/components/Section/list.vue";
 import StackedCell from "@/modules/admin/components/ui/stacked-cell.vue";
 import StatusPill from "@/modules/admin/components/ui/status-pill.vue";
@@ -7,7 +7,8 @@ import certificateService from "../services/certificate.service";
 import type { Certificate } from "../models/certificate.model";
 import type { GridUiColumnProps } from "@/shared/components/type";
 import { FilterMatchMode } from "@primevue/core";
-import { mdiDownload, mdiFolderZipOutline } from "@mdi/js";
+import { mdiEyeOutline, mdiFolderZipOutline } from "@mdi/js";
+import CertificatePreviewDialog from "../components/certificate-preview-dialog.vue";
 import { useFileDownload } from "@/shared/composables/useFileDownload";
 import type { Action } from "@/shared/components/ui/grid/column/type";
 import type { BulkAction } from "@/modules/admin/components/Section/list/types";
@@ -125,14 +126,18 @@ const columns: GridUiColumnProps<Certificate>[] = [
 
 const { download } = useFileDownload();
 
-/* El documento firmado (PDF) del certificado, con su QR de verificación. */
+/* El documento firmado (PDF) del certificado: se ve primero y desde ahí se descarga. */
+const previewId = ref<number | string | null>(null);
+const previewOpen = ref(false);
 const extraActions: Action[] = [
   {
     type: "button",
-    icon: mdiDownload,
-    label: "Descargar PDF",
-    handler: (ids) =>
-      download(`certification/certificates/${encodeURIComponent(String(ids[0]))}/pdf`, "certificado.pdf"),
+    icon: mdiEyeOutline,
+    label: "Ver certificado",
+    handler: (ids) => {
+      previewId.value = ids[0] ?? null;
+      previewOpen.value = true;
+    },
   },
 ];
 
@@ -181,4 +186,5 @@ const bulkActions: BulkAction[] = [
     sort-field="issued_date"
     :sort-order="-1"
   />
+  <CertificatePreviewDialog v-model="previewOpen" :certificate-id="previewId" />
 </template>
