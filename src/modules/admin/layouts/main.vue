@@ -7,6 +7,7 @@ import {
 } from "@/shared/components";
 import LayoutStructure from "@/modules/components/structure/index.vue";
 import NavVertical from "../components/NavVertical/index.vue";
+import AdmBreadcrumb from "../components/ui/adm-breadcrumb.vue";
 import Logo from "@/assets/fractal.png";
 import authService from "../services/auth.service";
 import { useUserStore } from "../stores/useUserStore";
@@ -287,6 +288,7 @@ onMounted(async () => {
         </div>
       </template>
       <section class="size-full">
+        <AdmBreadcrumb />
         <!-- Con `:key` por parámetros, /x/1/edit -> /x/2/edit recarga la página en vez de editar el registro viejo. -->
         <router-view :key="JSON.stringify($route.params)" />
       </section>
