@@ -28,10 +28,10 @@ const seats = computed(() => {
 const until = computed(() => (canBuy.value ? courseDay(props.offer.enrollment_end_date) : ""));
 
 const features = computed(() => [
-  props.offer.courses.length > 1 ? `${props.offer.courses.length} cursos incluidos` : "Material descargable PDF + DWG",
-  "Acceso a aula virtual 24/7",
-  "Certificado oficial Autodesk ATC",
-  "Bolsa de trabajo Fractal",
+  ...(props.offer.courses.length > 1 ? [`${props.offer.courses.length} cursos incluidos`] : []),
+  "Clases virtuales en vivo por Zoom",
+  "Aula virtual con material, notas y asistencia",
+  "Certificado de Centro Autodesk ATC, verificable en línea",
 ]);
 
 const focusAct = async (act: string) => {
