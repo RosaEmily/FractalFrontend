@@ -209,6 +209,8 @@
 
 /* Formulario */
 .hv7 .ct-form .p-message { animation: ct-rise .25s var(--ease) backwards; }
+.hv7 .ct-form .p-message-text { display: flex; align-items: flex-start; gap: .4rem; }
+.hv7 .ct-form .p-message-text::before { content: "!"; flex: none; display: grid; place-items: center; width: 1rem; height: 1rem; margin-top: calc((1lh - 1rem) / 2); border-radius: 50%; background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; }
 #ct.hv7 .contact-form .step-label.on > span:first-child { animation: ct-paso .35s var(--ease); }
 .hv7 .ct-form .ct-note { margin: .35rem 0 0; font-size: .8rem; color: #b91c1c; }
 .hv7 .ct-form .ct-note button { min-height: 2.75rem; border: 0; background: none; padding: 0 .5rem; color: var(--brick); font: 700 .8rem var(--b); cursor: pointer; }

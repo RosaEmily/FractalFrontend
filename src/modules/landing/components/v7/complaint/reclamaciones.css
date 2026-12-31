@@ -70,7 +70,7 @@
 .hv7 #lr-fail::before{content:"!";flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;background:#dc2626;color:#fff;font-weight:800}
 .hv7 .lr-form .p-message{margin-top:.35rem}
 .hv7 .lr-form .p-message-text{display:flex;align-items:flex-start;gap:.4rem;font-weight:600}
-.hv7 .lr-form .p-message-text::before{content:"!";flex:none;display:grid;place-items:center;width:1rem;height:1rem;margin-top:.1rem;border-radius:50%;background:#dc2626;color:#fff;font-size:.7rem}
+.hv7 .lr-form .p-message-text::before{content:"!";flex:none;display:grid;place-items:center;width:1rem;height:1rem;margin-top:calc((1lh - 1rem)/2);border-radius:50%;background:#dc2626;color:#fff;font-size:.7rem}
 .hv7 .lr-form .p-invalid:not(.p-checkbox){background-color:#dc26260a}
 .hv7 .lr-head .line{stroke-dasharray:1;animation:6s linear 1 backwards}
 .hv7 .lr-head .line.l0{animation-name:lr-l0}

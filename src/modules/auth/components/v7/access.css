@@ -363,7 +363,7 @@
 .hv7 .lm .acc-alert button:hover{background:var(--t);color:#fff}
 .hv7 .lm .acc-alert button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 .hv7 .lm .acc-card .p-message-simple .p-message-text{display:flex;align-items:flex-start;gap:.4rem;margin-top:.375rem;font-size:.8125rem;font-weight:600;color:#a1271d}
-.hv7 .lm .acc-card .p-message-simple .p-message-text::before{content:"!";display:grid;place-items:center;width:1rem;height:1rem;flex:none;margin-top:.0625rem;border-radius:50%;background:#b3261e;color:#fff;font-size:.6875rem;font-weight:800}
+.hv7 .lm .acc-card .p-message-simple .p-message-text::before{content:"!";display:grid;place-items:center;width:1rem;height:1rem;flex:none;margin-top:calc((1lh - 1rem)/2);border-radius:50%;background:#b3261e;color:#fff;font-size:.6875rem;font-weight:800}
 .hv7 .lm .acc-card .p-inputtext.p-invalid{background:#fdf6f5}
 /* Recuperar contraseña: píldora con llave, visible sin competir con el botón de entrar. */
 .hv7 .lm .acc-card [data-f="password"]>label{min-height:2rem;align-items:center}
